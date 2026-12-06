@@ -55,8 +55,9 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 	if not os.path.exists(path):
 		frappe.throw(f"No church list at {path}. Put the CSV there, or pass path=...")
 
-	counts = {"created": 0, "skipped": 0, "no_location": 0, "errors": 0}
+	counts = {"created": 0, "pinned": 0, "skipped": 0, "no_location": 0, "errors": 0}
 	countries = set(frappe.get_all("Country", pluck="name"))
+	writes = 0
 
 	with open(path, newline="", encoding="utf-8-sig") as f:
 		for line, row in enumerate(csv.DictReader(f), start=2):
@@ -64,22 +65,32 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 			if not values["church_name"]:
 				counts["skipped"] += 1
 				continue
-			if frappe.db.exists(
-				"Mit Directory Church",
-				{
-					"church_name": values["church_name"],
-					"city": values["city"] or ["is", "not set"],
-					"state_province": values["state_province"] or ["is", "not set"],
-				},
-			):
-				counts["skipped"] += 1
-				continue
-
 			values["location"] = _point(values["location"])
-			if not values["location"]:
-				counts["no_location"] += 1
 			if values["country"] and values["country"] not in countries:
 				values["country"] = None
+
+			match = _match_church(values)
+			if match:
+				counts["skipped"] += 1
+				updates = {}
+				if values["location"] and not match.location:
+					updates["location"] = values["location"]
+					counts["pinned"] += 1
+				if values["postal_code"] and not match.postal_code:
+					updates["postal_code"] = values["postal_code"]
+				if updates:
+					try:
+						frappe.db.set_value("Mit Directory Church", match.name, updates)
+						writes += 1
+					except Exception:
+						counts["errors"] += 1
+						frappe.log_error(title=f"Church update, line {line}: {values['church_name']}")
+				if writes and writes % COMMIT_EVERY == 0:
+					frappe.db.commit()
+				continue
+
+			if not values["location"]:
+				counts["no_location"] += 1
 
 			try:
 				frappe.get_doc(
@@ -91,19 +102,57 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 					}
 				).insert(ignore_permissions=True)
 				counts["created"] += 1
+				writes += 1
 			except Exception:
 				counts["errors"] += 1
 				frappe.log_error(title=f"Church import, line {line}: {values['church_name']}")
 
-			if counts["created"] and counts["created"] % COMMIT_EVERY == 0:
+			if writes and writes % COMMIT_EVERY == 0:
 				frappe.db.commit()
 
 	frappe.db.commit()
 	print(
-		f"Created {counts['created']}, skipped {counts['skipped']} (blank or already listed), "
-		f"{counts['no_location']} without a map location, {counts['errors']} errors (see Error Log)."
+		f"Created {counts['created']}, pinned {counts['pinned']} existing churches, "
+		f"skipped {counts['skipped']} (blank or already listed), "
+		f"{counts['no_location']} new without a map location, "
+		f"{counts['errors']} errors (see Error Log)."
 	)
 	return counts
+
+
+def _match_church(values: dict):
+	"""Find the existing directory church this CSV row refers to.
+
+	Matches on name + city + state. If the row has a postal_code, prefer a row with the same
+	zip; else fall back to one with no zip (so a fresh zip upgrades the existing row instead
+	of creating a duplicate). Returns the single match if there is exactly one candidate at the
+	chosen tier, else None."""
+	base = {
+		"church_name": values["church_name"],
+		"city": values["city"] or ["is", "not set"],
+		"state_province": values["state_province"] or ["is", "not set"],
+	}
+	candidates = frappe.get_all(
+		"Mit Directory Church",
+		filters=base,
+		fields=["name", "location", "postal_code"],
+	)
+	if not candidates:
+		return None
+	csv_zip = values["postal_code"]
+	if csv_zip:
+		same_zip = [c for c in candidates if (c.postal_code or "") == csv_zip]
+		if same_zip:
+			return same_zip[0] if len(same_zip) == 1 else None
+		blank_zip = [c for c in candidates if not c.postal_code]
+		if len(blank_zip) == 1:
+			return blank_zip[0]
+		return None
+	# CSV row has no zip. Match any candidate, with a blank-zip one preferred.
+	blank_zip = [c for c in candidates if not c.postal_code]
+	if blank_zip:
+		return blank_zip[0] if len(blank_zip) == 1 else None
+	return candidates[0] if len(candidates) == 1 else None
 
 
 def _point(raw: str | None) -> str | None:
