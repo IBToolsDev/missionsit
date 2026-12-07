@@ -19,14 +19,14 @@ watch(() => route.fullPath, () => (open.value = false))
 <template>
   <header class="sticky top-0 z-20 border-b border-ink/10 bg-white/95 backdrop-blur">
     <div class="page flex h-16 items-center gap-4 md:gap-6">
-      <RouterLink to="/" class="flex min-w-0 items-center gap-2.5" aria-label="Home">
+      <RouterLink to="/" class="flex min-w-0 items-center gap-2.5" :aria-label="__('Home')">
         <span class="grid size-8 shrink-0 place-items-center rounded-full bg-airmail text-white" aria-hidden="true">
           <span class="lucide-globe size-[18px]" />
         </span>
-        <span class="heading t-h4 truncate">{{ site.data?.title || 'Missions' }}</span>
+        <span class="heading t-h4 truncate">{{ site.data?.title || __('Missions') }}</span>
       </RouterLink>
 
-      <nav class="ml-2 hidden items-center gap-0.5 lg:flex" aria-label="Main">
+      <nav class="ml-2 hidden items-center gap-0.5 lg:flex" :aria-label="__('Main')">
         <RouterLink
           v-for="item in nav.slice(0, -1)"
           :key="item.key"
@@ -43,7 +43,7 @@ watch(() => route.fullPath, () => (open.value = false))
           to="/give"
           class="hidden rounded-full bg-harvest px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-harvest-dark sm:inline-flex"
         >
-          Give
+          {{ __('Give') }}
         </RouterLink>
         <AccountMenu v-if="site.data?.user" :user="site.data.user" />
         <a
@@ -51,21 +51,21 @@ watch(() => route.fullPath, () => (open.value = false))
           :href="links.signIn()"
           class="whitespace-nowrap rounded-full border border-ink/15 px-4 py-2 text-sm font-medium hover:border-airmail hover:text-airmail"
         >
-          Sign in
+          {{ __('Sign in') }}
         </a>
         <button
           type="button"
           class="grid size-9 place-items-center rounded-3 hover:bg-mist lg:hidden"
           :aria-expanded="open"
           aria-controls="mobile-nav"
-          aria-label="Menu"
+          :aria-label="__('Menu')"
           @click="open = !open"
         >
           <span :class="open ? 'lucide-x' : 'lucide-menu'" class="size-5" aria-hidden="true" />
         </button>
       </div>
     </div>
-    <nav v-if="open" id="mobile-nav" class="page border-t border-ink/10 py-2 lg:hidden" aria-label="Main">
+    <nav v-if="open" id="mobile-nav" class="page border-t border-ink/10 py-2 lg:hidden" :aria-label="__('Main')">
       <RouterLink
         v-for="item in nav"
         :key="item.key"

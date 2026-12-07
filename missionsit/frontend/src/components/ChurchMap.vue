@@ -12,6 +12,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '@maplibre/maplibre-gl-leaflet'
 import { site } from '@/data'
+import { plural } from '@/utils'
 
 const props = defineProps({
   churches: { type: Array, default: () => [] },
@@ -263,7 +264,7 @@ onBeforeUnmount(() => {
     class="isolate z-0 w-full overflow-hidden rounded-7 border border-ink/10 bg-[#F2F3F0]"
     :style="{ height }"
     role="region"
-    :aria-label="`Map of ${churches.length.toLocaleString()} churches`"
+    :aria-label="plural(churches.length, __('Map of 1 church'), __('Map of {0} churches'))"
   />
 </template>
 

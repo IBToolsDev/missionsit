@@ -1,22 +1,24 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
+import { __, lang } from '@/translation'
+
 export function money(value, currency) {
   const amount = Number(value || 0)
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(lang, {
       style: 'currency',
       currency: currency || 'USD',
       maximumFractionDigits: 0,
     }).format(amount)
   } catch {
-    return amount.toLocaleString()
+    return amount.toLocaleString(lang)
   }
 }
 
 export function day(iso, options = { day: 'numeric', month: 'short', year: 'numeric' }) {
   if (!iso) return ''
-  return new Date(`${String(iso).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, options)
+  return new Date(`${String(iso).slice(0, 10)}T00:00:00`).toLocaleDateString(lang, options)
 }
 
 export function percent(part, whole) {
@@ -41,14 +43,15 @@ export function ago(iso) {
   const now = new Date()
   now.setHours(0, 0, 0, 0)
   const days = Math.round((now - then) / 86400000)
-  if (days <= 0) return 'today'
-  if (days === 1) return 'yesterday'
-  if (days < 14) return `${days} days ago`
-  if (days < 60) return `${Math.round(days / 7)} weeks ago`
-  return `on ${day(iso)}`
+  if (days <= 0) return __('today')
+  if (days === 1) return __('yesterday')
+  if (days < 14) return __('{0} days ago', [days])
+  if (days < 60) return __('{0} weeks ago', [Math.round(days / 7)])
+  return __('on {0}', [day(iso)])
 }
 
-// "1 church" or "3 churches".
+// *one* when *n* is 1, else *many* with the number for {0}. Pass each whole phrase through __(),
+// so a language can word it its own way: plural(n, __('1 church'), __('{0} churches')).
 export function plural(n, one, many) {
-  return n === 1 ? `1 ${one}` : `${Number(n || 0).toLocaleString()} ${many}`
+  return n === 1 ? one : many.replace('{0}', Number(n || 0).toLocaleString(lang))
 }

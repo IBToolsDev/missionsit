@@ -5,6 +5,7 @@
 // destination flips into place once, on load, the way a split-flap board settles.
 import { computed } from 'vue'
 import { day } from '@/utils'
+import { __ } from '@/translation'
 
 const props = defineProps({
   trips: { type: Array, default: () => [] },
@@ -12,9 +13,9 @@ const props = defineProps({
 })
 
 const STATUS = {
-  Open: { label: 'Open', class: 'text-[#8FD3AE]' },
-  Planning: { label: 'Planning', class: 'text-white/60' },
-  Full: { label: 'Full', class: 'text-[#F2C46D]' },
+  Open: { label: __('Open'), class: 'text-[#8FD3AE]' },
+  Planning: { label: __('Planning'), class: 'text-white/60' },
+  Full: { label: __('Full'), class: 'text-[#F2C46D]' },
 }
 
 const rows = computed(() =>
@@ -29,7 +30,7 @@ const rows = computed(() =>
 <template>
   <section class="rounded-7 bg-ink p-4 text-white shadow-[0_24px_60px_-30px_rgba(20,33,61,0.7)] sm:p-6" aria-labelledby="board-title">
     <div class="mb-4 flex items-center justify-between gap-4">
-      <h2 id="board-title" class="font-display t-lead font-semibold">Departures</h2>
+      <h2 id="board-title" class="font-display t-lead font-semibold">{{ __('Departures') }}</h2>
       <span class="lucide-plane-takeoff size-5 text-white/50" aria-hidden="true" />
     </div>
 
@@ -38,7 +39,7 @@ const rows = computed(() =>
         <RouterLink
           :to="{ path: '/portal/trips', hash: `#${encodeURIComponent(trip.name)}` }"
           class="grid grid-cols-[3.25rem_minmax(0,1fr)_4.25rem] items-center gap-3 py-3 sm:grid-cols-[4.5rem_minmax(0,1fr)_5rem]"
-          :aria-label="`${trip.name}, ${trip.place}, ${day(trip.start_date)}, ${trip.status}`"
+          :aria-label="`${trip.name}, ${trip.place}, ${day(trip.start_date)}, ${STATUS[trip.status]?.label || __(trip.status)}`"
         >
           <span class="text-sm font-semibold tabular-nums text-white/80">
             {{ day(trip.start_date, { month: 'short', day: 'numeric' }) }}
@@ -55,16 +56,16 @@ const rows = computed(() =>
               >{{ letter.trim() }}</span>
             </span>
             <span class="mt-1 block truncate text-xs text-white/55">
-              {{ trip.name }}<template v-if="trip.missionary_name">, with {{ trip.missionary_name }}</template>
+              {{ trip.missionary_name ? __('{0}, with {1}', [trip.name, trip.missionary_name]) : trip.name }}
             </span>
           </span>
           <span class="text-right text-sm font-semibold" :class="STATUS[trip.status]?.class">
-            {{ STATUS[trip.status]?.label || trip.status }}
+            {{ STATUS[trip.status]?.label || __(trip.status) }}
           </span>
         </RouterLink>
       </li>
     </ol>
-    <p v-else class="py-6 text-sm text-white/70">No trips are scheduled yet. New departures appear here as soon as they are planned.</p>
+    <p v-else class="py-6 text-sm text-white/70">{{ __('No trips are scheduled yet. New departures appear here as soon as they are planned.') }}</p>
   </section>
 </template>
 

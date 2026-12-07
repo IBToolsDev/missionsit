@@ -32,6 +32,7 @@ import json
 import os
 
 import frappe
+from frappe import _
 
 DEFAULT_FILE = os.path.join(os.path.dirname(__file__), "data", "cd.csv")
 FIELDS = (
@@ -53,7 +54,7 @@ COMMIT_EVERY = 200
 def import_churches(path: str | None = None, status: str = "Active") -> dict:
 	path = path or DEFAULT_FILE
 	if not os.path.exists(path):
-		frappe.throw(f"No church list at {path}. Put the CSV there, or pass path=...")
+		frappe.throw(_("No church list at {0}. Put the CSV there, or pass path=...").format(path))
 
 	counts = {"created": 0, "pinned": 0, "skipped": 0, "no_location": 0, "errors": 0}
 	countries = set(frappe.get_all("Country", pluck="name"))
@@ -205,7 +206,7 @@ def import_prophets_chambers(path: str | None = None) -> dict:
 	"""
 	path = path or PROPHETS_CHAMBER_FILE
 	if not os.path.exists(path):
-		frappe.throw(f"No prophet's chamber list at {path}. Put the CSV there, or pass path=...")
+		frappe.throw(_("No prophet's chamber list at {0}. Put the CSV there, or pass path=...").format(path))
 
 	counts = {
 		"marked": 0,

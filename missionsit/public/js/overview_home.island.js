@@ -123,18 +123,18 @@ const CALENDAR_API = "missionsit.mit_overview.page.overview.overview.get_calenda
 const PLAN_API = "missionsit.mit_overview.page.overview.overview.plan_action";
 
 const RANGES = [
-	{ days: 14, label: "2 weeks" },
-	{ days: 30, label: "30 days" },
-	{ days: 90, label: "90 days" },
+	{ days: 14, label: __("2 weeks") },
+	{ days: 30, label: __("30 days") },
+	{ days: 90, label: __("90 days") },
 ];
 
 const GROUPS = [
-	{ key: "all", label: "All" },
-	{ key: "visits", label: "Visits" },
-	{ key: "occasions", label: "Birthdays" },
-	{ key: "trips", label: "Trips" },
-	{ key: "furlough", label: "Furlough" },
-	{ key: "emails", label: "Emails" },
+	{ key: "all", label: __("All") },
+	{ key: "visits", label: __("Visits") },
+	{ key: "occasions", label: __("Birthdays") },
+	{ key: "trips", label: __("Trips") },
+	{ key: "furlough", label: __("Furlough") },
+	{ key: "emails", label: __("Emails") },
 ];
 
 function dayLabel(iso) {
@@ -149,8 +149,8 @@ function dayLabel(iso) {
 
 // What a person can do with an item, before and after doing it.
 const ACTIONS = {
-	card: { verb: "Plan a card", done: "Card planned", icon: "mail-plus" },
-	follow_up: { verb: "Plan follow-up", done: "Follow-up planned", icon: "phone-forwarded" },
+	card: { verb: __("Plan a card"), done: __("Card planned"), icon: "mail-plus" },
+	follow_up: { verb: __("Plan follow-up"), done: __("Follow-up planned"), icon: "phone-forwarded" },
 };
 
 // Coming up: a range switch, filter chips with counts, items grouped by day, and one action on
@@ -229,7 +229,7 @@ const Calendar = {
 			if (item.planned)
 				return h("span", { class: "ov-cal__done" }, [
 					h("span", { innerHTML: icon("check", "sm") }),
-					__(action.done),
+					action.done,
 				]);
 			const key = `${item.doctype}:${item.name}:${item.kind}`;
 			return h(
@@ -240,7 +240,7 @@ const Calendar = {
 					disabled: busy.value === key,
 					onClick: () => plan(item),
 				},
-				[h("span", { innerHTML: icon(action.icon, "sm") }), __(action.verb)],
+				[h("span", { innerHTML: icon(action.icon, "sm") }), action.verb],
 			);
 		}
 
@@ -306,7 +306,7 @@ const Calendar = {
 									class: ["ov-switch__option", r.days === range.value && "is-on"],
 									onClick: () => pickRange(r.days),
 								},
-								__(r.label),
+								r.label,
 							),
 						),
 					),
@@ -325,7 +325,7 @@ const Calendar = {
 										class: ["ov-chip", g.key === group.value && "is-on"],
 										onClick: () => (group.value = g.key),
 									},
-									[__(g.label), h("span", { class: "ov-chip__count" }, counts.value[g.key])],
+									[g.label, h("span", { class: "ov-chip__count" }, counts.value[g.key])],
 								),
 							),
 					  )

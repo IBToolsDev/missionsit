@@ -10,7 +10,8 @@ import { useRouter } from 'vue-router'
 import { createResource } from 'frappe-ui'
 import ChurchMap from '@/components/ChurchMap.vue'
 import { useIsMobile } from '@/layouts/useIsMobile'
-import { day } from '@/utils'
+import { day, plural } from '@/utils'
+import { __, lang } from '@/translation'
 
 const props = defineProps({ module: { type: String, default: 'deputation' } })
 const router = useRouter()
@@ -20,9 +21,9 @@ const VIEWS = ['All', 'Verified', 'Unverified', 'Active']
 const VISITS = ['All', 'Not Visited', 'Planned', 'Visited']
 const ACCOMMODATIONS = ["Prophet's Chamber", 'RV Space', 'Room', 'Member Home', 'Other']
 const TONES = [
-  { key: 'none', label: 'Not visited', color: '#2D4E9C' },
-  { key: 'planned', label: 'Visit planned', color: '#A8741C' },
-  { key: 'visited', label: 'Visited', color: '#3E7A5C' },
+  { key: 'none', label: __('Not visited'), color: '#2D4E9C' },
+  { key: 'planned', label: __('Visit planned'), color: '#A8741C' },
+  { key: 'visited', label: __('Visited'), color: '#3E7A5C' },
 ]
 
 const view = ref('All')
@@ -59,15 +60,15 @@ function escape(text) {
 
 function tooltip(c) {
   const lines = [`<strong>${escape(c.name)}</strong>`]
-  if (c.pastor_name) lines.push(escape(`Pastor ${c.pastor_name}`))
+  if (c.pastor_name) lines.push(escape(__('Pastor {0}', [c.pastor_name])))
   const where = [c.city, c.state_province, c.country].filter(Boolean).join(', ')
   if (where) lines.push(escape(where))
   if (c.visit) {
-    const what = c.visit.status === 'Planned' ? `Visit planned ${day(c.visit.date)}` : `Last visit ${day(c.visit.date)}`
-    lines.push(escape(c.visit.outcome ? `${what} · ${c.visit.outcome}` : what))
+    const what = c.visit.status === 'Planned' ? __('Visit planned {0}', [day(c.visit.date)]) : __('Last visit {0}', [day(c.visit.date)])
+    lines.push(escape(c.visit.outcome ? `${what} · ${__(c.visit.outcome)}` : what))
   }
-  if (c.accommodations?.length) lines.push(escape(c.accommodations.join(', ')))
-  lines.push(`<span style="color:#6B7280;font-size:11px">${c.last_verified ? 'Verified' : 'Not verified yet'} · Tap to open the profile</span>`)
+  if (c.accommodations?.length) lines.push(escape(c.accommodations.map((a) => __(a)).join(', ')))
+  lines.push(`<span style="color:#6B7280;font-size:11px">${escape(c.last_verified ? __('Verified') : __('Not verified yet'))} · ${escape(__('Tap to open the profile'))}</span>`)
   return lines.join('<br>')
 }
 
@@ -80,14 +81,14 @@ function open(c) {
 
 <template>
   <section v-if="pins.error && !access" class="mt-6">
-    <h2 class="heading t-h3">Church map</h2>
-    <p class="mt-2 text-[#C33A3A]">The church map could not load: {{ pins.error.messages?.[0] || pins.error.message }}</p>
+    <h2 class="heading t-h3">{{ __('Church map') }}</h2>
+    <p class="mt-2 text-[#C33A3A]">{{ __('The church map could not load: {0}', [pins.error.messages?.[0] || pins.error.message]) }}</p>
   </section>
   <section v-else-if="access && access !== 'not_for_you'" class="mt-6" aria-labelledby="church-map-heading">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 id="church-map-heading" class="heading t-h3">Church map</h2>
+      <h2 id="church-map-heading" class="heading t-h3">{{ __('Church map') }}</h2>
       <p v-if="access === 'ok'" class="text-sm text-ink-soft">
-        {{ churches.length === 1 ? '1 church' : `${churches.length.toLocaleString()} churches` }}
+        {{ plural(churches.length, __('1 church'), __('{0} churches')) }}
       </p>
     </div>
 
@@ -98,22 +99,22 @@ function open(c) {
     <template v-else>
       <div class="mt-3 flex flex-wrap gap-3 text-sm">
         <label class="flex items-center gap-2">
-          <span class="text-ink-soft">Show</span>
+          <span class="text-ink-soft">{{ __('Show') }}</span>
           <select v-model="view" class="rounded-4 border border-ink/15 bg-transparent py-1.5 pl-2 pr-8 text-sm">
-            <option v-for="v in VIEWS" :key="v" :value="v">{{ v === 'All' ? 'All churches' : v }}</option>
+            <option v-for="v in VIEWS" :key="v" :value="v">{{ v === 'All' ? __('All churches') : __(v) }}</option>
           </select>
         </label>
         <label class="flex items-center gap-2">
-          <span class="text-ink-soft">My visits</span>
+          <span class="text-ink-soft">{{ __('My visits') }}</span>
           <select v-model="visits" class="rounded-4 border border-ink/15 bg-transparent py-1.5 pl-2 pr-8 text-sm">
-            <option v-for="v in VISITS" :key="v" :value="v">{{ v }}</option>
+            <option v-for="v in VISITS" :key="v" :value="v">{{ __(v) }}</option>
           </select>
         </label>
         <label class="flex items-center gap-2">
-          <span class="text-ink-soft">Accommodation</span>
+          <span class="text-ink-soft">{{ __('Accommodation') }}</span>
           <select v-model="accommodation" class="rounded-4 border border-ink/15 bg-transparent py-1.5 pl-2 pr-8 text-sm">
-            <option value="">Any</option>
-            <option v-for="a in ACCOMMODATIONS" :key="a" :value="a">{{ a }}</option>
+            <option value="">{{ __('Any') }}</option>
+            <option v-for="a in ACCOMMODATIONS" :key="a" :value="a">{{ __(a) }}</option>
           </select>
         </label>
       </div>
@@ -126,13 +127,13 @@ function open(c) {
         :height="isMobile ? '22rem' : '30rem'"
         @select="open"
       />
-      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-label="Map key">
+      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm" :aria-label="__('Map key')">
         <li v-for="t in TONES" :key="t.key" class="flex items-center gap-2">
           <span class="size-2.5 rounded-full ring-2 ring-white" :style="{ background: t.color }" aria-hidden="true" />
-          {{ t.label }} <span class="tabular-nums text-ink-soft">{{ counts[t.key].toLocaleString() }}</span>
+          {{ t.label }} <span class="tabular-nums text-ink-soft">{{ counts[t.key].toLocaleString(lang) }}</span>
         </li>
       </ul>
-      <p v-if="!pins.loading && !churches.length" class="mt-2 text-ink-soft">No church with a map location matches these filters.</p>
+      <p v-if="!pins.loading && !churches.length" class="mt-2 text-ink-soft">{{ __('No church with a map location matches these filters.') }}</p>
     </template>
   </section>
 </template>

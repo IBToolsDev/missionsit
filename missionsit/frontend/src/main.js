@@ -7,6 +7,7 @@ import { FrappeUI } from 'frappe-ui'
 import '@fontsource-variable/bricolage-grotesque'
 import './style.css'
 import App from './App.vue'
+import translation from './translation'
 import router from './router'
 
-createApp(App).use(router).use(FrappeUI).mount('#app')
+createApp(App).use(router).use(FrappeUI).use(translation).mount('#app')

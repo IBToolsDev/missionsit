@@ -11,6 +11,7 @@ import { site } from '@/data'
 import { isPortalRoute } from '@/layouts/navigation'
 import { siteTitle, useCurrentTitle } from '@/layouts/pageTitle'
 import { links } from '@/utils'
+import { __ } from '@/translation'
 
 const emit = defineEmits(['account'])
 const router = useRouter()
@@ -18,7 +19,7 @@ const route = router.currentRoute
 const current = useCurrentTitle()
 const scrolled = useShellScrolled({ threshold: 72 })
 
-const top = computed(() => (isPortalRoute(route.value) ? 'Member Portal' : siteTitle.value))
+const top = computed(() => (isPortalRoute(route.value) ? __('Member Portal') : siteTitle.value))
 const back = computed(() => {
   const to = route.value.meta.back
   return typeof to === 'function' ? to(route.value) : to
@@ -41,12 +42,12 @@ function goBack() {
         v-if="back"
         type="button"
         class="grid size-11 place-items-center rounded-full text-ink hover:bg-mist"
-        aria-label="Back"
+        :aria-label="__('Back')"
         @click="goBack"
       >
         <span class="lucide-chevron-left size-6" aria-hidden="true" />
       </button>
-      <RouterLink v-else to="/" class="grid size-11 place-items-center rounded-full" :aria-label="`${siteTitle} home`">
+      <RouterLink v-else to="/" class="grid size-11 place-items-center rounded-full" :aria-label="__('{0} home', [siteTitle])">
         <span class="grid size-8 place-items-center rounded-full bg-airmail text-white" aria-hidden="true">
           <span class="lucide-globe size-[18px]" />
         </span>
@@ -75,7 +76,7 @@ function goBack() {
         v-if="site.data?.user"
         type="button"
         class="grid size-11 place-items-center rounded-full"
-        :aria-label="`Account and more for ${site.data.user.full_name}`"
+        :aria-label="__('Account and more for {0}', [site.data.user.full_name])"
         @click="emit('account')"
       >
         <Avatar :image="site.data.user.image" :label="site.data.user.full_name" size="md" />
@@ -85,7 +86,7 @@ function goBack() {
         :href="links.signIn(`/missions${route.fullPath}`)"
         class="rounded-full px-2.5 py-2 text-sm font-semibold text-airmail"
       >
-        Sign in
+        {{ __('Sign in') }}
       </a>
     </div>
   </PageHeaderBase>

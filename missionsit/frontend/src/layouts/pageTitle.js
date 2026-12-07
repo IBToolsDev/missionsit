@@ -4,6 +4,7 @@
 import { computed, onBeforeUnmount, ref, toValue, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { site } from '@/data'
+import { __ } from '@/translation'
 
 // The title of the page on screen. Most pages are named by their route's meta.title; a page
 // about one thing (a missionary, a record) names itself once it has loaded, with usePageTitle.
@@ -14,7 +15,7 @@ export function usePageTitle(source) {
   onBeforeUnmount(() => (named.value = ''))
 }
 
-export const siteTitle = computed(() => site.data?.title || 'Missions')
+export const siteTitle = computed(() => site.data?.title || __('Missions'))
 
 export function useCurrentTitle() {
   const route = useRoute()

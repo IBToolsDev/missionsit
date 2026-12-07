@@ -10,7 +10,7 @@ const { route, inPortal, tabs, moreActive } = useNavigation()
 </script>
 
 <template>
-  <MobileNav :aria-label="inPortal ? 'Member Portal' : 'Main'">
+  <MobileNav :aria-label="inPortal ? __('Member Portal') : __('Main')">
     <MobileNavItem
       v-for="tab in tabs"
       :key="tab.key"
@@ -22,7 +22,7 @@ const { route, inPortal, tabs, moreActive } = useNavigation()
         <span :class="[tab.icon, active ? 'text-airmail' : 'text-ink-soft/75']" class="block size-6" aria-hidden="true" />
       </template>
     </MobileNavItem>
-    <MobileNavItem label="More" :active="moreActive" @click="emit('more')">
+    <MobileNavItem :label="__('More')" :active="moreActive" @click="emit('more')">
       <template #default="{ active }">
         <span :class="active ? 'text-airmail' : 'text-ink-soft/75'" class="lucide-menu block size-6" aria-hidden="true" />
       </template>

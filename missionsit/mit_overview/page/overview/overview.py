@@ -48,46 +48,56 @@ def attention_rows(user: str) -> list[tuple]:
 	today = frappe.utils.today()
 	add = frappe.utils.add_days
 	return [
-		("My assignments", "ToDo", {"allocated_to": user, "status": "Open"}, "list-todo"),
+		(frappe._("My assignments"), "ToDo", {"allocated_to": user, "status": "Open"}, "list-todo"),
 		(
-			"Overdue tasks",
+			frappe._("Overdue tasks"),
 			"Mit Correspondence Ministry Task",
 			{"status": "Open", "due_date": ["<", today]},
 			"alarm-clock",
 		),
 		(
-			"Tasks due this week",
+			frappe._("Tasks due this week"),
 			"Mit Correspondence Ministry Task",
 			{"status": "Open", "due_date": ["between", [today, add(today, 6)]]},
 			"clipboard-list",
 		),
 		(
-			"Follow-ups due",
+			frappe._("Follow-ups due"),
 			"Mit Correspondence Log",
 			{"follow_up_date": ["between", [add(today, -FOLLOW_UP_WINDOW_DAYS), today]]},
 			"message-circle-reply",
 		),
 		(
-			"Receipts to send",
+			frappe._("Receipts to send"),
 			"Mit Stewardship Donation",
 			{"receipt_sent": 0, "donation_date": [">=", add(today, -RECEIPT_WINDOW_DAYS)]},
 			"receipt",
 		),
 		(
-			"Trip applications to review",
+			frappe._("Trip applications to review"),
 			"Mit Trips Application",
 			{"status": ["in", ["Submitted", "Under Review"]]},
 			"file-check",
 		),
 		(
-			"Church submissions to review",
+			frappe._("Church submissions to review"),
 			"Mit Directory Church Submission",
 			{"status": "Pending Review"},
 			"building-2",
 		),
-		("Directory access requests", "Mit Directory Access Request", {"status": "Pending"}, "key-round"),
-		("Prayer letters in draft", "Mit Correspondence Prayer Letter", {"status": "Draft"}, "mail"),
-		("Prayer updates in draft", "Mit Prayer Update", {"status": "Draft"}, "hand-heart"),
+		(
+			frappe._("Directory access requests"),
+			"Mit Directory Access Request",
+			{"status": "Pending"},
+			"key-round",
+		),
+		(
+			frappe._("Prayer letters in draft"),
+			"Mit Correspondence Prayer Letter",
+			{"status": "Draft"},
+			"mail",
+		),
+		(frappe._("Prayer updates in draft"), "Mit Prayer Update", {"status": "Draft"}, "hand-heart"),
 	]
 
 
@@ -499,38 +509,62 @@ def card_payload(name: str) -> dict:
 
 
 # The trends the page can draw: subject, then the ways to slice it. The first view of the first
-# subject is what the page opens on.
+# subject is what the page opens on. The page translates each label and total as it draws them.
 TRENDS_MENU = [
 	{
 		"key": "donations",
-		"label": "Donations",
+		"label": frappe.N_("Donations"),
 		"views": [
-			{"key": "month", "label": "Given each month", "total": "given in the last 12 months"},
-			{"key": "fund", "label": "Given by fund", "total": "given in the last 12 months"},
-			{"key": "method", "label": "Given by payment method", "total": "given in the last 12 months"},
-			{"key": "givers", "label": "Givers each month", "total": "people gave in the last 12 months"},
+			{
+				"key": "month",
+				"label": frappe.N_("Given each month"),
+				"total": frappe.N_("given in the last 12 months"),
+			},
+			{
+				"key": "fund",
+				"label": frappe.N_("Given by fund"),
+				"total": frappe.N_("given in the last 12 months"),
+			},
+			{
+				"key": "method",
+				"label": frappe.N_("Given by payment method"),
+				"total": frappe.N_("given in the last 12 months"),
+			},
+			{
+				"key": "givers",
+				"label": frappe.N_("Givers each month"),
+				"total": frappe.N_("people gave in the last 12 months"),
+			},
 		],
 	},
 	{
 		"key": "pledges",
-		"label": "Pledges",
+		"label": frappe.N_("Pledges"),
 		"views": [
-			{"key": "monthly", "label": "Monthly value by status", "total": "a month across all pledges"},
-			{"key": "status", "label": "Pledges by status", "total": "pledges"},
-			{"key": "frequency", "label": "Pledges by frequency", "total": "pledges"},
+			{
+				"key": "monthly",
+				"label": frappe.N_("Monthly value by status"),
+				"total": frappe.N_("a month across all pledges"),
+			},
+			{"key": "status", "label": frappe.N_("Pledges by status"), "total": frappe.N_("pledges")},
+			{"key": "frequency", "label": frappe.N_("Pledges by frequency"), "total": frappe.N_("pledges")},
 		],
 	},
 	{
 		"key": "trips",
-		"label": "Trips",
+		"label": frappe.N_("Trips"),
 		"views": [
-			{"key": "status", "label": "Trips by status", "total": "trips"},
+			{"key": "status", "label": frappe.N_("Trips by status"), "total": frappe.N_("trips")},
 			{
 				"key": "month",
-				"label": "Trips starting each month",
-				"total": "trips starting in these 12 months",
+				"label": frappe.N_("Trips starting each month"),
+				"total": frappe.N_("trips starting in these 12 months"),
 			},
-			{"key": "applications", "label": "Applications by status", "total": "trip applications"},
+			{
+				"key": "applications",
+				"label": frappe.N_("Applications by status"),
+				"total": frappe.N_("trip applications"),
+			},
 		],
 	},
 ]
