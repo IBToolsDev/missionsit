@@ -3,12 +3,15 @@
 <script setup>
 // One record, read-only, in the sections the desk form uses. Only the fields the member may
 // read come back from the server.
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { createResource } from 'frappe-ui'
 import PageState from '@/components/PageState.vue'
 import { portalModules } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
 import { day } from '@/utils'
+
+// The map loads only on a record that has one.
+const ChurchMap = defineAsyncComponent(() => import('@/components/ChurchMap.vue'))
 
 const props = defineProps({
   module: { type: String, required: true },
@@ -50,12 +53,19 @@ const RICH = ['Text Editor', 'HTML Editor']
           <div
             v-for="f in section.fields"
             :key="f.fieldname"
-            :class="{ 'sm:col-span-2': f.columns || RICH.includes(f.fieldtype) || ['Text', 'Small Text', 'Long Text'].includes(f.fieldtype) }"
+            :class="{ 'sm:col-span-2': f.columns || RICH.includes(f.fieldtype) || ['Text', 'Small Text', 'Long Text', 'Geolocation'].includes(f.fieldtype) }"
           >
             <dt class="text-sm text-ink-soft">{{ f.label }}</dt>
             <dd class="mt-1 text-[15px] text-ink">
               <div v-if="RICH.includes(f.fieldtype)" class="prose-ink" v-html="f.value" />
               <img v-else-if="f.fieldtype === 'Attach Image'" :src="f.value" alt="" class="mt-1 max-h-48 rounded-6" />
+              <ChurchMap
+                v-else-if="f.fieldtype === 'Geolocation'"
+                class="mt-1"
+                :churches="f.value.map((point) => ({ ...point, name: data.title }))"
+                :clustered="false"
+                height="16rem"
+              />
               <a v-else-if="f.fieldtype === 'Attach'" :href="f.value" class="font-medium text-airmail hover:underline">{{ __('Open the file') }}</a>
               <table v-else-if="f.columns" class="mt-1 w-full text-left text-sm">
                 <thead class="text-ink-soft">

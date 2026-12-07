@@ -32,7 +32,6 @@ SKIPPED_TYPES = {
 	"Fold",
 	"Heading",
 	"Image",
-	"Geolocation",
 	"Signature",
 }
 
@@ -91,6 +90,9 @@ def get_record(doctype: str, name: str) -> dict:
 	sections, current = [], {"label": None, "fields": []}
 	for df in meta.fields:
 		if df.fieldtype in ("Section Break", "Tab Break"):
+			# A section with no heading carries on the one above it, as it looks in the desk.
+			if df.fieldtype == "Section Break" and not df.label and current["label"]:
+				continue
 			if current["fields"]:
 				sections.append(current)
 			current = {"label": _(df.label) if df.label else None, "fields": []}
@@ -112,6 +114,10 @@ def get_record(doctype: str, name: str) -> dict:
 			entry["value"] = value
 		elif df.fieldtype == "Check":
 			entry["value"] = _("Yes")
+		elif df.fieldtype == "Geolocation":
+			entry["value"] = _points(value)
+			if not entry["value"]:
+				continue
 		else:
 			entry["value"] = value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
 		current["fields"].append(entry)
@@ -130,6 +136,22 @@ def get_record(doctype: str, name: str) -> dict:
 
 
 # --- Helpers ---------------------------------------------------------------------------------
+
+
+def _points(geojson) -> list[dict]:
+	"""The map points in a Geolocation field's *geojson*, as lat and lng."""
+	try:
+		data = json.loads(geojson) if isinstance(geojson, str) else geojson
+		features = data.get("features") or []
+	except (ValueError, AttributeError):
+		return []
+	points = []
+	for feature in features:
+		geometry = (feature or {}).get("geometry") or {}
+		coordinates = geometry.get("coordinates") or []
+		if geometry.get("type") == "Point" and len(coordinates) >= 2:
+			points.append({"lat": float(coordinates[1]), "lng": float(coordinates[0])})
+	return points
 
 
 def _require_sign_in():
