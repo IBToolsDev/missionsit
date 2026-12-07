@@ -19,6 +19,7 @@
   "city",
   "state_province",
   "postal_code",
+  "section_break_map",
   "location",
   "section_break_4",
   "email",
@@ -28,13 +29,17 @@
   "service_times",
   "language",
   "section_break_5",
+  "visibility",
   "has_phone",
   "has_email",
-  "column_break_5",
   "has_website",
   "has_location",
+  "column_break_5",
   "last_verified",
   "verified_by",
+  "section_break_info_changes",
+  "info_sources",
+  "info_changes",
   "section_break_6",
   "data_source",
   "public_notes",
@@ -110,6 +115,13 @@
    "label": "Address"
   },
   {
+   "description": "The contact details from the original church directory list. No one can change them: add updates below.",
+   "fieldname": "info_sources",
+   "fieldtype": "Small Text",
+   "label": "Info & Sources",
+   "read_only": 1
+  },
+  {
    "fieldname": "column_break_3",
    "fieldtype": "Column Break"
   },
@@ -131,6 +143,10 @@
    "fieldname": "postal_code",
    "fieldtype": "Data",
    "label": "Postal Code"
+  },
+  {
+   "fieldname": "section_break_map",
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "location",
@@ -180,6 +196,15 @@
    "label": "Directory Health"
   },
   {
+   "default": "Public",
+   "description": "Public churches show on the web app's church directory. Private churches show only in the desk and the member portal. A church in a Tier 1 country is always Private.",
+   "fieldname": "visibility",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Visibility",
+   "options": "Public\nPrivate"
+  },
+  {
    "default": "0",
    "fieldname": "has_phone",
    "fieldtype": "Check",
@@ -223,6 +248,18 @@
    "label": "Verified By",
    "options": "User",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_break_info_changes",
+   "fieldtype": "Section Break",
+   "label": "Changes to Info & Sources"
+  },
+  {
+   "description": "Add updated contact details and where they came from. They never change Info & Sources, which keeps the original list.",
+   "fieldname": "info_changes",
+   "fieldtype": "Table",
+   "label": "Updates",
+   "options": "Mit Directory Church Info Change"
   },
   {
    "fieldname": "section_break_6",
@@ -274,7 +311,7 @@
    "link_fieldname": "church"
   }
  ],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-07 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Church",

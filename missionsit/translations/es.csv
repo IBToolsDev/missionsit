@@ -767,6 +767,7 @@ Mit Directory,Directorio
 Mit Directory Access Request,Solicitud de acceso
 Mit Directory Church,Iglesia
 Mit Directory Church Accommodation,Hospedaje de la iglesia
+Mit Directory Church Info Change,Cambio de información de la iglesia
 Mit Directory Church Note,Nota de la iglesia
 Mit Directory Church Submission,Envío de iglesia
 Mit Directory Church Verification,Verificación de iglesia
@@ -1723,3 +1724,13 @@ Your work,Su trabajo
 "{0}, with {1}","{0}, con {1}"
 "{0}, {1} answered this year.","{0}, {1} respondidas este año."
 {0}: {1}% supported,{0}: {1}% sostenido
+Visibility,Visibilidad
+Public,Público
+Public churches show on the web app's church directory. Private churches show only in the desk and the member portal. A church in a Tier 1 country is always Private.,Las iglesias públicas aparecen en el directorio de iglesias de la aplicación web. Las iglesias privadas aparecen solo en el escritorio y en el Portal de Miembros. Una iglesia en un país de Nivel 1 siempre es privada.
+"A church in {0} is always Private, so it stays off the public directory.","Una iglesia en {0} siempre es privada, así que no aparece en el directorio público."
+Info & Sources,Información y fuentes
+Changes to Info & Sources,Cambios a la información y fuentes
+Updates,Actualizaciones
+Updated Info,Información actualizada
+The contact details from the original church directory list. No one can change them: add updates below.,Los datos de contacto de la lista original del directorio de iglesias. Nadie puede cambiarlos: agregue las actualizaciones abajo.
+"Add updated contact details and where they came from. They never change Info & Sources, which keeps the original list.","Agregue datos de contacto actualizados y de dónde vienen. Nunca cambian la información y fuentes, que conserva la lista original."

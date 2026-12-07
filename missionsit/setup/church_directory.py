@@ -10,11 +10,14 @@ Put the file at missionsit/setup/data/cd.csv (or pass another path) and run:
 
 The first row names the columns, using Church field names: church_name (required),
 address_line, city, state_province, postal_code, country, location, and optionally
-pastor_name, phone, email, website. `location` is the GeoJSON a Geolocation field stores.
+pastor_name, phone, email, website and info_sources. `location` is the GeoJSON a Geolocation
+field stores. info_sources is the contact details the list gives, kept as they are: no one
+can change them in the desk.
 
 Churches are created Active, so they appear on the public map, where the web app shows only
 each church's name and pin (see mit_directory/api.py get_public_map_pins). A church already in
 the directory with the same name, city and state is skipped, so the import is safe to re-run.
+A re-run only fills in a pin, a postal code or info_sources that the church does not have yet.
 
 Churches that host missionaries in a prophet's chamber come from their own list, so the
 deputation church map can show them when Prophet's Chamber is picked. Put the file at
@@ -47,6 +50,7 @@ FIELDS = (
 	"email",
 	"website",
 	"location",
+	"info_sources",
 )
 COMMIT_EVERY = 200
 
@@ -56,7 +60,7 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 	if not os.path.exists(path):
 		frappe.throw(_("No church list at {0}. Put the CSV there, or pass path=...").format(path))
 
-	counts = {"created": 0, "pinned": 0, "skipped": 0, "no_location": 0, "errors": 0}
+	counts = {"created": 0, "pinned": 0, "info_sources": 0, "skipped": 0, "no_location": 0, "errors": 0}
 	countries = set(frappe.get_all("Country", pluck="name"))
 	writes = 0
 
@@ -79,6 +83,9 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 					counts["pinned"] += 1
 				if values["postal_code"] and not match.postal_code:
 					updates["postal_code"] = values["postal_code"]
+				if values["info_sources"] and not match.info_sources:
+					updates["info_sources"] = values["info_sources"]
+					counts["info_sources"] += 1
 				if updates:
 					try:
 						frappe.db.set_value("Mit Directory Church", match.name, updates)
@@ -114,6 +121,7 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 	frappe.db.commit()
 	print(
 		f"Created {counts['created']}, pinned {counts['pinned']} existing churches, "
+		f"added info and sources to {counts['info_sources']}, "
 		f"skipped {counts['skipped']} (blank or already listed), "
 		f"{counts['no_location']} new without a map location, "
 		f"{counts['errors']} errors (see Error Log)."
@@ -136,7 +144,7 @@ def _match_church(values: dict):
 	candidates = frappe.get_all(
 		"Mit Directory Church",
 		filters=base,
-		fields=["name", "location", "postal_code"],
+		fields=["name", "location", "postal_code", "info_sources"],
 	)
 	if not candidates:
 		return None

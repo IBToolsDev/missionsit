@@ -584,7 +584,8 @@ def _listings(limit: int | None = None, with_contact: bool = False) -> list[dict
 		churches = dict(
 			frappe.get_all(
 				"Mit Directory Church",
-				filters={"name": ["in", church_names]},
+				# A Private church is not named on the public site.
+				filters={"name": ["in", church_names], "visibility": "Public"},
 				fields=["name", "church_name"],
 				as_list=True,
 			)

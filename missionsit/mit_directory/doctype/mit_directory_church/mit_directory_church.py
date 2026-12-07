@@ -5,6 +5,56 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+# Tier 1 countries: a public church listing can put the church in danger. A church in one of them
+# is always Private, however it was added. Names are spelled as in Frappe's Country list.
+RESTRICTED_COUNTRIES = frozenset(
+	(
+		"Afghanistan",
+		"Algeria",
+		"Azerbaijan",
+		"Bahrain",
+		"Bangladesh",
+		"Bhutan",
+		"Brunei Darussalam",
+		"China",
+		"Comoros",
+		"Cuba",
+		"Egypt",
+		"Eritrea",
+		"Iran",
+		"Iraq",
+		"Jordan",
+		"Kazakhstan",
+		"Korea, Democratic Peoples Republic of",
+		"Kuwait",
+		"Kyrgyzstan",
+		"Lao Peoples Democratic Republic",
+		"Libya",
+		"Malaysia",
+		"Maldives",
+		"Mauritania",
+		"Morocco",
+		"Myanmar",
+		"Nicaragua",
+		"Oman",
+		"Pakistan",
+		"Qatar",
+		"Russian Federation",
+		"Saudi Arabia",
+		"Somalia",
+		"Sudan",
+		"Syria",
+		"Tajikistan",
+		"Tunisia",
+		"Turkmenistan",
+		"Türkiye",
+		"United Arab Emirates",
+		"Uzbekistan",
+		"Vietnam",
+		"Yemen",
+	)
+)
+
 
 class MitDirectoryChurch(Document):
 	def validate(self):
@@ -15,7 +65,36 @@ class MitDirectoryChurch(Document):
 		self.has_email = 1 if self.email else 0
 		self.has_website = 1 if self.website else 0
 		self.has_location = 1 if self.location else 0
+		self._make_restricted_private()
+		self._keep_original_info_sources()
+		self._stamp_info_changes()
 		self._guard_shared_contributions()
+
+	def _keep_original_info_sources(self):
+		# The original directory list's details: set by the import, never changed by a save.
+		if before := self.get_doc_before_save():
+			self.info_sources = before.info_sources
+
+	def _stamp_info_changes(self):
+		# Set here, not trusted from the form, so a row always names who really added it.
+		before = self.get_doc_before_save()
+		saved = {row.name for row in (before.info_changes if before else [])}
+		for row in self.info_changes:
+			if row.name not in saved:
+				row.added_by = frappe.session.user
+				row.added_on = frappe.utils.today()
+
+	def _make_restricted_private(self):
+		if self.country not in RESTRICTED_COUNTRIES or self.visibility == "Private":
+			return
+		if not self.is_new() and not self.has_value_changed("country"):
+			frappe.msgprint(
+				_("A church in {0} is always Private, so it stays off the public directory.").format(
+					_(self.country)
+				),
+				alert=True,
+			)
+		self.visibility = "Private"
 
 	def _guard_shared_contributions(self):
 		# Comments and accommodation listings on a profile are the
