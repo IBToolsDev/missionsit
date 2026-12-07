@@ -10,6 +10,7 @@ import { createResource } from 'frappe-ui'
 import { portalModules } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
 import { day } from '@/utils'
+import { __ } from '@/translation'
 
 // Loaded only on the Deputation page: the map brings Leaflet and its tiles with it.
 const DeputationChurchMap = defineAsyncComponent(() => import('@/components/DeputationChurchMap.vue'))
@@ -54,26 +55,30 @@ function pick(dt) {
   router.replace({ query: { type: dt } })
 }
 const titleOf = (row) => row[records.data?.title_field] || row.name
-const cell = (c, row) => (c.fieldtype === 'Date' ? day(row[c.fieldname]) : row[c.fieldname] ?? '')
+const cell = (c, row) => {
+  if (c.fieldtype === 'Date') return day(row[c.fieldname])
+  if (c.fieldtype === 'Select') return __(row[c.fieldname]) ?? ''
+  return row[c.fieldname] ?? ''
+}
 const recordPath = (row) => `/portal/${props.module}/${encodeURIComponent(doctype.value)}/${encodeURIComponent(row.name)}`
 // On a phone a record's columns share one line under its name.
 const summary = (row) =>
-  [...(records.data?.columns || []).map((c) => cell(c, row)), `updated ${day(row.modified)}`].filter((v) => v !== '').join(' · ')
+  [...(records.data?.columns || []).map((c) => cell(c, row)), __('updated {0}', [day(row.modified)])].filter((v) => v !== '').join(' · ')
 </script>
 
 <template>
   <div>
-    <p v-if="portalModules.loading && !portalModules.data" class="py-16 text-ink-soft">Loading…</p>
+    <p v-if="portalModules.loading && !portalModules.data" class="py-16 text-ink-soft">{{ __('Loading…') }}</p>
     <div v-else-if="!mod" class="py-10">
-      <h1 class="heading t-h2">This part of the portal is not open to you</h1>
-      <p class="mt-2 text-ink-soft">Your account does not have access to it. Ask the office if you think it should.</p>
+      <h1 class="heading t-h2">{{ __('This part of the portal is not open to you') }}</h1>
+      <p class="mt-2 text-ink-soft">{{ __('Your account does not have access to it. Ask the office if you think it should.') }}</p>
     </div>
     <template v-else>
       <h1 class="heading t-h1">{{ mod.title }}</h1>
 
       <DeputationChurchMap v-if="module === 'deputation'" :module="module" />
 
-      <div v-if="mod.doctypes.length > 1" class="mt-5 flex flex-wrap gap-2" role="tablist" :aria-label="`${mod.title} lists`">
+      <div v-if="mod.doctypes.length > 1" class="mt-5 flex flex-wrap gap-2" role="tablist" :aria-label="__('{0} lists', [mod.title])">
         <button
           v-for="d in mod.doctypes"
           :key="d.doctype"
@@ -90,8 +95,8 @@ const summary = (row) =>
 
       <label class="mt-6 flex max-w-sm items-center gap-2 rounded-4 border border-ink/15 px-3 py-2 focus-within:border-airmail">
         <span class="lucide-search size-4 text-ink-soft" aria-hidden="true" />
-        <span class="sr-only">Search</span>
-        <input v-model="search" type="search" placeholder="Search by name" class="w-full border-0 bg-transparent p-0 text-[15px] focus:outline-none focus:ring-0" />
+        <span class="sr-only">{{ __('Search') }}</span>
+        <input v-model="search" type="search" :placeholder="__('Search by name')" class="w-full border-0 bg-transparent p-0 text-[15px] focus:outline-none focus:ring-0" />
       </label>
 
       <p v-if="records.error" class="mt-6 text-[#C33A3A]">{{ records.error.messages?.[0] || records.error.message }}</p>
@@ -111,9 +116,9 @@ const summary = (row) =>
         <table class="w-full min-w-[32rem] text-left text-sm">
           <thead class="border-b border-ink/10 text-ink-soft">
             <tr>
-              <th class="py-2 pr-4 font-medium">Name</th>
+              <th class="py-2 pr-4 font-medium">{{ __('Name') }}</th>
               <th v-for="c in records.data?.columns || []" :key="c.fieldname" class="py-2 pr-4 font-medium">{{ c.label }}</th>
-              <th class="py-2 text-right font-medium">Updated</th>
+              <th class="py-2 text-right font-medium">{{ __('Updated') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -137,7 +142,7 @@ const summary = (row) =>
         </table>
         </div>
         <p v-if="!records.loading && !rows.length" class="py-8 text-ink-soft">
-          {{ search ? 'Nothing matches that name.' : 'Nothing here yet.' }}
+          {{ search ? __('Nothing matches that name.') : __('Nothing here yet.') }}
         </p>
         <button
           v-if="records.data?.more"
@@ -146,7 +151,7 @@ const summary = (row) =>
           :disabled="records.loading"
           @click="load(true)"
         >
-          {{ records.loading ? 'Loading…' : 'Show more' }}
+          {{ records.loading ? __('Loading…') : __('Show more') }}
         </button>
       </div>
     </template>

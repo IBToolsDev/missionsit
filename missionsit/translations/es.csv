@@ -1,0 +1,1725 @@
+(done),(hecho)
+(to do),(por hacer)
+"""Go ye into all the world, and preach the gospel to every creature.""","""Id por todo el mundo y predicad el evangelio a toda criatura."""
+"""The effectual fervent prayer of a righteous man availeth much."" James 5:16","""La oración eficaz del justo puede mucho."" Santiago 5:16"
+"(church, business or family)","(iglesia, empresa o familia)"
+(optional),(opcional)
+"(optional, never shown)","(opcional, nunca se muestra)"
+"(optional, only our team sees it)","(opcional, solo nuestro equipo lo ve)"
+(required),(obligatorio)
+1 activity,1 actividad
+1 attended,1 asistió
+1 church,1 iglesia
+1 church on the map,1 iglesia en el mapa
+1 church visit in the next {0} days.,1 visita a iglesia en los próximos {0} días.
+1 country,1 país
+1 day in prayer,1 día en oración
+1 day left,Queda 1 día
+1 day left.,Queda 1 día.
+1 job is holding the door open.,1 empleo mantiene la puerta abierta.
+1 listing is open to missionaries.,1 anuncio está disponible para misioneros.
+1 member,1 miembro
+1 missionary,1 misionero
+1 missionary is looking for work.,1 misionero busca trabajo.
+1 more church booked.,1 iglesia más reservada.
+1 on the team,1 en el equipo
+1 person prayed,1 persona oró
+1 place to stay near the route,1 lugar para hospedarse cerca de la ruta
+1 project is under way.,1 proyecto está en marcha.
+1 request being prayed for,1 petición en oración
+1 request is being prayed for.,1 petición está en oración.
+1 request is on the Prayer Wall. Pray for one and tap to say you did.,1 petición está en el Muro de Oración. Ore por una y toque para decir que lo hizo.
+1 resource shown.,1 recurso mostrado.
+1 step left to finish setting up.,Falta 1 paso para terminar la configuración.
+1 stop,1 parada
+1 supporter stands with the work.,1 sostenedor respalda la obra.
+"1 task is open, and none is late.",1 tarea está abierta y ninguna está atrasada.
+1 task is overdue.,1 tarea está atrasada.
+1 thing is waiting on you.,1 cosa le espera.
+2 weeks,2 semanas
+30 days,30 días
+90 days,90 días
+A church or the board paid this back.,Una iglesia o la junta reembolsó esto.
+"A church's yearly missions conference: several days and several missionaries, with its own dates to apply by.","La conferencia misionera anual de una iglesia: varios días y varios misioneros, con sus propias fechas para postularse."
+A furnished room for furlough,Un cuarto amueblado para la licencia
+A list of churches,Una lista de iglesias
+a month,al mes
+a month across all pledges,al mes entre todas las promesas
+"a month, while home","al mes, durante la estadía en casa"
+"A room for furlough, a car to borrow, care from a doctor or counselor, books for the field. The Marketplace puts free resources in missionaries' hands.","Un cuarto para la licencia, un auto prestado, atención de un médico o consejero, libros para el campo. El Mercado pone recursos gratuitos en manos de los misioneros."
+"A room, a car, your professional care or supplies, free to a missionary family.","Un cuarto, un auto, su atención profesional o suministros, gratis para una familia misionera."
+A shared church directory kept up by every missionary who uses it. The public map in the web app shows every active church; approved missionaries also see the full profiles.,Un directorio de iglesias compartido que mantiene cada misionero que lo usa. El mapa público en la aplicación web muestra todas las iglesias activas; los misioneros aprobados también ven los perfiles completos.
+A straight line between the two churches' map pins; the road is longer.,Una línea recta entre los marcadores de las dos iglesias; por carretera es más largo.
+A supporter cannot refer themselves.,Un sostenedor no puede referirse a sí mismo.
+About the applicant,Sobre el solicitante
+"About you, for our review team","Sobre usted, para nuestro equipo de revisión"
+"About you, so we can ask a question if we need to (optional)","Sobre usted, por si necesitamos hacerle una pregunta (opcional)"
+about {0} miles in a straight line,unas {0} millas en línea recta
+Accepted,Aceptado
+Access Requested,Acceso solicitado
+Accommodation,Hospedaje
+Accommodations,Hospedajes
+Accommodations for Visiting Missionaries,Hospedaje para misioneros visitantes
+Account,Cuenta
+Account and more for {0},Cuenta y más para {0}
+Account menu for {0},Menú de cuenta de {0}
+across active jobs,entre empleos activos
+Actions,Acciones
+Active,Activo
+Active campaigns,Campañas activas
+Active churches,Iglesias activas
+active churches,iglesias activas
+Active churches never verified,Iglesias activas nunca verificadas
+Active churches not on the map,Iglesias activas que no están en el mapa
+Active funds,Fondos activos
+Active gift pages without a link,Páginas de ofrendas activas sin enlace
+Active itineraries,Itinerarios activos
+Active jobs,Empleos activos
+Active jobs past their end date,Empleos activos pasada su fecha de fin
+Active listings,Anuncios activos
+active listings,anuncios activos
+Active listings not on the map,Anuncios activos que no están en el mapa
+Active listings not touched in a year,Anuncios activos sin cambios en un año
+Active listings with no way to reach them,Anuncios activos sin forma de contacto
+Active partners,Socios activos
+active partners,socios activos
+Active projects,Proyectos activos
+Active projects past their target date,Proyectos activos pasada su fecha objetivo
+Active projects with nothing logged in {0} days,Proyectos activos sin registros en {0} días
+Active supporters,Sostenedores activos
+active supporters,sostenedores activos
+Active supporters with no email or phone,Sostenedores activos sin correo ni teléfono
+Active supporters with no partnership stage,Sostenedores activos sin etapa de colaboración
+Active teams,Equipos activos
+Activities,Actividades
+Activities with no attendance recorded,Actividades sin asistencia registrada
+Activity Date,Fecha de la actividad
+Activity Name,Nombre de la actividad
+Activity Type,Tipo de actividad
+Add,Agregar
+Add a church,Agregar una iglesia
+Add a fund for gifts,Agregar un fondo para ofrendas
+Add a list with a church_name column and at least one church.,Agregue una lista con una columna church_name y al menos una iglesia.
+Add a participant,Agregar un participante
+Add a partner,Agregar un socio
+Add a Payment Gateway Account for Stripe and make it the default.,Agregue una Cuenta de Pasarela de Pago para Stripe y establézcala como predeterminada.
+Add a request,Agregar una petición
+Add a skill,Agregar una habilidad
+"Add an email, a phone number or a website, so missionaries can reach you.","Agregue un correo, un teléfono o un sitio web, para que los misioneros puedan contactarle."
+Add another,Agregar otra
+Add at least one church.,Agregue al menos una iglesia.
+Add it,Agréguela
+"Add the churches on this trip under Stops, then save.",Agregue las iglesias de este viaje en Paradas y guarde.
+Add the church’s name.,Agregue el nombre de la iglesia.
+Add your supporters,Agregue a sus sostenedores
+Added By,Agregado por
+Added up from the materials on your church visits.,Sumado a partir de los materiales de sus visitas a iglesias.
+Additional Support Target (Monthly),Meta de sostén adicional (mensual)
+Address,Dirección
+Addresses,Direcciones
+Admin User,Usuario administrador
+Advanced,Avanzado
+Affiliation / Stream,Afiliación / Corriente
+Agency,Agencia
+Agency User,Usuario de agencia
+Airfare,Pasaje aéreo
+All,Todos
+All active requests,Todas las peticiones activas
+All activities,Todas las actividades
+All answered,Todas respondidas
+All applications,Todas las solicitudes
+All articles,Todos los artículos
+All budget lines,Todas las partidas del presupuesto
+All churches,Todas las iglesias
+All clear: {0}.,Todo en orden: {0}.
+All completed,Todos completados
+All contacts,Todos los contactos
+All donations,Todas las donaciones
+All funds,Todos los fondos
+All gift pages,Todas las páginas de ofrendas
+All interactions,Todas las interacciones
+All itineraries,Todos los itinerarios
+All jobs,Todos los empleos
+All listings,Todos los anuncios
+All missionaries,Todos los misioneros
+All online gifts,Todas las ofrendas en línea
+All open tasks,Todas las tareas abiertas
+All planned,Todos planificados
+All planned visits,Todas las visitas planificadas
+All prayer letters,Todas las cartas de oración
+All presentations,Todas las presentaciones
+All projects,Todos los proyectos
+All skills,Todas las habilidades
+All submissions,Todos los envíos
+All support goals,Todas las metas de sostén
+All supporters,Todos los sostenedores
+All teams,Todos los equipos
+All trips,Todos los viajes
+All updates,Todas las actualizaciones
+All verifications,Todas las verificaciones
+All ways to give,Todas las formas de ofrendar
+Allow Recurring Gifts,Permitir ofrendas recurrentes
+Alternate Date,Fecha alternativa
+Amount,Monto
+Amount Raised,Monto recaudado
+An active page with a link shares <code>/donate/&lt;link&gt;</code> for online giving.,Una página activa con enlace comparte <code>/donate/&lt;link&gt;</code> para ofrendar en línea.
+An offering cannot be less than zero.,Una ofrenda no puede ser menor que cero.
+Anniversary,Aniversario
+Annual,Anual
+Anonymous,Anónimo
+Another {0} a month is promised but not yet giving.,Otros {0} al mes están prometidos pero aún no se dan.
+Answer,Respuesta
+Answered,Respondida
+Answered after 1 day,Respondida después de 1 día
+Answered after {0} days,Respondida después de {0} días
+Answered questions,Preguntas respondidas
+Answered the same day,Respondida el mismo día
+Answered {0},Respondida el {0}
+Answered. Praise God!,Respondida. ¡Gloria a Dios!
+Any,Cualquiera
+Applicant Name,Nombre del solicitante
+Application Date,Fecha de solicitud
+Applications are closed,Las solicitudes están cerradas
+"Applications are closed for now. Check back soon, or ask the trip leader directly.",Las solicitudes están cerradas por ahora. Vuelva pronto o pregunte directamente al líder del viaje.
+Applications by status,Solicitudes por estado
+Applications open soon,Las solicitudes abren pronto
+Applications to review,Solicitudes por revisar
+Applied,Solicitado
+Applied {0},Solicitó el {0}
+Apply By,Solicitar antes de
+Apply for this trip,Solicitar este viaje
+Apply: {0},Solicitar: {0}
+Appointment,Cita
+Approved,Aprobado
+Archived,Archivado
+Articles not yet published,Artículos aún no publicados
+Ask a church,Preguntar a una iglesia
+Ask away. {0} questions are answered here.,Pregunte con confianza. Aquí hay {0} preguntas respondidas.
+Ask for prayer,Pedir oración
+Ask the office if you think there should be.,Pregunte a la oficina si cree que debería haber algo.
+Asked today,Pedida hoy
+Asked {0},Pedida {0}
+Assigned To,Asignado a
+Assistant Pastor,Pastor asistente
+Attachment,Adjunto
+Attendance,Asistencia
+"attendance, the last 12 months","asistencia, últimos 12 meses"
+Attended,Asistió
+Attendees,Asistentes
+Author,Autor
+Available,Disponible
+Awaiting Reply,Esperando respuesta
+Back,Atrás
+Bank Transfer,Transferencia bancaria
+Banner,Pancarta
+Be the first to ask.,Sea el primero en pedir.
+Be the first to post,Sea el primero en publicar
+Beds,Camas
+Beginner,Principiante
+Bible Institute,Instituto Bíblico
+Bible Study,Estudio Bíblico
+Bio,Biografía
+Birthday,Cumpleaños
+Birthdays,Cumpleaños
+Birthdays and anniversaries,Cumpleaños y aniversarios
+Blended,Mixto
+Body,Cuerpo
+Book a church visit,Reservar una visita a iglesia
+Book a visit,Reservar una visita
+Book the visit,Reservar la visita
+Booked,Reservado
+Books and Media,Libros y medios
+Both,Ambos
+"Bring them in one by one, or import a list from Supporters.",Agréguelos uno por uno o importe una lista desde Sostenedores.
+"Bring what is on your heart, and pray for what our missionaries ask.",Traiga lo que hay en su corazón y ore por lo que piden nuestros misioneros.
+Brochure,Folleto
+Budget,Presupuesto
+Budget: {0},Presupuesto: {0}
+Budgeted Amount,Monto presupuestado
+Budgets,Presupuestos
+Business,Empresa
+Business Address,Dirección de la empresa
+Business Contacts,Contactos de empresa
+Business contacts,Contactos de empresa
+"by fund, the last 12 months","por fondo, últimos 12 meses"
+by {0},por {0}
+Call,Llamada
+Camp,Campamento
+Campaign,Campaña
+Campaign Name,Nombre de la campaña
+Campaigns,Campañas
+Campground,Campamento
+Cancelled,Cancelado
+Card planned,Tarjeta planificada
+Carry a visa,Lleva visa
+Cash,Efectivo
+Category,Categoría
+Check,Cheque
+Check or Reference No.,Cheque o n.º de referencia
+Check the partnership stages,Revisar las etapas de colaboración
+Checked this year,Verificadas este año
+"Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.","Elija un misionero o un proyecto. Las ofrendas se procesan de forma segura, recibe un recibo por correo y puede dar una vez o cada mes."
+Choose one,Elija uno
+Church,Iglesia
+Church Directory,Directorio de iglesias
+Church Map,Mapa de iglesias
+Church map,Mapa de iglesias
+Church Name,Nombre de la iglesia
+Church name,Nombre de la iglesia
+Church Plant,Plantación de iglesia
+Church Secretary,Secretaria de la iglesia
+Church Submissions,Envíos de iglesias
+Church submissions to review,Envíos de iglesias por revisar
+Church to be set,Iglesia por definir
+Church User,Usuario de iglesia
+Church Verifications,Verificaciones de iglesias
+Church Visit,Visita a iglesia
+Church Visits,Visitas a iglesias
+Church visits while home,Visitas a iglesias durante la estadía en casa
+Churches,Iglesias
+"Churches that said yes, with no visit booked","Iglesias que dijeron que sí, sin visita reservada"
+"Churches that welcome missionaries, kept up to date by the people who know them. The map shows each church’s name and where it meets.","Iglesias que reciben a misioneros, actualizadas por quienes las conocen. El mapa muestra el nombre de cada iglesia y dónde se reúne."
+"Churches that welcome missionaries, on one map. Know one that is missing? Add it, or send a whole list, and our team checks each before it appears.","Iglesias que reciben a misioneros, en un solo mapa. ¿Conoce una que falta? Agréguela o envíe una lista completa, y nuestro equipo revisa cada una antes de que aparezca."
+Churches to follow up with today,Iglesias a las que dar seguimiento hoy
+Churches to see while home,Iglesias para ver durante la estadía en casa
+Churches with an unknown status,Iglesias con estado desconocido
+"Churches you have visited, have a visit planned with, or have not been to yet.","Iglesias que ha visitado, con las que tiene una visita planificada o donde aún no ha estado."
+City,Ciudad
+Class,Clase
+Click to open the profile,Haga clic para abrir el perfil
+Client,Cliente
+Closed,Cerrado
+Colleague,Colega
+Color,Color
+Coming home,Regresan a casa
+Coming home in {1} days: {0}.,Regresa a casa en {1} días: {0}.
+Coming home today: {0}.,Regresa a casa hoy: {0}.
+Coming home tomorrow: {0}.,Regresa a casa mañana: {0}.
+Coming up,Próximamente
+Coming up could not load: {0},No se pudo cargar Próximamente: {0}
+Coming up covers {0} days.,Próximamente abarca {0} días.
+Committed a month,Comprometido al mes
+Communication,Comunicación
+Completed,Completado
+Completed On,Completado el
+Completed visits with no outcome,Visitas completadas sin resultado
+Conference applications due in the next two weeks,Solicitudes de conferencias que vencen en las próximas dos semanas
+Conference Name,Nombre de la conferencia
+Conference Offering,Ofrenda de la conferencia
+Configs,Configuración
+Confirmed,Confirmado
+Confirmed Active,Activo confirmado
+Connect Stripe for online gifts,Conectar Stripe para ofrendas en línea
+Consent,Consentimiento
+Considering,Considerando
+Construction,Construcción
+Contact,Contacto
+Contact Log,Registro de contactos
+Contact Name,Nombre del contacto
+Contact name,Nombre del contacto
+Contact Phone,Teléfono del contacto
+Contact Type,Tipo de contacto
+Contacted,Contactado
+Contacts,Contactos
+Content,Contenido
+Converted,Convertido
+Copy link,Copiar enlace
+Correspondence,Correspondencia
+Correspondence Log,Registro de correspondencia
+Correspondence log,Registro de correspondencia
+Cost,Costo
+Cost Each,Costo unitario
+Could not load the Overview island: {0},No se pudo cargar la isla de Resumen: {0}
+Could not start checkout.,No se pudo iniciar el pago.
+Could not submit application.,No se pudo enviar la solicitud.
+Counseling,Consejería
+Countries,Países
+Country,País
+Country given: {0},País indicado: {0}
+Counts each tap of I prayed on the Prayer Wall.,Cuenta cada toque de Oré en el Muro de Oración.
+Create visits,Crear visitas
+Create your first missionary,Cree su primer misionero
+Created Church,Iglesia creada
+Created Trip Participant {0} for {1}.,Se creó el participante de viaje {0} para {1}.
+Currency,Moneda
+Custom,Personalizado
+Data Source,Fuente de datos
+Date,Fecha
+Date Answered,Fecha de respuesta
+Date of Birth,Fecha de nacimiento
+Date of birth,Fecha de nacimiento
+Date Requested,Fecha de petición
+Dates,Fechas
+Day {0} of {1},Día {0} de {1}
+Deacon,Diácono
+Declined,Rechazado
+Default,Predeterminado
+Default Fund,Fondo predeterminado
+Denomination,Denominación
+Departures,Salidas
+Deputation,Diputación
+Deputation Schedule,Calendario de diputación
+Describe it,Descríbalo
+"Describe what you are offering, so a missionary knows whether it fits.","Describa lo que ofrece, para que un misionero sepa si le sirve."
+Description,Descripción
+Destination,Destino
+Details,Detalles
+Details Changed,Detalles cambiados
+Direction,Dirección
+Directory,Directorio
+Directory Access Requests,Solicitudes de acceso al directorio
+Directory access requests,Solicitudes de acceso al directorio
+Directory Health,Salud del directorio
+Display Board,Tablero de exhibición
+Display Table Provided,Mesa de exhibición provista
+Do Not Contact,No contactar
+Donation amount must be greater than zero.,El monto de la donación debe ser mayor que cero.
+Donation Center,Centro de donaciones
+Donation Date,Fecha de donación
+Donation Page,Página de ofrendas
+Donation page not found.,No se encontró la página de ofrendas.
+Donation page {0} is not active.,La página de ofrendas {0} no está activa.
+Donation Pages,Páginas de ofrendas
+Donation pages,Páginas de ofrendas
+Donations,Donaciones
+Donations by Fund,Donaciones por fondo
+Donations grouped by fund will appear here.,Aquí aparecerán las donaciones agrupadas por fondo.
+"Donations, pledges and recurring gifts rolled up into funds, with expenses and budgets alongside.","Donaciones, promesas y ofrendas recurrentes reunidas en fondos, con gastos y presupuestos al lado."
+Done,Hecho
+Download a template,Descargar una plantilla
+Draft,Borrador
+Dropped,Abandonado
+Due Date,Fecha de vencimiento
+Duplicate,Duplicado
+DVD,DVD
+"Each missionary appears here once their profile page is published. In the meantime, you can pray with them on the Prayer Wall or give to the work.","Cada misionero aparece aquí cuando se publica su página de perfil. Mientras tanto, puede orar con ellos en el Muro de Oración u ofrendar para la obra."
+"Each one is on the field, at home on assignment, or raising support to go.","Cada uno está en el campo, en casa por asignación o levantando sostén para ir."
+Edit this answer,Editar esta respuesta
+Electric Hookup,Conexión eléctrica
+Email,Correo electrónico
+Email campaign,Campaña de correo
+Email Campaigns,Campañas de correo
+Email campaigns in draft,Campañas de correo en borrador
+Email campaigns scheduled in the next {0} days.,Campañas de correo programadas en los próximos {0} días.
+Email Consent,Consentimiento de correo
+Email Consent Date,Fecha de consentimiento de correo
+Email given: {0},Correo indicado: {0}
+Emails,Correos
+Emails scheduled,Correos programados
+Emails that failed to send,Correos que no se pudieron enviar
+Emergency,Emergencia
+Emergency Contact,Contacto de emergencia
+Emergency contact (name and phone),Contacto de emergencia (nombre y teléfono)
+Employer,Empleador
+Employer / Business Name,Empleador / Nombre de la empresa
+Employment,Empleo
+Enable Contact Form,Habilitar formulario de contacto
+Enable Donations,Habilitar donaciones
+Enable Marketplace Posts,Habilitar publicaciones en el Mercado
+Enable Prayer Requests,Habilitar peticiones de oración
+Enable Signups,Habilitar inscripciones
+Enable Supporter Signup Form,Habilitar formulario de inscripción de sostenedores
+Enable Trip Application Form,Habilitar formulario de solicitud de viajes
+Enable Trip Applications,Habilitar solicitudes de viajes
+End Date,Fecha de fin
+End Date cannot be before Start Date.,La fecha de fin no puede ser anterior a la fecha de inicio.
+End date must be on or after the start date.,La fecha de fin debe ser igual o posterior a la fecha de inicio.
+Ended,Finalizado
+Ends today,Termina hoy
+Ends {0},Termina el {0}
+ends {0},termina el {0}
+Entry Date,Fecha de registro
+Entry Type,Tipo de registro
+Evangelism,Evangelismo
+Every church needs a name.,Cada iglesia necesita un nombre.
+Every donation is given to a fund. General Support is made for you.,Cada donación se asigna a un fondo. Se creó Sostén General para usted.
+"Every gift goes to a named missionary or project, and you can see how close each one is.","Cada ofrenda va a un misionero o proyecto con nombre, y puede ver qué tan cerca está cada uno."
+Every task is done. Write to someone who would be glad to hear from you.,Todas las tareas están hechas. Escriba a alguien que se alegraría de saber de usted.
+Every visit and meeting on this route already has a Church Visit.,Cada visita y reunión de esta ruta ya tiene una Visita a iglesia.
+Everything,Todo
+Everything is set up.,Todo está configurado.
+Everything you have had printed or bought; add to it when you restock.,Todo lo que ha mandado imprimir o comprado; agregue más cuando reponga.
+Everywhere,En todas partes
+Expense,Gasto
+Expense Date,Fecha del gasto
+Expense Type,Tipo de gasto
+Expenses,Gastos
+Experience,Experiencia
+Expert,Experto
+Explore,Explorar
+Extra support needed,Sostén adicional necesario
+Failed,Fallido
+Family,Familia
+FAQs,Preguntas frecuentes
+Features,Funciones
+Field Country,País del campo
+Field Summary,Resumen del campo
+Field Work,Trabajo de campo
+File,Archivo
+Filter by country,Filtrar por país
+Filter by kind,Filtrar por tipo
+Filter by what it is about,Filtrar por tema
+Financial Periods,Períodos financieros
+Find a church by name,Buscar una iglesia por nombre
+Find a church on the map,Buscar una iglesia en el mapa
+Find a missionary to give to,Buscar un misionero a quien ofrendar
+Finding you…,Buscando su ubicación…
+First Contacted,Primer contacto
+First Gift,Primera ofrenda
+First gift,Primera ofrenda
+First Name,Nombre
+First-run checklist,Lista de primeros pasos
+Fiscal Year,Año fiscal
+Follow up after visiting {0},Dar seguimiento después de visitar {0}
+Follow up with {0},Dar seguimiento a {0}
+Follow-up,Seguimiento
+Follow-up Date,Fecha de seguimiento
+Follow-up Needed,Requiere seguimiento
+Follow-up planned,Seguimiento planificado
+Follow-up Task,Tarea de seguimiento
+"Follow-up tasks, prayer letters and email campaigns: everything you send to supporters.","Tareas de seguimiento, cartas de oración y campañas de correo: todo lo que envía a sus sostenedores."
+Follow-ups due,Seguimientos pendientes
+Food Pantry,Despensa de alimentos
+Footer,Pie de página
+Footer Text,Texto del pie de página
+For,Para
+"For mileage, the miles times the rate per mile.","Para kilometraje, las millas por la tarifa por milla."
+For the review team. Not shown on the listing.,Para el equipo de revisión. No se muestra en el anuncio.
+For {0},Para {0}
+"For {0}, next on {1}","Para {0}, próximo el {1}"
+Forms,Formularios
+Free,Gratis
+Free resources appear here once our team adds them.,Los recursos gratuitos aparecen aquí cuando nuestro equipo los agrega.
+"Free resources for missionaries, posted by churches, businesses and families: a place to stay, a car to borrow, care, books and supplies. Active listings appear on the Marketplace in the web app; how to reach each one is shown to missionaries only.","Recursos gratuitos para misioneros, publicados por iglesias, empresas y familias: un lugar donde hospedarse, un auto prestado, atención, libros y suministros. Los anuncios activos aparecen en el Mercado de la aplicación web; la forma de contacto solo se muestra a los misioneros."
+"Free resources for missionaries: a place to stay on furlough, a car to borrow, care from a doctor or counselor, books and supplies for the field. Given by churches, businesses and families.","Recursos gratuitos para misioneros: un lugar donde hospedarse durante la licencia, un auto prestado, atención de un médico o consejero, libros y suministros para el campo. Ofrecidos por iglesias, empresas y familias."
+Freelance,Independiente
+Frequency,Frecuencia
+From,Desde
+From Churches,De iglesias
+From Recurring Gift,De ofrenda recurrente
+From the web app,Desde la aplicación web
+from {0},desde {0}
+Fuel,Combustible
+Full,Completo
+Full Name,Nombre completo
+Full name,Nombre completo
+Full Support Target (Monthly),Meta de sostén completo (mensual)
+Fund,Fondo
+Fund Name,Nombre del fondo
+Fundraising Goal,Meta de recaudación
+Funds,Fondos
+Furlough,Licencia
+Furlough Report,Informe de licencia
+Furlough Type,Tipo de licencia
+Furloughs,Licencias
+Furloughs ending in the next {0} days,Licencias que terminan en los próximos {0} días
+Furloughs past their end date,Licencias pasada su fecha de fin
+Gateway Subscription ID,ID de suscripción de la pasarela
+General Ledger,Libro mayor
+Getting Started,Primeros pasos
+Gift,Ofrenda
+Gift page,Página de ofrendas
+Gift page for {0},Página de ofrendas para {0}
+Gift pages,Páginas de ofrendas
+"Gift pages appear here once one is made active. Until then, contact the office to give.","Las páginas de ofrendas aparecen aquí cuando se activa una. Mientras tanto, comuníquese con la oficina para ofrendar."
+Gift to {0},Ofrenda para {0}
+Give,Ofrendar
+Give a missionary a full support target,Asigne a un misionero una meta de sostén completo
+Give securely,Ofrende de forma segura
+Give to the work,Ofrende para la obra
+Give to {0},Ofrendar a {0}
+Give what you have,Dé lo que tiene
+Given by fund,Ofrendado por fondo
+Given by payment method,Ofrendado por método de pago
+Given each month,Ofrendado cada mes
+given in the last 12 months,ofrendado en los últimos 12 meses
+Given online each month,Ofrendado en línea cada mes
+Given this month,Ofrendado este mes
+given through the web app in the last 12 months,ofrendado por la aplicación web en los últimos 12 meses
+Givers each month,Dadores cada mes
+Giving,Ofrendas
+Giving on the web app,Ofrendas en la aplicación web
+giving pledges and active recurring gifts,promesas en curso y ofrendas recurrentes activas
+Go,Ir
+Go to,Ir a
+Go to the home page,Ir a la página de inicio
+Go with {0},Ir con {0}
+Go ye into all the world.,Id por todo el mundo.
+Goal,Meta
+Goal Amount,Monto de la meta
+Goal: {0} {1},Meta: {0} {1}
+Goals,Metas
+Going out,Salen
+Good afternoon,Buenas tardes
+Good evening,Buenas noches
+Good morning,Buenos días
+Government,Gobierno
+Group Name,Nombre del grupo
+Guest,Invitado
+Handed Out,Entregado
+Has Email,Tiene correo
+Has Map Pin,Tiene marcador en el mapa
+Has Phone,Tiene teléfono
+Has Website,Tiene sitio web
+"Have something to give a missionary family? A room, a car, your professional care, books or supplies. Post it here. Someone on our team reads each post before it appears.","¿Tiene algo para dar a una familia misionera? Un cuarto, un auto, su atención profesional, libros o suministros. Publíquelo aquí. Alguien de nuestro equipo lee cada publicación antes de que aparezca."
+Have something to give?,¿Tiene algo para dar?
+Headline,Titular
+Health,Salud
+Help Articles,Artículos de ayuda
+Helps,Ayudas
+High,Alta
+History,Historial
+Home,Inicio
+Home Address,Dirección particular
+Home Assignment,Asignación en casa
+Home Base,Base en casa
+Home Country,País de origen
+Home now,En casa ahora
+Home on furlough: {0}.,En casa de licencia: {0}.
+Honorarium,Honorario
+Host Church,Iglesia anfitriona
+Hours a week,Horas por semana
+Hours per Week,Horas por semana
+Housing,Vivienda
+How,Cómo
+How far ahead,Con cuánta anticipación
+How fresh is the directory,Qué tan actualizado está el directorio
+How missionaries can reach you,Cómo pueden contactarle los misioneros
+"How much monthly support you need to reach the field, and how far your pledges have come.",Cuánto sostén mensual necesita para llegar al campo y cuánto han avanzado sus promesas.
+How the visits went,Cómo fueron las visitas
+"How to reach each one is shown to missionaries. If you are one, ask the office to give your account the Missionary role.","La forma de contacto de cada uno se muestra a los misioneros. Si usted es misionero, pida a la oficina que asigne a su cuenta el rol de Misionero."
+How to reach them is shown to missionaries.,La forma de contacto se muestra a los misioneros.
+How-to articles,Artículos de instrucciones
+How-to articles and frequently asked questions for missionaries using MissionsIT.,Artículos de instrucciones y preguntas frecuentes para misioneros que usan MissionsIT.
+I prayed,Oré
+I prayed for this. {0} prayed so far.,Oré por esto. {0} han orado hasta ahora.
+Important Dates,Fechas importantes
+In draft,En borrador
+In Person,En persona
+in the last {0} days,en los últimos {0} días
+In the order a supporter moves through them.,En el orden en que un sostenedor avanza por ellas.
+In this module,En este módulo
+Inactive,Inactivo
+Income,Ingreso
+Incoming,Entrante
+"Install the <b>payments</b> app, then add a Payment Gateway Account for Stripe.",Instale la aplicación <b>payments</b> y luego agregue una Cuenta de Pasarela de Pago para Stripe.
+Insurance,Seguro
+Interactions,Interacciones
+Intercessor,Intercesor
+Intercessors,Intercesores
+Intermediate,Intermedio
+Invited,Invitado
+Is Active,Está activo
+It appears on the Marketplace once our team has read it.,Aparece en el Mercado cuando nuestro equipo lo haya leído.
+Itineraries,Itinerarios
+Job Title,Puesto
+Job Type,Tipo de empleo
+Jobs ending in the next {0} days,Empleos que terminan en los próximos {0} días
+Jobs on hold,Empleos en espera
+Join a short-term trip and see the work for yourself.,Únase a un viaje de corto plazo y vea la obra por sí mismo.
+Joined Date,Fecha de ingreso
+"Know a church that is missing? Send it in, or send a whole list. Someone on our team checks each one before it appears on the map.","¿Conoce una iglesia que falta? Envíela, o envíe una lista completa. Alguien de nuestro equipo revisa cada una antes de que aparezca en el mapa."
+Language,Idioma
+Lapsed,Vencido
+Last 12 months,Últimos 12 meses
+Last Contacted,Último contacto
+Last Name,Apellido
+Last Verified,Última verificación
+Last visit {0},Última visita {0}
+Last Worked Out,Último cálculo
+Latest activities,Actividades recientes
+Latest gifts,Ofrendas recientes
+Leaving within {0} days and under half funded,Salen en {0} días o menos y con menos de la mitad del sostén
+Letter,Carta
+Letter Date,Fecha de la carta
+Letters sent this year,Cartas enviadas este año
+Link copied,Enlace copiado
+"Link to an existing Supporter, or leave blank and use the name fields.",Vincule a un sostenedor existente o deje en blanco y use los campos de nombre.
+Linked Donation,Donación vinculada
+Linked Task,Tarea vinculada
+List Upload,Carga de lista
+List upload,Carga de lista
+Listing Title,Título del anuncio
+Listing Type,Tipo de anuncio
+Listings with an unknown status,Anuncios con estado desconocido
+Live,En línea
+Live gift pages,Páginas de ofrendas publicadas
+Loading the church map…,Cargando el mapa de iglesias…
+Loading the route…,Cargando la ruta…
+Loading…,Cargando…
+Location,Ubicación
+Lodging,Alojamiento
+Log a conversation,Registrar una conversación
+Log an activity,Registrar una actividad
+Log an interaction,Registrar una interacción
+Log Interaction,Registrar interacción
+Log travel,Registrar viaje
+Logout,Cerrar sesión
+Love Offering,Ofrenda de amor
+Love Offerings,Ofrendas de amor
+"Love offerings and honoraria a church gives at a visit, kept apart from monthly support.","Ofrendas de amor y honorarios que una iglesia da en una visita, separados del sostén mensual."
+Love offerings with no thank-you sent,Ofrendas de amor sin agradecimiento enviado
+Low,Baja
+Mail Consent,Consentimiento de correo postal
+Mail Consent Date,Fecha de consentimiento de correo postal
+Main,Principal
+Make a gift page in the desk,Crear una página de ofrendas en el escritorio
+Make this a recurring gift,Hacer de esta una ofrenda recurrente
+Many churches send the offering to the sending board instead.,Muchas iglesias envían la ofrenda a la junta misionera en su lugar.
+Map,Mapa
+Map key,Leyenda del mapa
+Map Location,Ubicación en el mapa
+Map of 1 church,Mapa de 1 iglesia
+Map of {0} churches,Mapa de {0} iglesias
+Mark 16:15,Marcos 16:15
+Mark answered,Marcar como respondida
+Marked answered. Praise God!,Marcada como respondida. ¡Gloria a Dios!
+Marketplace,Mercado
+Marketplace Listings,Anuncios del Mercado
+Marketplace posts to review,Publicaciones del Mercado por revisar
+Matching,Coincidencia
+Material,Material
+Materials,Materiales
+Materials Handed Out,Materiales entregados
+Materials run out,Materiales agotados
+Meals,Comidas
+Media Preference,Preferencia de medios
+Medical,Médico
+Medical Care,Atención médica
+Medium,Media
+Meet our missionaries,Conozca a nuestros misioneros
+"Meet the missionaries we send, pray with them, find a church, offer free resources, and give to the work.","Conozca a los misioneros que enviamos, ore con ellos, encuentre una iglesia, ofrezca recursos gratuitos y ofrende para la obra."
+Meeting,Reunión
+Meeting Request,Solicitud de reunión
+Meeting Requests,Solicitudes de reunión
+meeting requests,solicitudes de reunión
+Meeting with Pastor,Reunión con el pastor
+Member Home,Casa de un miembro
+Member Portal,Portal de Miembros
+Members,Miembros
+Menu,Menú
+Method,Método
+Mileage,Kilometraje
+Miles,Millas
+"Miles driven and travel costs, for taxes and reports to your sending board.","Millas recorridas y gastos de viaje, para impuestos e informes a su junta misionera."
+Miles from Previous,Millas desde la anterior
+Minimum Amount,Monto mínimo
+Minimum amount cannot be negative.,El monto mínimo no puede ser negativo.
+Minimum donation is {0}.,La donación mínima es {0}.
+Minimum: {0},Mínimo: {0}
+Ministry,Ministerio
+Ministry Activities,Actividades ministeriales
+Ministry Partners,Socios ministeriales
+Ministry partners,Socios ministeriales
+Ministry Projects,Proyectos ministeriales
+Ministry Tasks,Tareas ministeriales
+Mission Board,Junta misionera
+Mission Board / Organization,Junta misionera / Organización
+Mission Committee,Comité de misiones
+Missionaries,Misioneros
+Missionaries and funds,Misioneros y fondos
+Missionaries without a published profile,Misioneros sin perfil publicado
+Missionary,Misionero
+Missionary Name,Nombre del misionero
+Missionary Profile Pages,Páginas de perfil de misioneros
+Missionary profiles,Perfiles de misioneros
+Missionary profiles are on their way,Los perfiles de misioneros están en camino
+Missionary? Sign in to see how to reach each one.,¿Es misionero? Inicie sesión para ver cómo contactar a cada uno.
+Missions,Misiones
+Missions Chairman,Presidente de misiones
+Missions Conferences,Conferencias misioneras
+Missions Pastor,Pastor de misiones
+MissionsIT is set up. Everything on the checklist is done.,MissionsIT está configurado. Todo en la lista está hecho.
+Mit Configs,Configuración
+Mit Contacts,Contactos
+Mit Contacts Church,Iglesia sostenedora
+Mit Contacts Interaction,Interacción
+Mit Contacts Missionary,Misionero
+Mit Contacts Organization,Organización
+Mit Contacts Partnership Stage,Etapa de colaboración
+Mit Contacts Supporter,Sostenedor
+Mit Contacts Supporter Group,Grupo de sostenedores
+Mit Contacts Supporter Referral,Referencia de sostenedor
+Mit Correspondence,Correspondencia
+Mit Correspondence Email,Correo
+Mit Correspondence Email Campaign,Campaña de correo
+Mit Correspondence Log,Registro de correspondencia
+Mit Correspondence Ministry Task,Tarea ministerial
+Mit Correspondence Prayer Letter,Envío de carta de oración
+Mit Deputation,Diputación
+Mit Deputation Church Contact Log,Registro de contacto con iglesias
+Mit Deputation Church Map,Mapa de iglesias
+Mit Deputation Church Visit,Visita a iglesia
+Mit Deputation Churches,Iglesias de diputación
+Mit Deputation Love Offering,Ofrenda de amor
+Mit Deputation Material,Material
+Mit Deputation Meeting Request,Solicitud de reunión
+Mit Deputation Missions Conference,Conferencia misionera
+Mit Deputation Partnership Stage,Etapa de colaboración de diputación
+Mit Deputation Presentation,Presentación
+Mit Deputation Route Plan,Plan de ruta
+Mit Deputation Route Stop,Parada de la ruta
+Mit Deputation Schedule,Calendario
+Mit Deputation Support Goal,Meta de sostén
+Mit Deputation Travel Log,Registro de viaje
+Mit Deputation Visit Material,Material de la visita
+Mit Directory,Directorio
+Mit Directory Access Request,Solicitud de acceso
+Mit Directory Church,Iglesia
+Mit Directory Church Accommodation,Hospedaje de la iglesia
+Mit Directory Church Note,Nota de la iglesia
+Mit Directory Church Submission,Envío de iglesia
+Mit Directory Church Verification,Verificación de iglesia
+Mit Furlough,Licencia
+Mit Helps,Ayudas
+Mit Helps Articles,Artículo
+Mit Helps Faq,Pregunta frecuente
+Mit Marketplace,Mercado
+Mit Marketplace Listing,Anuncio
+Mit Outreach,Alcance
+Mit Outreach Activity,Actividad
+Mit Outreach Partner,Socio de alcance
+Mit Outreach Project,Proyecto
+Mit Overview,Resumen
+Mit Prayer Letter,Carta de oración
+Mit Prayer Request,Petición de oración
+Mit Prayer Team,Equipo de oración
+Mit Prayer Team Member,Miembro del equipo de oración
+Mit Prayer Update,Actualización de oración
+Mit Prayer Wall,Muro de Oración
+Mit Stewardship,Mayordomía
+Mit Stewardship Budget,Presupuesto
+Mit Stewardship Donation,Donación
+Mit Stewardship Donation Page,Página de ofrendas
+Mit Stewardship Expense,Gasto
+Mit Stewardship Financial Period,Período financiero
+Mit Stewardship Fund,Fondo
+Mit Stewardship General Ledger,Libro mayor
+Mit Stewardship Pledge,Promesa
+Mit Stewardship Recurring Donation,Donación recurrente
+Mit Tentmaker,Hacedor de tiendas
+Mit Tentmaker Business Contact,Contacto de empresa
+Mit Tentmaker Job,Empleo
+Mit Tentmaker Skills Services,Habilidades y servicios
+Mit Trips,Viaje
+Mit Trips Application,Solicitud de viaje
+Mit Trips Expense,Gasto de viaje
+Mit Trips Participant,Participante del viaje
+Mit Web App,Aplicación web
+Mit Web App Campaign,Campaña
+Mit Web App Missionary Profile Page,Página de perfil del misionero
+Mit Web App Portal,Portal
+Mit Web App Web Form Settings,Configuración de formularios web
+Mobile,Móvil
+Modules,Módulos
+Monthly,Mensual
+Monthly giving,Ofrendas mensuales
+Monthly giving available,Ofrendas mensuales disponibles
+Monthly giving is available.,Se puede ofrendar mensualmente.
+Monthly Goal,Meta mensual
+Monthly Support Pledge,Promesa de sostén mensual
+Monthly value by status,Valor mensual por estado
+More,Más
+Motivation,Motivación
+Moved,Se mudó
+My Account,Mi cuenta
+My assignments,Mis asignaciones
+My father’s heart surgery,La cirugía del corazón de mi padre
+My giving,Mis ofrendas
+My Visits,Mis visitas
+My visits,Mis visitas
+Name,Nombre
+name,nombre
+Near me,Cerca de mí
+Needs Attention,Requiere atención
+Needs attention,Requiere atención
+Negative,Negativo
+Neutral,Neutral
+Never verified,Nunca verificada
+New article,Nuevo artículo
+New business contact,Nuevo contacto de empresa
+New campaign,Nueva campaña
+New church,Nueva iglesia
+New Donation,Nueva donación
+New email campaign,Nueva campaña de correo
+New gift page,Nueva página de ofrendas
+New itinerary,Nuevo itinerario
+New job,Nuevo empleo
+New listing,Nuevo anuncio
+New partnership stage,Nueva etapa de colaboración
+New pledge,Nueva promesa
+New prayer letter,Nueva carta de oración
+New presentation,Nueva presentación
+New profile page,Nueva página de perfil
+New project,Nuevo proyecto
+New question,Nueva pregunta
+New request,Nueva petición
+New supporter,Nuevo sostenedor
+New Task,Nueva tarea
+New task,Nueva tarea
+New this month,Nuevos este mes
+New trip,Nuevo viaje
+New {0},Nuevo {0}
+Newest listings,Anuncios más recientes
+Newest supporters,Sostenedores más recientes
+Newsletter,Boletín
+Next Action,Próxima acción
+Next Follow-up,Próximo seguimiento
+"Next out: {0}, date to be set.","Próxima salida: {0}, fecha por definir."
+"Next out: {0}, on {1}.","Próxima salida: {0}, el {1}."
+Next Payment Date,Próxima fecha de pago
+Next Step,Próximo paso
+Next Step Date,Fecha del próximo paso
+Next up:,A continuación:
+next {0} days,próximos {0} días
+No active churches yet.,Aún no hay iglesias activas.
+No active listings yet.,Aún no hay anuncios activos.
+"No active listings. Post a place to stay, a car to borrow or care to offer.","No hay anuncios activos. Publique un lugar para hospedarse, un auto para prestar o atención para ofrecer."
+No active or sought jobs yet.,Aún no hay empleos activos ni buscados.
+No active partners yet.,Aún no hay socios activos.
+No active prayer requests.,No hay peticiones de oración activas.
+No active supporters yet.,Aún no hay sostenedores activos.
+No activities logged yet.,Aún no se han registrado actividades.
+No answered prayer on the wall yet.,Aún no hay oraciones respondidas en el muro.
+No answered prayers in the last 90 days yet.,Aún no hay oraciones respondidas en los últimos 90 días.
+No answered prayers in the last {0} days yet.,Aún no hay oraciones respondidas en los últimos {0} días.
+No answers published yet. Write the first one.,Aún no hay respuestas publicadas. Escriba la primera.
+No applications yet.,Aún no hay solicitudes.
+No applications yet. Open a trip to let people apply in the web app.,Aún no hay solicitudes. Abra un viaje para que la gente se postule en la aplicación web.
+No applications.,No hay solicitudes.
+No attendance recorded in the last 12 months.,No hay asistencia registrada en los últimos 12 meses.
+No birthdays or anniversaries in the next {0} days.,No hay cumpleaños ni aniversarios en los próximos {0} días.
+No budget lines for this period yet.,Aún no hay partidas presupuestarias para este período.
+"No business contacts yet. Employers, clients and officials you deal with belong here.","Aún no hay contactos de empresa. Aquí van los empleadores, clientes y funcionarios con quienes trata."
+No church by that name on the map.,No hay ninguna iglesia con ese nombre en el mapa.
+"No church has been verified yet. A visit, a call or a look at the website all count.","Aún no se ha verificado ninguna iglesia. Una visita, una llamada o una revisión del sitio web cuentan."
+"No church list at {0}. Put the CSV there, or pass path=...",No hay lista de iglesias en {0}. Ponga el CSV allí o indique path=...
+No church visits linked to a furlough yet. Set the furlough on a visit to see it here.,Aún no hay visitas a iglesias vinculadas a una licencia. Asigne la licencia en una visita para verla aquí.
+No church with a map location matches these filters.,Ninguna iglesia con ubicación en el mapa coincide con estos filtros.
+No completed furloughs yet.,Aún no hay licencias completadas.
+No completed visits in the last 12 months.,No hay visitas completadas en los últimos 12 meses.
+No funds yet.,Aún no hay fondos.
+No furlough planned.,No hay licencia planificada.
+No furlough planned. Plan the time home well before it comes.,No hay licencia planificada. Planifique el tiempo en casa con bastante anticipación.
+No gift pages or campaigns are live. Make a gift page active to show it on the web app.,No hay páginas de ofrendas ni campañas publicadas. Active una página de ofrendas para mostrarla en la aplicación web.
+No gift pages yet.,Aún no hay páginas de ofrendas.
+No gifts in the last 12 months.,No hay ofrendas en los últimos 12 meses.
+No gifts recorded in the last 12 months.,No se registraron ofrendas en los últimos 12 meses.
+No gifts recorded in the last 12 months. Record the first one.,No se registraron ofrendas en los últimos 12 meses. Registre la primera.
+No gifts recorded yet.,Aún no se han registrado ofrendas.
+No gifts through the web app in the last 12 months.,No hay ofrendas por la aplicación web en los últimos 12 meses.
+No gifts through the web app yet.,Aún no hay ofrendas por la aplicación web.
+No gifts yet.,Aún no hay ofrendas.
+No how-to articles are published yet.,Aún no se han publicado artículos de instrucciones.
+"No interactions logged yet. Log a call, a visit or a letter to start the timeline.","Aún no hay interacciones registradas. Registre una llamada, una visita o una carta para iniciar la cronología."
+No itinerary in planning. An itinerary groups visits in a region toward a target.,No hay itinerarios en planificación. Un itinerario agrupa visitas en una región hacia una meta.
+No jobs yet.,Aún no hay empleos.
+No link yet,Aún sin enlace
+No listings yet.,Aún no hay anuncios.
+No one is on furlough right now.,Nadie está de licencia en este momento.
+No one matches.,Nadie coincide.
+No one on an upcoming team has a fundraising goal yet.,Nadie en un equipo próximo tiene todavía una meta de recaudación.
+No open financial period covers today. Add one to track spending against a budget.,Ningún período financiero abierto cubre hoy. Agregue uno para seguir el gasto frente a un presupuesto.
+No open tasks.,No hay tareas abiertas.
+No outreach recorded yet. Add the work your support makes possible.,Aún no hay alcance registrado. Agregue la obra que su sostén hace posible.
+No partnership stages yet.,Aún no hay etapas de colaboración.
+No prayer letters yet.,Aún no hay cartas de oración.
+No prayer teams yet. A team lets you share requests with the people who pray.,Aún no hay equipos de oración. Un equipo le permite compartir peticiones con quienes oran.
+No prayer updates yet. Post one when there is news or an answer to share.,Aún no hay actualizaciones de oración. Publique una cuando haya noticias o una respuesta que compartir.
+"No presentations yet. Add the slides, video or display board you take to churches.","Aún no hay presentaciones. Agregue las diapositivas, el video o el tablero que lleva a las iglesias."
+"No projects yet. A church plant, a school or a camp: add the work the support goes to.","Aún no hay proyectos. Una plantación de iglesia, una escuela o un campamento: agregue la obra a la que va el sostén."
+"No prophet's chamber list at {0}. Put the CSV there, or pass path=...",No hay lista de cuartos del profeta en {0}. Ponga el CSV allí o indique path=...
+No question matches “{0}”.,Ninguna pregunta coincide con “{0}”.
+No questions are published yet.,Aún no hay preguntas publicadas.
+No recipients with email consent in {0}.,No hay destinatarios con consentimiento de correo en {0}.
+No recurring gifts due in the next {0} days.,No hay ofrendas recurrentes que venzan en los próximos {0} días.
+No requests on the wall right now.,No hay peticiones en el muro en este momento.
+No requests on the wall. Add what the field needs prayer for.,No hay peticiones en el muro. Agregue por lo que el campo necesita oración.
+No Response,Sin respuesta
+No skills recorded. A trade or a language can open a door a visa cannot.,No hay habilidades registradas. Un oficio o un idioma puede abrir una puerta que una visa no puede.
+No stage,Sin etapa
+No submissions waiting for review.,No hay envíos esperando revisión.
+No support goal yet. Set the monthly support you need to reach the field.,Aún no hay meta de sostén. Defina el sostén mensual que necesita para llegar al campo.
+No supporter,Sin sostenedor
+No supporters yet.,Aún no hay sostenedores.
+No supporters yet. Add the first person who said they would pray or give.,Aún no hay sostenedores. Agregue a la primera persona que dijo que oraría u ofrendaría.
+No tentmaking work recorded. Add the job that gives you a reason to be there.,No hay trabajo de hacedor de tiendas registrado. Agregue el empleo que le da una razón para estar allí.
+No trip expenses recorded this year.,No se registraron gastos de viajes este año.
+No trips are scheduled yet.,Aún no hay viajes programados.
+No trips are scheduled yet. New departures appear here as soon as they are planned.,Aún no hay viajes programados. Las nuevas salidas aparecen aquí en cuanto se planifican.
+No trips on the calendar. Plan the next one.,No hay viajes en el calendario. Planifique el próximo.
+No upcoming trips.,No hay viajes próximos.
+No visits booked for the next {0} days. Time to call a pastor.,No hay visitas reservadas para los próximos {0} días. Es hora de llamar a un pastor.
+None,Ninguno
+None of these churches has a map location yet.,Ninguna de estas iglesias tiene todavía ubicación en el mapa.
+Not heard from in {0} days,Sin noticias en {0} días
+Not set,No definido
+Not shown,No se muestra
+Not verified yet,Aún no verificada
+Not Visited,No visitada
+Not visited,No visitada
+Note,Nota
+Notes,Notas
+Nothing booked in the next {0} days.,Nada reservado en los próximos {0} días.
+Nothing has been posted yet.,Aún no se ha publicado nada.
+Nothing here for your account.,No hay nada aquí para su cuenta.
+Nothing here yet.,Aún no hay nada aquí.
+Nothing is waiting on you today.,Hoy no hay nada esperándole.
+"Nothing logged yet. Every letter, call and card you record shows here.","Aún no hay registros. Cada carta, llamada y tarjeta que registre aparece aquí."
+Nothing matches that name.,Nada coincide con ese nombre.
+Nothing matches.,Nada coincide.
+Nothing needs attention. All clear: {0}.,Nada requiere atención. Todo en orden: {0}.
+Nothing on the calendar for the next two weeks.,Nada en el calendario para las próximas dos semanas.
+Nothing on the calendar for the next {0} days.,Nada en el calendario para los próximos {0} días.
+Nothing recorded yet.,Aún no hay nada registrado.
+Nothing scheduled to send.,No hay nada programado para enviar.
+Notification Email,Correo de notificación
+of the active jobs,de los empleos activos
+of the monthly goal,de la meta mensual
+of {0} missionaries,de {0} misioneros
+Off,Apagado
+Offer what you have,Ofrezca lo que tiene
+Offered,Ofrecido
+Offered as a Paid Service,Ofrecido como servicio pagado
+Offered By,Ofrecido por
+Offered by,Ofrecido por
+Offered by {0},Ofrecido por {0}
+Office,Oficina
+Oldest first. Open one to approve it into the directory or mark it a duplicate.,Los más antiguos primero. Abra uno para aprobarlo en el directorio o marcarlo como duplicado.
+On,Encendido
+On Field,En el campo
+On Furlough,De licencia
+On Hand,Disponible
+On Hold,En espera
+On the map,En el mapa
+On the Prayer Wall,En el Muro de Oración
+On the teams,En los equipos
+On the web,En la web
+on {0},el {0}
+One church,Una iglesia
+One line: what was said.,Una línea: lo que se dijo.
+One of our missionaries,Uno de nuestros misioneros
+One-time,Única vez
+Ongoing giving,Ofrendas continuas
+Ongoing Support,Sostén continuo
+Online,En línea
+Online gifts,Ofrendas en línea
+Online giving,Ofrendas en línea
+"Online giving is paused for now. To give, contact the office.","Las ofrendas en línea están en pausa por ahora. Para ofrendar, comuníquese con la oficina."
+Only an admin can approve or reject an access request.,Solo un administrador puede aprobar o rechazar una solicitud de acceso.
+Only approved missionaries can add comments or accommodations to a church profile.,Solo los misioneros aprobados pueden agregar comentarios u hospedajes al perfil de una iglesia.
+Only approved missionaries can verify church information.,Solo los misioneros aprobados pueden verificar la información de una iglesia.
+Only churches that offer this to a visiting missionary.,Solo las iglesias que ofrecen esto a un misionero visitante.
+Only people who can edit the portal settings can change these.,Solo quienes pueden editar la configuración del portal pueden cambiar esto.
+"Only you see the desk link. To publish, open a Missionary Profile Page, fill in the headline, photo and summary, and tick Is Published. For sample people to try the site with, run the sample data loader (see the README).","Solo usted ve el enlace al escritorio. Para publicar, abra una Página de perfil del misionero, complete el titular, la foto y el resumen, y marque Publicado. Para tener personas de ejemplo con las que probar el sitio, ejecute el cargador de datos de ejemplo (vea el README)."
+Only your team sees this.,Solo su equipo ve esto.
+Open,Abierto
+Open in desk,Abrir en el escritorio
+Open tasks,Tareas abiertas
+Open tasks by kind,Tareas abiertas por tipo
+Open the Church Directory map,Abrir el mapa del Directorio de iglesias
+Open the directory,Abrir el directorio
+Open the file,Abrir el archivo
+Open the full map,Abrir el mapa completo
+Open the Marketplace,Abrir el Mercado
+Open the public map,Abrir el mapa público
+Open the visit,Abrir la visita
+Open the web app,Abrir la aplicación web
+Open to apply,Abierto a solicitudes
+Open trips with no description,Viajes abiertos sin descripción
+Open trips without a description,Viajes abiertos sin descripción
+Opening the mailbag…,Abriendo la correspondencia…
+Opening {0}…,Abriendo {0}…
+Order,Orden
+Organization,Organización
+Organization / Company,Organización / Empresa
+Organization Admin,Administrador de la organización
+Organization Name,Nombre de la organización
+Organization Type,Tipo de organización
+Organizations,Organizaciones
+Orphanage,Orfanato
+Other,Otro
+Other Missionaries Attending,Otros misioneros asistentes
+Other Resource,Otro recurso
+Other ways to help,Otras formas de ayudar
+Our missionaries,Nuestros misioneros
+Outcome,Resultado
+Outgoing,Saliente
+Outreach,Alcance
+Over a year ago,Hace más de un año
+Overdue,Atrasado
+"Overdue first, then by due date.","Primero los atrasados, luego por fecha de vencimiento."
+Overdue tasks,Tareas atrasadas
+Overnight Stay,Estadía de una noche
+Overview,Resumen
+Package,Paquete
+Page not found,Página no encontrada
+Page Title,Título de la página
+Paid By,Pagado por
+Paper,Papel
+"Part-time and full-time work a missionary takes abroad: employer, hours, visa, and the business contacts behind it.","Trabajo de medio tiempo y tiempo completo que un misionero toma en el extranjero: empleador, horas, visa y los contactos de empresa detrás."
+Participant,Participante
+Participants,Participantes
+Partner,Socio
+Partner Type,Tipo de socio
+Partners,Socios
+Partnership Challenge,Desafío de colaboración
+Partnership funnel,Embudo de colaboración
+Partnership Stage,Etapa de colaboración
+Partnership Stages,Etapas de colaboración
+Partnership stages,Etapas de colaboración
+Past furloughs,Licencias anteriores
+Past visits still marked planned,Visitas pasadas aún marcadas como planificadas
+"Paste a spreadsheet saved as CSV, or upload the file. The first row names the columns; only {0} is required.",Pegue una hoja de cálculo guardada como CSV o suba el archivo. La primera fila nombra las columnas; solo {0} es obligatoria.
+Pastor,Pastor
+Pastor Name,Nombre del pastor
+Pastor {0},Pastor {0}
+Paused,En pausa
+Paused pledges,Promesas en pausa
+Payment,Pago
+Payment Method,Método de pago
+PayPal,PayPal
+Peer-to-Peer,Entre pares
+Pending,Pendiente
+Pending Review,Pendiente de revisión
+People,Personas
+people at activities in the last 12 months,personas en actividades en los últimos 12 meses
+people gave in the last 12 months,personas ofrendaron en los últimos 12 meses
+People reached,Personas alcanzadas
+People reached each month,Personas alcanzadas cada mes
+people you work with,personas con quienes trabaja
+Period,Período
+Period Name,Nombre del período
+Period Type,Tipo de período
+Personal,Personal
+Phone,Teléfono
+Phone Call,Llamada telefónica
+Photo,Foto
+Place,Lugar
+Placement,Colocación
+Places,Lugares
+Plan a card,Planificar una tarjeta
+Plan a furlough,Planificar una licencia
+"Plan an itinerary, schedule visits, and reuse the presentations you take with you.","Planifique un itinerario, programe visitas y reutilice las presentaciones que lleva consigo."
+Plan follow-up,Planificar seguimiento
+"Plan your time home: start and end dates, home base, additional support target and goals.","Planifique su tiempo en casa: fechas de inicio y fin, base en casa, meta de sostén adicional y metas."
+Planned,Planificado
+Planned furloughs that should have started,Licencias planificadas que ya debían haber empezado
+Planned furloughs with no home base,Licencias planificadas sin base en casa
+Planning,Planificación
+Pledge,Promesa
+Pledge amount must be greater than zero.,El monto de la promesa debe ser mayor que cero.
+Pledged Monthly,Prometido mensualmente
+Pledges,Promesas
+pledges,promesas
+Pledges by frequency,Promesas por frecuencia
+Pledges by Status,Promesas por estado
+Pledges by status,Promesas por estado
+Pledges by status appear here.,Aquí aparecen las promesas por estado.
+Pledges promised but not yet giving,Promesas hechas pero que aún no se dan
+Portal,Portal
+Portal Title,Título del portal
+Positive,Positivo
+Post a free resource,Publicar un recurso gratuito
+Post an update,Publicar una actualización
+Post another,Publicar otro
+Postal Code,Código postal
+Postal code,Código postal
+Posts from the web app to review,Publicaciones de la aplicación web por revisar
+Pray,Orar
+"Pray for what our missionaries are asking God for, and tell us what to pray for you.","Ore por lo que nuestros misioneros piden a Dios, y díganos por qué orar por usted."
+Pray for {0},Ore por {0}
+Pray with us,Ore con nosotros
+Prayer,Oración
+Prayer Card,Tarjeta de oración
+Prayer cards and other materials you left with this church; they come off what you have on hand.,Tarjetas de oración y otros materiales que dejó en esta iglesia; se descuentan de lo que tiene disponible.
+"Prayer cards, display boards, DVDs and other things you take to churches: how many are left.","Tarjetas de oración, tableros, DVD y otras cosas que lleva a las iglesias: cuántas quedan."
+Prayer Letter,Carta de oración
+Prayer Letters,Cartas de oración
+Prayer letters,Cartas de oración
+Prayer letters in draft,Cartas de oración en borrador
+Prayer Request,Petición de oración
+Prayer Requests,Peticiones de oración
+Prayer requests,Peticiones de oración
+Prayer requests to review for the wall,Peticiones de oración por revisar para el muro
+Prayer Team,Equipo de oración
+Prayer Teams,Equipos de oración
+Prayer teams,Equipos de oración
+Prayer Updates,Actualizaciones de oración
+Prayer updates,Actualizaciones de oración
+Prayer updates in draft,Actualizaciones de oración en borrador
+Prayer Wall,Muro de Oración
+Prayer wall,Muro de oración
+Praying,En oración
+Praying now,En oración ahora
+Preferred Language,Idioma preferido
+Presentation,Presentación
+Presentation Name,Nombre de la presentación
+Presentations,Presentaciones
+Primary Contact,Contacto principal
+Print,Impreso
+Printing,Impresión
+Prior missions or ministry experience,Experiencia misionera o ministerial previa
+Priority,Prioridad
+Private,Privado
+Probability (%),Probabilidad (%)
+Professional,Profesional
+Proficiency,Dominio
+Profile Image,Imagen de perfil
+"Profiles, Comments and Support Raising","Perfiles, comentarios y levantamiento de sostén"
+Progress,Progreso
+Project,Proyecto
+Project Name,Nombre del proyecto
+Project Type,Tipo de proyecto
+Projects,Proyectos
+Projects on hold,Proyectos en espera
+Projects with a goal and an end date.,Proyectos con una meta y una fecha de fin.
+Promised,Prometido
+"Promised and giving pledges, as a monthly amount (quarterly ÷ 3, annual ÷ 12; one-time gifts are left out).","Promesas hechas y en curso, como monto mensual (trimestral ÷ 3, anual ÷ 12; las ofrendas únicas no se incluyen)."
+Prophet's Chamber,Cuarto del profeta
+Prospective,Prospecto
+Provide a Supporter or a Full Name.,Indique un sostenedor o un nombre completo.
+Provides Visa / Residency,Proporciona visa / residencia
+Public Notes,Notas públicas
+Publish a gift page,Publicar una página de ofrendas
+Publish a profile in the desk,Publicar un perfil en el escritorio
+Published,Publicado
+Published On,Publicado el
+Published profiles without a photo,Perfiles publicados sin foto
+Published questions with no answer,Preguntas publicadas sin respuesta
+Purpose,Propósito
+Quantity,Cantidad
+Quarterly,Trimestral
+Question,Pregunta
+Questions and answers,Preguntas y respuestas
+Questions not yet published,Preguntas aún no publicadas
+Radio,Radio
+Rate per Mile,Tarifa por milla
+Reach It By,Alcanzarla antes de
+Reached,Alcanzado
+"Reaching out to a church before a visit is booked: who you spoke to, when to follow up, and what they said.","Contactar a una iglesia antes de reservar una visita: con quién habló, cuándo dar seguimiento y qué dijeron."
+Read more,Leer más
+"Read where each one serves and what they are working on, then pray for them or give to their support.","Lea dónde sirve cada uno y en qué está trabajando, luego ore por ellos u ofrende para su sostén."
+Ready,Listo
+Ready to send 1 church.,Lista para enviar 1 iglesia.
+Ready to send {0} churches.,Lista para enviar {0} iglesias.
+Reason,Motivo
+Receipt,Recibo
+Receipt Sent,Recibo enviado
+Receipts to send,Recibos por enviar
+"Receipts, prayer letters and email campaigns go out through it.","Los recibos, cartas de oración y campañas de correo se envían por ella."
+Received,Recibido
+Received By,Recibido por
+Recent applications,Solicitudes recientes
+Recent interactions,Interacciones recientes
+Recent verifications,Verificaciones recientes
+Recipients,Destinatarios
+Record a donation,Registrar una donación
+Record a verification,Registrar una verificación
+Record an expense,Registrar un gasto
+Recorded,Registrado
+Recurring,Recurrente
+Recurring Donation,Donación recurrente
+Recurring donation amount must be greater than zero.,El monto de la donación recurrente debe ser mayor que cero.
+Recurring Donations,Donaciones recurrentes
+Recurring gifts,Ofrendas recurrentes
+Recurring gifts due,Ofrendas recurrentes por vencer
+Recurring gifts past their payment date,Ofrendas recurrentes pasada su fecha de pago
+Reference,Referencia
+Reference / Check #,Referencia / n.º de cheque
+Referral Date,Fecha de referencia
+Referrals to follow up,Referencias a las que dar seguimiento
+Referred By,Referido por
+Region / Area,Región / Zona
+Reimbursed,Reembolsado
+Reimbursed By,Reembolsado por
+Rejected,Rechazado
+Rental Car,Auto de alquiler
+Reorder When Down To,Reponer cuando queden
+"Report what the funds are accomplishing on the field: projects, activities and the ministry partners behind them.","Informe lo que los fondos logran en el campo: proyectos, actividades y los socios ministeriales detrás de ellos."
+Reporting,Informes
+Request,Petición
+Request Title,Título de la petición
+Requested Date,Fecha solicitada
+Requests appear here once our missionaries share them.,Las peticiones aparecen aquí cuando nuestros misioneros las comparten.
+Requests from the web app to review,Peticiones de la aplicación web por revisar
+Requests in prayer over {0} days,Peticiones en oración por más de {0} días
+Requests not shared with a team,Peticiones no compartidas con un equipo
+Retired,Jubilado
+Retirement,Jubilación
+Retreat,Retiro
+Review,Revisión
+Review Notes,Notas de revisión
+Reviewed By,Revisado por
+Reviewed On,Revisado el
+Role,Rol
+Role in Project,Rol en el proyecto
+Room,Cuarto
+Route (URL slug),Ruta (slug de URL)
+Route Map,Mapa de la ruta
+Route Name,Nombre de la ruta
+Route Plan,Plan de ruta
+Route Plans,Planes de ruta
+RV Space,Espacio para casa rodante
+Save the route to see it on the map.,Guarde la ruta para verla en el mapa.
+Say in a line what we can pray for.,Diga en una línea por qué podemos orar.
+Say what we can pray for.,Diga por qué podemos orar.
+Say what you are offering.,Diga lo que ofrece.
+Schedule / Availability,Horario / Disponibilidad
+Schedule Name,Nombre del calendario
+Scheduled,Programado
+Scheduled Date,Fecha programada
+School,Escuela
+Search,Buscar
+Search by name,Buscar por nombre
+Search by name or place,Buscar por nombre o lugar
+Search gift pages,Buscar páginas de ofrendas
+Search missionaries,Buscar misioneros
+Search the Marketplace,Buscar en el Mercado
+Search the questions,Buscar en las preguntas
+"Search: dental, Ohio, minivan","Buscar: dental, Ohio, minivan"
+See all {0},Ver los {0}
+See everyone,Ver a todos
+See upcoming trips,Ver próximos viajes
+Seeking,Buscando
+Seeking work,Buscando trabajo
+Send another request,Enviar otra petición
+Send at most 100 at a time.,Envíe como máximo 100 a la vez.
+Send at most {0} churches at a time. Split the list and send the rest after.,Envíe como máximo {0} iglesias a la vez. Divida la lista y envíe el resto después.
+Send my post for review,Enviar mi publicación para revisión
+Send my request,Enviar mi petición
+Send the church for review,Enviar la iglesia para revisión
+Send the list for review,Enviar la lista para revisión
+Send {0} a birthday card,Enviar a {0} una tarjeta de cumpleaños
+Send {0} an anniversary card,Enviar a {0} una tarjeta de aniversario
+Sender Email,Correo del remitente
+Sending and Field,Envío y campo
+Sending Board,Junta que envía
+Sending Church,Iglesia que envía
+"Sending missionaries, and the people who stand behind them.","Enviando misioneros, y a las personas que los respaldan."
+Sending…,Enviando…
+Sent,Enviado
+Sent By,Enviado por
+Sent Date,Fecha de envío
+Sent from the Web App,Enviado desde la aplicación web
+Sent to Group,Enviado al grupo
+Series,Serie
+"Serve alongside our missionaries for a week or two. Each trip is led by someone on the field, and the team raises its support together.","Sirva junto a nuestros misioneros durante una o dos semanas. Cada viaje lo dirige alguien en el campo, y el equipo levanta su sostén en conjunto."
+Service,Servicio
+Service Times,Horarios de culto
+"Services, classes or sessions you have.","Servicios, clases o sesiones que tiene."
+Session,Sesión
+Set a Scheduled Date before marking the campaign Scheduled.,Defina una fecha programada antes de marcar la campaña como Programada.
+Set a total goal on the trip to track its support.,Defina una meta total en el viaje para seguir su sostén.
+Set up,Configurar
+Set up a default Stripe Payment Gateway Account before taking online gifts.,Configure una Cuenta de Pasarela de Pago de Stripe predeterminada antes de recibir ofrendas en línea.
+Set up an email account for outgoing mail,Configurar una cuenta de correo para el envío
+Settings,Configuración
+Setup steps done,Pasos de configuración hechos
+Sewer Hookup,Conexión de desagüe
+Share with Prayer Team,Compartir con el equipo de oración
+"Short-term missions trips: planning, applications, participants and expenses.","Viajes misioneros de corto plazo: planificación, solicitudes, participantes y gastos."
+Short-term trips,Viajes de corto plazo
+Show,Mostrar
+Show every gift page,Mostrar todas las páginas de ofrendas
+Show everyone,Mostrar a todos
+Show everything,Mostrar todo
+Show less,Mostrar menos
+Show more,Mostrar más
+"Show my first name on the wall. Otherwise it says ""{0}"".","Mostrar mi nombre en el muro. De lo contrario dice ""{0}""."
+Show only,Mostrar solo
+Show Their First Name on the Wall,Mostrar su nombre en el muro
+Show trends for,Mostrar tendencias de
+Shown,Mostrado
+"Shown on the listing: the church, business or family offering it.","Se muestra en el anuncio: la iglesia, empresa o familia que lo ofrece."
+Shown on your post to signed-in missionaries only. Give at least one way to reach you.,Se muestra en su publicación solo a misioneros con sesión iniciada. Indique al menos una forma de contactarle.
+"Shown puts this request on the public Prayer Wall in the web app, with the missionary's name. Requests sent from the web app wait for review until someone sets this to Shown.","Mostrado pone esta petición en el Muro de Oración público de la aplicación web, con el nombre del misionero. Las peticiones enviadas desde la aplicación web esperan revisión hasta que alguien las marque como Mostrado."
+Sign in,Iniciar sesión
+Sign in to open the Member Portal.,Inicie sesión para abrir el Portal de Miembros.
+"Sign in to see your gifts, monthly giving and trips in the Member Portal.","Inicie sesión para ver sus ofrendas, ofrendas mensuales y viajes en el Portal de Miembros."
+"Sign in to see your gifts, monthly giving, trips and applications, and the parts of our work your account is part of.","Inicie sesión para ver sus ofrendas, ofrendas mensuales, viajes y solicitudes, y las partes de nuestra obra de las que su cuenta forma parte."
+Sign in to see your member portal.,Inicie sesión para ver su portal de miembros.
+Sign out,Cerrar sesión
+Single Submission,Envío individual
+Six to twelve months,De seis a doce meses
+Skill / Service,Habilidad / Servicio
+Skills & Services,Habilidades y servicios
+Skills and services,Habilidades y servicios
+Skip to content,Saltar al contenido
+Slideshow,Presentación de diapositivas
+Slug,Slug
+"Slug {0} must contain only lowercase letters, numbers and hyphens.","El slug {0} solo puede contener letras minúsculas, números y guiones."
+SMS,SMS
+Social Media,Redes sociales
+Someone visiting,Alguien de visita
+Sort Order,Orden de clasificación
+Source,Origen
+Special Project,Proyecto especial
+"Spent against each line, the fullest first.","Gastado en cada partida, la más llena primero."
+spent since 1 January,gastado desde el 1 de enero
+Spouse,Cónyuge
+Spouse Email,Correo del cónyuge
+Spouse Name,Nombre del cónyuge
+Spouse Phone,Teléfono del cónyuge
+Stage Name,Nombre de la etapa
+Start Date,Fecha de inicio
+State / Province,Estado / Provincia
+State or province,Estado o provincia
+states and countries,estados y países
+Status,Estado
+steps done,pasos hechos
+Stewardship,Mayordomía
+Stops,Paradas
+"Straight-line miles between the stops, in order; the road is longer.","Millas en línea recta entre las paradas, en orden; por carretera es más largo."
+Street address,Dirección
+Stripe,Stripe
+Subject,Asunto
+Submission Batch,Lote de envío
+Submissions waiting,Envíos en espera
+Submit application,Enviar solicitud
+Submitted,Enviado
+Submitted By,Enviado por
+Submitter Email,Correo del remitente
+Submitter Name,Nombre del remitente
+Success Message,Mensaje de éxito
+Summary,Resumen
+Sunday Service,Culto dominical
+Supplier,Proveedor
+Supplies,Suministros
+Support,Sostén
+Support Goals,Metas de sostén
+Support ledger,Libro de sostén
+Support Model,Modelo de sostén
+Support raised,Sostén levantado
+Support raising,Levantamiento de sostén
+Supporter,Sostenedor
+Supporter Group,Grupo de sostenedores
+Supporter Groups,Grupos de sostenedores
+Supporter Referrals,Referencias de sostenedores
+Supporters,Sostenedores
+"Supporters move through these stages, from first contact to partner.","Los sostenedores pasan por estas etapas, del primer contacto a socio."
+"Supporters, gifts and visits all belong to a missionary.","Los sostenedores, las ofrendas y las visitas pertenecen a un misionero."
+"Supporters, missionaries, and the churches and agencies behind them.","Sostenedores, misioneros, y las iglesias y agencias detrás de ellos."
+Supporting {0},Sosteniendo a {0}
+Switch on the web app,Activar la aplicación web
+Switch to desk,Cambiar al escritorio
+System Manager,Administrador del sistema
+Tag,Etiqueta
+Tap to open the profile,Toque para abrir el perfil
+Target Churches,Iglesias objetivo
+Target Date,Fecha objetivo
+Tasks,Tareas
+Tasks due this week,Tareas que vencen esta semana
+Teaching,Enseñanza
+Team Leader,Líder del equipo
+Team members furthest from their goal first.,Primero los miembros del equipo más lejos de su meta.
+Team Name,Nombre del equipo
+Technical,Técnico
+Tell us more,Cuéntenos más
+"Tell us what is on your heart. Someone on our team reads every request before it goes on the wall, and we pray for each one.","Cuéntenos lo que hay en su corazón. Alguien de nuestro equipo lee cada petición antes de que vaya al muro, y oramos por cada una."
+Tentmaker,Hacedor de tiendas
+Tentmaker Jobs,Empleos de hacedor de tiendas
+Tentmaking,Hacer tiendas
+Text Message,Mensaje de texto
+Thank,Agradecer
+Thank You,Gracias
+Thank You Card,Tarjeta de agradecimiento
+Thank you for giving. Your post is waiting for review.,Gracias por dar. Su publicación espera revisión.
+Thank You Message,Mensaje de agradecimiento
+Thank you. The church is waiting for review.,Gracias. La iglesia espera revisión.
+Thank you. We are praying with you.,Gracias. Estamos orando con usted.
+Thank you. We will reach out soon.,Gracias. Nos comunicaremos pronto.
+Thank you. {0} churches are waiting for review.,Gracias. {0} iglesias esperan revisión.
+Thank {0} for their first gift,Agradecer a {0} por su primera ofrenda
+Thank-you Sent,Agradecimiento enviado
+That did not go through. Try again.,No se pudo completar. Inténtelo de nuevo.
+That missionary profile is not published.,Ese perfil de misionero no está publicado.
+That prayer request is not on the Prayer Wall.,Esa petición de oración no está en el Muro de Oración.
+The church map could not draw: {0},No se pudo dibujar el mapa de iglesias: {0}
+The church map could not load: {0},No se pudo cargar el mapa de iglesias: {0}
+"The church map is for missionaries raising support, to share what each has gathered from the churches they visit.","El mapa de iglesias es para misioneros que levantan sostén, para compartir lo que cada uno ha reunido de las iglesias que visita."
+The church map is for missionaries raising support. Ask an admin to approve your Directory Access Request to see it.,El mapa de iglesias es para misioneros que levantan sostén. Pida a un administrador que apruebe su Solicitud de acceso al directorio para verlo.
+The churches could not be sent. Try again.,No se pudieron enviar las iglesias. Inténtelo de nuevo.
+"The churches on one trip, in order, with the distance between them and places to stay along the way.","Las iglesias de un viaje, en orden, con la distancia entre ellas y lugares donde hospedarse en el camino."
+The Conference,La conferencia
+The conference cannot end before it starts.,La conferencia no puede terminar antes de empezar.
+The Configs home could not load: {0},No se pudo cargar el inicio de Configuración: {0}
+The Contacts home could not load: {0},No se pudo cargar el inicio de Contactos: {0}
+The Correspondence home could not load: {0},No se pudo cargar el inicio de Correspondencia: {0}
+The Deputation home could not load: {0},No se pudo cargar el inicio de Diputación: {0}
+The Directory home could not load: {0},No se pudo cargar el inicio de Directorio: {0}
+The directory is empty. Add a church or upload a list to begin.,El directorio está vacío. Agregue una iglesia o suba una lista para comenzar.
+The full directory map is for admins and approved missionaries.,El mapa completo del directorio es para administradores y misioneros aprobados.
+The Furlough home could not load: {0},No se pudo cargar el inicio de Licencia: {0}
+The Helps home could not load: {0},No se pudo cargar el inicio de Ayudas: {0}
+the last 12 months,los últimos 12 meses
+The last {0} days.,Los últimos {0} días.
+"The link may be old, or the page may have moved.",El enlace puede ser antiguo o la página pudo haberse movido.
+The list,La lista
+"The map of churches in the Church Directory, for missionaries seeking support. Each pin opens that church's profile.","El mapa de iglesias del Directorio de iglesias, para misioneros que buscan sostén. Cada marcador abre el perfil de esa iglesia."
+The Marketplace home could not load: {0},No se pudo cargar el inicio del Mercado: {0}
+The Marketplace is not taking posts right now.,El Mercado no está recibiendo publicaciones en este momento.
+The next {0} days.,Los próximos {0} días.
+The Outreach home could not load: {0},No se pudo cargar el inicio de Alcance: {0}
+The overview could not load: {0},No se pudo cargar el resumen: {0}
+The Overview measures monthly support against it.,El Resumen mide el sostén mensual frente a ella.
+"The parts of our work your account can open. Each one lists its records, read-only.","Las partes de nuestra obra que su cuenta puede abrir. Cada una lista sus registros, solo para lectura."
+The people we send,Las personas que enviamos
+"The pledge this church made after the visit, if any, so you can see which visits led to monthly support.","La promesa que hizo esta iglesia después de la visita, si la hubo, para que vea qué visitas llevaron a sostén mensual."
+The post could not be sent. Try again.,No se pudo enviar la publicación. Inténtelo de nuevo.
+The Prayer Wall,El Muro de Oración
+The Prayer Wall home could not load: {0},No se pudo cargar el inicio del Muro de Oración: {0}
+The Prayer Wall is not taking new requests right now. You can still pray for the ones here.,El Muro de Oración no está recibiendo nuevas peticiones en este momento. Todavía puede orar por las que están aquí.
+The Prayer Wall is not taking requests right now.,El Muro de Oración no está recibiendo peticiones en este momento.
+The request could not be sent. Try again.,No se pudo enviar la petición. Inténtelo de nuevo.
+The road ahead,El camino por delante
+The route map could not load: {0},No se pudo cargar el mapa de la ruta: {0}
+"The settings every module shares, and a checklist that ticks itself off as you set up.","La configuración que comparten todos los módulos, y una lista que se marca sola a medida que configura."
+The Stewardship home could not load: {0},No se pudo cargar el inicio de Mayordomía: {0}
+The Sunday or date you asked for.,El domingo o la fecha que pidió.
+The Tentmaker home could not load: {0},No se pudo cargar el inicio de Hacedor de tiendas: {0}
+The Trips home could not load: {0},No se pudo cargar el inicio de Viajes: {0}
+The Visit You Asked For,La visita que pidió
+The web app,La aplicación web
+The Web App home could not load: {0},No se pudo cargar el inicio de la Aplicación web: {0}
+"The web app is live, with {0} on.","La aplicación web está en línea, con {0} activado."
+"The web app is up, but visitors can only look. Switch on what they can do.","La aplicación web está en línea, pero los visitantes solo pueden mirar. Active lo que pueden hacer."
+The whole log,Todo el registro
+The whole Prayer Wall,Todo el Muro de Oración
+Theme,Tema
+There is no {0} trend called {1}.,No hay una tendencia de {0} llamada {1}.
+There is nothing to plan for this item.,No hay nada que planificar para este elemento.
+There is nowhere to give online yet,Todavía no hay dónde ofrendar en línea
+These columns will be left out: {0}.,Estas columnas se omitirán: {0}.
+This browser cannot tell where you are.,Este navegador no puede saber dónde está usted.
+This campaign has already been sent.,Esta campaña ya fue enviada.
+This church declined. Change the status first if they have said yes since.,Esta iglesia declinó. Cambie primero el estado si desde entonces dijeron que sí.
+This page could not load: {0},No se pudo cargar esta página: {0}
+This page does not accept recurring gifts.,Esta página no acepta ofrendas recurrentes.
+This page is not here,Esta página no está aquí
+This part of the portal is not open to you,Esta parte del portal no está abierta para usted
+This team is full,Este equipo está completo
+This trend could not load: {0},No se pudo cargar esta tendencia: {0}
+Times Prayed For,Veces que se oró
+Title,Título
+To,Para
+To Do,Por hacer
+To do,Por hacer
+To review,Por revisar
+to {0},hasta el {0}
+Today,Hoy
+today,hoy
+Tolls & Parking,Peajes y estacionamiento
+Tomorrow,Mañana
+Topics,Temas
+Total Goal,Meta total
+Total Miles,Millas totales
+Total Received,Total recibido
+Trade,Oficio
+Training,Capacitación
+Transfer,Transferencia
+Travel,Viaje
+Travel Log,Registro de viaje
+Travel Reimbursement,Reembolso de viaje
+Travelling,De viaje
+Trends,Tendencias
+Trip,Viaje
+Trip Applications,Solicitudes de viaje
+Trip applications,Solicitudes de viaje
+trip applications,solicitudes de viaje
+Trip applications to review,Solicitudes de viaje por revisar
+Trip Expenses,Gastos de viaje
+Trip expenses this year,Gastos de viajes este año
+Trip Leader,Líder del viaje
+Trip Name,Nombre del viaje
+Trip not found or no longer accepting applications.,El viaje no existe o ya no acepta solicitudes.
+Trip Participant,Participante del viaje
+Trip Participants,Participantes del viaje
+Trip {0} is not accepting applications.,El viaje {0} no acepta solicitudes.
+Trips,Viajes
+trips,viajes
+Trips by Status,Viajes por estado
+Trips by status,Viajes por estado
+Trips by status appear here.,Aquí aparecen los viajes por estado.
+Trips past their end date still open,Viajes pasada su fecha de fin aún abiertos
+Trips starting each month,Viajes que empiezan cada mes
+trips starting in these 12 months,viajes que empiezan en estos 12 meses
+Try again,Intentar de nuevo
+"Turn on signups, online giving or trip applications from the Web App home.","Active las inscripciones, las ofrendas en línea o las solicitudes de viaje desde el inicio de la Aplicación web."
+Type,Tipo
+Undecided,Indeciso
+Under Review,En revisión
+Under way now: {0}.,En marcha ahora: {0}.
+Unknown,Desconocido
+Unverified,No verificada
+Upcoming trips,Próximos viajes
+Update,Actualización
+Update Date,Fecha de la actualización
+Update Title,Título de la actualización
+Updated,Actualizado
+updated {0},actualizado {0}
+Upload a CSV file,Subir un archivo CSV
+"Used in the public URL. Lowercase letters, numbers and hyphens only.","Se usa en la URL pública. Solo letras minúsculas, números y guiones."
+User,Usuario
+User who has Organization Admin access to missionaries in this organization.,Usuario con acceso de Administrador de la organización a los misioneros de esta organización.
+Vehicle,Vehículo
+Vehicle Repair,Reparación del vehículo
+Verified,Verificada
+Verified By,Verificado por
+Verified Missionary,Misionero verificado
+Verified On,Verificado el
+Video,Video
+Video Call,Videollamada
+View,Ver
+View and Comment on Profiles,Ver y comentar perfiles
+View Church Profiles,Ver perfiles de iglesias
+Visa,Visa
+Visit,Visita
+Visit booked,Visita reservada
+Visit Date,Fecha de la visita
+Visit planned,Visita planificada
+Visit planned {0},Visita planificada {0}
+Visit Type,Tipo de visita
+Visitation,Visitación
+Visited,Visitada
+Visited this year,Visitadas este año
+Visitors can post a free resource for missionaries. Each post waits for review before it is shown.,Los visitantes pueden publicar un recurso gratuito para misioneros. Cada publicación espera revisión antes de mostrarse.
+Visitors can send a prayer request from the Prayer Wall. Each one waits for review before it is shown.,Los visitantes pueden enviar una petición de oración desde el Muro de Oración. Cada una espera revisión antes de mostrarse.
+Visits,Visitas
+Visits ahead,Próximas visitas
+visits in the last 12 months,visitas en los últimos 12 meses
+Visits needing follow-up with no task,Visitas que requieren seguimiento sin tarea
+Waiting for review,Esperando revisión
+Waiting on you,Esperándole
+Waiting to hear back,Esperando respuesta
+Waitlist,Lista de espera
+Water Hookup,Conexión de agua
+"We send missionaries to the field and stand behind them in prayer and giving. Meet them, join a short-term trip, or give to the work.","Enviamos misioneros al campo y los respaldamos con oración y ofrendas. Conózcalos, únase a un viaje de corto plazo u ofrende para la obra."
+Web App,Aplicación web
+Web Form Settings,Configuración de formularios web
+Website,Sitio web
+"Weekdays, or May to September","Días de semana, o de mayo a septiembre"
+Weekly,Semanal
+"Welcome back, {0}","Bienvenido de nuevo, {0}"
+Welcome Message,Mensaje de bienvenida
+Went well,Salió bien
+What are you offering?,¿Qué ofrece?
+What can we pray for?,¿Por qué podemos orar?
+What is on offer,Lo que se ofrece
+What it is about,De qué se trata
+"What it is, who it is for, and anything a missionary should know.","Qué es, para quién es y todo lo que un misionero debe saber."
+What kind of help it is,Qué tipo de ayuda es
+"What our missionaries and the people around us are asking God for. Pray for one, tap the button to say you did, and come back to see what He has answered.","Lo que nuestros misioneros y las personas a nuestro alrededor piden a Dios. Ore por una, toque el botón para decir que lo hizo y vuelva para ver lo que Él ha respondido."
+What to add,Qué agregar
+What visitors can do,Qué pueden hacer los visitantes
+What Was Said,Lo que se dijo
+"When a request is answered, it moves here so we can give thanks together.","Cuando una petición es respondida, pasa aquí para que podamos dar gracias juntos."
+When it is available,Cuándo está disponible
+When to try again if you have not heard back.,Cuándo volver a intentar si no ha recibido respuesta.
+When you hope to leave for the field.,Cuándo espera partir al campo.
+When You Speak,Cuándo predica
+Where the churches are,Dónde están las iglesias
+Where the gifts went,A dónde fueron las ofrendas
+Where the work is,Dónde está la obra
+Where they are,Dónde están
+Where your gift goes,A dónde va su ofrenda
+"Which churches to pin: every church with a map location, those a missionary has verified, those no one has verified yet, or only Active churches.","Qué iglesias marcar: todas las que tienen ubicación en el mapa, las que un misionero ha verificado, las que nadie ha verificado aún, o solo las iglesias activas."
+Which requests,Qué peticiones
+Who,Quién
+Who You Spoke To,Con quién habló
+Why do you want to join this trip?,¿Por qué quiere unirse a este viaje?
+Why They Declined,Por qué declinaron
+Within six months,Dentro de seis meses
+Work,Trabajo
+Work held and sought,Trabajo que tienen y que buscan
+Work out again,Volver a calcular
+Yes,Sí
+Yesterday,Ayer
+yesterday,ayer
+You can only keep deputation records under your own name.,Solo puede mantener registros de diputación a su propio nombre.
+You can view names and locations for other churches.,Puede ver los nombres y ubicaciones de otras iglesias.
+You do not have access to {0}.,No tiene acceso a {0}.
+You have given {0} this year. Thank you.,Ha ofrendado {0} este año. Gracias.
+You have no monthly gifts or pledges.,No tiene ofrendas mensuales ni promesas.
+You prayed,Oró
+You prayed for this. {0} prayed in all.,Oró por esto. {0} oraron en total.
+Your account does not have access to it. Ask the office if you think it should.,Su cuenta no tiene acceso. Pregunte a la oficina si cree que debería tenerlo.
+Your email,Su correo
+Your first name,Su nombre
+Your gifts,Sus ofrendas
+Your gifts are not linked to this account yet. They will appear here once the office links your supporter record to {0}.,Sus ofrendas aún no están vinculadas a esta cuenta. Aparecerán aquí cuando la oficina vincule su registro de sostenedor a {0}.
+"Your location is not available. Allow it in the browser, or search by name.",Su ubicación no está disponible. Permítala en el navegador o busque por nombre.
+Your name,Su nombre
+Your own notes of each conversation with a church. Only you and your admins see them.,Sus propias notas de cada conversación con una iglesia. Solo usted y sus administradores las ven.
+"Your rate per mile, such as the standard rate your tax authority sets for the year.","Su tarifa por milla, como la tarifa estándar que fija su autoridad tributaria para el año."
+Your request is with our team. It appears on the wall once they have read it.,Su petición está con nuestro equipo. Aparece en el muro cuando la hayan leído.
+Your work,Su trabajo
+"{0} active churches, {1}% checked in the last year.","{0} iglesias activas, {1}% verificadas el último año."
+{0} activities,{0} actividades
+{0} and {1},{0} y {1}
+{0} attended,{0} asistieron
+{0} campaign,Campaña {0}
+{0} church visits in the next {1} days.,{0} visitas a iglesias en los próximos {1} días.
+{0} churches,{0} iglesias
+{0} churches on the map,{0} iglesias en el mapa
+{0} countries,{0} países
+{0} days ago,hace {0} días
+{0} days in prayer,{0} días en oración
+{0} days left,Quedan {0} días
+{0} days left.,Quedan {0} días.
+"{0} gatherings in the last year, reaching {1} people.","{0} reuniones en el último año, alcanzando a {1} personas."
+{0} given,{0} ofrendado
+"{0} given in the last 12 months, from {1} givers.","{0} ofrendado en los últimos 12 meses, de {1} dadores."
+{0} given: {1},{0} ofrendado: {1}
+{0} h a week,{0} h por semana
+{0} home,Inicio de {0}
+{0} is not a web app switch.,{0} no es un interruptor de la aplicación web.
+{0} is not an email address.,{0} no es una dirección de correo.
+{0} is not part of the Member Portal.,{0} no forma parte del Portal de Miembros.
+"{0} is where people meet the missions: missionaries, trips and giving, at {1}.","{0} es donde la gente conoce las misiones: misioneros, viajes y ofrendas, en {1}."
+{0} jobs are holding the door open.,{0} empleos mantienen la puerta abierta.
+{0} listings are open to missionaries.,{0} anuncios están disponibles para misioneros.
+{0} lists,Listas de {0}
+{0} members,{0} miembros
+{0} miles from the route · Click to open,A {0} millas de la ruta · Haga clic para abrir
+{0} missionaries,{0} misioneros
+{0} missionaries are home on furlough.,{0} misioneros están en casa de licencia.
+{0} missionaries are looking for work.,{0} misioneros buscan trabajo.
+{0} missionaries: {1}% supported together,{0} misioneros: {1}% sostenidos en conjunto
+{0} more churches booked.,{0} iglesias más reservadas.
+{0} of {1},{0} de {1}
+{0} of {1} a month,{0} de {1} al mes
+{0} of {1} missionaries,{0} de {1} misioneros
+{0} on the team,{0} en el equipo
+{0} people prayed,{0} personas oraron
+{0} places to stay near the route,{0} lugares para hospedarse cerca de la ruta
+{0} projects are under way.,{0} proyectos están en marcha.
+{0} requests are being prayed for.,{0} peticiones están en oración.
+{0} requests are on the Prayer Wall. Pray for one and tap to say you did.,{0} peticiones están en el Muro de Oración. Ore por una y toque para decir que lo hizo.
+{0} requests being prayed for,{0} peticiones en oración
+{0} resources shown.,{0} recursos mostrados.
+{0} serving in {1}.,{0} sirviendo en {1}.
+{0} steps left to finish setting up.,Faltan {0} pasos para terminar la configuración.
+{0} stops,{0} paradas
+{0} supporters stand with the work.,{0} sostenedores respaldan la obra.
+"{0} tasks are open, and none is late.",{0} tareas están abiertas y ninguna está atrasada.
+{0} tasks are overdue.,{0} tareas están atrasadas.
+{0} things are waiting on you.,{0} cosas le esperan.
+{0} turned off,{0} desactivado
+{0} turned on,{0} activado
+{0} visits created,{0} visitas creadas
+{0} weeks ago,hace {0} semanas
+{0} without a map location,{0} sin ubicación en el mapa
+{0}% likely to give,{0}% de probabilidad de ofrendar
+{0}% of active,{0}% de los activos
+{0}% of visits,{0}% de las visitas
+{0}% of {1},{0}% de {1}
+{0}% of {1} a month,{0}% de {1} al mes
+{0}% supported,{0}% sostenido
+"{0}, from the web app","{0}, desde la aplicación web"
+"{0}, led with {1}","{0}, dirigido con {1}"
+"{0}, serving in {1}.","{0}, sirviendo en {1}."
+"{0}, updated {1}","{0}, actualizado {1}"
+"{0}, with {1}","{0}, con {1}"
+"{0}, {1} answered this year.","{0}, {1} respondidas este año."
+{0}: {1}% supported,{0}: {1}% sostenido

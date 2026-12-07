@@ -7,21 +7,22 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { portalModules, site } from '@/data'
+import { __ } from '@/translation'
 
 // The public website.
-export const HOME = { key: 'home', label: 'Home', icon: 'lucide-house', route: '/', exact: true }
-export const MISSIONARIES = { key: 'missionaries', label: 'Missionaries', icon: 'lucide-users-round', route: '/missionaries' }
-export const PRAYER_WALL = { key: 'prayer-wall', label: 'Prayer Wall', tab: 'Prayer', icon: 'lucide-hand-heart', route: '/prayer-wall' }
-export const DIRECTORY = { key: 'directory', label: 'Church Directory', icon: 'lucide-church', route: '/directory' }
-export const MARKETPLACE = { key: 'marketplace', label: 'Marketplace', icon: 'lucide-store', route: '/marketplace' }
-export const GIVE = { key: 'give', label: 'Give', icon: 'lucide-gift', route: '/give' }
+export const HOME = { key: 'home', label: __('Home'), icon: 'lucide-house', route: '/', exact: true }
+export const MISSIONARIES = { key: 'missionaries', label: __('Missionaries'), icon: 'lucide-users-round', route: '/missionaries' }
+export const PRAYER_WALL = { key: 'prayer-wall', label: __('Prayer Wall'), tab: __('Prayer'), icon: 'lucide-hand-heart', route: '/prayer-wall' }
+export const DIRECTORY = { key: 'directory', label: __('Church Directory'), icon: 'lucide-church', route: '/directory' }
+export const MARKETPLACE = { key: 'marketplace', label: __('Marketplace'), icon: 'lucide-store', route: '/marketplace' }
+export const GIVE = { key: 'give', label: __('Give'), icon: 'lucide-gift', route: '/give' }
 export const WEBSITE = [HOME, MISSIONARIES, PRAYER_WALL, DIRECTORY, MARKETPLACE, GIVE]
 
 // The Member Portal.
-export const MY_GIVING = { key: 'portal', label: 'My giving', icon: 'lucide-heart-handshake', route: '/portal', exact: true }
-export const TRIPS = { key: 'trips', label: 'Trips', icon: 'lucide-plane', route: '/portal/trips' }
+export const MY_GIVING = { key: 'portal', label: __('My giving'), icon: 'lucide-heart-handshake', route: '/portal', exact: true }
+export const TRIPS = { key: 'trips', label: __('Trips'), icon: 'lucide-plane', route: '/portal/trips' }
 // Lit on the list of modules and on every module and record under it.
-export const YOUR_WORK = { key: 'work', label: 'Your work', icon: 'lucide-layout-grid', route: '/portal/work', names: ['Work', 'Module', 'Record'] }
+export const YOUR_WORK = { key: 'work', label: __('Your work'), icon: 'lucide-layout-grid', route: '/portal/work', names: ['Work', 'Module', 'Record'] }
 
 // Desk icons this icon set lacks, drawn with the nearest one it has. The module icons come from
 // the desk's sidebars at runtime, so tailwind.config.js keeps them in its safelist.
@@ -59,11 +60,11 @@ export function useNavigation() {
   )
 
   const sections = computed(() => {
-    if (inPortal.value) return [{ label: 'Website', items: WEBSITE }]
+    if (inPortal.value) return [{ label: __('Website'), items: WEBSITE }]
     const portal = site.data?.user ? [MY_GIVING, TRIPS, ...(hasWork.value ? [YOUR_WORK] : [])] : []
     return [
-      { label: 'Explore', items: WEBSITE.filter((item) => !tabs.value.includes(item)) },
-      { label: 'Member Portal', items: portal },
+      { label: __('Explore'), items: WEBSITE.filter((item) => !tabs.value.includes(item)) },
+      { label: __('Member Portal'), items: portal },
     ].filter((section) => section.items.length)
   })
 

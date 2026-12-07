@@ -21,17 +21,17 @@ const active = '!bg-airmail-tint !text-airmail'
 <template>
   <div class="page pt-6 md:pt-10">
     <template v-if="site.data && !site.data.user">
-      <h1 class="heading t-h1">Member Portal</h1>
+      <h1 class="heading t-h1">{{ __('Member Portal') }}</h1>
       <p class="t-lead mt-3 max-w-xl text-ink-soft">
-        Sign in to see your gifts, monthly giving, trips and applications, and the parts of our work your account is part of.
+        {{ __('Sign in to see your gifts, monthly giving, trips and applications, and the parts of our work your account is part of.') }}
       </p>
       <a :href="links.signIn(`/missions${$route.fullPath}`)" class="mt-6 inline-flex rounded-full bg-airmail px-5 py-3 text-sm font-semibold text-white hover:bg-airmail-dark">
-        Sign in
+        {{ __('Sign in') }}
       </a>
     </template>
 
     <div v-else-if="site.data" class="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav v-if="!isMobile" aria-label="Member Portal" class="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
+      <nav v-if="!isMobile" :aria-label="__('Member Portal')" class="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
         <ul class="flex gap-1 lg:sticky lg:top-24 lg:grid">
           <li v-for="item in [MY_GIVING, TRIPS]" :key="item.key">
             <RouterLink :to="item.route" :class="link" v-bind="item.exact ? { exactActiveClass: active } : { activeClass: active }">
@@ -39,7 +39,7 @@ const active = '!bg-airmail-tint !text-airmail'
             </RouterLink>
           </li>
           <li v-if="portalModules.data?.length" class="hidden px-3 pb-1 pt-4 lg:block">
-            <RouterLink to="/portal/work" class="text-xs font-semibold text-ink-soft hover:text-airmail">Your work</RouterLink>
+            <RouterLink to="/portal/work" class="text-xs font-semibold text-ink-soft hover:text-airmail">{{ __('Your work') }}</RouterLink>
           </li>
           <li v-for="m in portalModules.data || []" :key="m.slug">
             <RouterLink :to="`/portal/${m.slug}`" :class="link" :active-class="active">

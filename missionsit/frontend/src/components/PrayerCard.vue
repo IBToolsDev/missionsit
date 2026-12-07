@@ -7,6 +7,7 @@ import { computed, ref } from 'vue'
 import { Avatar } from 'frappe-ui'
 import { prayed, prayFor } from '@/prayed'
 import { ago, day, plural } from '@/utils'
+import { __ } from '@/translation'
 
 const props = defineProps({
   request: { type: Object, required: true },
@@ -26,7 +27,7 @@ async function pray() {
   try {
     await prayFor(props.request)
   } catch {
-    error.value = 'That did not go through. Try again.'
+    error.value = __('That did not go through. Try again.')
   }
 }
 </script>
@@ -38,10 +39,10 @@ async function pray() {
   >
     <div class="flex items-center justify-between gap-3">
       <span class="text-xs font-semibold uppercase tracking-[0.08em]" :class="request.answered ? 'text-sage' : 'text-airmail'">
-        {{ request.category || 'Prayer' }}
+        {{ __(request.category || 'Prayer') }}
       </span>
       <span v-if="request.answered" class="inline-flex items-center gap-1 rounded-full bg-sage px-2.5 py-0.5 text-xs font-semibold text-white">
-        <span class="lucide-check size-3.5" aria-hidden="true" />Answered
+        <span class="lucide-check size-3.5" aria-hidden="true" />{{ __('Answered') }}
       </span>
     </div>
 
@@ -50,7 +51,7 @@ async function pray() {
       {{ request.text }}
     </p>
     <button v-if="long" type="button" class="mt-1 self-start text-sm font-semibold text-airmail hover:underline" :aria-expanded="open" @click="open = !open">
-      {{ open ? 'Show less' : 'Read more' }}
+      {{ open ? __('Show less') : __('Read more') }}
     </button>
 
     <div class="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-5">
@@ -74,18 +75,18 @@ async function pray() {
               {{ who.name }}
             </RouterLink>
             <span v-else class="block truncate font-semibold text-ink">
-              {{ who.name || (who.kind === 'missionary' ? 'One of our missionaries' : 'Someone visiting') }}
+              {{ who.name || (who.kind === 'missionary' ? __('One of our missionaries') : __('Someone visiting')) }}
             </span>
           </template>
           <span class="block text-ink-soft">
-            <template v-if="request.answered && request.date_answered">Answered {{ day(request.date_answered) }}</template>
-            <template v-else>Asked {{ ago(request.date_requested) }}</template>
+            <template v-if="request.answered && request.date_answered">{{ __('Answered {0}', [day(request.date_answered)]) }}</template>
+            <template v-else>{{ __('Asked {0}', [ago(request.date_requested)]) }}</template>
           </span>
         </span>
       </div>
 
       <p v-if="request.answered" class="text-sm font-medium text-sage">
-        {{ request.prayed ? `${plural(request.prayed, 'person', 'people')} prayed` : '' }}
+        {{ request.prayed ? plural(request.prayed, __('1 person prayed'), __('{0} people prayed')) : '' }}
       </p>
       <button
         v-else
@@ -93,11 +94,11 @@ async function pray() {
         class="inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors"
         :class="done ? 'border-airmail bg-airmail text-white' : 'border-ink/15 text-ink hover:border-airmail hover:text-airmail'"
         :aria-pressed="done"
-        :aria-label="done ? `You prayed for this. ${request.prayed} prayed in all.` : `I prayed for this. ${request.prayed} prayed so far.`"
+        :aria-label="done ? __('You prayed for this. {0} prayed in all.', [request.prayed]) : __('I prayed for this. {0} prayed so far.', [request.prayed])"
         @click="pray"
       >
         <span class="lucide-hand-heart size-4" aria-hidden="true" />
-        {{ done ? 'You prayed' : 'I prayed' }}
+        {{ done ? __('You prayed') : __('I prayed') }}
         <span class="tabular-nums" :class="done ? 'text-white/80' : 'text-ink-soft'" aria-hidden="true">{{ request.prayed }}</span>
       </button>
     </div>

@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { Avatar, Dropdown } from 'frappe-ui'
 import { signOut } from '@/data'
 import { links } from '@/utils'
+import { __ } from '@/translation'
 
 const props = defineProps({ user: { type: Object, required: true } })
 const router = useRouter()
@@ -14,17 +15,17 @@ const options = computed(() => [
   {
     group: props.user.full_name,
     options: [
-      { label: 'Member Portal', icon: 'lucide-heart-handshake', onClick: () => router.push('/portal') },
-      { label: 'My Account', icon: 'lucide-user-round', onClick: () => (window.location.href = links.account) },
+      { label: __('Member Portal'), icon: 'lucide-heart-handshake', onClick: () => router.push('/portal') },
+      { label: __('My Account'), icon: 'lucide-user-round', onClick: () => (window.location.href = links.account) },
       ...(props.user.is_desk_user
-        ? [{ label: 'Switch to desk', icon: 'lucide-layout-grid', onClick: () => (window.location.href = links.desk) }]
+        ? [{ label: __('Switch to desk'), icon: 'lucide-layout-grid', onClick: () => (window.location.href = links.desk) }]
         : []),
     ],
   },
   {
-    group: 'Session',
+    group: __('Session'),
     hideLabel: true,
-    options: [{ label: 'Logout', icon: 'lucide-log-out', onClick: signOut }],
+    options: [{ label: __('Logout'), icon: 'lucide-log-out', onClick: signOut }],
   },
 ])
 </script>
@@ -36,7 +37,7 @@ const options = computed(() => [
         type="button"
         class="flex items-center gap-2 rounded-full p-0.5 pr-2 transition-colors hover:bg-mist"
         :class="{ 'bg-mist': open }"
-        :aria-label="`Account menu for ${user.full_name}`"
+        :aria-label="__('Account menu for {0}', [user.full_name])"
       >
         <Avatar :image="user.image" :label="user.full_name" size="lg" />
         <span class="hidden text-sm font-medium sm:inline">{{ user.first_name }}</span>

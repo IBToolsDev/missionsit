@@ -9,10 +9,10 @@ import { moduleIcon } from '@/layouts/navigation'
 
 <template>
   <div>
-    <h1 class="heading t-h1">Your work</h1>
-    <p class="mt-3 max-w-xl t-lead text-ink-soft">The parts of our work your account can open. Each one lists its records, read-only.</p>
+    <h1 class="heading t-h1">{{ __('Your work') }}</h1>
+    <p class="mt-3 max-w-xl t-lead text-ink-soft">{{ __('The parts of our work your account can open. Each one lists its records, read-only.') }}</p>
 
-    <p v-if="portalModules.loading && !portalModules.data" class="py-10 text-ink-soft">Loading…</p>
+    <p v-if="portalModules.loading && !portalModules.data" class="py-10 text-ink-soft">{{ __('Loading…') }}</p>
     <ul v-else-if="portalModules.data?.length" class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="m in portalModules.data" :key="m.slug">
         <RouterLink :to="`/portal/${m.slug}`" class="group flex h-full items-center gap-4 rounded-6 border border-ink/10 p-4 hover:border-airmail">
@@ -28,8 +28,8 @@ import { moduleIcon } from '@/layouts/navigation'
       </li>
     </ul>
     <div v-else class="mt-8 rounded-6 border border-dashed border-ink/15 px-6 py-10 text-center">
-      <p class="font-medium text-ink">Nothing here for your account.</p>
-      <p class="mt-1 text-sm text-ink-soft">Ask the office if you think there should be.</p>
+      <p class="font-medium text-ink">{{ __('Nothing here for your account.') }}</p>
+      <p class="mt-1 text-sm text-ink-soft">{{ __('Ask the office if you think there should be.') }}</p>
     </div>
   </div>
 </template>

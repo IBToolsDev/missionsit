@@ -28,7 +28,7 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
   <div class="page pt-2 md:pt-10">
     <!-- On a phone the header has the back button. -->
     <RouterLink to="/missionaries" class="hidden items-center md:inline-flex gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
-      <span class="lucide-chevron-left size-4" aria-hidden="true" />All missionaries
+      <span class="lucide-chevron-left size-4" aria-hidden="true" />{{ __('All missionaries') }}
     </RouterLink>
 
     <PageState :resource="res" v-slot="{ data }">
@@ -44,7 +44,7 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
                 <span v-if="profile.field_country" class="inline-flex items-center gap-1 font-medium text-airmail">
                   <span class="lucide-map-pin size-4" aria-hidden="true" />{{ profile.field_country }}
                 </span>
-                <span v-if="profile.status" class="text-ink-soft">{{ profile.status }}</span>
+                <span v-if="profile.status" class="text-ink-soft">{{ __(profile.status) }}</span>
               </p>
             </div>
           </div>
@@ -53,14 +53,14 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
 
           <section v-if="data.prayers?.length" class="mt-12" aria-labelledby="pray-for">
             <div class="flex flex-wrap items-end justify-between gap-3">
-              <h2 id="pray-for" class="heading t-h2">Pray for {{ first }}</h2>
-              <RouterLink to="/prayer-wall" class="text-sm font-semibold text-airmail hover:underline">The whole Prayer Wall</RouterLink>
+              <h2 id="pray-for" class="heading t-h2">{{ __('Pray for {0}', [first]) }}</h2>
+              <RouterLink to="/prayer-wall" class="text-sm font-semibold text-airmail hover:underline">{{ __('The whole Prayer Wall') }}</RouterLink>
             </div>
             <div v-if="praying.length" class="mt-5 grid gap-5 sm:grid-cols-2">
               <PrayerCard v-for="r in praying" :key="r.name" :request="r" :show-who="false" />
             </div>
             <template v-if="answered.length">
-              <h3 class="heading t-h4 mt-8 text-sage">Answered</h3>
+              <h3 class="heading t-h4 mt-8 text-sage">{{ __('Answered') }}</h3>
               <div class="mt-3 grid gap-5 sm:grid-cols-2">
                 <PrayerCard v-for="r in answered" :key="r.name" :request="r" :show-who="false" />
               </div>
@@ -77,12 +77,12 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
               :href="links.give(p.slug)"
               class="mt-5 flex justify-center rounded-full bg-harvest px-4 py-2.5 text-sm font-semibold text-white hover:bg-harvest-dark"
             >
-              Give to {{ first }}
+              {{ __('Give to {0}', [first]) }}
             </a>
-            <p v-if="p.allow_recurring" class="mt-2 text-center text-xs text-ink-soft">Monthly giving is available.</p>
+            <p v-if="p.allow_recurring" class="mt-2 text-center text-xs text-ink-soft">{{ __('Monthly giving is available.') }}</p>
           </section>
           <section v-if="data.trips.length" class="rounded-6 bg-mist p-5">
-            <h2 class="heading t-h4">Go with {{ first }}</h2>
+            <h2 class="heading t-h4">{{ __('Go with {0}', [first]) }}</h2>
             <ul class="mt-3 grid gap-3">
               <li v-for="t in data.trips" :key="t.name">
                 <RouterLink :to="{ path: '/portal/trips', hash: `#${encodeURIComponent(t.name)}` }" class="block hover:text-airmail">

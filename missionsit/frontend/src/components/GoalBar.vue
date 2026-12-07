@@ -15,8 +15,8 @@ const pct = computed(() => percent(props.raised, props.goal))
 <template>
   <div>
     <div class="flex items-baseline justify-between gap-3 text-sm">
-      <span class="font-semibold text-ink">{{ money(raised, currency) }} given</span>
-      <span v-if="goal" class="text-ink-soft">{{ pct }}% of {{ money(goal, currency) }}</span>
+      <span class="font-semibold text-ink">{{ __('{0} given', [money(raised, currency)]) }}</span>
+      <span v-if="goal" class="text-ink-soft">{{ __('{0}% of {1}', [pct, money(goal, currency)]) }}</span>
     </div>
     <div
       v-if="goal"

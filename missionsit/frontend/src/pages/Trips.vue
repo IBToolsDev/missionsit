@@ -27,12 +27,12 @@ watch(
   <div>
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
       <div>
-        <h1 class="heading t-h1">Short-term trips</h1>
+        <h1 class="heading t-h1">{{ __('Short-term trips') }}</h1>
         <p class="mt-3 max-w-xl t-lead text-ink-soft">
-          Serve alongside our missionaries for a week or two. Each trip is led by someone on the field, and the team raises its support together.
+          {{ __('Serve alongside our missionaries for a week or two. Each trip is led by someone on the field, and the team raises its support together.') }}
         </p>
         <p v-if="site.data && !site.data.enable_trip_applications" class="mt-4 rounded-4 bg-mist px-4 py-3 text-sm text-ink-soft">
-          Applications are closed for now. Check back soon, or ask the trip leader directly.
+          {{ __('Applications are closed for now. Check back soon, or ask the trip leader directly.') }}
         </p>
       </div>
       <DeparturesBoard :trips="trips.data || []" :tiles="12" />
@@ -48,12 +48,12 @@ watch(
         >
           <div>
             <p class="heading t-h4">{{ day(t.start_date, { day: 'numeric', month: 'long' }) }}</p>
-            <p class="text-sm text-ink-soft">to {{ day(t.end_date) }}</p>
+            <p class="text-sm text-ink-soft">{{ __('to {0}', [day(t.end_date)]) }}</p>
           </div>
           <div class="min-w-0">
             <h2 class="heading t-h2">{{ t.name }}</h2>
             <p class="mt-1 text-ink-soft">
-              {{ t.destination }}<template v-if="t.missionary_name">, led with {{ t.missionary_name }}</template>
+              {{ t.missionary_name ? __('{0}, led with {1}', [t.destination, t.missionary_name]) : t.destination }}
             </p>
             <div v-if="t.description" class="prose-ink mt-4" v-html="t.description" />
           </div>
@@ -63,15 +63,15 @@ watch(
               :href="links.apply(t.name)"
               class="inline-flex rounded-full bg-airmail px-5 py-2.5 text-sm font-semibold text-white hover:bg-airmail-dark"
             >
-              Apply for this trip
+              {{ __('Apply for this trip') }}
             </a>
             <p v-else class="text-sm font-medium text-ink-soft">
-              {{ t.status === 'Full' ? 'This team is full' : t.status === 'Planning' ? 'Applications open soon' : 'Applications are closed' }}
+              {{ t.status === 'Full' ? __('This team is full') : t.status === 'Planning' ? __('Applications open soon') : __('Applications are closed') }}
             </p>
           </div>
         </li>
       </ul>
-      <p v-if="!data.length" class="mt-10 text-ink-soft">No trips are scheduled yet.</p>
+      <p v-if="!data.length" class="mt-10 text-ink-soft">{{ __('No trips are scheduled yet.') }}</p>
     </PageState>
   </div>
 </template>

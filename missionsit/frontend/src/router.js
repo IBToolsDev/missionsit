@@ -4,31 +4,32 @@
 import { nextTick } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import { shellScrollContainer } from 'frappe-ui'
+import { __ } from '@/translation'
 
 // meta.title names the page (in the tab's title, and in the phone's header once the page's own
 // heading has scrolled away). meta.back is where the phone's back button goes when there is no
 // history to go back through: a page about one thing goes up to the list it belongs to.
 const routes = [
   { path: '/', name: 'Home', component: () => import('./pages/Home.vue') },
-  { path: '/missionaries', name: 'Missionaries', component: () => import('./pages/Missionaries.vue'), meta: { title: 'Missionaries' } },
+  { path: '/missionaries', name: 'Missionaries', component: () => import('./pages/Missionaries.vue'), meta: { title: __('Missionaries') } },
   {
     path: '/missionaries/:slug',
     name: 'Missionary',
     component: () => import('./pages/Missionary.vue'),
     props: true,
-    meta: { title: 'Missionary', back: '/missionaries' },
+    meta: { title: __('Missionary'), back: '/missionaries' },
   },
-  { path: '/prayer-wall', name: 'PrayerWall', component: () => import('./pages/PrayerWall.vue'), meta: { title: 'Prayer Wall' } },
-  { path: '/directory', name: 'Directory', component: () => import('./pages/Directory.vue'), meta: { title: 'Church Directory' } },
-  { path: '/marketplace', name: 'Marketplace', component: () => import('./pages/Marketplace.vue'), meta: { title: 'Marketplace' } },
-  { path: '/give', name: 'Give', component: () => import('./pages/Give.vue'), meta: { title: 'Give' } },
+  { path: '/prayer-wall', name: 'PrayerWall', component: () => import('./pages/PrayerWall.vue'), meta: { title: __('Prayer Wall') } },
+  { path: '/directory', name: 'Directory', component: () => import('./pages/Directory.vue'), meta: { title: __('Church Directory') } },
+  { path: '/marketplace', name: 'Marketplace', component: () => import('./pages/Marketplace.vue'), meta: { title: __('Marketplace') } },
+  { path: '/give', name: 'Give', component: () => import('./pages/Give.vue'), meta: { title: __('Give') } },
   {
     path: '/portal',
     component: () => import('./layouts/PortalLayout.vue'),
     children: [
-      { path: '', name: 'Portal', component: () => import('./pages/PortalHome.vue'), meta: { title: 'My giving' } },
-      { path: 'trips', name: 'Trips', component: () => import('./pages/Trips.vue'), meta: { title: 'Trips' } },
-      { path: 'work', name: 'Work', component: () => import('./pages/PortalWork.vue'), meta: { title: 'Your work' } },
+      { path: '', name: 'Portal', component: () => import('./pages/PortalHome.vue'), meta: { title: __('My giving') } },
+      { path: 'trips', name: 'Trips', component: () => import('./pages/Trips.vue'), meta: { title: __('Trips') } },
+      { path: 'work', name: 'Work', component: () => import('./pages/PortalWork.vue'), meta: { title: __('Your work') } },
       {
         path: ':module',
         name: 'Module',
@@ -48,7 +49,7 @@ const routes = [
   // Trips moved into the Member Portal; keep old links working.
   { path: '/trips', redirect: (to) => ({ path: '/portal/trips', hash: to.hash }) },
   { path: '/prayer', redirect: '/prayer-wall' },
-  { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('./pages/NotFound.vue'), meta: { title: 'Page not found' } },
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('./pages/NotFound.vue'), meta: { title: __('Page not found') } },
 ]
 
 // Pages that load their content after they open scroll to their own #hash once it has loaded

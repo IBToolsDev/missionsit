@@ -2,8 +2,8 @@
      and is licensed under MIT No Attribution (MIT-0). -->
 <template>
   <div class="page py-24">
-    <h1 class="heading t-h1">This page is not here</h1>
-    <p class="mt-3 t-lead text-ink-soft">The link may be old, or the page may have moved.</p>
-    <RouterLink to="/" class="mt-6 inline-flex rounded-full bg-airmail px-5 py-3 text-sm font-semibold text-white hover:bg-airmail-dark">Go to the home page</RouterLink>
+    <h1 class="heading t-h1">{{ __('This page is not here') }}</h1>
+    <p class="mt-3 t-lead text-ink-soft">{{ __('The link may be old, or the page may have moved.') }}</p>
+    <RouterLink to="/" class="mt-6 inline-flex rounded-full bg-airmail px-5 py-3 text-sm font-semibold text-white hover:bg-airmail-dark">{{ __('Go to the home page') }}</RouterLink>
   </div>
 </template>

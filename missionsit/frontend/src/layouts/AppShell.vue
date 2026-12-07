@@ -42,7 +42,7 @@ watch(() => route.fullPath, () => (moreOpen.value = false))
 
   <template v-else>
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:rounded focus:bg-white focus:px-3 focus:py-2">
-      Skip to content
+      {{ __('Skip to content') }}
     </a>
     <TopBar />
     <main id="main" class="min-h-[60vh]">

@@ -11,13 +11,13 @@ defineProps({ resource: { type: Object, required: true } })
     <LoadingIndicator class="size-6" />
   </div>
   <div v-else-if="resource.error" class="py-24 text-center">
-    <p class="text-ink">This page could not load: {{ resource.error.messages?.[0] || resource.error.message }}</p>
+    <p class="text-ink">{{ __('This page could not load: {0}', [resource.error.messages?.[0] || resource.error.message]) }}</p>
     <button
       type="button"
       class="mt-4 rounded-full border border-ink/15 px-4 py-2 text-sm font-medium hover:border-airmail"
       @click="resource.reload()"
     >
-      Try again
+      {{ __('Try again') }}
     </button>
   </div>
   <slot v-else-if="resource.data" :data="resource.data" />
