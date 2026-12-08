@@ -18,3 +18,5 @@ missionsit.patches.module_home_pages
 missionsit.patches.web_app_visitor_posts
 missionsit.patches.reattach_module_sidebars #2026-12-04 deputation church map, meeting requests, routes and more
 missionsit.patches.private_churches_in_restricted_countries
+missionsit.patches.flow_governance_defaults
+missionsit.patches.close_mcp_while_ai_off
