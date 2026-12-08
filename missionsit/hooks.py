@@ -21,12 +21,34 @@ fixtures = [
 	{
 		"dt": "Role",
 		"filters": [
-			["name", "in", ["Missionary", "Organization Admin", "Trip Leader", "Church User", "Agency User"]]
+			[
+				"name",
+				"in",
+				[
+					"Missionary",
+					"Organization Admin",
+					"Trip Leader",
+					"Church User",
+					"Agency User",
+					"Missions AI User",
+				],
+			]
 		],
 	},
 ]
 
 after_install = "missionsit.setup.after_install"
+
+after_migrate = [
+	# A Frappe patch can turn MCP on directly; keep it closed while AI is off (missionsit.ai.switch).
+	"missionsit.ai.switch.close_mcp_while_ai_off",
+	# On a Frappe with Flow, the privacy label on Flow Model (missionsit.ai.flow_models).
+	"missionsit.ai.flow_models.add_privacy_label_field",
+	# A doctype that the migrate deleted leaves Blocked from Flow Knowledge.
+	"missionsit.ai.flow_switch.forget_missing_blocked_doctypes",
+]
+
+after_app_uninstall = "missionsit.ai.flow_switch.forget_missing_blocked_doctypes"
 
 website_route_rules = [
 	{"from_route": "/donate/<slug>", "to_route": "donate"},
@@ -55,6 +77,56 @@ doc_events = {
 	"Payment Request": {
 		"on_update_after_submit": "missionsit.mit_stewardship.doctype.payments.stripe.on_payment_request_update",
 	},
+	# Flow, Frappe's AI agents: the master switch and its rules (missionsit.ai.flow_switch,
+	# missionsit.ai.flow_models). A Frappe without Flow never runs them.
+	# AI apps over Frappe's MCP server (missionsit.ai.switch): closed while AI is off, for AI roles only,
+	# and System Managers hear of each new connection.
+	"System Settings": {
+		"validate": "missionsit.ai.switch.refuse_mcp_while_ai_off",
+	},
+	"OAuth Client": {
+		"before_insert": "missionsit.ai.switch.limit_new_app_to_ai_roles",
+	},
+	"OAuth Bearer Token": {
+		"after_insert": "missionsit.ai.switch.tell_system_managers_of_new_ai_app",
+	},
+	# A Missionary's new record is under their own name (missionsit.missionary_scope).
+	"Mit Trips": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Campaign": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Contacts Supporter Group": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Email Campaign": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship Fund": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Flow Agent": {
+		"validate": "missionsit.ai.flow_switch.check_agent",
+	},
+	"Flow Session": {
+		"before_insert": "missionsit.ai.flow_switch.check_new_session",
+	},
+	"Flow Run": {
+		"before_insert": "missionsit.ai.flow_switch.check_new_run",
+	},
+	"Flow Agent Memory": {
+		"before_insert": "missionsit.ai.flow_switch.keep_memory_per_user",
+	},
+	"Flow Trigger": {
+		"before_validate": "missionsit.ai.flow_switch.check_trigger",
+	},
+	"Flow Knowledge Source": {
+		"validate": "missionsit.ai.flow_switch.check_knowledge_source",
+	},
+	"Flow Model": {
+		"validate": "missionsit.ai.flow_models.stamp_privacy_label",
+	},
 }
 
 permission_query_conditions = {
@@ -77,6 +149,18 @@ permission_query_conditions = {
 	"Mit Deputation Missions Conference": "missionsit.mit_deputation.doctype.mit_deputation_missions_conference.mit_deputation_missions_conference.get_permission_query_conditions",
 	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.get_permission_query_conditions",
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.get_permission_query_conditions",
+	# A Missionary reads only their own records of these; only church profiles stay shared (missionsit.missionary_scope).
+	"Mit Trips": "missionsit.missionary_scope.own_conditions",
+	"Mit Web App Campaign": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Supporter Group": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Fund": "missionsit.missionary_scope.fund_conditions",
+	"Mit Trips Application": "missionsit.missionary_scope.trip_conditions",
+	"Mit Trips Participant": "missionsit.missionary_scope.trip_conditions",
+	"Mit Contacts Supporter Referral": "missionsit.missionary_scope.supporter_conditions",
+	"Mit Contacts Organization": "missionsit.missionary_scope.organization_conditions",
+	# While AI is off, no list shows a Flow agent (missionsit.ai.flow_switch).
+	"Flow Agent": "missionsit.ai.flow_switch.agent_query_conditions",
 }
 
 has_permission = {
@@ -98,6 +182,21 @@ has_permission = {
 	"Mit Deputation Missions Conference": "missionsit.mit_deputation.doctype.mit_deputation_missions_conference.mit_deputation_missions_conference.has_permission",
 	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.has_permission",
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.has_permission",
+	# A Missionary reads only their own records of these (missionsit.missionary_scope).
+	"Mit Trips": "missionsit.missionary_scope.has_own_permission",
+	"Mit Web App Campaign": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Supporter Group": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Fund": "missionsit.missionary_scope.has_fund_permission",
+	"Mit Trips Application": "missionsit.missionary_scope.has_trip_permission",
+	"Mit Trips Participant": "missionsit.missionary_scope.has_trip_permission",
+	"Mit Contacts Supporter Referral": "missionsit.missionary_scope.has_supporter_permission",
+	"Mit Contacts Organization": "missionsit.missionary_scope.has_organization_permission",
+	# The AI switch, public agents and chats open to Everyone (missionsit.ai.flow_switch). Frappe asks
+	# Flow's own hooks too, and refuses when any says no.
+	"Flow Agent": "missionsit.ai.flow_switch.has_agent_permission",
+	"Flow Session": "missionsit.ai.flow_switch.has_session_permission",
+	"Flow Knowledge Source": "missionsit.ai.flow_switch.has_knowledge_source_permission",
 }
 
 scheduler_events = {
@@ -106,3 +205,7 @@ scheduler_events = {
 		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
 	],
 }
+
+# Only System Managers, Organization Admins and Missions AI Users may use Frappe's MCP server
+# (missionsit.ai.switch).
+auth_hooks = ["missionsit.ai.switch.refuse_mcp_to_other_users"]

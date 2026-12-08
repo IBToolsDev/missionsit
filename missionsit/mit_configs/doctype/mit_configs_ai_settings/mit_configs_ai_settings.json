@@ -1,0 +1,132 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "switch_section",
+  "enabled",
+  "column_break_stamp",
+  "enabled_by",
+  "enabled_on",
+  "mcp_section",
+  "connected_apps_html",
+  "sharing_section",
+  "allow_public_agents",
+  "allow_chats_for_everyone",
+  "knowledge_section",
+  "blocked_knowledge_doctypes",
+  "use_recommended_list"
+ ],
+ "fields": [
+  {
+   "fieldname": "switch_section",
+   "fieldtype": "Section Break",
+   "label": "AI Switch"
+  },
+  {
+   "default": "0",
+   "description": "While this is off, nobody can start or continue a Flow chat or connect an AI app over MCP, and no Flow knowledge source reads. Turning it off closes MCP and turns off Auto Sync on every knowledge source that reads a doctype. A Flow trigger that an app ships stays enabled, and each time it fires it fails and leaves an Error Log.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "AI Is On"
+  },
+  {
+   "fieldname": "column_break_stamp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enabled_by",
+   "fieldtype": "Link",
+   "label": "Switched By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "enabled_on",
+   "fieldtype": "Datetime",
+   "label": "Switched On",
+   "read_only": 1
+  },
+  {
+   "description": "AI apps such as Claude or ChatGPT connect through Frappe's MCP server and work with their user's permissions. MCP stays closed while AI is off. Only System Managers, Organization Admins and people with the Missions AI User role can connect one.",
+   "fieldname": "mcp_section",
+   "fieldtype": "Section Break",
+   "label": "AI Apps (MCP)"
+  },
+  {
+   "fieldname": "connected_apps_html",
+   "fieldtype": "HTML",
+   "label": "Connected AI Apps"
+  },
+  {
+   "fieldname": "sharing_section",
+   "fieldtype": "Section Break",
+   "label": "Sharing"
+  },
+  {
+   "default": "0",
+   "description": "A public agent lets people who are not signed in chat with it, and its tools run without asking. Leave this off unless an agent has only tools and knowledge that are safe for anyone.",
+   "fieldname": "allow_public_agents",
+   "fieldtype": "Check",
+   "label": "Allow Public Agents"
+  },
+  {
+   "default": "0",
+   "description": "A chat holds the records its owner read. With this off, a chat opened to Everyone stays visible only to its owner, the people it is shared with and System Managers.",
+   "fieldname": "allow_chats_for_everyone",
+   "fieldtype": "Check",
+   "label": "Allow Chats Open to Everyone"
+  },
+  {
+   "fieldname": "knowledge_section",
+   "fieldtype": "Section Break",
+   "label": "Flow Knowledge"
+  },
+  {
+   "description": "Flow copies the records of a knowledge source without checking who may read them, and every user of an agent with that knowledge can read the copy. No knowledge source can read these doctypes, or any MissionsIT doctype that holds missionary data.",
+   "fieldname": "blocked_knowledge_doctypes",
+   "fieldtype": "Table MultiSelect",
+   "label": "Blocked from Flow Knowledge",
+   "options": "Mit Configs AI Blocked DocType"
+  },
+  {
+   "fieldname": "use_recommended_list",
+   "fieldtype": "Button",
+   "label": "Add Recommended Doctypes"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 12:03:07.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs AI Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

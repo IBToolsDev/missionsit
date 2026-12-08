@@ -10,6 +10,7 @@ def after_install():
 	"""Seed starter data after app install."""
 	_seed_partnership_stages()
 	_seed_default_fund()
+	_set_up_ai_governance()
 
 
 def _seed_partnership_stages():
@@ -35,3 +36,15 @@ def _seed_default_fund():
 				"status": "Active",
 			}
 		).insert(ignore_permissions=True)
+
+
+def _set_up_ai_governance():
+	"""Block the recommended doctypes from Flow knowledge, label Flow's models, and close MCP. AI starts
+	off."""
+	from missionsit.ai.flow_models import add_privacy_label_field
+	from missionsit.ai.flow_switch import fill_blocked_knowledge_doctypes
+	from missionsit.ai.switch import close_mcp_and_tell_system_managers
+
+	fill_blocked_knowledge_doctypes()
+	add_privacy_label_field()
+	close_mcp_and_tell_system_managers()

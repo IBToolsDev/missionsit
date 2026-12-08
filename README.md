@@ -87,6 +87,13 @@
 - A paid payment request records a donation (and a recurring donation on renewals) by itself
 - The daily scheduler advances recurring donations that are due, sends scheduled email campaigns, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
 
+### Privacy and AI
+- Each missionary sees only their own supporters, contacts, trips, funds, campaigns and other records; missionaries share only church profiles
+- AI is off until an admin turns it on in AI Settings; while it is off, Flow (Frappe's AI agents) and AI apps such as Claude or ChatGPT cannot reach the site
+- Flow is kept safe for missions data: a chat asks before each change, chats and agents are not opened to everyone or to guests, AI memories stay with their user, and no Flow knowledge source copies missionary data
+- Only System Managers, Organization Admins and people with the Missions AI User role can connect an AI app over MCP, and System Managers hear of every new connection
+- Each Flow model carries a privacy label that says what its provider may do with the data sent to it
+
 ## 📥 Installing MissionsIT
 
 There are two ways to run MissionsIT. Pick the one that fits you:

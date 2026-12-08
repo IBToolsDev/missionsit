@@ -39,10 +39,13 @@
 2 weeks,2 semanas
 30 days,30 días
 90 days,90 días
+"A Frappe update turned on AI access (MCP) for every site, so any desk user, missionaries included, could connect an AI app such as Claude or ChatGPT. MissionsIT turned it off and keeps it off until you turn on AI in AI Settings.","Una actualización de Frappe activó el acceso de IA (MCP) en todos los sitios, así que cualquier usuario del escritorio, incluidos los misioneros, podía conectar una app de IA como Claude o ChatGPT. MissionsIT lo desactivó y lo mantiene desactivado hasta que active la IA en la Configuración de IA."
+"A chat holds the records its owner read. With this off, a chat opened to Everyone stays visible only to its owner, the people it is shared with and System Managers.","Un chat guarda los registros que leyó su dueño. Con esto desactivado, un chat abierto a Todos solo lo ven su dueño, las personas con quienes se compartió y los Administradores del sistema."
 A church or the board paid this back.,Una iglesia o la junta reembolsó esto.
 "A church's yearly missions conference: several days and several missionaries, with its own dates to apply by.","La conferencia misionera anual de una iglesia: varios días y varios misioneros, con sus propias fechas para postularse."
 A furnished room for furlough,Un cuarto amueblado para la licencia
 A list of churches,Una lista de iglesias
+"A public agent lets people who are not signed in chat with it, and its tools run without asking. Leave this off unless an agent has only tools and knowledge that are safe for anyone.","Un agente público permite chatear con él a personas que no han iniciado sesión, y sus herramientas se ejecutan sin preguntar. Déjelo desactivado a menos que el agente tenga solo herramientas y conocimientos seguros para cualquiera."
 a month,al mes
 a month across all pledges,al mes entre todas las promesas
 "a month, while home","al mes, durante la estadía en casa"
@@ -51,6 +54,16 @@ a month across all pledges,al mes entre todas las promesas
 A shared church directory kept up by every missionary who uses it. The public map in the web app shows every active church; approved missionaries also see the full profiles.,Un directorio de iglesias compartido que mantiene cada misionero que lo usa. El mapa público en la aplicación web muestra todas las iglesias activas; los misioneros aprobados también ven los perfiles completos.
 A straight line between the two churches' map pins; the road is longer.,Una línea recta entre los marcadores de las dos iglesias; por carretera es más largo.
 A supporter cannot refer themselves.,Un sostenedor no puede referirse a sí mismo.
+AI Apps (MCP),Apps de IA (MCP)
+AI Is Off,La IA está desactivada
+AI Is On,La IA está activada
+AI Settings,Configuración de IA
+AI Settings blocks this doctype from Flow knowledge.,La Configuración de IA bloquea este DocType del conocimiento de Flow.
+"AI Settings blocks {0} from Flow knowledge, because Flow copies its records without checking who may read them.","La Configuración de IA bloquea {0} del conocimiento de Flow, porque Flow copia sus registros sin comprobar quién puede leerlos."
+"AI Settings does not allow public agents. A public agent lets people who are not signed in chat with it, and its tools run without asking.","La Configuración de IA no permite agentes públicos. Un agente público permite chatear con él a personas que no han iniciado sesión, y sus herramientas se ejecutan sin preguntar."
+AI Switch,Interruptor de IA
+"AI apps such as Claude or ChatGPT connect through Frappe's MCP server and work with their user's permissions. MCP stays closed while AI is off. Only System Managers, Organization Admins and people with the Missions AI User role can connect one.","Las apps de IA como Claude o ChatGPT se conectan por el servidor MCP de Frappe y trabajan con los permisos de su usuario. MCP permanece cerrado mientras la IA esté desactivada. Solo los Administradores del sistema, los Administradores de la organización y las personas con el rol Usuario de IA de misiones pueden conectar una."
+AI is turned off on this site.,La IA está desactivada en este sitio.
 About the applicant,Sobre el solicitante
 "About you, for our review team","Sobre usted, para nuestro equipo de revisión"
 "About you, so we can ask a question if we need to (optional)","Sobre usted, por si necesitamos hacerle una pregunta (opcional)"
@@ -97,6 +110,7 @@ Activity Date,Fecha de la actividad
 Activity Name,Nombre de la actividad
 Activity Type,Tipo de actividad
 Add,Agregar
+Add Recommended Doctypes,Agregar los DocTypes recomendados
 Add a church,Agregar una iglesia
 Add a fund for gifts,Agregar un fondo para ofrendas
 Add a list with a church_name column and at least one church.,Agregue una lista con una columna church_name y al menos una iglesia.
@@ -114,6 +128,7 @@ Add the church’s name.,Agregue el nombre de la iglesia.
 Add your supporters,Agregue a sus sostenedores
 Added By,Agregado por
 Added up from the materials on your church visits.,Sumado a partir de los materiales de sus visitas a iglesias.
+Added {0} doctypes to Blocked from Flow Knowledge.,Se agregaron {0} DocTypes a Bloqueados del conocimiento de Flow.
 Additional Support Target (Monthly),Meta de sostén adicional (mensual)
 Address,Dirección
 Addresses,Direcciones
@@ -158,6 +173,8 @@ All trips,Todos los viajes
 All updates,Todas las actualizaciones
 All verifications,Todas las verificaciones
 All ways to give,Todas las formas de ofrendar
+Allow Chats Open to Everyone,Permitir chats abiertos a Todos
+Allow Public Agents,Permitir agentes públicos
 Allow Recurring Gifts,Permitir ofrendas recurrentes
 Alternate Date,Fecha alternativa
 Amount,Monto
@@ -177,6 +194,8 @@ Answered the same day,Respondida el mismo día
 Answered {0},Respondida el {0}
 Answered. Praise God!,Respondida. ¡Gloria a Dios!
 Any,Cualquiera
+App,App
+App: {0} (the name the app gave itself),App: {0} (el nombre que la app se dio a sí misma)
 Applicant Name,Nombre del solicitante
 Application Date,Fecha de solicitud
 Applications are closed,Las solicitudes están cerradas
@@ -223,6 +242,7 @@ Birthday,Cumpleaños
 Birthdays,Cumpleaños
 Birthdays and anniversaries,Cumpleaños y aniversarios
 Blended,Mixto
+Blocked from Flow Knowledge,Bloqueados del conocimiento de Flow
 Body,Cuerpo
 Book a church visit,Reservar una visita a iglesia
 Book a visit,Reservar una visita
@@ -254,7 +274,11 @@ Card planned,Tarjeta planificada
 Carry a visa,Lleva visa
 Cash,Efectivo
 Category,Categoría
+Chats open to Everyone are turned off on this site.,Los chats abiertos a Todos están desactivados en este sitio.
 Check,Cheque
+Check This Agent,Revise este agente
+Check This Knowledge Source,Revise esta fuente de conocimiento
+Check This Trigger,Revise este disparador
 Check or Reference No.,Cheque o n.º de referencia
 Check the partnership stages,Revisar las etapas de colaboración
 Checked this year,Verificadas este año
@@ -310,6 +334,7 @@ Configs,Configuración
 Confirmed,Confirmado
 Confirmed Active,Activo confirmado
 Connect Stripe for online gifts,Conectar Stripe para ofrendas en línea
+Connected AI Apps,Apps de IA conectadas
 Consent,Consentimiento
 Considering,Considerando
 Construction,Construcción
@@ -329,6 +354,7 @@ Correspondence Log,Registro de correspondencia
 Correspondence log,Registro de correspondencia
 Cost,Costo
 Cost Each,Costo unitario
+Could not email System Managers that an AI app was connected,No se pudo avisar por correo a los Administradores del sistema que se conectó una app de IA
 Could not load the Overview island: {0},No se pudo cargar la isla de Resumen: {0}
 Could not start checkout.,No se pudo iniciar el pago.
 Could not submit application.,No se pudo enviar la solicitud.
@@ -373,6 +399,7 @@ Directory Health,Salud del directorio
 Display Board,Tablero de exhibición
 Display Table Provided,Mesa de exhibición provista
 Do Not Contact,No contactar
+DocType,DocType
 Donation amount must be greater than zero.,El monto de la donación debe ser mayor que cero.
 Donation Center,Centro de donaciones
 Donation Date,Fecha de donación
@@ -431,6 +458,7 @@ ends {0},termina el {0}
 Entry Date,Fecha de registro
 Entry Type,Tipo de registro
 Evangelism,Evangelismo
+"Every Flow User can use this agent, with their own permissions. Set Roles so that only the people who need it can use it.","Todo Usuario de Flow puede usar este agente, con sus propios permisos. Defina los Roles para que solo lo usen las personas que lo necesitan."
 Every church needs a name.,Cada iglesia necesita un nombre.
 Every donation is given to a fund. General Support is made for you.,Cada donación se asigna a un fondo. Se creó Sostén General para usted.
 "Every gift goes to a named missionary or project, and you can see how close each one is.","Cada ofrenda va a un misionero o proyecto con nombre, y puede ver qué tan cerca está cada uno."
@@ -464,12 +492,16 @@ Find a church by name,Buscar una iglesia por nombre
 Find a church on the map,Buscar una iglesia en el mapa
 Find a missionary to give to,Buscar un misionero a quien ofrendar
 Finding you…,Buscando su ubicación…
+First Connected,Primera conexión
 First Contacted,Primer contacto
 First Gift,Primera ofrenda
 First gift,Primera ofrenda
 First Name,Nombre
 First-run checklist,Lista de primeros pasos
 Fiscal Year,Año fiscal
+Flow Knowledge,Conocimiento de Flow
+"Flow copies the content fields of each {0} record that this source reads, and everyone who uses an agent with this knowledge can read them, whatever their own permissions. A Missionary would see other missionaries' records. Flow also sends the text to the embedding model. Set Roles on each agent that has this knowledge.","Flow copia los campos de contenido de cada registro de {0} que lee esta fuente, y todos los que usan un agente con este conocimiento pueden leerlos, sean cuales sean sus propios permisos. Un Misionero vería los registros de otros misioneros. Flow también envía el texto al modelo de embeddings. Defina los Roles de cada agente que tenga este conocimiento."
+"Flow copies the records of a knowledge source without checking who may read them, and every user of an agent with that knowledge can read the copy. No knowledge source can read these doctypes, or any MissionsIT doctype that holds missionary data.","Flow copia los registros de una fuente de conocimiento sin comprobar quién puede leerlos, y todo usuario de un agente con ese conocimiento puede leer la copia. Ninguna fuente de conocimiento puede leer estos DocTypes, ni ningún DocType de MissionsIT con datos de misioneros."
 Follow up after visiting {0},Dar seguimiento después de visitar {0}
 Follow up with {0},Dar seguimiento a {0}
 Follow-up,Seguimiento
@@ -556,6 +588,7 @@ Good morning,Buenos días
 Government,Gobierno
 Group Name,Nombre del grupo
 Guest,Invitado
+"Guests write {0} records, and their text can hold instructions for the AI. A trigger's chat approves every change by itself, so give its agent only tools that read.","Los visitantes escriben registros de {0}, y su texto puede contener instrucciones para la IA. El chat de un disparador aprueba cada cambio por sí mismo, así que dé a su agente solo herramientas de lectura."
 Handed Out,Entregado
 Has Email,Tiene correo
 Has Map Pin,Tiene marcador en el mapa
@@ -619,11 +652,14 @@ Jobs on hold,Empleos en espera
 Join a short-term trip and see the work for yourself.,Únase a un viaje de corto plazo y vea la obra por sí mismo.
 Joined Date,Fecha de ingreso
 "Know a church that is missing? Send it in, or send a whole list. Someone on our team checks each one before it appears on the map.","¿Conoce una iglesia que falta? Envíela, o envíe una lista completa. Alguien de nuestro equipo revisa cada una antes de que aparezca en el mapa."
+Label Set By,Etiqueta puesta por
+Label Set On,Etiqueta puesta el
 Language,Idioma
 Lapsed,Vencido
 Last 12 months,Últimos 12 meses
 Last Contacted,Último contacto
 Last Name,Apellido
+Last Used,Último uso
 Last Verified,Última verificación
 Last visit {0},Última visita {0}
 Last Worked Out,Último cálculo
@@ -647,6 +683,7 @@ Live gift pages,Páginas de ofrendas publicadas
 Loading the church map…,Cargando el mapa de iglesias…
 Loading the route…,Cargando la ruta…
 Loading…,Cargando…
+Local,Local
 Location,Ubicación
 Lodging,Alojamiento
 Log a conversation,Registrar una conversación
@@ -660,6 +697,9 @@ Love Offerings,Ofrendas de amor
 "Love offerings and honoraria a church gives at a visit, kept apart from monthly support.","Ofrendas de amor y honorarios que una iglesia da en una visita, separados del sostén mensual."
 Love offerings with no thank-you sent,Ofrendas de amor sin agradecimiento enviado
 Low,Baja
+MCP is closed,MCP está cerrado
+"MCP is one setting for the whole site, so the users of {0} lose MCP too.","MCP es un solo ajuste para todo el sitio, así que los usuarios de {0} también pierden MCP."
+MCP is open,MCP está abierto
 Mail Consent,Consentimiento de correo postal
 Mail Consent Date,Fecha de consentimiento de correo postal
 Main,Principal
@@ -682,6 +722,7 @@ Material,Material
 Materials,Materiales
 Materials Handed Out,Materiales entregados
 Materials run out,Materiales agotados
+May train,Puede entrenar
 Meals,Comidas
 Media Preference,Preferencia de medios
 Medical,Médico
@@ -726,11 +767,15 @@ Missionary profiles,Perfiles de misioneros
 Missionary profiles are on their way,Los perfiles de misioneros están en camino
 Missionary? Sign in to see how to reach each one.,¿Es misionero? Inicie sesión para ver cómo contactar a cada uno.
 Missions,Misiones
+Missions AI User,Usuario de IA de misiones
 Missions Chairman,Presidente de misiones
 Missions Conferences,Conferencias misioneras
 Missions Pastor,Pastor de misiones
 MissionsIT is set up. Everything on the checklist is done.,MissionsIT está configurado. Todo en la lista está hecho.
+MissionsIT turned off AI access (MCP) on this site,MissionsIT desactivó el acceso de IA (MCP) en este sitio
 Mit Configs,Configuración
+Mit Configs AI Blocked DocType,DocType bloqueado
+Mit Configs AI Settings,Configuración de IA
 Mit Contacts,Contactos
 Mit Contacts Church,Iglesia sostenedora
 Mit Contacts Interaction,Interacción
@@ -872,6 +917,7 @@ Next Payment Date,Próxima fecha de pago
 Next Step,Próximo paso
 Next Step Date,Fecha del próximo paso
 Next up:,A continuación:
+No AI app is connected.,No hay ninguna app de IA conectada.
 next {0} days,próximos {0} días
 No active churches yet.,Aún no hay iglesias activas.
 No active listings yet.,Aún no hay anuncios activos.
@@ -945,6 +991,7 @@ No supporter,Sin sostenedor
 No supporters yet.,Aún no hay sostenedores.
 No supporters yet. Add the first person who said they would pray or give.,Aún no hay sostenedores. Agregue a la primera persona que dijo que oraría u ofrendaría.
 No tentmaking work recorded. Add the job that gives you a reason to be there.,No hay trabajo de hacedor de tiendas registrado. Agregue el empleo que le da una razón para estar allí.
+No training,Sin entrenamiento
 No trip expenses recorded this year.,No se registraron gastos de viajes este año.
 No trips are scheduled yet.,Aún no hay viajes programados.
 No trips are scheduled yet. New departures appear here as soon as they are planned.,Aún no hay viajes programados. Las nuevas salidas aparecen aquí en cuanto se planifican.
@@ -1007,6 +1054,8 @@ Online,En línea
 Online gifts,Ofrendas en línea
 Online giving,Ofrendas en línea
 "Online giving is paused for now. To give, contact the office.","Las ofrendas en línea están en pausa por ahora. Para ofrendar, comuníquese con la oficina."
+"Only a System Manager, an Organization Admin or a Missions AI User may connect an AI app.","Solo un Administrador del sistema, un Administrador de la organización o un Usuario de IA de misiones puede conectar una app de IA."
+"Only a System Manager, an Organization Admin or a person with the Missions AI User role can connect an AI app.","Solo un Administrador del sistema, un Administrador de la organización o una persona con el rol Usuario de IA de misiones puede conectar una app de IA."
 Only an admin can approve or reject an access request.,Solo un administrador puede aprobar o rechazar una solicitud de acceso.
 Only approved missionaries can add comments or accommodations to a church profile.,Solo los misioneros aprobados pueden agregar comentarios u hospedajes al perfil de una iglesia.
 Only approved missionaries can verify church information.,Solo los misioneros aprobados pueden verificar la información de una iglesia.
@@ -1162,6 +1211,7 @@ Print,Impreso
 Printing,Impresión
 Prior missions or ministry experience,Experiencia misionera o ministerial previa
 Priority,Prioridad
+Privacy Label,Etiqueta de privacidad
 Private,Privado
 Probability (%),Probabilidad (%)
 Professional,Profesional
@@ -1181,7 +1231,9 @@ Prophet's Chamber,Cuarto del profeta
 Prospective,Prospecto
 Provide a Supporter or a Full Name.,Indique un sostenedor o un nombre completo.
 Provides Visa / Residency,Proporciona visa / residencia
+Public Agents Are Off,Los agentes públicos están desactivados
 Public Notes,Notas públicas
+Public agents are turned off on this site.,Los agentes públicos están desactivados en este sitio.
 Publish a gift page,Publicar una página de ofrendas
 Publish a profile in the desk,Publicar un perfil en el escritorio
 Published,Publicado
@@ -1253,6 +1305,7 @@ Review,Revisión
 Review Notes,Notas de revisión
 Reviewed By,Revisado por
 Reviewed On,Revisado el
+Revoke,Revocar
 Role,Rol
 Role in Project,Rol en el proyecto
 Room,Cuarto
@@ -1319,6 +1372,7 @@ Settings,Configuración
 Setup steps done,Pasos de configuración hechos
 Sewer Hookup,Conexión de desagüe
 Share with Prayer Team,Compartir con el equipo de oración
+Sharing,Compartir
 "Short-term missions trips: planning, applications, participants and expenses.","Viajes misioneros de corto plazo: planificación, solicitudes, participantes y gastos."
 Short-term trips,Viajes de corto plazo
 Show,Mostrar
@@ -1395,6 +1449,7 @@ Support raised,Sostén levantado
 Support raising,Levantamiento de sostén
 Supporter,Sostenedor
 Supporter Group,Grupo de sostenedores
+Supporter Group {0} belongs to another missionary.,El Grupo de sostenedores {0} pertenece a otro misionero.
 Supporter Groups,Grupos de sostenedores
 Supporter Referrals,Referencias de sostenedores
 Supporters,Sostenedores
@@ -1404,6 +1459,8 @@ Supporters,Sostenedores
 Supporting {0},Sosteniendo a {0}
 Switch on the web app,Activar la aplicación web
 Switch to desk,Cambiar al escritorio
+Switched By,Cambiado por
+Switched On,Cambiado el
 System Manager,Administrador del sistema
 Tag,Etiqueta
 Tap to open the profile,Toque para abrir el perfil
@@ -1492,6 +1549,7 @@ There is no {0} trend called {1}.,No hay una tendencia de {0} llamada {1}.
 There is nothing to plan for this item.,No hay nada que planificar para este elemento.
 There is nowhere to give online yet,Todavía no hay dónde ofrendar en línea
 These columns will be left out: {0}.,Estas columnas se omitirán: {0}.
+"This app can now see and change what {0} can see and change, and it sends what it reads to the company behind it. If you did not expect this, revoke it: {1}.","Esta app ahora puede ver y cambiar lo que {0} puede ver y cambiar, y envía lo que lee a la empresa que la ofrece. Si no lo esperaba, revóquela: {1}."
 This browser cannot tell where you are.,Este navegador no puede saber dónde está usted.
 This campaign has already been sent.,Esta campaña ya fue enviada.
 This church declined. Change the status first if they have said yes since.,Esta iglesia declinó. Cambie primero el estado si desde entonces dijeron que sí.
@@ -1501,11 +1559,13 @@ This page is not here,Esta página no está aquí
 This part of the portal is not open to you,Esta parte del portal no está abierta para usted
 This team is full,Este equipo está completo
 This trend could not load: {0},No se pudo cargar esta tendencia: {0}
+"This trigger runs as Administrator, who can read and change everything, every missionary's records included. Set Run As to a user with only the roles that the trigger needs.","Este disparador se ejecuta como Administrator, que puede leer y cambiar todo, incluidos los registros de cada misionero. Defina Ejecutar como con un usuario que tenga solo los roles que el disparador necesita."
 Times Prayed For,Veces que se oró
 Title,Título
 To,Para
 To Do,Por hacer
 To do,Por hacer
+"To open MCP again, turn on AI in {0}, then tick Enable MCP in {1}.","Para abrir MCP de nuevo, active la IA en {0} y luego marque Enable MCP en {1}."
 To review,Por revisar
 to {0},hasta el {0}
 Today,Hoy
@@ -1544,8 +1604,11 @@ Trips by status,Viajes por estado
 Trips by status appear here.,Aquí aparecen los viajes por estado.
 Trips past their end date still open,Viajes pasada su fecha de fin aún abiertos
 Trips starting each month,Viajes que empiezan cada mes
+"Turn on AI above first. Then turn MCP on with Enable MCP in {0}, on the AI Agents tab.","Primero active la IA arriba. Luego active MCP con Enable MCP en {0}, en la pestaña AI Agents."
 trips starting in these 12 months,viajes que empiezan en estos 12 meses
 Try again,Intentar de nuevo
+"Turn MCP on or off with Enable MCP in {0}, on the AI Agents tab.","Active o desactive MCP con Enable MCP en {0}, en la pestaña AI Agents."
+Turn on AI in AI Settings first.,Primero active la IA en la Configuración de IA.
 "Turn on signups, online giving or trip applications from the Web App home.","Active las inscripciones, las ofrendas en línea o las solicitudes de viaje desde el inicio de la Aplicación web."
 Type,Tipo
 Undecided,Indeciso
@@ -1626,8 +1689,10 @@ Where they are,Dónde están
 Where your gift goes,A dónde va su ofrenda
 "Which churches to pin: every church with a map location, those a missionary has verified, those no one has verified yet, or only Active churches.","Qué iglesias marcar: todas las que tienen ubicación en el mapa, las que un misionero ha verificado, las que nadie ha verificado aún, o solo las iglesias activas."
 Which requests,Qué peticiones
+"While this is off, nobody can start or continue a Flow chat or connect an AI app over MCP, and no Flow knowledge source reads. Turning it off closes MCP and turns off Auto Sync on every knowledge source that reads a doctype. A Flow trigger that an app ships stays enabled, and each time it fires it fails and leaves an Error Log.","Mientras esto esté desactivado, nadie puede iniciar ni continuar un chat de Flow ni conectar una app de IA por MCP, y ninguna fuente de conocimiento de Flow lee datos. Al desactivarlo se cierra MCP y se desactiva Auto Sync en cada fuente de conocimiento que lee un DocType. Un disparador de Flow que trae una app sigue activado, y cada vez que se dispara falla y deja un Error Log."
 Who,Quién
 Who You Spoke To,Con quién habló
+Who sees what this model is sent. Set it from the provider's terms.,Quién ve lo que se envía a este modelo. Defínala según los términos del proveedor.
 Why do you want to join this trip?,¿Por qué quiere unirse a este viaje?
 Why They Declined,Por qué declinaron
 Within six months,Dentro de seis meses
@@ -1655,6 +1720,8 @@ Your own notes of each conversation with a church. Only you and your admins see 
 "Your rate per mile, such as the standard rate your tax authority sets for the year.","Su tarifa por milla, como la tarifa estándar que fija su autoridad tributaria para el año."
 Your request is with our team. It appears on the wall once they have read it.,Su petición está con nuestro equipo. Aparece en el muro cuando la hayan leído.
 Your work,Su trabajo
+Zero retention,Retención cero
+delete its tokens,elimine sus tokens
 "{0} active churches, {1}% checked in the last year.","{0} iglesias activas, {1}% verificadas el último año."
 {0} activities,{0} actividades
 {0} and {1},{0} y {1}
@@ -1663,6 +1730,8 @@ Your work,Su trabajo
 {0} church visits in the next {1} days.,{0} visitas a iglesias en los próximos {1} días.
 {0} churches,{0} iglesias
 {0} churches on the map,{0} iglesias en el mapa
+{0} connected an app to your missions site,{0} conectó una app a su sitio de misiones
+"{0} connected an app, perhaps an AI app such as Claude or ChatGPT, to this site.","{0} conectó una app a este sitio, quizá una app de IA como Claude o ChatGPT."
 {0} countries,{0} países
 {0} days ago,hace {0} días
 {0} days in prayer,{0} días en oración
@@ -1681,6 +1750,7 @@ Your work,Su trabajo
 {0} jobs are holding the door open.,{0} empleos mantienen la puerta abierta.
 {0} listings are open to missionaries.,{0} anuncios están disponibles para misioneros.
 {0} lists,Listas de {0}
+{0} lists every connected app.,{0} muestra todas las apps conectadas.
 {0} members,{0} miembros
 {0} miles from the route · Click to open,A {0} millas de la ruta · Haga clic para abrir
 {0} missionaries,{0} misioneros
