@@ -15,6 +15,6 @@ frappe.ui.form.on("Mit Deputation Love Offering", {
 function setOwnMissionary(frm) {
 	if (!frm.is_new() || frm.doc.missionary) return;
 	frappe.db
-		.get_value("Mit Contacts Missionary", { user: frappe.session.user }, "name")
+		.get_value("Mit Contacts Missionaries", { user: frappe.session.user }, "name")
 		.then(({ message }) => message?.name && frm.set_value("missionary", message.name));
 }

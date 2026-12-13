@@ -71,7 +71,7 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionary",
+   "options": "Mit Contacts Missionaries",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
@@ -107,7 +107,7 @@
    "fieldname": "organization",
    "fieldtype": "Link",
    "label": "Organization",
-   "options": "Mit Contacts Organization"
+   "options": "Mit Deputation Organization"
   },
   {
    "fieldname": "contact_tab",

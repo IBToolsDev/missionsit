@@ -149,6 +149,7 @@ All churches,Todas las iglesias
 All clear: {0}.,Todo en orden: {0}.
 All completed,Todos completados
 All contacts,Todos los contactos
+All Contacts,Todos los contactos
 All donations,Todas las donaciones
 All funds,Todos los fondos
 All gift pages,Todas las páginas de ofrendas
@@ -220,6 +221,8 @@ Asked today,Pedida hoy
 Asked {0},Pedida {0}
 Assigned To,Asignado a
 Assistant Pastor,Pastor asistente
+Associates,Asociados
+Association,Vínculo
 Attachment,Adjunto
 Attendance,Asistencia
 "attendance, the last 12 months","asistencia, últimos 12 meses"
@@ -259,8 +262,7 @@ Budgeted Amount,Monto presupuestado
 Budgets,Presupuestos
 Business,Empresa
 Business Address,Dirección de la empresa
-Business Contacts,Contactos de empresa
-Business contacts,Contactos de empresa
+Business Mentor,Mentor de negocios
 "by fund, the last 12 months","por fondo, últimos 12 meses"
 by {0},por {0}
 Call,Llamada
@@ -282,6 +284,9 @@ Check This Trigger,Revise este disparador
 Check or Reference No.,Cheque o n.º de referencia
 Check the partnership stages,Revisar las etapas de colaboración
 Checked this year,Verificadas este año
+Child,Hijo o hija
+Childhood,Infancia
+Choose a contact type.,Elija un tipo de contacto.
 "Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.","Elija un misionero o un proyecto. Las ofrendas se procesan de forma segura, recibe un recibo por correo y puede dar una vez o cada mes."
 Choose one,Elija uno
 Church,Iglesia
@@ -480,6 +485,8 @@ Failed,Fallido
 Family,Familia
 FAQs,Preguntas frecuentes
 Features,Funciones
+Fellow Missionary,Compañero misionero
+Fellow Tentmaker,Compañero hacedor de tiendas
 Field Country,País del campo
 Field Summary,Resumen del campo
 Field Work,Trabajo de campo
@@ -526,6 +533,7 @@ Free resources appear here once our team adds them.,Los recursos gratuitos apare
 "Free resources for missionaries: a place to stay on furlough, a car to borrow, care from a doctor or counselor, books and supplies for the field. Given by churches, businesses and families.","Recursos gratuitos para misioneros: un lugar donde hospedarse durante la licencia, un auto prestado, atención de un médico o consejero, libros y suministros para el campo. Ofrecidos por iglesias, empresas y familias."
 Freelance,Independiente
 Frequency,Frecuencia
+Friends,Amigos
 From,Desde
 From Churches,De iglesias
 From Recurring Gift,De ofrenda recurrente
@@ -586,6 +594,7 @@ Good afternoon,Buenas tardes
 Good evening,Buenas noches
 Good morning,Buenos días
 Government,Gobierno
+Grandparent,Abuelo o abuela
 Group Name,Nombre del grupo
 Guest,Invitado
 "Guests write {0} records, and their text can hold instructions for the AI. A trigger's chat approves every change by itself, so give its agent only tools that read.","Los visitantes escriben registros de {0}, y su texto puede contener instrucciones para la IA. El chat de un disparador aprueba cada cambio por sí mismo, así que dé a su agente solo herramientas de lectura."
@@ -632,6 +641,7 @@ In Person,En persona
 in the last {0} days,en los últimos {0} días
 In the order a supporter moves through them.,En el orden en que un sostenedor avanza por ellas.
 In this module,En este módulo
+In-law,Familia política
 Inactive,Inactivo
 Income,Ingreso
 Incoming,Entrante
@@ -652,6 +662,7 @@ Jobs on hold,Empleos en espera
 Join a short-term trip and see the work for yourself.,Únase a un viaje de corto plazo y vea la obra por sí mismo.
 Joined Date,Fecha de ingreso
 "Know a church that is missing? Send it in, or send a whole list. Someone on our team checks each one before it appears on the map.","¿Conoce una iglesia que falta? Envíela, o envíe una lista completa. Alguien de nuestro equipo revisa cada una antes de que aparezca en el mapa."
+Known From,Se conocen de
 Label Set By,Etiqueta puesta por
 Label Set On,Etiqueta puesta el
 Language,Idioma
@@ -738,7 +749,9 @@ Meeting with Pastor,Reunión con el pastor
 Member Home,Casa de un miembro
 Member Portal,Portal de Miembros
 Members,Miembros
+Mentor,Mentor
 Menu,Menú
+Met Through,Conocido por medio de
 Method,Método
 Mileage,Kilometraje
 Miles,Millas
@@ -757,6 +770,7 @@ Ministry Tasks,Tareas ministeriales
 Mission Board,Junta misionera
 Mission Board / Organization,Junta misionera / Organización
 Mission Committee,Comité de misiones
+Mission Leader,Líder de misión
 Missionaries,Misioneros
 Missionaries and funds,Misioneros y fondos
 Missionaries without a published profile,Misioneros sin perfil publicado
@@ -777,17 +791,21 @@ Mit Configs,Configuración
 Mit Configs AI Blocked DocType,DocType bloqueado
 Mit Configs AI Settings,Configuración de IA
 Mit Contacts,Contactos
-Mit Contacts Church,Iglesia sostenedora
-Mit Contacts Interaction,Interacción
-Mit Contacts Missionary,Misionero
-Mit Contacts Organization,Organización
-Mit Contacts Partnership Stage,Etapa de colaboración
+Mit Contacts All,Todos los contactos
+Mit Contacts Associates,Asociados
+Mit Contacts Business,Empresa
+Mit Contacts Family,Familia
+Mit Contacts Friends,Amigos
+Mit Contacts Missionaries,Misioneros
+Mit Contacts Outreach,Alcance
+Mit Contacts Partners,Socios
 Mit Contacts Supporter,Sostenedor
-Mit Contacts Supporter Group,Grupo de sostenedores
 Mit Contacts Supporter Referral,Referencia de sostenedor
+Mit Contacts Tentmakers,Hacedores de tiendas
 Mit Correspondence,Correspondencia
 Mit Correspondence Email,Correo
 Mit Correspondence Email Campaign,Campaña de correo
+Mit Correspondence Interaction,Interacción
 Mit Correspondence Log,Registro de correspondencia
 Mit Correspondence Ministry Task,Tarea ministerial
 Mit Correspondence Prayer Letter,Envío de carta de oración
@@ -800,6 +818,7 @@ Mit Deputation Love Offering,Ofrenda de amor
 Mit Deputation Material,Material
 Mit Deputation Meeting Request,Solicitud de reunión
 Mit Deputation Missions Conference,Conferencia misionera
+Mit Deputation Organization,Organización
 Mit Deputation Partnership Stage,Etapa de colaboración de diputación
 Mit Deputation Presentation,Presentación
 Mit Deputation Route Plan,Plan de ruta
@@ -844,7 +863,6 @@ Mit Stewardship General Ledger,Libro mayor
 Mit Stewardship Pledge,Promesa
 Mit Stewardship Recurring Donation,Donación recurrente
 Mit Tentmaker,Hacedor de tiendas
-Mit Tentmaker Business Contact,Contacto de empresa
 Mit Tentmaker Job,Empleo
 Mit Tentmaker Skills Services,Habilidades y servicios
 Mit Trips,Viaje
@@ -876,16 +894,21 @@ My Visits,Mis visitas
 My visits,Mis visitas
 Name,Nombre
 name,nombre
+National Partner,Socio nacional
+National Worker,Obrero nacional
 Near me,Cerca de mí
 Needs Attention,Requiere atención
 Needs attention,Requiere atención
 Negative,Negativo
+Neighbor,Vecino
+Network,Red de contactos
 Neutral,Neutral
 Never verified,Nunca verificada
 New article,Nuevo artículo
-New business contact,Nuevo contacto de empresa
+New business,Nueva empresa
 New campaign,Nueva campaña
 New church,Nueva iglesia
+New contact,Nuevo contacto
 New Donation,Nueva donación
 New email campaign,Nueva campaña de correo
 New gift page,Nueva página de ofrendas
@@ -978,7 +1001,6 @@ No prayer updates yet. Post one when there is news or an answer to share.,Aún n
 "No prophet's chamber list at {0}. Put the CSV there, or pass path=...",No hay lista de cuartos del profeta en {0}. Ponga el CSV allí o indique path=...
 No question matches “{0}”.,Ninguna pregunta coincide con “{0}”.
 No questions are published yet.,Aún no hay preguntas publicadas.
-No recipients with email consent in {0}.,No hay destinatarios con consentimiento de correo en {0}.
 No recurring gifts due in the next {0} days.,No hay ofrendas recurrentes que venzan en los próximos {0} días.
 No requests on the wall right now.,No hay peticiones en el muro en este momento.
 No requests on the wall. Add what the field needs prayer for.,No hay peticiones en el muro. Agregue por lo que el campo necesita oración.
@@ -988,6 +1010,7 @@ No stage,Sin etapa
 No submissions waiting for review.,No hay envíos esperando revisión.
 No support goal yet. Set the monthly support you need to reach the field.,Aún no hay meta de sostén. Defina el sostén mensual que necesita para llegar al campo.
 No supporter,Sin sostenedor
+No supporters of {0} have email consent.,Ningún sostenedor de {0} ha dado consentimiento de correo.
 No supporters yet.,Aún no hay sostenedores.
 No supporters yet. Add the first person who said they would pray or give.,Aún no hay sostenedores. Agregue a la primera persona que dijo que oraría u ofrendaría.
 No tentmaking work recorded. Add the job that gives you a reason to be there.,No hay trabajo de hacedor de tiendas registrado. Agregue el empleo que le da una razón para estar allí.
@@ -1073,6 +1096,7 @@ Open the file,Abrir el archivo
 Open the full map,Abrir el mapa completo
 Open the Marketplace,Abrir el Mercado
 Open the public map,Abrir el mapa público
+Open the record to change this contact.,Abra el registro para cambiar este contacto.
 Open the visit,Abrir la visita
 Open the web app,Abrir la aplicación web
 Open to apply,Abierto a solicitudes
@@ -1086,7 +1110,6 @@ Organization / Company,Organización / Empresa
 Organization Admin,Administrador de la organización
 Organization Name,Nombre de la organización
 Organization Type,Tipo de organización
-Organizations,Organizaciones
 Orphanage,Orfanato
 Other,Otro
 Other Missionaries Attending,Otros misioneros asistentes
@@ -1096,6 +1119,7 @@ Our missionaries,Nuestros misioneros
 Outcome,Resultado
 Outgoing,Saliente
 Outreach,Alcance
+Outreach Event,Evento de alcance
 Over a year ago,Hace más de un año
 Overdue,Atrasado
 "Overdue first, then by due date.","Primero los atrasados, luego por fecha de vencimiento."
@@ -1107,12 +1131,14 @@ Page not found,Página no encontrada
 Page Title,Título de la página
 Paid By,Pagado por
 Paper,Papel
+Parent,Padre o madre
 "Part-time and full-time work a missionary takes abroad: employer, hours, visa, and the business contacts behind it.","Trabajo de medio tiempo y tiempo completo que un misionero toma en el extranjero: empleador, horas, visa y los contactos de empresa detrás."
 Participant,Participante
 Participants,Participantes
 Partner,Socio
 Partner Type,Tipo de socio
 Partners,Socios
+Partnership,Colaboración
 Partnership Challenge,Desafío de colaboración
 Partnership funnel,Embudo de colaboración
 Partnership Stage,Etapa de colaboración
@@ -1267,6 +1293,7 @@ Recent applications,Solicitudes recientes
 Recent interactions,Interacciones recientes
 Recent verifications,Verificaciones recientes
 Recipients,Destinatarios
+Record,Registro
 Record a donation,Registrar una donación
 Record a verification,Registrar una verificación
 Record an expense,Registrar un gasto
@@ -1287,6 +1314,7 @@ Region / Area,Región / Zona
 Reimbursed,Reembolsado
 Reimbursed By,Reembolsado por
 Rejected,Rechazado
+Relationship,Parentesco
 Rental Car,Auto de alquiler
 Reorder When Down To,Reponer cuando queden
 "Report what the funds are accomplishing on the field: projects, activities and the ministry partners behind them.","Informe lo que los fondos logran en el campo: proyectos, actividades y los socios ministeriales detrás de ellos."
@@ -1356,7 +1384,6 @@ Sent,Enviado
 Sent By,Enviado por
 Sent Date,Fecha de envío
 Sent from the Web App,Enviado desde la aplicación web
-Sent to Group,Enviado al grupo
 Series,Serie
 "Serve alongside our missionaries for a week or two. Each trip is led by someone on the field, and the team raises its support together.","Sirva junto a nuestros misioneros durante una o dos semanas. Cada viaje lo dirige alguien en el campo, y el equipo levanta su sostén en conjunto."
 Service,Servicio
@@ -1365,6 +1392,7 @@ Service Times,Horarios de culto
 Session,Sesión
 Set a Scheduled Date before marking the campaign Scheduled.,Defina una fecha programada antes de marcar la campaña como Programada.
 Set a total goal on the trip to track its support.,Defina una meta total en el viaje para seguir su sostén.
+Set the Missionary before you send the campaign.,Indique el Misionero antes de enviar la campaña.
 Set up,Configurar
 Set up a default Stripe Payment Gateway Account before taking online gifts.,Configure una Cuenta de Pasarela de Pago de Stripe predeterminada antes de recibir ofrendas en línea.
 Set up an email account for outgoing mail,Configurar una cuenta de correo para el envío
@@ -1389,6 +1417,7 @@ Shown,Mostrado
 "Shown on the listing: the church, business or family offering it.","Se muestra en el anuncio: la iglesia, empresa o familia que lo ofrece."
 Shown on your post to signed-in missionaries only. Give at least one way to reach you.,Se muestra en su publicación solo a misioneros con sesión iniciada. Indique al menos una forma de contactarle.
 "Shown puts this request on the public Prayer Wall in the web app, with the missionary's name. Requests sent from the web app wait for review until someone sets this to Shown.","Mostrado pone esta petición en el Muro de Oración público de la aplicación web, con el nombre del misionero. Las peticiones enviadas desde la aplicación web esperan revisión hasta que alguien las marque como Mostrado."
+Sibling,Hermano o hermana
 Sign in,Iniciar sesión
 Sign in to open the Member Portal.,Inicie sesión para abrir el Portal de Miembros.
 "Sign in to see your gifts, monthly giving and trips in the Member Portal.","Inicie sesión para ver sus ofrendas, ofrendas mensuales y viajes en el Portal de Miembros."
@@ -1448,14 +1477,10 @@ Support Model,Modelo de sostén
 Support raised,Sostén levantado
 Support raising,Levantamiento de sostén
 Supporter,Sostenedor
-Supporter Group,Grupo de sostenedores
-Supporter Group {0} belongs to another missionary.,El Grupo de sostenedores {0} pertenece a otro misionero.
-Supporter Groups,Grupos de sostenedores
 Supporter Referrals,Referencias de sostenedores
 Supporters,Sostenedores
 "Supporters move through these stages, from first contact to partner.","Los sostenedores pasan por estas etapas, del primer contacto a socio."
 "Supporters, gifts and visits all belong to a missionary.","Los sostenedores, las ofrendas y las visitas pertenecen a un misionero."
-"Supporters, missionaries, and the churches and agencies behind them.","Sostenedores, misioneros, y las iglesias y agencias detrás de ellos."
 Supporting {0},Sosteniendo a {0}
 Switch on the web app,Activar la aplicación web
 Switch to desk,Cambiar al escritorio
@@ -1477,6 +1502,7 @@ Tell us more,Cuéntenos más
 "Tell us what is on your heart. Someone on our team reads every request before it goes on the wall, and we pray for each one.","Cuéntenos lo que hay en su corazón. Alguien de nuestro equipo lee cada petición antes de que vaya al muro, y oramos por cada una."
 Tentmaker,Hacedor de tiendas
 Tentmaker Jobs,Empleos de hacedor de tiendas
+Tentmakers,Hacedores de tiendas
 Tentmaking,Hacer tiendas
 Text Message,Mensaje de texto
 Thank,Agradecer
@@ -1510,6 +1536,7 @@ The directory is empty. Add a church or upload a list to begin.,El directorio es
 The full directory map is for admins and approved missionaries.,El mapa completo del directorio es para administradores y misioneros aprobados.
 The Furlough home could not load: {0},No se pudo cargar el inicio de Licencia: {0}
 The Helps home could not load: {0},No se pudo cargar el inicio de Ayudas: {0}
+"The kind of contact this task is for, when it is not a supporter.","El tipo de contacto de esta tarea, cuando no es un sostenedor."
 the last 12 months,los últimos 12 meses
 The last {0} days.,Los últimos {0} días.
 "The link may be old, or the page may have moved.",El enlace puede ser antiguo o la página pudo haberse movido.
@@ -1522,6 +1549,7 @@ The Outreach home could not load: {0},No se pudo cargar el inicio de Alcance: {0
 The overview could not load: {0},No se pudo cargar el resumen: {0}
 The Overview measures monthly support against it.,El Resumen mide el sostén mensual frente a ella.
 "The parts of our work your account can open. Each one lists its records, read-only.","Las partes de nuestra obra que su cuenta puede abrir. Cada una lista sus registros, solo para lectura."
+"The people around the work: supporters, missionaries, family, friends, partners and more.","Las personas alrededor de la obra: sostenedores, misioneros, familia, amigos, socios y más."
 The people we send,Las personas que enviamos
 "The pledge this church made after the visit, if any, so you can see which visits led to monthly support.","La promesa que hizo esta iglesia después de la visita, si la hubo, para que vea qué visitas llevaron a sostén mensual."
 The post could not be sent. Try again.,No se pudo enviar la publicación. Inténtelo de nuevo.
@@ -1567,6 +1595,7 @@ To Do,Por hacer
 To do,Por hacer
 "To open MCP again, turn on AI in {0}, then tick Enable MCP in {1}.","Para abrir MCP de nuevo, active la IA en {0} y luego marque Enable MCP en {1}."
 To review,Por revisar
+To the supporters of {0},A los sostenedores de {0}
 to {0},hasta el {0}
 Today,Hoy
 today,hoy
@@ -1781,6 +1810,7 @@ delete its tokens,elimine sus tokens
 {0} visits created,{0} visitas creadas
 {0} weeks ago,hace {0} semanas
 {0} without a map location,{0} sin ubicación en el mapa
+{0} {1} belongs to another missionary.,{0} {1} pertenece a otro misionero.
 {0}% likely to give,{0}% de probabilidad de ofrendar
 {0}% of active,{0}% de los activos
 {0}% of visits,{0}% de las visitas

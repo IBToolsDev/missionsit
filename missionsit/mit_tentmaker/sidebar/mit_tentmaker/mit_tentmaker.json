@@ -47,8 +47,8 @@
    "indent": 0,
    "is_default_module": 0,
    "keep_closed": 0,
-   "label": "Business Contacts",
-   "link_to": "Mit Tentmaker Business Contact",
+   "label": "Business",
+   "link_to": "Mit Contacts Business",
    "link_type": "DocType",
    "open_in_new_tab": 1,
    "show_arrow": 0,
@@ -71,7 +71,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-02 12:00:00.000000",
+ "modified": "2026-12-12 19:20:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Tentmaker",
  "name": "Tentmaker",

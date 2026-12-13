@@ -29,9 +29,9 @@ from frappe.modules.import_file import import_file_by_path
 
 DOCTYPE_RENAMES = {
 	"Mit Peoples Church": "Mit Contacts Church",
-	"Mit Peoples Interaction": "Mit Contacts Interaction",
-	"Mit Peoples Missionary": "Mit Contacts Missionary",
-	"Mit Peoples Organization": "Mit Contacts Organization",
+	"Mit Peoples Interaction": "Mit Correspondence Interaction",
+	"Mit Peoples Missionary": "Mit Contacts Missionaries",
+	"Mit Peoples Organization": "Mit Deputation Organization",
 	"Mit Peoples Partnership Stage": "Mit Contacts Partnership Stage",
 	"Mit Peoples Supporter": "Mit Contacts Supporter",
 	"Mit Peoples Supporter Group": "Mit Contacts Supporter Group",

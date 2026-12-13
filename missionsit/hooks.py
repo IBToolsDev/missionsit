@@ -97,7 +97,53 @@ doc_events = {
 	"Mit Web App Campaign": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
-	"Mit Contacts Supporter Group": {
+	# Each kind of contact also keeps its row in All Contacts (missionsit.mit_contacts.all_contacts).
+	"Mit Contacts Business": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Family": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Friends": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Associates": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Partners": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Tentmakers": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Outreach": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Supporter": {
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts All": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Tentmaker Job": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Tentmaker Skills Services": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Correspondence Email Campaign": {
@@ -134,13 +180,13 @@ permission_query_conditions = {
 	"Mit Stewardship Pledge": "missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.get_permission_query_conditions",
 	"Mit Stewardship Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.get_permission_query_conditions",
 	"Mit Correspondence Ministry Task": "missionsit.mit_correspondence.doctype.mit_correspondence_ministry_task.mit_correspondence_ministry_task.get_permission_query_conditions",
-	"Mit Contacts Interaction": "missionsit.mit_contacts.doctype.mit_contacts_interaction.mit_contacts_interaction.get_permission_query_conditions",
+	"Mit Correspondence Interaction": "missionsit.mit_correspondence.doctype.mit_correspondence_interaction.mit_correspondence_interaction.get_permission_query_conditions",
 	"Mit Correspondence Prayer Letter": "missionsit.mit_correspondence.doctype.mit_correspondence_prayer_letter.mit_correspondence_prayer_letter.get_permission_query_conditions",
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.get_permission_query_conditions",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.get_permission_query_conditions",
 	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.get_permission_query_conditions",
 	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.get_permission_query_conditions",
-	"Mit Contacts Missionary": "missionsit.mit_stewardship.doctype.payments.scope.missionary_permission_query",
+	"Mit Contacts Missionaries": "missionsit.mit_stewardship.doctype.payments.scope.missionary_permission_query",
 	"Mit Deputation Meeting Request": "missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputation_meeting_request.get_permission_query_conditions",
 	"Mit Deputation Travel Log": "missionsit.mit_deputation.doctype.mit_deputation_travel_log.mit_deputation_travel_log.get_permission_query_conditions",
 	"Mit Deputation Love Offering": "missionsit.mit_deputation.doctype.mit_deputation_love_offering.mit_deputation_love_offering.get_permission_query_conditions",
@@ -152,13 +198,22 @@ permission_query_conditions = {
 	# A Missionary reads only their own records of these; only church profiles stay shared (missionsit.missionary_scope).
 	"Mit Trips": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Campaign": "missionsit.missionary_scope.own_conditions",
-	"Mit Contacts Supporter Group": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Business": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Family": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Friends": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Associates": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Partners": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Tentmakers": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Outreach": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts All": "missionsit.mit_contacts.all_contacts.get_permission_query_conditions",
+	"Mit Tentmaker Job": "missionsit.missionary_scope.own_conditions",
+	"Mit Tentmaker Skills Services": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.fund_conditions",
 	"Mit Trips Application": "missionsit.missionary_scope.trip_conditions",
 	"Mit Trips Participant": "missionsit.missionary_scope.trip_conditions",
 	"Mit Contacts Supporter Referral": "missionsit.missionary_scope.supporter_conditions",
-	"Mit Contacts Organization": "missionsit.missionary_scope.organization_conditions",
+	"Mit Deputation Organization": "missionsit.missionary_scope.organization_conditions",
 	# While AI is off, no list shows a Flow agent (missionsit.ai.flow_switch).
 	"Flow Agent": "missionsit.ai.flow_switch.agent_query_conditions",
 }
@@ -168,7 +223,7 @@ has_permission = {
 	"Mit Stewardship Pledge": "missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.has_permission",
 	"Mit Stewardship Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.has_permission",
 	"Mit Correspondence Ministry Task": "missionsit.mit_correspondence.doctype.mit_correspondence_ministry_task.mit_correspondence_ministry_task.has_permission",
-	"Mit Contacts Interaction": "missionsit.mit_contacts.doctype.mit_contacts_interaction.mit_contacts_interaction.has_permission",
+	"Mit Correspondence Interaction": "missionsit.mit_correspondence.doctype.mit_correspondence_interaction.mit_correspondence_interaction.has_permission",
 	"Mit Correspondence Prayer Letter": "missionsit.mit_correspondence.doctype.mit_correspondence_prayer_letter.mit_correspondence_prayer_letter.has_permission",
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.has_permission",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.has_permission",
@@ -185,13 +240,22 @@ has_permission = {
 	# A Missionary reads only their own records of these (missionsit.missionary_scope).
 	"Mit Trips": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Campaign": "missionsit.missionary_scope.has_own_permission",
-	"Mit Contacts Supporter Group": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Business": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Family": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Friends": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Associates": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Partners": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Tentmakers": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Outreach": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts All": "missionsit.mit_contacts.all_contacts.has_permission",
+	"Mit Tentmaker Job": "missionsit.missionary_scope.has_own_permission",
+	"Mit Tentmaker Skills Services": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.has_fund_permission",
 	"Mit Trips Application": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Trips Participant": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Contacts Supporter Referral": "missionsit.missionary_scope.has_supporter_permission",
-	"Mit Contacts Organization": "missionsit.missionary_scope.has_organization_permission",
+	"Mit Deputation Organization": "missionsit.missionary_scope.has_organization_permission",
 	# The AI switch, public agents and chats open to Everyone (missionsit.ai.flow_switch). Frappe asks
 	# Flow's own hooks too, and refuses when any says no.
 	"Flow Agent": "missionsit.ai.flow_switch.has_agent_permission",

@@ -40,7 +40,7 @@
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Missionary",
-   "options": "Mit Contacts Missionary",
+   "options": "Mit Contacts Missionaries",
    "reqd": 1
   },
   {

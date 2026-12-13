@@ -23,9 +23,12 @@
 - Donations allocate to named funds (General Support, project funds), roll up to the missionary, and credit any linked pledge automatically
 - Recurring donations advance on their due date through a daily scheduler and record the gateway subscription when they renew
 - Automatic thank-you task on every donation, linked back to the supporter, so no gift goes unacknowledged
-- Supporter groups for targeted outreach (year-end appeal, prayer team, major donors), and a supporter referral trail so a missionary can thank the person who introduced each new partner
+- A supporter referral trail so a missionary can thank the person who introduced each new partner
 - Birthday, partnership anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar
-- Interactions timeline on each supporter — calls, emails, meetings, gifts — so anyone looking at the record sees the whole relationship
+
+### Contacts
+- A record for each kind of person a missionary knows: supporters, family, friends, associates, partners, business contacts, tentmakers and the people they reach, each kept to that missionary
+- All Contacts lists every contact of every kind in one place, and New contact there creates the right kind of record
 
 ### Online giving
 - Stripe checkout donation pages with a fund picker and an optional recurring-gift toggle
@@ -57,10 +60,11 @@
 - A support goal whose progress comes from your pledges, shown on the Deputation home
 
 ### Correspondence
-- Prayer letters written in the desk and sent to supporter groups
-- Email campaigns with a scheduled send date; the daily scheduler sends each campaign when its date is reached
+- Prayer letters written in the desk for a missionary's supporters
+- Email campaigns with a scheduled send date, to the supporters of their missionary who gave email consent; the daily scheduler sends each campaign when its date is reached
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
-- Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners
+- Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners, each for a supporter or a contact of any other kind
+- Interactions on each supporter (calls, emails, meetings, gifts), so anyone looking at the record sees the whole relationship, and a list of active supporters no one has heard from in 90 days
 
 ### Prayer
 - Prayer requests from a missionary, with a category and a status so answered prayer can be marked
@@ -70,7 +74,7 @@
 ### Missionary life
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home
 - Tentmaker jobs: part-time or full-time work a missionary takes abroad, with employer, country, hours, and whether the job provides a visa
-- Business contacts and skills/services for tentmaker missionaries
+- Skills and services that tentmaker missionaries offer, with their business contacts kept in Contacts
 - Ministry projects and activities so a missionary can report what the funds are accomplishing on the field, with linked ministry partners
 
 ### Marketplace

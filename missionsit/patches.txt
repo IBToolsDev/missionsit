@@ -5,6 +5,11 @@ missionsit.patches.rename_to_mit
 missionsit.patches.rename_help_faq_doctype
 missionsit.patches.rename_refactor
 missionsit.patches.rename_peoples_to_contacts
+missionsit.patches.rename_contacts_missionary_to_missionaries
+missionsit.patches.move_business_contact_to_contacts
+missionsit.patches.move_interaction_to_correspondence
+missionsit.patches.remove_supporter_groups
+missionsit.patches.move_organization_to_deputation
 
 
 # Patches added in this section will be executed after doctypes are migrated
@@ -20,3 +25,4 @@ missionsit.patches.reattach_module_sidebars #2026-12-04 deputation church map, m
 missionsit.patches.private_churches_in_restricted_countries
 missionsit.patches.flow_governance_defaults
 missionsit.patches.close_mcp_while_ai_off
+missionsit.patches.fill_contacts_all
