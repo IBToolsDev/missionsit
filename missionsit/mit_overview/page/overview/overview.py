@@ -151,7 +151,7 @@ def get_prayers() -> dict:
 		fields,
 		order_by="date_answered desc, creation desc",
 	)
-	names = _titles("Mit Contacts Missionary", "missionary_name", [r.missionary for r in active + answered])
+	names = _titles("Mit Contacts Missionaries", "missionary_name", [r.missionary for r in active + answered])
 
 	def card(row) -> dict:
 		asked = frappe.utils.getdate(row.date_requested or row.creation)
@@ -246,7 +246,7 @@ def get_support() -> dict | None:
 	records with no link between them, so there is nothing to match them on.
 	"""
 	missionaries = frappe.get_list(
-		"Mit Contacts Missionary",
+		"Mit Contacts Missionaries",
 		fields=["name", "missionary_name", "full_support_target", "currency"],
 		limit_page_length=0,
 	)
@@ -362,7 +362,7 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 	furloughs = _list(
 		"Mit Furlough", {"status": "Planned", "start_date": window}, ["name", "start_date", "missionary"]
 	)
-	names = _titles("Mit Contacts Missionary", "missionary_name", [f.missionary for f in furloughs])
+	names = _titles("Mit Contacts Missionaries", "missionary_name", [f.missionary for f in furloughs])
 	for f in furloughs:
 		add(
 			f.start_date, "Furlough starts", names.get(f.missionary, f.missionary), f.doctype, f.name, "house"

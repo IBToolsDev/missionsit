@@ -1,0 +1,141 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-12 20:52:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "contact_doctype",
+  "contact_name",
+  "missionary",
+  "column_break_1",
+  "contact",
+  "section_break_2",
+  "email",
+  "column_break_2",
+  "phone"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "CONT-.#####"
+  },
+  {
+   "fieldname": "contact_doctype",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Contact Type",
+   "options": "\nMit Contacts Associates\nMit Contacts Business\nMit Contacts Family\nMit Contacts Friends\nMit Contacts Outreach\nMit Contacts Partners\nMit Contacts Supporter\nMit Contacts Tentmakers",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "contact_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Contact Name",
+   "reqd": 1,
+   "search_index": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Contacts Missionaries",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "contact",
+   "description": "Open the record to change this contact.",
+   "fieldname": "contact",
+   "fieldtype": "Dynamic Link",
+   "label": "Record",
+   "options": "contact_doctype",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Email",
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Phone",
+   "set_only_once": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-12 21:41:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Contacts",
+ "name": "Mit Contacts All",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "contact_name,contact_doctype,missionary",
+ "sort_field": "contact_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "contact_name",
+ "track_changes": 0
+}

@@ -24,7 +24,7 @@ def own_missionary(user: str | None = None) -> str | None:
 	user = user or frappe.session.user
 	if user == "Guest":
 		return None
-	return frappe.db.get_value("Mit Contacts Missionary", {"user": user}, "name")
+	return frappe.db.get_value("Mit Contacts Missionaries", {"user": user}, "name")
 
 
 def query_conditions(doctype: str, user: str | None = None) -> str:

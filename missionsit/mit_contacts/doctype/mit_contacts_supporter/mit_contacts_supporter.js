@@ -5,7 +5,7 @@ frappe.ui.form.on("Mit Contacts Supporter", {
 	refresh(frm) {
 		if (!frm.is_new()) {
 			frm.add_custom_button(__("Log Interaction"), () => {
-				frappe.new_doc("Mit Contacts Interaction", {
+				frappe.new_doc("Mit Correspondence Interaction", {
 					supporter: frm.doc.name,
 					missionary: frm.doc.missionary,
 				});

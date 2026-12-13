@@ -9,6 +9,17 @@ from frappe.tests import IntegrationTestCase
 
 from missionsit.ai import flow_switch
 
+# The people a missionary knows, one record each, named by `contact_name` and owned through `missionary`.
+CONTACT_DOCTYPES = (
+	"Mit Contacts Business",
+	"Mit Contacts Family",
+	"Mit Contacts Friends",
+	"Mit Contacts Associates",
+	"Mit Contacts Partners",
+	"Mit Contacts Tentmakers",
+	"Mit Contacts Outreach",
+)
+
 
 def make(doc: dict):
 	return frappe.get_doc(doc).insert(ignore_permissions=True)
@@ -26,11 +37,11 @@ def make_missionary(key: str) -> tuple[str, str, str]:
 		}
 	)
 	organization = make(
-		{"doctype": "Mit Contacts Organization", "organization_name": f"Scope Agency {key}"}
+		{"doctype": "Mit Deputation Organization", "organization_name": f"Scope Agency {key}"}
 	).name
 	missionary = make(
 		{
-			"doctype": "Mit Contacts Missionary",
+			"doctype": "Mit Contacts Missionaries",
 			"missionary_name": f"Scope Test {key}",
 			"user": user,
 			"organization": organization,
@@ -61,7 +72,7 @@ class TestMissionaryScope(IntegrationTestCase):
 				for who in ("Supporter", "Referrer")
 			)
 			cls.records[key] = {
-				"Mit Contacts Organization": organizations[key],
+				"Mit Deputation Organization": organizations[key],
 				"Mit Trips": trip.name,
 				"Mit Trips Application": make(
 					{
@@ -81,13 +92,6 @@ class TestMissionaryScope(IntegrationTestCase):
 						"missionary": missionary,
 					}
 				).name,
-				"Mit Contacts Supporter Group": make(
-					{
-						"doctype": "Mit Contacts Supporter Group",
-						"group_name": f"Scope Group {key}",
-						"missionary": missionary,
-					}
-				).name,
 				"Mit Contacts Supporter Referral": make(
 					{
 						"doctype": "Mit Contacts Supporter Referral",
@@ -95,7 +99,38 @@ class TestMissionaryScope(IntegrationTestCase):
 						"referred_by": referrer.name,
 					}
 				).name,
+				**{
+					doctype: make(
+						{
+							"doctype": doctype,
+							"contact_name": f"Scope {doctype} {key}",
+							"missionary": missionary,
+						}
+					).name
+					for doctype in CONTACT_DOCTYPES
+				},
+				"Mit Tentmaker Job": make(
+					{
+						"doctype": "Mit Tentmaker Job",
+						"job_title": f"Scope Job {key}",
+						"missionary": missionary,
+					}
+				).name,
+				"Mit Tentmaker Skills Services": make(
+					{
+						"doctype": "Mit Tentmaker Skills Services",
+						"skill_name": f"Scope Skill {key}",
+						"missionary": missionary,
+					}
+				).name,
 			}
+			cls.records[key]["Mit Contacts All"] = frappe.db.get_value(
+				"Mit Contacts All",
+				{
+					"contact_doctype": "Mit Contacts Family",
+					"contact": cls.records[key]["Mit Contacts Family"],
+				},
+			)
 		cls.shared_fund = make({"doctype": "Mit Stewardship Fund", "fund_name": "Scope Shared Fund"}).name
 
 	@classmethod
@@ -150,34 +185,81 @@ class TestMissionaryScope(IntegrationTestCase):
 		flow_switch.keep_memory_per_user(manual)
 		self.assertEqual(manual.scope, "Agent")
 
-	def test_campaign_cannot_use_another_missionarys_group(self):
-		other_group = self.records["b"]["Mit Contacts Supporter Group"]
+	def test_campaign_goes_only_to_own_supporters(self):
+		for key, missionary in (("a", self.a), ("b", self.b)):
+			make(
+				{
+					"doctype": "Mit Contacts Supporter",
+					"full_name": f"Scope Reader {key}",
+					"missionary": missionary,
+					"email": f"scope-reader-{key}@example.com",
+					"consent_email": 1,
+				}
+			)
 		frappe.set_user(self.user_a)
 		campaign = frappe.get_doc(
+			{"doctype": "Mit Correspondence Email Campaign", "title": "Scope Campaign"}
+		).insert()
+		recipients = campaign._collect_recipients()
+		self.assertIn("scope-reader-a@example.com", recipients)
+		self.assertNotIn("scope-reader-b@example.com", recipients)
+
+	def test_task_cannot_name_another_missionarys_contact(self):
+		frappe.set_user(self.user_a)
+		task = frappe.get_doc(
 			{
-				"doctype": "Mit Correspondence Email Campaign",
-				"title": "Scope Campaign",
+				"doctype": "Mit Correspondence Ministry Task",
+				"title": "Scope Task",
 				"missionary": self.a,
-				"supporter_group": other_group,
+				"contact_doctype": "Mit Contacts Family",
+				"contact": self.records["b"]["Mit Contacts Family"],
 			}
 		)
 		with self.assertRaises(frappe.PermissionError):
-			campaign.insert()
+			task.insert()
 
-		campaign.supporter_group = self.records["a"]["Mit Contacts Supporter Group"]
-		campaign.insert()
+		task.contact = self.records["a"]["Mit Contacts Family"]
+		task.insert()
+		self.assertEqual(task.missionary, self.a)
 
 	def test_missionary_creates_records_under_own_name(self):
 		frappe.set_user(self.user_a)
 		for doctype, field in (
 			("Mit Trips", "trip_name"),
 			("Mit Web App Campaign", "campaign_name"),
-			("Mit Contacts Supporter Group", "group_name"),
 			("Mit Correspondence Email Campaign", "title"),
 			("Mit Stewardship Fund", "fund_name"),
+			*((doctype, "contact_name") for doctype in CONTACT_DOCTYPES),
+			("Mit Tentmaker Job", "job_title"),
+			("Mit Tentmaker Skills Services", "skill_name"),
 		):
 			doc = frappe.get_doc({"doctype": doctype, field: f"Scope New {doctype}"}).insert()
 			self.assertEqual(doc.missionary, self.a, doctype)
+
+	def test_new_contact_from_all_is_under_own_name(self):
+		frappe.set_user(self.user_a)
+		for doctype in ("Mit Contacts Friends", "Mit Contacts Supporter"):
+			row = frappe.get_doc(
+				{
+					"doctype": "Mit Contacts All",
+					"contact_doctype": doctype,
+					"contact_name": f"Scope All {doctype}",
+				}
+			).insert()
+			self.assertEqual(row.missionary, self.a, doctype)
+			self.assertEqual(frappe.db.get_value(doctype, row.contact, "missionary"), self.a, doctype)
+
+		other = frappe.get_doc(
+			{
+				"doctype": "Mit Contacts All",
+				"contact_doctype": "Mit Contacts Friends",
+				"contact_name": "Scope All Other",
+				"missionary": self.b,
+			}
+		)
+		with self.assertRaises(frappe.PermissionError):
+			other.insert()
+		self.assertFalse(frappe.db.exists("Mit Contacts Friends", {"contact_name": "Scope All Other"}))
 
 	def test_cannot_create_under_another_missionarys_name(self):
 		frappe.set_user(self.user_a)

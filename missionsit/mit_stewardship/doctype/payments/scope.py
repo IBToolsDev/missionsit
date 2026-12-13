@@ -20,19 +20,19 @@ def missionary_permission_query(user: str) -> str:
 		if not organizations:
 			return "1=0"
 		quoted = ", ".join(frappe.db.escape(o) for o in organizations)
-		return f"`tabMit Contacts Missionary`.`organization` in ({quoted})"
+		return f"`tabMit Contacts Missionaries`.`organization` in ({quoted})"
 	if "Missionary" in roles:
-		missionary = frappe.db.get_value("Mit Contacts Missionary", {"user": user}, "name")
+		missionary = frappe.db.get_value("Mit Contacts Missionaries", {"user": user}, "name")
 		if not missionary:
 			return "1=0"
-		return f"`tabMit Contacts Missionary`.`name` = {frappe.db.escape(missionary)}"
+		return f"`tabMit Contacts Missionaries`.`name` = {frappe.db.escape(missionary)}"
 	return ""
 
 
 def _organizations_for_user(user: str) -> list[str]:
 	"""Return Organization names where *user* is listed as the primary admin or contact."""
 	return frappe.get_all(
-		"Mit Contacts Organization",
+		"Mit Deputation Organization",
 		filters={"admin_user": user},
 		pluck="name",
 	)

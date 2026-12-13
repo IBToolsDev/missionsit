@@ -389,8 +389,8 @@ def load_sample_data() -> None:
 
 
 def _ensure_organization() -> str:
-	if not frappe.db.exists("Mit Contacts Organization", _ORG["organization_name"]):
-		frappe.get_doc({"doctype": "Mit Contacts Organization", **_ORG}).insert(ignore_permissions=True)
+	if not frappe.db.exists("Mit Deputation Organization", _ORG["organization_name"]):
+		frappe.get_doc({"doctype": "Mit Deputation Organization", **_ORG}).insert(ignore_permissions=True)
 	return _ORG["organization_name"]
 
 
@@ -403,10 +403,10 @@ def _ensure_churches(org: str) -> None:
 
 def _ensure_missionaries(org: str) -> None:
 	for m in _MISSIONARIES:
-		if frappe.db.exists("Mit Contacts Missionary", m["missionary_name"]):
+		if frappe.db.exists("Mit Contacts Missionaries", m["missionary_name"]):
 			continue
 		data = {**m, "sending_church": _church_name(m["sending_church"])}
-		frappe.get_doc({"doctype": "Mit Contacts Missionary", "organization": org, "support_model": "Deputation", **data}).insert(ignore_permissions=True)
+		frappe.get_doc({"doctype": "Mit Contacts Missionaries", "organization": org, "support_model": "Deputation", **data}).insert(ignore_permissions=True)
 
 
 def _church_name(church_name: str) -> str | None:
@@ -603,8 +603,8 @@ def _ensure_church_visits() -> None:
 
 
 def _ensure_email_campaigns() -> None:
-	"""A scheduled campaign with no supporter group, so it shows on the calendar but can never
-	email anyone."""
+	"""A scheduled campaign for a missionary whose sample supporters gave no email consent, so it shows
+	on the calendar but can never email anyone."""
 	for title, missionary, offset in _EMAIL_CAMPAIGNS:
 		if frappe.db.exists("Mit Correspondence Email Campaign", title):
 			continue
@@ -657,7 +657,7 @@ def _ensure_prayer_requests() -> None:
 
 def _ensure_profiles() -> None:
 	for missionary, slug, headline, summary, bio in _PROFILES:
-		if not frappe.db.exists("Mit Contacts Missionary", missionary):
+		if not frappe.db.exists("Mit Contacts Missionaries", missionary):
 			continue
 		if frappe.db.exists("Mit Web App Missionary Profile Page", {"missionary": missionary}):
 			continue
@@ -677,7 +677,7 @@ def _ensure_profiles() -> None:
 
 def _ensure_gift_pages() -> None:
 	for missionary, title, slug, goal, recurring in _GIFT_PAGES:
-		if not frappe.db.exists("Mit Contacts Missionary", missionary):
+		if not frappe.db.exists("Mit Contacts Missionaries", missionary):
 			continue
 		if frappe.db.exists("Mit Stewardship Donation Page", title) or frappe.db.exists(
 			"Mit Stewardship Donation Page", {"slug": slug}

@@ -1,6 +1,7 @@
 Mit Correspondence,Correspondence
 Mit Correspondence Email,Email
 Mit Correspondence Email Campaign,Email Campaign
+Mit Correspondence Interaction,Interaction
 Mit Correspondence Log,Correspondence Log
 Mit Correspondence Ministry Task,Ministry Task
 Mit Correspondence Prayer Letter,Prayer Letter Mailing
@@ -13,6 +14,7 @@ Mit Deputation Love Offering,Love Offering
 Mit Deputation Material,Material
 Mit Deputation Meeting Request,Meeting Request
 Mit Deputation Missions Conference,Missions Conference
+Mit Deputation Organization,Organization
 Mit Deputation Partnership Stage,Deputation Partnership Stage
 Mit Deputation Presentation,Presentation
 Mit Deputation Route Plan,Route Plan
@@ -40,14 +42,17 @@ Mit Outreach Activity,Activity
 Mit Outreach Partner,Outreach Partner
 Mit Outreach Project,Project
 Mit Contacts,Contacts
-Mit Contacts Church,Supporter Church
-Mit Contacts Interaction,Interaction
-Mit Contacts Missionary,Missionary
-Mit Contacts Organization,Organization
-Mit Contacts Partnership Stage,Partnership Stage
+Mit Contacts All,All Contacts
+Mit Contacts Associates,Associates
+Mit Contacts Business,Business
+Mit Contacts Family,Family
+Mit Contacts Friends,Friends
+Mit Contacts Missionaries,Missionaries
+Mit Contacts Outreach,Outreach
+Mit Contacts Partners,Partners
 Mit Contacts Supporter,Supporter
-Mit Contacts Supporter Group,Supporter Group
 Mit Contacts Supporter Referral,Supporter Referral
+Mit Contacts Tentmakers,Tentmakers
 Mit Prayer Wall,Prayer Wall
 Mit Prayer Letter,Prayer Letter
 Mit Prayer Request,Prayer Request
@@ -69,7 +74,6 @@ Mit Stewardship General Ledger,General Ledger
 Mit Stewardship Pledge,Pledge
 Mit Stewardship Recurring Donation,Recurring Donation
 Mit Tentmaker,Tentmaker
-Mit Tentmaker Business Contact,Business Contact
 Mit Tentmaker Job,Job
 Mit Tentmaker Skills Services,Skills & Services
 Mit Trips,Trip

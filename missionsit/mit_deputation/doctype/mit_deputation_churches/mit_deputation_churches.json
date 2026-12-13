@@ -61,7 +61,7 @@
    "fieldname": "organization",
    "fieldtype": "Link",
    "label": "Organization",
-   "options": "Mit Contacts Organization",
+   "options": "Mit Deputation Organization",
    "in_standard_filter": 1
   },
   {

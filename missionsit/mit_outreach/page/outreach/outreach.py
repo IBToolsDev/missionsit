@@ -15,7 +15,7 @@ from missionsit import module_home as mh
 PROJECT = "Mit Outreach Project"
 ACTIVITY = "Mit Outreach Activity"
 PARTNER = "Mit Outreach Partner"
-MISSIONARY = "Mit Contacts Missionary"
+MISSIONARY = "Mit Contacts Missionaries"
 
 QUIET_DAYS = 90
 PROJECT_TONE = {

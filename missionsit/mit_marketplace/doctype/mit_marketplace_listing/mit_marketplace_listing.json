@@ -84,7 +84,7 @@
    "fieldname": "organization",
    "fieldtype": "Link",
    "label": "Organization",
-   "options": "Mit Contacts Organization"
+   "options": "Mit Deputation Organization"
   },
   {
    "description": "Shown on the listing: the church, business or family offering it.",

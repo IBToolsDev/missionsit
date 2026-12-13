@@ -50,7 +50,7 @@
    "in_standard_filter": 1,
    "label": "Missionary",
    "mandatory_depends_on": "eval:!doc.from_web",
-   "options": "Mit Contacts Missionary"
+   "options": "Mit Contacts Missionaries"
   },
   {
    "fieldname": "column_break_1",

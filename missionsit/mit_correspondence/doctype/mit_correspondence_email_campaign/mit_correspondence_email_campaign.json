@@ -9,7 +9,6 @@
   "title",
   "status",
   "missionary",
-  "supporter_group",
   "column_break_1",
   "subject",
   "prayer_letter",
@@ -43,14 +42,8 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionary",
+   "options": "Mit Contacts Missionaries",
    "in_standard_filter": 1
-  },
-  {
-   "fieldname": "supporter_group",
-   "fieldtype": "Link",
-   "label": "Supporter Group",
-   "options": "Mit Contacts Supporter Group"
   },
   {
    "fieldname": "column_break_1",
@@ -101,7 +94,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-12 00:00:00.000000",
+ "modified": "2026-12-12 18:40:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Email Campaign",

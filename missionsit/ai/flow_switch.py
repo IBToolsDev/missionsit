@@ -84,7 +84,6 @@ FLOW_DATA_DOCTYPES = (
 # recommended for blocking: almost all of them name a missionary, a supporter or a church, and a
 # missionary's place and work can put them in danger.
 PUBLIC_AND_SETUP_DOCTYPES = (
-	"Mit Contacts Partnership Stage",
 	"Mit Deputation Partnership Stage",
 	"Mit Helps Articles",
 	"Mit Helps Faq",

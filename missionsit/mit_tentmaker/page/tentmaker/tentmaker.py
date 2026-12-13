@@ -13,9 +13,9 @@ from frappe import _
 from missionsit import module_home as mh
 
 JOB = "Mit Tentmaker Job"
-CONTACT = "Mit Tentmaker Business Contact"
+CONTACT = "Mit Contacts Business"
 SKILL = "Mit Tentmaker Skills Services"
-MISSIONARY = "Mit Contacts Missionary"
+MISSIONARY = "Mit Contacts Missionaries"
 
 ENDING_DAYS = 90
 JOB_TONE = {"Active": "green", "Seeking": "accent", "On Hold": "orange", "Ended": "gray"}
@@ -65,7 +65,7 @@ def get_home() -> dict:
 		],
 		actions=[
 			mh.action(_("New job"), JOB, "plus", primary=True),
-			mh.action(_("New business contact"), CONTACT, "contact"),
+			mh.action(_("New business"), CONTACT, "contact"),
 			mh.action(_("Add a skill"), SKILL, "wrench"),
 		],
 		attention_rows=[
@@ -157,7 +157,7 @@ def _contacts() -> dict:
 	return mh.section(
 		"bars",
 		"contacts",
-		_("Business contacts"),
+		_("Business"),
 		area="side",
 		rows=mh.bar_rows(CONTACT, "contact_type"),
 		total_label=_("people you work with"),
