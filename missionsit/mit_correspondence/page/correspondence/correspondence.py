@@ -123,6 +123,7 @@ def _recent_interactions() -> dict:
 		order_by="date desc, creation desc",
 		limit=8,
 	)
+	mh.with_names(found, "supporter")
 	return mh.section(
 		"list",
 		"interactions",
@@ -175,6 +176,7 @@ def _tasks(total: int) -> dict:
 			return "orange"
 		return None
 
+	mh.with_names(found, "supporter")
 	return mh.section(
 		"list",
 		"tasks",
@@ -220,6 +222,7 @@ def _scheduled() -> dict:
 		order_by="scheduled_date asc",
 		limit=8,
 	)
+	mh.with_names(found, "missionary")
 	return mh.section(
 		"days",
 		"scheduled",
@@ -251,6 +254,7 @@ def _letters() -> dict:
 		order_by="letter_date desc, creation desc",
 		limit=5,
 	)
+	mh.with_names(found, "missionary")
 	return mh.section(
 		"list",
 		"letters",
@@ -281,6 +285,7 @@ def _log() -> dict:
 		order_by="correspondence_date desc, creation desc",
 		limit=6,
 	)
+	mh.with_names(found, "supporter")
 	return mh.section(
 		"list",
 		"log",

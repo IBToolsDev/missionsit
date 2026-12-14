@@ -155,22 +155,6 @@
    "child": 0,
    "collapsible": 1,
    "hidden": 0,
-   "icon": "user-plus",
-   "indent": 0,
-   "is_default_module": 0,
-   "keep_closed": 0,
-   "label": "Supporter Referrals",
-   "link_to": "Mit Contacts Supporter Referral",
-   "link_type": "DocType",
-   "open_in_new_tab": 1,
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "added": 0,
-   "child": 0,
-   "collapsible": 1,
-   "hidden": 0,
    "icon": "hand-heart",
    "indent": 0,
    "is_default_module": 0,
@@ -199,7 +183,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-12 21:10:00.000000",
+ "modified": "2026-12-14 05:15:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Contacts",
  "name": "Contacts",

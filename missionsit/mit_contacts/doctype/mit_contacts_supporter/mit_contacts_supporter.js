@@ -2,6 +2,12 @@
 // and is licensed under MIT No Attribution (MIT-0).
 
 frappe.ui.form.on("Mit Contacts Supporter", {
+	setup(frm) {
+		frm.set_query("referred_by", () => ({
+			filters: { missionary: frm.doc.missionary, name: ["!=", frm.doc.name] },
+		}));
+	},
+
 	refresh(frm) {
 		if (!frm.is_new()) {
 			frm.add_custom_button(__("Log Interaction"), () => {

@@ -61,16 +61,6 @@ class TestMissionaryScope(IntegrationTestCase):
 		cls.records = {"a": {}, "b": {}}
 		for key, missionary in (("a", cls.a), ("b", cls.b)):
 			trip = make({"doctype": "Mit Trips", "trip_name": f"Scope Trip {key}", "missionary": missionary})
-			supporter, referrer = (
-				make(
-					{
-						"doctype": "Mit Contacts Supporter",
-						"full_name": f"Scope {who} {key}",
-						"missionary": missionary,
-					}
-				)
-				for who in ("Supporter", "Referrer")
-			)
 			cls.records[key] = {
 				"Mit Deputation Organization": organizations[key],
 				"Mit Trips": trip.name,
@@ -90,13 +80,6 @@ class TestMissionaryScope(IntegrationTestCase):
 						"doctype": "Mit Stewardship Fund",
 						"fund_name": f"Scope Fund {key}",
 						"missionary": missionary,
-					}
-				).name,
-				"Mit Contacts Supporter Referral": make(
-					{
-						"doctype": "Mit Contacts Supporter Referral",
-						"supporter": supporter.name,
-						"referred_by": referrer.name,
 					}
 				).name,
 				**{
@@ -221,6 +204,54 @@ class TestMissionaryScope(IntegrationTestCase):
 		task.contact = self.records["a"]["Mit Contacts Family"]
 		task.insert()
 		self.assertEqual(task.missionary, self.a)
+
+	def test_supporters_of_the_same_name_get_their_own_ids(self):
+		names = [
+			make(
+				{
+					"doctype": "Mit Contacts Supporter",
+					"full_name": "Scope Same Name",
+					"missionary": missionary,
+				}
+			).name
+			for missionary in (self.a, self.b)
+		]
+		self.assertEqual(len(set(names)), 2)
+		self.assertTrue(all(name.startswith("SUP-") for name in names), names)
+		self.assertTrue(self.a.startswith("MSN-"), self.a)
+
+	def test_referred_by_names_only_own_supporters(self):
+		frappe.set_user(self.user_a)
+		own, referrer = (
+			frappe.get_doc(
+				{
+					"doctype": "Mit Contacts Supporter",
+					"full_name": f"Scope Referral {who}",
+					"missionary": self.a,
+				}
+			).insert()
+			for who in ("Supporter", "Referrer")
+		)
+		frappe.set_user("Administrator")
+		other = make(
+			{"doctype": "Mit Contacts Supporter", "full_name": "Scope Referral Other", "missionary": self.b}
+		)
+		frappe.set_user(self.user_a)
+
+		def refer(referred_by: str):
+			supporter = frappe.get_doc("Mit Contacts Supporter", own.name)
+			supporter.referred_by = referred_by
+			return supporter.save()
+
+		with self.assertRaises(frappe.PermissionError):
+			refer(other.name)
+		with self.assertRaises(frappe.ValidationError):
+			refer(own.name)
+		refer(referrer.name)
+		self.assertEqual(
+			frappe.get_list("Mit Contacts Supporter", filters={"referred_by": referrer.name}, pluck="name"),
+			[own.name],
+		)
 
 	def test_missionary_creates_records_under_own_name(self):
 		frappe.set_user(self.user_a)

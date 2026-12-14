@@ -179,6 +179,7 @@ def _funds() -> dict:
 		order_by="is_default desc, fund_name asc",
 		limit=8,
 	)
+	mh.with_names(found, "missionary")
 	return mh.section(
 		"list",
 		"funds",
@@ -208,6 +209,7 @@ def _pages() -> dict:
 		order_by="is_active desc, modified desc",
 		limit=6,
 	)
+	mh.with_names(found, "missionary")
 	return mh.section(
 		"list",
 		"pages",

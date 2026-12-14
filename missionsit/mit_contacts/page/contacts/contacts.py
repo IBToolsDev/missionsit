@@ -16,7 +16,6 @@ from missionsit.mit_overview.page.overview.overview import _next_occurrence, _pl
 
 SUPPORTER = "Mit Contacts Supporter"
 ALL = "Mit Contacts All"
-REFERRAL = "Mit Contacts Supporter Referral"
 STAGE = "Mit Deputation Partnership Stage"
 PLAN_API = "missionsit.mit_overview.page.overview.overview.plan_action"
 
@@ -83,7 +82,6 @@ def get_home() -> dict:
 				},
 				"phone-off",
 			),
-			mh.attention(_("Referrals to follow up"), REFERRAL, {"status": "Active"}, "user-plus"),
 		],
 		sections=[
 			_funnel(),

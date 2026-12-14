@@ -212,7 +212,6 @@ permission_query_conditions = {
 	"Mit Stewardship Fund": "missionsit.missionary_scope.fund_conditions",
 	"Mit Trips Application": "missionsit.missionary_scope.trip_conditions",
 	"Mit Trips Participant": "missionsit.missionary_scope.trip_conditions",
-	"Mit Contacts Supporter Referral": "missionsit.missionary_scope.supporter_conditions",
 	"Mit Deputation Organization": "missionsit.missionary_scope.organization_conditions",
 	# While AI is off, no list shows a Flow agent (missionsit.ai.flow_switch).
 	"Flow Agent": "missionsit.ai.flow_switch.agent_query_conditions",
@@ -254,7 +253,6 @@ has_permission = {
 	"Mit Stewardship Fund": "missionsit.missionary_scope.has_fund_permission",
 	"Mit Trips Application": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Trips Participant": "missionsit.missionary_scope.has_trip_permission",
-	"Mit Contacts Supporter Referral": "missionsit.missionary_scope.has_supporter_permission",
 	"Mit Deputation Organization": "missionsit.missionary_scope.has_organization_permission",
 	# The AI switch, public agents and chats open to Everyone (missionsit.ai.flow_switch). Frappe asks
 	# Flow's own hooks too, and refuses when any says no.

@@ -16,7 +16,6 @@ refuses when any has_permission hook returns a falsy value, so a hook that does 
 import frappe
 
 MISSIONARY = "Mit Contacts Missionaries"
-SUPPORTER = "Mit Contacts Supporter"
 TRIP = "Mit Trips"
 ORGANIZATION = "Mit Deputation Organization"
 UNLIMITED_ROLES = ("System Manager", "Organization Admin")
@@ -93,7 +92,7 @@ def has_fund_permission(doc, ptype=None, user=None) -> bool:
 	return bool(missionary) and doc.missionary == missionary
 
 
-# --- Records that belong to a missionary's trip or supporter ------------------------------------------
+# --- Records that belong to a missionary's trip ------------------------------------------------------
 
 
 def _through_conditions(user, doctype, field, parent) -> str:
@@ -124,16 +123,6 @@ def trip_conditions(user: str | None = None, doctype: str | None = None) -> str:
 def has_trip_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission: the record's trip is the user's."""
 	return _has_through_permission(doc, user, "trip", TRIP)
-
-
-def supporter_conditions(user: str | None = None, doctype: str | None = None) -> str:
-	"""permission_query_conditions: the records of the user's own supporters."""
-	return _through_conditions(user, doctype, "supporter", SUPPORTER)
-
-
-def has_supporter_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: the record's supporter is the user's."""
-	return _has_through_permission(doc, user, "supporter", SUPPORTER)
 
 
 # --- Organizations: the one a missionary is affiliated with -------------------------------------------

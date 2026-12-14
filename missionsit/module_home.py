@@ -86,6 +86,26 @@ def titles(doctype: str, field: str, names) -> dict[str, str]:
 	return {r.name: r.get(field) for r in found if r.get(field)}
 
 
+# The link fields that name a person, with the doctype and the field that holds the person's name. Their
+# IDs are series numbers such as MSN-00001, so a page shows the name instead.
+PERSON_LINKS = {
+	"missionary": ("Mit Contacts Missionaries", "missionary_name"),
+	"supporter": ("Mit Contacts Supporter", "full_name"),
+}
+
+
+def with_names(rows: list, *fields: str) -> list:
+	"""*rows*, with the missionary or supporter ID in each of *fields* replaced by the person's name.
+	Use it only on rows that are shown, never on rows whose IDs still filter or match other rows."""
+	for field in fields:
+		doctype, name_field = PERSON_LINKS[field]
+		names = titles(doctype, name_field, [row.get(field) for row in rows])
+		for row in rows:
+			if row.get(field):
+				row[field] = names.get(row[field], row[field])
+	return rows
+
+
 def one_currency(records, field: str = "currency") -> str | None:
 	"""The currency when every record shares one. Amounts in different currencies cannot be
 	added, so a total only names a currency when they agree."""

@@ -23,7 +23,7 @@
 - Donations allocate to named funds (General Support, project funds), roll up to the missionary, and credit any linked pledge automatically
 - Recurring donations advance on their due date through a daily scheduler and record the gateway subscription when they renew
 - Automatic thank-you task on every donation, linked back to the supporter, so no gift goes unacknowledged
-- A supporter referral trail so a missionary can thank the person who introduced each new partner
+- Referred By on each supporter names who introduced them, so a missionary can thank that person, and the referrer's Connections list everyone they introduced
 - Birthday, partnership anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar
 
 ### Contacts

@@ -26,3 +26,7 @@ missionsit.patches.private_churches_in_restricted_countries
 missionsit.patches.flow_governance_defaults
 missionsit.patches.close_mcp_while_ai_off
 missionsit.patches.fill_contacts_all
+missionsit.patches.fill_supporter_referred_by
+missionsit.patches.name_contacts_by_series
+missionsit.patches.contact_notes_as_text_editor
+missionsit.patches.retire_associate_missionary_types

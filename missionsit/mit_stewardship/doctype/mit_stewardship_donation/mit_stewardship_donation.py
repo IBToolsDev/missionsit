@@ -31,10 +31,11 @@ def create_thank_you_task(doc, method=None):
 	"""Create a Thank You Ministry Task when a first gift is recorded. Runs on after_insert."""
 	if not doc.is_first_gift:
 		return
+	who = frappe.db.get_value("Mit Contacts Supporter", doc.supporter, "full_name") or doc.supporter
 	task = frappe.get_doc(
 		{
 			"doctype": "Mit Correspondence Ministry Task",
-			"title": frappe._("Thank {0} for their first gift").format(doc.supporter),
+			"title": frappe._("Thank {0} for their first gift").format(who),
 			"task_type": "Thank You",
 			"tag": "Thank",
 			"supporter": doc.supporter,

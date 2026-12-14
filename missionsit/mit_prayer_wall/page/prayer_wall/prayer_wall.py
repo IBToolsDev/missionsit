@@ -142,6 +142,7 @@ def _praying(total: int) -> dict:
 		order_by="date_requested desc, creation desc",
 		limit=8,
 	)
+	mh.with_names(found, "missionary")
 	return mh.section(
 		"list",
 		"praying",
@@ -186,6 +187,7 @@ def _answered(total: int) -> dict:
 			return _("Answered the same day")
 		return mh.plural(days, _("Answered after 1 day"), _("Answered after {0} days"))
 
+	mh.with_names(found, "missionary")
 	return mh.section(
 		"list",
 		"answered",
@@ -222,6 +224,7 @@ def _teams() -> dict:
 			MEMBER, filters={"parenttype": TEAM, "parent": ["in", [t.name for t in teams]]}, fields=["parent"]
 		):
 			sizes[m.parent] = sizes.get(m.parent, 0) + 1
+	mh.with_names(teams, "missionary")
 	return mh.section(
 		"list",
 		"teams",
@@ -251,6 +254,7 @@ def _updates() -> dict:
 		order_by="update_date desc, creation desc",
 		limit=6,
 	)
+	mh.with_names(found, "missionary")
 	return mh.section(
 		"list",
 		"updates",
