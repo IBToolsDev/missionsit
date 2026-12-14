@@ -24,6 +24,7 @@ CONTACT_DOCTYPES = {
 	"Mit Contacts Business": ("contact_name", ("phone",)),
 	"Mit Contacts Family": ("contact_name", ("phone",)),
 	"Mit Contacts Friends": ("contact_name", ("phone",)),
+	"Mit Contacts Missionaries": ("contact_name", ("phone",)),
 	"Mit Contacts Outreach": ("contact_name", ("phone",)),
 	"Mit Contacts Partners": ("contact_name", ("phone",)),
 	"Mit Contacts Supporter": ("full_name", ("phone", "mobile_no")),

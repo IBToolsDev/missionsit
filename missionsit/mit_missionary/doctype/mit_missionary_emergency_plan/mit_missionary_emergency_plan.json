@@ -1,0 +1,227 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-14 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "title",
+  "missionary",
+  "column_break_1",
+  "reviewed_on",
+  "contacts_tab",
+  "section_break_home",
+  "home_contact_name",
+  "home_contact_phone",
+  "column_break_2",
+  "home_contact_email",
+  "section_break_field",
+  "field_contact_name",
+  "column_break_3",
+  "field_contact_phone",
+  "section_break_embassy",
+  "embassy_name",
+  "embassy_phone",
+  "column_break_4",
+  "embassy_address",
+  "plan_tab",
+  "evacuation_plan",
+  "meeting_point",
+  "insurance_tab",
+  "insurer",
+  "policy_number",
+  "column_break_5",
+  "insurance_phone"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "MEP-.#####"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reviewed_on",
+   "fieldtype": "Date",
+   "label": "Reviewed On",
+   "in_list_view": 1,
+   "description": "Review the plan once a year and after any move."
+  },
+  {
+   "fieldname": "contacts_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contacts"
+  },
+  {
+   "fieldname": "section_break_home",
+   "fieldtype": "Section Break",
+   "label": "At Home"
+  },
+  {
+   "fieldname": "home_contact_name",
+   "fieldtype": "Data",
+   "label": "Home Contact"
+  },
+  {
+   "fieldname": "home_contact_phone",
+   "fieldtype": "Data",
+   "label": "Home Contact Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "home_contact_email",
+   "fieldtype": "Data",
+   "label": "Home Contact Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "section_break_field",
+   "fieldtype": "Section Break",
+   "label": "On the Field"
+  },
+  {
+   "fieldname": "field_contact_name",
+   "fieldtype": "Data",
+   "label": "Field Contact"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "field_contact_phone",
+   "fieldtype": "Data",
+   "label": "Field Contact Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "section_break_embassy",
+   "fieldtype": "Section Break",
+   "label": "Embassy"
+  },
+  {
+   "fieldname": "embassy_name",
+   "fieldtype": "Data",
+   "label": "Embassy"
+  },
+  {
+   "fieldname": "embassy_phone",
+   "fieldtype": "Data",
+   "label": "Embassy Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "embassy_address",
+   "fieldtype": "Small Text",
+   "label": "Embassy Address"
+  },
+  {
+   "fieldname": "plan_tab",
+   "fieldtype": "Tab Break",
+   "label": "Plan"
+  },
+  {
+   "fieldname": "evacuation_plan",
+   "fieldtype": "Text Editor",
+   "label": "Evacuation Plan"
+  },
+  {
+   "fieldname": "meeting_point",
+   "fieldtype": "Small Text",
+   "label": "Meeting Point"
+  },
+  {
+   "fieldname": "insurance_tab",
+   "fieldtype": "Tab Break",
+   "label": "Insurance"
+  },
+  {
+   "fieldname": "insurer",
+   "fieldtype": "Data",
+   "label": "Insurer"
+  },
+  {
+   "fieldname": "policy_number",
+   "fieldtype": "Data",
+   "label": "Policy Number"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "insurance_phone",
+   "fieldtype": "Data",
+   "label": "Insurance Phone",
+   "options": "Phone"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-14 17:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Missionary",
+ "name": "Mit Missionary Emergency Plan",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Missionary",
+   "share": 0
+  }
+ ],
+ "search_fields": "title,missionary",
+ "sort_field": "reviewed_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 1
+}

@@ -119,7 +119,7 @@ class MitDirectoryChurch(Document):
 
 def _missionary_for(user):
 	return frappe.db.get_value(
-		"Mit Contacts Missionaries",
+		"Mit Directory Missionaries",
 		{"user": user},
 		["name", "status", "support_model", "is_verified", "sending_church"],
 		as_dict=True,

@@ -16,7 +16,7 @@ DOCTYPES = (
 	"Mit Contacts Business",
 	"Mit Contacts Family",
 	"Mit Contacts Friends",
-	"Mit Contacts Missionaries",
+	"Mit Directory Missionaries",
 	"Mit Contacts Outreach",
 	"Mit Contacts Partners",
 	"Mit Contacts Tentmakers",

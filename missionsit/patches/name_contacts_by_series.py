@@ -12,7 +12,7 @@ Then fill the Missionary Name that Furlough and Directory Access Request now sho
 import frappe
 from frappe.model.naming import make_autoname
 
-SERIES = {"Mit Contacts Supporter": "SUP-.#####", "Mit Contacts Missionaries": "MSN-.#####"}
+SERIES = {"Mit Contacts Supporter": "SUP-.#####", "Mit Directory Missionaries": "MSN-.#####"}
 TITLED_BY_MISSIONARY = ("Mit Furlough", "Mit Directory Access Request")
 
 
@@ -28,7 +28,7 @@ def execute():
 			frappe.db.set_value(doctype, new_name, "naming_series", series, update_modified=False)
 
 	names = dict(
-		frappe.get_all("Mit Contacts Missionaries", fields=["name", "missionary_name"], as_list=True)
+		frappe.get_all("Mit Directory Missionaries", fields=["name", "missionary_name"], as_list=True)
 	)
 	for doctype in TITLED_BY_MISSIONARY:
 		for row in frappe.get_all(doctype, fields=["name", "missionary"]):

@@ -12,7 +12,7 @@ from frappe import _
 
 from missionsit import module_home as mh
 
-MISSIONARY = "Mit Contacts Missionaries"
+MISSIONARY = "Mit Directory Missionaries"
 SUPPORTER = "Mit Contacts Supporter"
 STAGE = "Mit Deputation Partnership Stage"
 FUND = "Mit Stewardship Fund"

@@ -89,7 +89,7 @@ def titles(doctype: str, field: str, names) -> dict[str, str]:
 # The link fields that name a person, with the doctype and the field that holds the person's name. Their
 # IDs are series numbers such as MSN-00001, so a page shows the name instead.
 PERSON_LINKS = {
-	"missionary": ("Mit Contacts Missionaries", "missionary_name"),
+	"missionary": ("Mit Directory Missionaries", "missionary_name"),
 	"supporter": ("Mit Contacts Supporter", "full_name"),
 }
 

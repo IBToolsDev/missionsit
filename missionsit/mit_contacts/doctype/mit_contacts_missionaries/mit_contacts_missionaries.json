@@ -1,32 +1,22 @@
 {
  "actions": [],
  "autoname": "naming_series:",
- "creation": "2026-11-23 00:00:00.000000",
+ "creation": "2026-12-14 18:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "details_tab",
   "naming_series",
-  "missionary_name",
-  "user",
+  "contact_name",
+  "missionary",
   "column_break_1",
-  "status",
-  "is_verified",
-  "section_break_2",
-  "sending_church",
-  "organization",
-  "column_break_2",
-  "field_country",
-  "home_country",
+  "contact_type",
+  "organization_name",
   "contact_tab",
   "email",
-  "column_break_contact",
   "phone",
-  "support_tab",
-  "support_model",
-  "column_break_support",
-  "full_support_target",
-  "currency",
+  "column_break_2",
+  "country",
   "notes_tab",
   "notes"
  ],
@@ -40,79 +30,40 @@
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series",
-   "options": "MSN-.#####"
+   "options": "FMSN-.#####"
   },
   {
-   "fieldname": "missionary_name",
+   "fieldname": "contact_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Missionary Name",
+   "label": "Contact Name",
    "reqd": 1,
    "search_index": 1
   },
   {
-   "fieldname": "user",
+   "fieldname": "missionary",
    "fieldtype": "Link",
    "in_standard_filter": 1,
-   "label": "User",
-   "options": "User"
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
   },
   {
    "fieldname": "column_break_1",
    "fieldtype": "Column Break"
   },
   {
-   "default": "Deputation",
-   "fieldname": "status",
+   "fieldname": "contact_type",
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Status",
-   "options": "Deputation\nOn Field\nHome Assignment\nRetired\nProspective"
+   "label": "Contact Type",
+   "options": "Fellow Missionary\nFormer Co-worker\nInstructor"
   },
   {
-   "default": "0",
-   "fieldname": "is_verified",
-   "fieldtype": "Check",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Verified Missionary"
-  },
-  {
-   "fieldname": "section_break_2",
-   "fieldtype": "Section Break",
-   "label": "Sending and Field"
-  },
-  {
-   "fieldname": "sending_church",
-   "fieldtype": "Link",
-   "label": "Sending Church",
-   "options": "Mit Directory Church"
-  },
-  {
-   "fieldname": "organization",
-   "fieldtype": "Link",
-   "in_standard_filter": 1,
-   "label": "Mission Board / Organization",
-   "options": "Mit Deputation Organization"
-  },
-  {
-   "fieldname": "column_break_2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "field_country",
-   "fieldtype": "Link",
-   "in_standard_filter": 1,
-   "label": "Field Country",
-   "options": "Country"
-  },
-  {
-   "fieldname": "home_country",
-   "fieldtype": "Link",
-   "label": "Home Country",
-   "options": "Country"
+   "fieldname": "organization_name",
+   "fieldtype": "Data",
+   "label": "Agency / Church"
   },
   {
    "fieldname": "contact_tab",
@@ -126,43 +77,20 @@
    "options": "Email"
   },
   {
-   "fieldname": "column_break_contact",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "phone",
    "fieldtype": "Data",
    "label": "Phone",
    "options": "Phone"
   },
   {
-   "fieldname": "support_tab",
-   "fieldtype": "Tab Break",
-   "label": "Support"
-  },
-  {
-   "default": "Undecided",
-   "fieldname": "support_model",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Support Model",
-   "options": "Undecided\nDeputation\nTentmaker\nBlended"
-  },
-  {
-   "fieldname": "column_break_support",
+   "fieldname": "column_break_2",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "full_support_target",
-   "fieldtype": "Currency",
-   "label": "Full Support Target (Monthly)"
-  },
-  {
-   "fieldname": "currency",
+   "fieldname": "country",
    "fieldtype": "Link",
-   "label": "Currency",
-   "options": "Currency"
+   "label": "Country",
+   "options": "Country"
   },
   {
    "fieldname": "notes_tab",
@@ -175,19 +103,8 @@
    "label": "Notes"
   }
  ],
- "links": [
-  {
-   "group": "Support",
-   "link_doctype": "Pledge",
-   "link_fieldname": "missionary"
-  },
-  {
-   "group": "Visits",
-   "link_doctype": "Church Visit",
-   "link_fieldname": "missionary"
-  }
- ],
- "modified": "2026-12-14 08:52:01.000000",
+ "links": [],
+ "modified": "2026-12-14 17:30:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Contacts",
  "name": "Mit Contacts Missionaries",
@@ -208,10 +125,9 @@
   },
   {
    "create": 1,
-   "delete": 0,
+   "delete": 1,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,
@@ -232,10 +148,10 @@
    "write": 0
   }
  ],
- "search_fields": "missionary_name,field_country,status",
+ "search_fields": "contact_name,missionary,organization_name",
  "show_title_field_in_link": 1,
- "sort_field": "missionary_name",
+ "sort_field": "contact_name",
  "sort_order": "ASC",
- "title_field": "missionary_name",
+ "title_field": "contact_name",
  "track_changes": 1
 }

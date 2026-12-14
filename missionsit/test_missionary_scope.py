@@ -18,7 +18,23 @@ CONTACT_DOCTYPES = (
 	"Mit Contacts Partners",
 	"Mit Contacts Tentmakers",
 	"Mit Contacts Outreach",
+	"Mit Contacts Missionaries",
 )
+
+# The Missionary module's own lists, with the fields each needs, owned through `missionary`.
+MISSIONARY_DOCTYPES = {
+	"Mit Missionary Document": {"document_type": "Passport"},
+	"Mit Missionary Field Report": {"title": "Scope Report"},
+	"Mit Missionary Deployment": {"field_country": "Greece"},
+	"Mit Missionary Household": {"member_name": "Scope Member", "relationship": "Spouse"},
+	"Mit Missionary Language": {"language_name": "Greek"},
+	"Mit Missionary Training": {"training_name": "Scope Training"},
+	"Mit Missionary Emergency Plan": {"title": "Scope Plan"},
+	"Mit Missionary Residence": {"city": "Corinth"},
+	"Mit Missionary Vehicle": {"vehicle_name": "Scope Cart"},
+	"Mit Missionary Equipment": {"item_name": "Scope Projector"},
+	"Mit Missionary Ministry Goal": {"goal_name": "Scope Goal", "measure": "Baptisms", "target": 10},
+}
 
 
 def make(doc: dict):
@@ -41,7 +57,7 @@ def make_missionary(key: str) -> tuple[str, str, str]:
 	).name
 	missionary = make(
 		{
-			"doctype": "Mit Contacts Missionaries",
+			"doctype": "Mit Directory Missionaries",
 			"missionary_name": f"Scope Test {key}",
 			"user": user,
 			"organization": organization,
@@ -62,6 +78,7 @@ class TestMissionaryScope(IntegrationTestCase):
 		for key, missionary in (("a", cls.a), ("b", cls.b)):
 			trip = make({"doctype": "Mit Trips", "trip_name": f"Scope Trip {key}", "missionary": missionary})
 			cls.records[key] = {
+				"Mit Directory Missionaries": missionary,
 				"Mit Deputation Organization": organizations[key],
 				"Mit Trips": trip.name,
 				"Mit Trips Application": make(
@@ -91,6 +108,10 @@ class TestMissionaryScope(IntegrationTestCase):
 						}
 					).name
 					for doctype in CONTACT_DOCTYPES
+				},
+				**{
+					doctype: make({"doctype": doctype, **fields, "missionary": missionary}).name
+					for doctype, fields in MISSIONARY_DOCTYPES.items()
 				},
 				"Mit Tentmaker Job": make(
 					{
@@ -253,6 +274,27 @@ class TestMissionaryScope(IntegrationTestCase):
 			[own.name],
 		)
 
+	def test_missionary_keeps_one_record_of_their_own(self):
+		frappe.set_user(self.user_a)
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Directory Missionaries",
+					"missionary_name": "Scope Second",
+					"user": self.user_a,
+				}
+			).insert()
+
+		own = frappe.get_doc("Mit Directory Missionaries", self.a)
+		own.is_verified = 1
+		own.save()
+		self.assertFalse(frappe.db.get_value("Mit Directory Missionaries", self.a, "is_verified"))
+
+		own = frappe.get_doc("Mit Directory Missionaries", self.a)
+		own.user = self.user_b
+		with self.assertRaises(frappe.PermissionError):
+			own.save()
+
 	def test_missionary_creates_records_under_own_name(self):
 		frappe.set_user(self.user_a)
 		for doctype, field in (
@@ -265,6 +307,9 @@ class TestMissionaryScope(IntegrationTestCase):
 			("Mit Tentmaker Skills Services", "skill_name"),
 		):
 			doc = frappe.get_doc({"doctype": doctype, field: f"Scope New {doctype}"}).insert()
+			self.assertEqual(doc.missionary, self.a, doctype)
+		for doctype, fields in MISSIONARY_DOCTYPES.items():
+			doc = frappe.get_doc({"doctype": doctype, **fields}).insert()
 			self.assertEqual(doc.missionary, self.a, doctype)
 
 	def test_new_contact_from_all_is_under_own_name(self):
@@ -298,3 +343,68 @@ class TestMissionaryScope(IntegrationTestCase):
 			frappe.get_doc(
 				{"doctype": "Mit Trips", "trip_name": "Scope Other", "missionary": self.b}
 			).insert()
+
+	def test_ministry_goal_counts_field_reports(self):
+		frappe.set_user(self.user_a)
+		goal = frappe.get_doc(
+			{
+				"doctype": "Mit Missionary Ministry Goal",
+				"goal_name": "Scope Baptisms",
+				"measure": "Baptisms",
+				"target": 20,
+				"year": 2031,
+			}
+		).insert()
+		report = frappe.get_doc(
+			{
+				"doctype": "Mit Missionary Field Report",
+				"title": "Scope 2031",
+				"report_date": "2031-03-31",
+				"baptisms": 4,
+			}
+		).insert()
+		self.assertEqual(frappe.db.get_value(goal.doctype, goal.name, "achieved"), 4)
+
+		report.report_date = "2032-01-31"
+		report.save()
+		self.assertEqual(frappe.db.get_value(goal.doctype, goal.name, "achieved"), 0)
+
+		report.report_date = "2031-06-30"
+		report.save()
+		report.delete()
+		self.assertEqual(frappe.db.get_value(goal.doctype, goal.name, "achieved"), 0)
+
+	def test_vehicle_next_expiry_is_the_earliest(self):
+		frappe.set_user(self.user_a)
+		vehicle = frappe.get_doc(
+			{
+				"doctype": "Mit Missionary Vehicle",
+				"vehicle_name": "Scope Van",
+				"registration_expiry_date": "2031-05-01",
+				"insurance_expiry_date": "2031-02-01",
+			}
+		).insert()
+		self.assertEqual(str(vehicle.next_expiry_date), "2031-02-01")
+
+	def test_home_buttons_keep_to_own_records(self):
+		from missionsit.mit_missionary.page.missionary import missionary as home
+
+		other = make(
+			{
+				"doctype": "Mit Missionary Field Report",
+				"title": "Scope Other Report",
+				"missionary": self.b,
+			}
+		)
+		frappe.set_user(self.user_a)
+		with self.assertRaises(frappe.PermissionError):
+			home.mark_report_sent(other.name)
+		with self.assertRaises(frappe.PermissionError):
+			home.verify_missionary(self.a)
+
+		own = frappe.get_doc({"doctype": "Mit Missionary Field Report", "title": "Scope Own Report"}).insert()
+		self.assertEqual(home.mark_report_sent(own.name)["status"], "Sent")
+		self.assertEqual(
+			home.get_home()["headline"].split(":")[0],
+			frappe.db.get_value("Mit Directory Missionaries", self.a, "missionary_name"),
+		)

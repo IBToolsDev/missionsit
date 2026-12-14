@@ -26,7 +26,7 @@ class TestAllContacts(IntegrationTestCase):
 		super().setUpClass()
 		frappe.set_user("Administrator")
 		cls.missionary = (
-			frappe.get_doc({"doctype": "Mit Contacts Missionaries", "missionary_name": "All Contacts Test"})
+			frappe.get_doc({"doctype": "Mit Directory Missionaries", "missionary_name": "All Contacts Test"})
 			.insert(ignore_permissions=True)
 			.name
 		)

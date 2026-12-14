@@ -26,8 +26,22 @@
 - Referred By on each supporter names who introduced them, so a missionary can thank that person, and the referrer's Connections list everyone they introduced
 - Birthday, partnership anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar
 
+### Missionary
+- A home that shows a missionary their own record, support, goals and papers, and shows admins every missionary they may see: who waits to be verified, what expires in the next 90 days, field reports to send, goals and salvations each month. Field reports can be marked sent, and missionaries verified, from the home
+- Documents: passports, visas, permits, licences and certificates, with expiry dates and a scan
+- Field reports: ministry figures and news for each month, quarter or year, for the sending church or agency
+- Ministry goals for the year, such as 40 baptisms or 2 church plants, that add up the field reports and show their progress on the home
+- Residences, with lease and landlord; vehicles, with registration, insurance and inspection dates; and ministry equipment, with its value and who cares for it on furlough. The home warns 90 days before a lease ends or vehicle papers expire
+- Deployments to the field, the missionary's household, their languages, their training, and an emergency plan with contacts, evacuation plan and insurance
+- A missionary sees only their own entries; the emergency plan is hidden from organization admins
+
+### Directory
+- Churches, with submissions, verifications and access requests
+- Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
+- A missionary sees and changes only their own record; an organization admin sees their organization's missionaries, and a System Manager sees them all
+
 ### Contacts
-- A record for each kind of person a missionary knows: supporters, family, friends, associates, partners, business contacts, tentmakers and the people they reach, each kept to that missionary
+- A record for each kind of person a missionary knows: supporters, family, friends, associates, fellow missionaries, partners, business contacts, tentmakers and the people they reach, each kept to that missionary
 - All Contacts lists every contact of every kind in one place, and New contact there creates the right kind of record
 
 ### Online giving
@@ -164,6 +178,8 @@ To try the web app with sample missionaries, prayer requests, listings and gift 
 ```bash
 bench --site your-site.localhost execute missionsit.setup.sample_data.load_sample_data
 ```
+
+The sample data also adds two Missionary logins, with the email as the password: `paul@example.com` for Paul of Tarsus, who is on the field, and `silas@example.com` for Silas Antiochan, who is on deputation. Silas has an approved Directory Access Request, so he can open the church map. Sign in with them to see the desk as a missionary sees it. Load the sample data only on a test site.
 
 ## 🏠 Module homes
 

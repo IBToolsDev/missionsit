@@ -17,7 +17,7 @@ from missionsit.api.web import _active_campaigns, _donation_pages
 PORTAL = "Mit Web App Portal"
 PROFILE = "Mit Web App Missionary Profile Page"
 CAMPAIGN = "Mit Web App Campaign"
-MISSIONARY = "Mit Contacts Missionaries"
+MISSIONARY = "Mit Directory Missionaries"
 DONATION = "Mit Stewardship Donation"
 GIFT_PAGE = "Mit Stewardship Donation Page"
 TRIP = "Mit Trips"

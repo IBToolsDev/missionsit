@@ -29,7 +29,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Contact Type",
-   "options": "\nMit Contacts Associates\nMit Contacts Business\nMit Contacts Family\nMit Contacts Friends\nMit Contacts Outreach\nMit Contacts Partners\nMit Contacts Supporter\nMit Contacts Tentmakers",
+   "options": "\nMit Contacts Associates\nMit Contacts Business\nMit Contacts Family\nMit Contacts Friends\nMit Contacts Missionaries\nMit Contacts Outreach\nMit Contacts Partners\nMit Contacts Supporter\nMit Contacts Tentmakers",
    "reqd": 1,
    "set_only_once": 1
   },
@@ -47,7 +47,7 @@
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Missionary",
-   "options": "Mit Contacts Missionaries",
+   "options": "Mit Directory Missionaries",
    "reqd": 1,
    "set_only_once": 1
   },
@@ -90,7 +90,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 08:12:02.000000",
+ "modified": "2026-12-14 17:30:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Contacts",
  "name": "Mit Contacts All",

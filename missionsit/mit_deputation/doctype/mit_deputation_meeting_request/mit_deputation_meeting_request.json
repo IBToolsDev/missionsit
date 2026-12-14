@@ -53,7 +53,7 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionaries",
+   "options": "Mit Directory Missionaries",
    "reqd": 1,
    "in_standard_filter": 1
   },
