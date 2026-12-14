@@ -80,7 +80,7 @@
    "fieldname": "partner_missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionaries"
+   "options": "Mit Directory Missionaries"
   },
   {
    "depends_on": "eval:doc.partner_type=='Organization'",

@@ -32,7 +32,7 @@
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Missionary",
-   "options": "Mit Contacts Missionaries",
+   "options": "Mit Directory Missionaries",
    "reqd": 1
   },
   {

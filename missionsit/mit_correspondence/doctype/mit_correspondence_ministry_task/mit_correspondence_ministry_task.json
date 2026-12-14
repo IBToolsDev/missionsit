@@ -75,7 +75,7 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionaries",
+   "options": "Mit Directory Missionaries",
    "reqd": 1,
    "in_standard_filter": 1
   },
@@ -90,7 +90,7 @@
    "fieldname": "contact_doctype",
    "fieldtype": "Select",
    "label": "Contact Type",
-   "options": "\nMit Contacts Associates\nMit Contacts Business\nMit Contacts Family\nMit Contacts Friends\nMit Contacts Outreach\nMit Contacts Partners\nMit Contacts Tentmakers",
+   "options": "\nMit Contacts Associates\nMit Contacts Business\nMit Contacts Family\nMit Contacts Friends\nMit Contacts Missionaries\nMit Contacts Outreach\nMit Contacts Partners\nMit Contacts Tentmakers",
    "description": "The kind of contact this task is for, when it is not a supporter."
   },
   {
@@ -125,7 +125,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-12 21:41:00.000000",
+ "modified": "2026-12-14 17:30:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Ministry Task",

@@ -14,6 +14,7 @@ import json
 
 import frappe
 from frappe.utils import add_days, add_months, today
+from frappe.utils.password import update_password
 
 _ORG = {"organization_name": "Antioch Sending Society", "organization_type": "Mission Board"}
 
@@ -92,30 +93,33 @@ _TASKS = [
 # (doctype, missionary, name, type, organization or None, country or None, years old with the birthday
 #  this many days from today or None, notes)
 _CONTACTS = [
-	("Mit Contacts Family",     "Timothy Judean",    "Eunice Judean",            "Parent",           None,                  "Israel",    (60, 9),  "Mother. Prays over every letter he sends."),
-	("Mit Contacts Family",     "Timothy Judean",    "Lois Judean",              "Grandparent",      None,                  "Israel",    (82, 34), "Grandmother. Taught him the scriptures as a child."),
-	("Mit Contacts Family",     "Barnabas Levi",     "Mary of Jerusalem",        "Sibling",          None,                  "Israel",    None,     "Sister. The church prays at her house."),
-	("Mit Contacts Family",     "Barnabas Levi",     "John Mark",                "Other",            None,                  "Israel",    (24, 15), "Nephew. Served on the first journey."),
-	("Mit Contacts Friends",    "Paul of Tarsus",    "Luke the Physician",       "Work",             None,                  "Syria",     (50, 21), "Travelling companion and doctor."),
-	("Mit Contacts Friends",    "Paul of Tarsus",    "Philemon of Colossae",     "Church",           None,                  None,        None,     "The church meets in his house."),
-	("Mit Contacts Friends",    "Timothy Judean",    "Epaphroditus",             "Church",           None,                  "Macedonia", (38, 40), "Brought the gift from Philippi. Was sick nigh unto death."),
-	("Mit Contacts Friends",    "Silas Antiochan",   "Judas Barsabas",           "Church",           None,                  "Israel",    None,     "Sent with him from Jerusalem to Antioch."),
-	("Mit Contacts Associates", "Paul of Tarsus",    "James of Jerusalem",       "Pastor",           "Church at Jerusalem", "Israel",    None,     "Agreed that the Gentiles need not keep the law."),
-	("Mit Contacts Associates", "Timothy Judean",    "Titus of Crete",           "Pastor",           None,                  "Greece",    None,     "Setting things in order in Crete."),
-	("Mit Contacts Associates", "Silas Antiochan",   "Apollos of Alexandria",    "Pastor",           "Church at Corinth",   "Greece",    None,     "Mighty in the scriptures."),
-	("Mit Contacts Associates", "Philip Evangelist", "Ananias of Damascus",      "Mentor",           None,                  "Syria",     None,     "Discipled Saul after the Damascus road."),
-	("Mit Contacts Business",   "Paul of Tarsus",    "Erastus the Chamberlain",  "Government",       "City of Corinth",     "Greece",    None,     "City treasurer. Helps with permits for meetings."),
-	("Mit Contacts Business",   "Barnabas Levi",     "Sergius Paulus",           "Government",       "Proconsul of Cyprus", "Cyprus",    None,     "Believed after hearing the word at Paphos."),
-	("Mit Contacts Business",   "Philip Evangelist", "The Treasurer of Candace", "Government",       "Court of Candace",    "Ethiopia",  None,     "Baptized on the desert road to Gaza."),
-	("Mit Contacts Outreach",   "Paul of Tarsus",    "Dionysius the Areopagite", "Outreach Event",   None,                  "Greece",    None,     "Believed after the talk on Mars Hill."),
-	("Mit Contacts Outreach",   "Paul of Tarsus",    "Damaris of Athens",        "Outreach Event",   None,                  "Greece",    None,     "Believed on Mars Hill with Dionysius."),
-	("Mit Contacts Outreach",   "Silas Antiochan",   "The Philippian Jailer",    "Visitation",       None,                  "Macedonia", None,     "Baptized with all his house the same night."),
-	("Mit Contacts Partners",   "Paul of Tarsus",    "Church at Philippi",       "Church",           "Church at Philippi",  "Macedonia", None,     "Sent gifts once and again."),
-	("Mit Contacts Partners",   "Barnabas Levi",     "Church at Antioch",        "Church",           "Church at Antioch",   "Syria",     None,     "The sending church."),
-	("Mit Contacts Partners",   "Timothy Judean",    "Church at Ephesus",        "Church",           "Church at Ephesus",   None,        None,     "Where he serves as pastor."),
-	("Mit Contacts Tentmakers", "Paul of Tarsus",    "Priscilla of Rome",        "Fellow Tentmaker", "Tentmaking shop",     "Italy",     None,     "Works the shop with Aquila in Corinth."),
-	("Mit Contacts Tentmakers", "Silas Antiochan",   "Simon the Tanner",         "Business Mentor",  "Tannery at Joppa",    "Israel",    None,     "Lodged Peter by the sea side."),
-	("Mit Contacts Tentmakers", "Timothy Judean",    "Tyrannus of Ephesus",      "Network",          "School of Tyrannus",  None,        None,     "Lends his school for daily teaching."),
+	("Mit Contacts Family",       "Timothy Judean",    "Eunice Judean",            "Parent",            None,                  "Israel",    (60, 9),  "Mother. Prays over every letter he sends."),
+	("Mit Contacts Family",       "Timothy Judean",    "Lois Judean",              "Grandparent",       None,                  "Israel",    (82, 34), "Grandmother. Taught him the scriptures as a child."),
+	("Mit Contacts Family",       "Barnabas Levi",     "Mary of Jerusalem",        "Sibling",           None,                  "Israel",    None,     "Sister. The church prays at her house."),
+	("Mit Contacts Family",       "Barnabas Levi",     "John Mark",                "Other",             None,                  "Israel",    (24, 15), "Nephew. Served on the first journey."),
+	("Mit Contacts Friends",      "Paul of Tarsus",    "Luke the Physician",       "Work",              None,                  "Syria",     (50, 21), "Travelling companion and doctor."),
+	("Mit Contacts Friends",      "Paul of Tarsus",    "Philemon of Colossae",     "Church",            None,                  None,        None,     "The church meets in his house."),
+	("Mit Contacts Friends",      "Timothy Judean",    "Epaphroditus",             "Church",            None,                  "Macedonia", (38, 40), "Brought the gift from Philippi. Was sick nigh unto death."),
+	("Mit Contacts Friends",      "Silas Antiochan",   "Judas Barsabas",           "Church",            None,                  "Israel",    None,     "Sent with him from Jerusalem to Antioch."),
+	("Mit Contacts Associates",   "Paul of Tarsus",    "James of Jerusalem",       "Pastor",            "Church at Jerusalem", "Israel",    None,     "Agreed that the Gentiles need not keep the law."),
+	("Mit Contacts Associates",   "Timothy Judean",    "Titus of Crete",           "Pastor",            None,                  "Greece",    None,     "Setting things in order in Crete."),
+	("Mit Contacts Associates",   "Silas Antiochan",   "Apollos of Alexandria",    "Pastor",            "Church at Corinth",   "Greece",    None,     "Mighty in the scriptures."),
+	("Mit Contacts Associates",   "Philip Evangelist", "Ananias of Damascus",      "Mentor",            None,                  "Syria",     None,     "Discipled Saul after the Damascus road."),
+	("Mit Contacts Business",     "Paul of Tarsus",    "Erastus the Chamberlain",  "Government",        "City of Corinth",     "Greece",    None,     "City treasurer. Helps with permits for meetings."),
+	("Mit Contacts Business",     "Barnabas Levi",     "Sergius Paulus",           "Government",        "Proconsul of Cyprus", "Cyprus",    None,     "Believed after hearing the word at Paphos."),
+	("Mit Contacts Business",     "Philip Evangelist", "The Treasurer of Candace", "Government",        "Court of Candace",    "Ethiopia",  None,     "Baptized on the desert road to Gaza."),
+	("Mit Contacts Outreach",     "Paul of Tarsus",    "Dionysius the Areopagite", "Outreach Event",    None,                  "Greece",    None,     "Believed after the talk on Mars Hill."),
+	("Mit Contacts Outreach",     "Paul of Tarsus",    "Damaris of Athens",        "Outreach Event",    None,                  "Greece",    None,     "Believed on Mars Hill with Dionysius."),
+	("Mit Contacts Outreach",     "Silas Antiochan",   "The Philippian Jailer",    "Visitation",        None,                  "Macedonia", None,     "Baptized with all his house the same night."),
+	("Mit Contacts Partners",     "Paul of Tarsus",    "Church at Philippi",       "Church",            "Church at Philippi",  "Macedonia", None,     "Sent gifts once and again."),
+	("Mit Contacts Partners",     "Barnabas Levi",     "Church at Antioch",        "Church",            "Church at Antioch",   "Syria",     None,     "The sending church."),
+	("Mit Contacts Partners",     "Timothy Judean",    "Church at Ephesus",        "Church",            "Church at Ephesus",   None,        None,     "Where he serves as pastor."),
+	("Mit Contacts Tentmakers",   "Paul of Tarsus",    "Priscilla of Rome",        "Fellow Tentmaker",  "Tentmaking shop",     "Italy",     None,     "Works the shop with Aquila in Corinth."),
+	("Mit Contacts Tentmakers",   "Silas Antiochan",   "Simon the Tanner",         "Business Mentor",   "Tannery at Joppa",    "Israel",    None,     "Lodged Peter by the sea side."),
+	("Mit Contacts Tentmakers",   "Timothy Judean",    "Tyrannus of Ephesus",      "Network",           "School of Tyrannus",  None,        None,     "Lends his school for daily teaching."),
+	("Mit Contacts Missionaries", "Paul of Tarsus",    "Peter of Galilee",         "Instructor",        "Church at Jerusalem", "Israel",    None,     "Gave him the right hand of fellowship."),
+	("Mit Contacts Missionaries", "Barnabas Levi",     "Simeon called Niger",      "Fellow Missionary", "Church at Antioch",   "Syria",     None,     "Prayed and laid hands on him when the church sent him out."),
+	("Mit Contacts Missionaries", "Silas Antiochan",   "Lucius of Cyrene",         "Former Co-worker",  "Church at Antioch",   "Syria",     None,     "Taught alongside him at Antioch."),
 ]
 
 # Who introduced each supporter: (supporter, referred by). Both belong to the same missionary.
@@ -387,6 +391,89 @@ _LISTINGS = [
 ]
 
 
+# A test login for one sample missionary, with the email as the password, to see the desk as a
+# Missionary sees it. Load the sample data only on a test site.
+# Missionary logins: Paul is on the field and Silas is on deputation. Silas's Directory Access Request
+# is approved, so his login opens the church map.
+_MISSIONARY_LOGINS = [
+	{"missionary": "Paul of Tarsus",  "email": "paul@example.com",  "first_name": "Paul",  "last_name": "of Tarsus"},
+	{"missionary": "Silas Antiochan", "email": "silas@example.com", "first_name": "Silas", "last_name": "Antiochan", "directory_access": "Approved"},
+]
+
+# The Missionary module's own lists: (doctype, the field that tells records apart, rows). A whole number
+# in a date field is a day offset from today, so the expiry warnings always have something to show.
+_MISSIONARY_RECORDS = [
+	("Mit Missionary Document", "document_number", [
+		{"missionary": "Paul of Tarsus",    "document_type": "Passport",               "document_number": "TRS-0001", "country": "Türkiye",  "issue_date": -1800, "expiry_date": 60},
+		{"missionary": "Paul of Tarsus",    "document_type": "Visa",                   "document_number": "GRC-5110", "country": "Greece",   "issue_date": -330,  "expiry_date": 400},
+		{"missionary": "Paul of Tarsus",    "document_type": "Ordination Certificate", "document_number": "ANT-1302", "country": "Syria",    "issue_date": -3000},
+		{"missionary": "Timothy Judean",    "document_type": "Passport",               "document_number": "LYS-1601", "country": "Türkiye",  "issue_date": -900,  "expiry_date": 900},
+		{"missionary": "Timothy Judean",    "document_type": "Residence Permit",       "document_number": "GRC-1702", "country": "Greece",   "issue_date": -320,  "expiry_date": 45},
+		{"missionary": "Barnabas Levi",     "document_type": "Passport",               "document_number": "CYP-0436", "country": "Cyprus",   "issue_date": -600,  "expiry_date": 1200},
+		{"missionary": "Philip Evangelist", "document_type": "Work Permit",            "document_number": "ETH-0826", "country": "Ethiopia", "issue_date": -375,  "expiry_date": -10},
+	]),
+	("Mit Missionary Field Report", "title", [
+		{"missionary": "Paul of Tarsus",    "title": "Report from Corinth",       "period": "Monthly",   "status": "Sent",  "report_date": -40, "sent_to": "First Baptist Church of Antioch", "salvations": 12, "baptisms": 9, "services_held": 26, "bible_studies": 18, "people_discipled": 7, "churches_planted": 1, "summary": "<p>Crispus, the chief ruler of the synagogue, believed on the Lord with all his house.</p>", "prayer_needs": "Pray that we may be delivered from unreasonable and wicked men."},
+		{"missionary": "Paul of Tarsus",    "title": "Report from Ephesus",       "period": "Monthly",   "status": "Draft", "report_date": -5,  "sent_to": "First Baptist Church of Antioch", "salvations": 8,  "baptisms": 12, "services_held": 30, "bible_studies": 24, "people_discipled": 12, "summary": "<p>Disputing daily in the school of one Tyrannus.</p>"},
+		{"missionary": "Timothy Judean",    "title": "First quarter at Ephesus",  "period": "Quarterly", "status": "Sent",  "report_date": -20, "sent_to": "Ephesus Baptist Church",          "salvations": 5,  "baptisms": 4, "services_held": 36, "bible_studies": 20, "people_discipled": 9, "prayer_needs": "Pray that no man despise my youth."},
+		{"missionary": "Philip Evangelist", "title": "Report from the Gaza road", "period": "Monthly",   "status": "Sent",  "report_date": -60, "sent_to": "Jerusalem Baptist Church",        "salvations": 1,  "baptisms": 1, "services_held": 4,  "summary": "<p>An eunuch of great authority under Candace believed, and went on his way rejoicing.</p>"},
+	]),
+	("Mit Missionary Deployment", "start_date", [
+		{"missionary": "Paul of Tarsus",    "field_country": "Cyprus",   "city": "Paphos",   "role": "Church Planter", "status": "Completed", "start_date": -3650, "end_date": -3400},
+		{"missionary": "Paul of Tarsus",    "field_country": "Greece",   "city": "Corinth",  "role": "Church Planter", "status": "Current",   "start_date": -700},
+		{"missionary": "Timothy Judean",    "field_country": "Türkiye",  "city": "Ephesus",  "role": "Pastor",         "status": "Current",   "start_date": -500},
+		{"missionary": "Barnabas Levi",     "field_country": "Cyprus",   "city": "Salamis",  "role": "Teacher",        "status": "Completed", "start_date": -1500, "end_date": -30},
+		{"missionary": "Philip Evangelist", "field_country": "Ethiopia", "city": "Meroe",    "role": "Evangelist",     "status": "Current",   "start_date": -365},
+		{"missionary": "Silas Antiochan",   "field_country": "Greece",   "city": "Philippi", "role": "Church Planter", "status": "Planned",   "start_date": 180},
+	]),
+	("Mit Missionary Household", "member_name", [
+		{"missionary": "Philip Evangelist", "member_name": "Hermione of Caesarea", "relationship": "Daughter", "passport_country": "Israel", "schooling": "Home school"},
+		{"missionary": "Philip Evangelist", "member_name": "Eutychis of Caesarea", "relationship": "Daughter", "passport_country": "Israel", "schooling": "Home school"},
+		{"missionary": "Timothy Judean",    "member_name": "Eunice of Lystra",     "relationship": "Other",    "passport_country": "Türkiye", "notes": "His mother, in whom dwelt unfeigned faith."},
+	]),
+	("Mit Missionary Language", "language_name", [
+		{"missionary": "Paul of Tarsus",    "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1},
+		{"missionary": "Paul of Tarsus",    "language_name": "Hebrew",  "proficiency": "Fluent",       "last_tested_on": -4000, "tested_by": "School of Gamaliel"},
+		{"missionary": "Paul of Tarsus",    "language_name": "Latin",   "proficiency": "Intermediate"},
+		{"missionary": "Barnabas Levi",     "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1},
+		{"missionary": "Philip Evangelist", "language_name": "Greek",   "proficiency": "Fluent",       "is_ministry_language": 1},
+		{"missionary": "Philip Evangelist", "language_name": "Ge'ez",   "proficiency": "Beginner",     "last_tested_on": -90, "tested_by": "Meroe language school"},
+	]),
+	("Mit Missionary Training", "training_name", [
+		{"missionary": "Paul of Tarsus",  "training_name": "Study of the law",           "training_type": "Seminary",        "status": "Completed", "institution": "School of Gamaliel, Jerusalem", "start_date": -5500, "completion_date": -4400},
+		{"missionary": "Timothy Judean",  "training_name": "Ministry training with Paul", "training_type": "Cross-Cultural",  "status": "Completed", "institution": "Church at Lystra",              "start_date": -1800, "completion_date": -600},
+		{"missionary": "Silas Antiochan", "training_name": "Greek for the field",        "training_type": "Language School", "status": "Planned",   "institution": "Antioch Sending Society",       "start_date": 30},
+	]),
+	("Mit Missionary Emergency Plan", "title", [
+		{"missionary": "Paul of Tarsus",    "title": "Corinth emergency plan", "reviewed_on": -60, "home_contact_name": "First Baptist Church of Antioch", "field_contact_name": "Aquila and Priscilla", "embassy_name": "Embassy at Athens", "meeting_point": "The house of Justus, next to the synagogue", "evacuation_plan": "<p>Leave by night through Cenchrea and sail for Syria.</p>", "insurer": "Antioch Sending Society"},
+		{"missionary": "Philip Evangelist", "title": "Ethiopia emergency plan", "reviewed_on": -400, "home_contact_name": "Jerusalem Baptist Church", "field_contact_name": "The treasurer of Candace", "meeting_point": "The water on the desert road to Gaza", "evacuation_plan": "<p>Return to Azotus, then to Caesarea.</p>"},
+	]),
+	("Mit Missionary Residence", "city", [
+		{"missionary": "Paul of Tarsus",    "city": "Corinth", "country": "Greece",   "is_current": 1, "is_registered": 1, "moved_in_on": -700,  "address": "The house of Aquila and Priscilla, by the tentmakers' street",        "landlord_name": "Aquila ben Pontus", "lease_end_date": 75,  "rent": 300, "currency": "EUR"},
+		{"missionary": "Paul of Tarsus",    "city": "Ephesus", "country": "Türkiye",  "is_current": 0, "is_registered": 0, "moved_in_on": -1500, "moved_out_on": -720, "address": "Near the school of Tyrannus", "landlord_name": "Tyrannus"},
+		{"missionary": "Timothy Judean",    "city": "Ephesus", "country": "Türkiye",  "is_current": 1, "is_registered": 1, "moved_in_on": -500,  "address": "Upper room near the harbour",                                         "lease_end_date": 400, "rent": 250, "currency": "EUR"},
+		{"missionary": "Philip Evangelist", "city": "Meroe",   "country": "Ethiopia", "is_current": 1, "is_registered": 0, "moved_in_on": -365,  "address": "Guest house of the treasurer of Candace",                             "lease_end_date": 20},
+	]),
+	("Mit Missionary Vehicle", "vehicle_name", [
+		{"missionary": "Paul of Tarsus",    "vehicle_name": "Toyota Hilux",        "plate_number": "COR-316",  "ownership": "Owned",  "country": "Greece",   "model_year": 2018, "registration_expiry_date": 200, "insurance_expiry_date": 30,  "inspection_due_date": 120, "insurer": "Antioch Sending Society"},
+		{"missionary": "Philip Evangelist", "vehicle_name": "Toyota Land Cruiser", "plate_number": "ETH-0826", "ownership": "Agency", "country": "Ethiopia", "model_year": 2015, "registration_expiry_date": 300, "insurance_expiry_date": 280, "notes": "The chariot: the only way to reach the desert road to Gaza."},
+	]),
+	("Mit Missionary Equipment", "item_name", [
+		{"missionary": "Paul of Tarsus",    "item_name": "Projector",           "category": "Video",    "status": "In Use",     "location": "Church in the house of Justus", "value": 450,  "currency": "EUR", "is_insured": 1},
+		{"missionary": "Paul of Tarsus",    "item_name": "Printer for tracts",  "category": "Printing", "status": "In Storage", "location": "Troas, with Carpus",            "value": 300,  "currency": "EUR", "cared_for_by": "Carpus of Troas", "notes": "Bring the books, but especially the parchments."},
+		{"missionary": "Timothy Judean",    "item_name": "Laptop",              "category": "Computer", "status": "In Use",     "location": "Timothy's home",                "value": 900,  "currency": "EUR"},
+		{"missionary": "Philip Evangelist", "item_name": "Generator",           "category": "Power",    "status": "In Use",     "location": "Meeting place by the water",    "value": 1200, "currency": "USD", "is_insured": 1},
+	]),
+	# No year: a goal falls in the current year, so the Missionary home shows its progress.
+	("Mit Missionary Ministry Goal", "goal_name", [
+		{"missionary": "Paul of Tarsus",    "goal_name": "Baptize new believers",    "measure": "Baptisms",         "target": 40},
+		{"missionary": "Paul of Tarsus",    "goal_name": "Plant churches in Achaia", "measure": "Churches Planted", "target": 2},
+		{"missionary": "Timothy Judean",    "goal_name": "Commit to faithful men",   "measure": "People Discipled", "target": 12},
+		{"missionary": "Philip Evangelist", "goal_name": "Preach Christ in Ethiopia", "measure": "Salvations",       "target": 10},
+	]),
+]
+
+
 def load_sample_data() -> None:
 	"""Create the KJV-themed demo dataset. Safe to re-run."""
 	org = _ensure_organization()
@@ -426,6 +513,8 @@ def load_sample_data() -> None:
 	_ensure_conferences()
 	_ensure_routes()
 	_ensure_support_goals()
+	_ensure_missionary_records()
+	_ensure_missionary_logins()
 	frappe.db.commit()
 
 
@@ -447,7 +536,7 @@ def _ensure_missionaries(org: str) -> None:
 		if _missionary(m["missionary_name"]):
 			continue
 		data = {**m, "sending_church": _church_name(m["sending_church"])}
-		frappe.get_doc({"doctype": "Mit Contacts Missionaries", "organization": org, "support_model": "Deputation", **data}).insert(ignore_permissions=True)
+		frappe.get_doc({"doctype": "Mit Directory Missionaries", "organization": org, "support_model": "Deputation", **data}).insert(ignore_permissions=True)
 
 
 def _church_name(church_name: str) -> str | None:
@@ -458,7 +547,7 @@ def _church_name(church_name: str) -> str | None:
 def _missionary(missionary_name: str | None) -> str | None:
 	"""Resolve a sample missionary's name to their MSN-##### record name."""
 	return missionary_name and frappe.db.get_value(
-		"Mit Contacts Missionaries", {"missionary_name": missionary_name}, "name"
+		"Mit Directory Missionaries", {"missionary_name": missionary_name}, "name"
 	)
 
 
@@ -1266,5 +1355,59 @@ def _ensure_support_goals() -> None:
 				"status": "Active",
 				"monthly_goal": monthly,
 				"target_date": add_days(today(), reach_by),
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_missionary_records() -> None:
+	for doctype, key, rows in _MISSIONARY_RECORDS:
+		for row in rows:
+			missionary = _missionary(row["missionary"])
+			if not missionary or frappe.db.exists(doctype, {"missionary": missionary, key: _day(key, row[key])}):
+				continue
+			data = {field: _day(field, value) for field, value in row.items()}
+			frappe.get_doc({"doctype": doctype, **data, "missionary": missionary}).insert(ignore_permissions=True)
+
+
+def _day(field: str, value):
+	"""A date field's day offset as a date; any other value as it is."""
+	if field.endswith(("_date", "_on")) and isinstance(value, int):
+		return add_days(today(), value)
+	return value
+
+
+def _ensure_missionary_logins() -> None:
+	"""Link each sample missionary login. A login that exists keeps its password."""
+	for login in _MISSIONARY_LOGINS:
+		_ensure_missionary_login(login)
+
+
+def _ensure_missionary_login(login: dict) -> None:
+	"""Create the Missionary user in *login* and link it to its missionary record."""
+	missionary = _missionary(login["missionary"])
+	if not missionary:
+		return
+	if not frappe.db.exists("User", login["email"]):
+		frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": login["email"],
+				"first_name": login["first_name"],
+				"last_name": login["last_name"],
+				"send_welcome_email": 0,
+				"roles": [{"role": "Missionary"}],
+			}
+		).insert(ignore_permissions=True)
+		update_password(login["email"], login["email"])
+	if not frappe.db.get_value("Mit Directory Missionaries", missionary, "user"):
+		frappe.db.set_value("Mit Directory Missionaries", missionary, "user", login["email"])
+	if login.get("directory_access") and not frappe.db.exists("Mit Directory Access Request", {"missionary": missionary}):
+		frappe.get_doc(
+			{
+				"doctype": "Mit Directory Access Request",
+				"missionary": missionary,
+				"status": login["directory_access"],
+				"request_type": "View and Comment on Profiles",
+				"reason": "Raising support to go to Macedonia, and planning which churches to visit.",
 			}
 		).insert(ignore_permissions=True)

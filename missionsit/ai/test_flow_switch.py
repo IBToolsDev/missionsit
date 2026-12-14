@@ -140,7 +140,7 @@ class TestFlowSwitch(IntegrationTestCase):
 
 	def test_recommended_list(self):
 		recommended = set(flow_switch.get_recommended_knowledge_doctypes())
-		for doctype in ("Mit Contacts Missionaries", "Mit Stewardship Donation", "Mit Prayer Team Member"):
+		for doctype in ("Mit Directory Missionaries", "Mit Stewardship Donation", "Mit Prayer Team Member"):
 			self.assertIn(doctype, recommended)
 		for doctype in ("Flow Session", "Contact", "Contact Email", "User"):
 			self.assertIn(doctype, recommended)

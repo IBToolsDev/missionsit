@@ -16,6 +16,14 @@
   {
    "added": 0,
    "hidden": 0,
+   "icon": "user-round",
+   "link_to": "Missionary",
+   "link_type": "Sidebar",
+   "title": "Missionary"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
    "icon": "users",
    "link_to": "Contacts",
    "link_type": "Sidebar",
@@ -126,7 +134,7 @@
    "title": "Configs"
   }
  ],
- "modified": "2026-12-02 12:00:00.000000",
+ "modified": "2026-12-14 17:30:00.000000",
  "modified_by": "Administrator",
  "name": "missionsit",
  "owner": "Administrator",

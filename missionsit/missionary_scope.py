@@ -15,7 +15,7 @@ refuses when any has_permission hook returns a falsy value, so a hook that does 
 
 import frappe
 
-MISSIONARY = "Mit Contacts Missionaries"
+MISSIONARY = "Mit Directory Missionaries"
 TRIP = "Mit Trips"
 ORGANIZATION = "Mit Deputation Organization"
 UNLIMITED_ROLES = ("System Manager", "Organization Admin")

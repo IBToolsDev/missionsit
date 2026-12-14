@@ -37,6 +37,7 @@
 
 /* Stamp inks: one per module, each dark enough for white on it, with a lighter print for dark mode. */
 .mit-module-home--contacts { --mh-ink: #2d4e9c; --mh-ink-dark: #8aa2dc; }
+.mit-module-home--missionary { --mh-ink: #2c4a7a; --mh-ink-dark: #8aa8db; }
 .mit-module-home--directory { --mh-ink: #1f6f78; --mh-ink-dark: #6fbcc4; }
 .mit-module-home--prayer-wall { --mh-ink: #6d4a99; --mh-ink-dark: #b49ad8; }
 .mit-module-home--correspondence { --mh-ink: #b23a3a; --mh-ink-dark: #e58a8a; }

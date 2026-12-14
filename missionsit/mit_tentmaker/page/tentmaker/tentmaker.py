@@ -15,7 +15,7 @@ from missionsit import module_home as mh
 JOB = "Mit Tentmaker Job"
 CONTACT = "Mit Contacts Business"
 SKILL = "Mit Tentmaker Skills Services"
-MISSIONARY = "Mit Contacts Missionaries"
+MISSIONARY = "Mit Directory Missionaries"
 
 ENDING_DAYS = 90
 JOB_TONE = {"Active": "green", "Seeking": "accent", "On Hold": "orange", "Ended": "gray"}

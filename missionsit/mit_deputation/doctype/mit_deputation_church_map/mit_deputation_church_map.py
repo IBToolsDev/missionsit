@@ -24,7 +24,7 @@ from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church 
 
 CHURCH = "Mit Directory Church"
 VISIT = "Mit Deputation Church Visit"
-MISSIONARY = "Mit Contacts Missionaries"
+MISSIONARY = "Mit Directory Missionaries"
 ADMIN_ROLES = {"System Manager", "Organization Admin"}
 
 # A missionary is seeking support while on deputation, or while their support model raises it
