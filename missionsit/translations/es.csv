@@ -46,6 +46,7 @@ A church or the board paid this back.,Una iglesia o la junta reembolsó esto.
 A furnished room for furlough,Un cuarto amueblado para la licencia
 A list of churches,Una lista de iglesias
 "A public agent lets people who are not signed in chat with it, and its tools run without asking. Leave this off unless an agent has only tools and knowledge that are safe for anyone.","Un agente público permite chatear con él a personas que no han iniciado sesión, y sus herramientas se ejecutan sin preguntar. Déjelo desactivado a menos que el agente tenga solo herramientas y conocimientos seguros para cualquiera."
+A supporter cannot refer themselves.,Un sostenedor no puede referirse a sí mismo.
 a month,al mes
 a month across all pledges,al mes entre todas las promesas
 "a month, while home","al mes, durante la estadía en casa"
@@ -53,7 +54,6 @@ a month across all pledges,al mes entre todas las promesas
 "A room, a car, your professional care or supplies, free to a missionary family.","Un cuarto, un auto, su atención profesional o suministros, gratis para una familia misionera."
 A shared church directory kept up by every missionary who uses it. The public map in the web app shows every active church; approved missionaries also see the full profiles.,Un directorio de iglesias compartido que mantiene cada misionero que lo usa. El mapa público en la aplicación web muestra todas las iglesias activas; los misioneros aprobados también ven los perfiles completos.
 A straight line between the two churches' map pins; the road is longer.,Una línea recta entre los marcadores de las dos iglesias; por carretera es más largo.
-A supporter cannot refer themselves.,Un sostenedor no puede referirse a sí mismo.
 AI Apps (MCP),Apps de IA (MCP)
 AI Is Off,La IA está desactivada
 AI Is On,La IA está activada
@@ -340,7 +340,6 @@ Confirmed,Confirmado
 Confirmed Active,Activo confirmado
 Connect Stripe for online gifts,Conectar Stripe para ofrendas en línea
 Connected AI Apps,Apps de IA conectadas
-Consent,Consentimiento
 Considering,Considerando
 Construction,Construcción
 Contact,Contacto
@@ -431,6 +430,7 @@ Electric Hookup,Conexión eléctrica
 Email,Correo electrónico
 Email campaign,Campaña de correo
 Email Campaigns,Campañas de correo
+Email campaigns go only to supporters who agreed to receive them.,Las campañas de correo solo llegan a los sostenedores que aceptaron recibirlas.
 Email campaigns in draft,Campañas de correo en borrador
 Email campaigns scheduled in the next {0} days.,Campañas de correo programadas en los próximos {0} días.
 Email Consent,Consentimiento de correo
@@ -485,7 +485,6 @@ Failed,Fallido
 Family,Familia
 FAQs,Preguntas frecuentes
 Features,Funciones
-Fellow Missionary,Compañero misionero
 Fellow Tentmaker,Compañero hacedor de tiendas
 Field Country,País del campo
 Field Summary,Resumen del campo
@@ -711,8 +710,6 @@ Low,Baja
 MCP is closed,MCP está cerrado
 "MCP is one setting for the whole site, so the users of {0} lose MCP too.","MCP es un solo ajuste para todo el sitio, así que los usuarios de {0} también pierden MCP."
 MCP is open,MCP está abierto
-Mail Consent,Consentimiento de correo postal
-Mail Consent Date,Fecha de consentimiento de correo postal
 Main,Principal
 Make a gift page in the desk,Crear una página de ofrendas en el escritorio
 Make this a recurring gift,Hacer de esta una ofrenda recurrente
@@ -770,7 +767,6 @@ Ministry Tasks,Tareas ministeriales
 Mission Board,Junta misionera
 Mission Board / Organization,Junta misionera / Organización
 Mission Committee,Comité de misiones
-Mission Leader,Líder de misión
 Missionaries,Misioneros
 Missionaries and funds,Misioneros y fondos
 Missionaries without a published profile,Misioneros sin perfil publicado
@@ -800,7 +796,6 @@ Mit Contacts Missionaries,Misioneros
 Mit Contacts Outreach,Alcance
 Mit Contacts Partners,Socios
 Mit Contacts Supporter,Sostenedor
-Mit Contacts Supporter Referral,Referencia de sostenedor
 Mit Contacts Tentmakers,Hacedores de tiendas
 Mit Correspondence,Correspondencia
 Mit Correspondence Email,Correo
@@ -1307,8 +1302,7 @@ Recurring gifts due,Ofrendas recurrentes por vencer
 Recurring gifts past their payment date,Ofrendas recurrentes pasada su fecha de pago
 Reference,Referencia
 Reference / Check #,Referencia / n.º de cheque
-Referral Date,Fecha de referencia
-Referrals to follow up,Referencias a las que dar seguimiento
+Referrals,Referencias
 Referred By,Referido por
 Region / Area,Región / Zona
 Reimbursed,Reembolsado
@@ -1477,7 +1471,6 @@ Support Model,Modelo de sostén
 Support raised,Sostén levantado
 Support raising,Levantamiento de sostén
 Supporter,Sostenedor
-Supporter Referrals,Referencias de sostenedores
 Supporters,Sostenedores
 "Supporters move through these stages, from first contact to partner.","Los sostenedores pasan por estas etapas, del primer contacto a socio."
 "Supporters, gifts and visits all belong to a missionary.","Los sostenedores, las ofrendas y las visitas pertenecen a un misionero."
@@ -1566,6 +1559,7 @@ The Sunday or date you asked for.,El domingo o la fecha que pidió.
 The Tentmaker home could not load: {0},No se pudo cargar el inicio de Hacedor de tiendas: {0}
 The Trips home could not load: {0},No se pudo cargar el inicio de Viajes: {0}
 The Visit You Asked For,La visita que pidió
+"The supporter who introduced this one, so that you can thank them.","El sostenedor que presentó a este, para que pueda agradecerle."
 The web app,La aplicación web
 The Web App home could not load: {0},No se pudo cargar el inicio de la Aplicación web: {0}
 "The web app is live, with {0} on.","La aplicación web está en línea, con {0} activado."

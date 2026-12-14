@@ -5,20 +5,27 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "details_tab",
   "naming_series",
   "contact_name",
   "missionary",
   "column_break_1",
   "contact_type",
   "organization_name",
-  "section_break_2",
+  "contact_tab",
   "email",
   "phone",
   "column_break_2",
   "country",
+  "notes_tab",
   "notes"
  ],
  "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",
@@ -59,8 +66,9 @@
    "label": "Organization / Company"
   },
   {
-   "fieldname": "section_break_2",
-   "fieldtype": "Section Break"
+   "fieldname": "contact_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contact"
   },
   {
    "fieldname": "email",
@@ -85,13 +93,18 @@
    "options": "Country"
   },
   {
+   "fieldname": "notes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
    "fieldname": "notes",
-   "fieldtype": "Small Text",
+   "fieldtype": "Text Editor",
    "label": "Notes"
   }
  ],
  "links": [],
- "modified": "2026-12-12 21:41:00.000000",
+ "modified": "2026-12-14 08:52:01.000000",
  "modified_by": "Administrator",
  "module": "Mit Contacts",
  "name": "Mit Contacts Partners",

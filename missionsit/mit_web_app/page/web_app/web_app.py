@@ -295,6 +295,7 @@ def _gifts() -> dict:
 		order_by="donation_date desc, creation desc",
 		limit=5,
 	)
+	mh.with_names(found, "supporter")
 	return mh.section(
 		"list",
 		"gifts",

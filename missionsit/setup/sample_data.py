@@ -88,6 +88,45 @@ _TASKS = [
 	("Review Mnason Pledge",     "Call",        "Follow-up",              "Mnason of Cyprus",      "Philip Evangelist", "Completed", "Medium", -5),
 ]
 
+# The people a missionary knows besides supporters, so every Contacts list has someone in it.
+# (doctype, missionary, name, type, organization or None, country or None, years old with the birthday
+#  this many days from today or None, notes)
+_CONTACTS = [
+	("Mit Contacts Family",     "Timothy Judean",    "Eunice Judean",            "Parent",           None,                  "Israel",    (60, 9),  "Mother. Prays over every letter he sends."),
+	("Mit Contacts Family",     "Timothy Judean",    "Lois Judean",              "Grandparent",      None,                  "Israel",    (82, 34), "Grandmother. Taught him the scriptures as a child."),
+	("Mit Contacts Family",     "Barnabas Levi",     "Mary of Jerusalem",        "Sibling",          None,                  "Israel",    None,     "Sister. The church prays at her house."),
+	("Mit Contacts Family",     "Barnabas Levi",     "John Mark",                "Other",            None,                  "Israel",    (24, 15), "Nephew. Served on the first journey."),
+	("Mit Contacts Friends",    "Paul of Tarsus",    "Luke the Physician",       "Work",             None,                  "Syria",     (50, 21), "Travelling companion and doctor."),
+	("Mit Contacts Friends",    "Paul of Tarsus",    "Philemon of Colossae",     "Church",           None,                  None,        None,     "The church meets in his house."),
+	("Mit Contacts Friends",    "Timothy Judean",    "Epaphroditus",             "Church",           None,                  "Macedonia", (38, 40), "Brought the gift from Philippi. Was sick nigh unto death."),
+	("Mit Contacts Friends",    "Silas Antiochan",   "Judas Barsabas",           "Church",           None,                  "Israel",    None,     "Sent with him from Jerusalem to Antioch."),
+	("Mit Contacts Associates", "Paul of Tarsus",    "James of Jerusalem",       "Pastor",           "Church at Jerusalem", "Israel",    None,     "Agreed that the Gentiles need not keep the law."),
+	("Mit Contacts Associates", "Timothy Judean",    "Titus of Crete",           "Pastor",           None,                  "Greece",    None,     "Setting things in order in Crete."),
+	("Mit Contacts Associates", "Silas Antiochan",   "Apollos of Alexandria",    "Pastor",           "Church at Corinth",   "Greece",    None,     "Mighty in the scriptures."),
+	("Mit Contacts Associates", "Philip Evangelist", "Ananias of Damascus",      "Mentor",           None,                  "Syria",     None,     "Discipled Saul after the Damascus road."),
+	("Mit Contacts Business",   "Paul of Tarsus",    "Erastus the Chamberlain",  "Government",       "City of Corinth",     "Greece",    None,     "City treasurer. Helps with permits for meetings."),
+	("Mit Contacts Business",   "Barnabas Levi",     "Sergius Paulus",           "Government",       "Proconsul of Cyprus", "Cyprus",    None,     "Believed after hearing the word at Paphos."),
+	("Mit Contacts Business",   "Philip Evangelist", "The Treasurer of Candace", "Government",       "Court of Candace",    "Ethiopia",  None,     "Baptized on the desert road to Gaza."),
+	("Mit Contacts Outreach",   "Paul of Tarsus",    "Dionysius the Areopagite", "Outreach Event",   None,                  "Greece",    None,     "Believed after the talk on Mars Hill."),
+	("Mit Contacts Outreach",   "Paul of Tarsus",    "Damaris of Athens",        "Outreach Event",   None,                  "Greece",    None,     "Believed on Mars Hill with Dionysius."),
+	("Mit Contacts Outreach",   "Silas Antiochan",   "The Philippian Jailer",    "Visitation",       None,                  "Macedonia", None,     "Baptized with all his house the same night."),
+	("Mit Contacts Partners",   "Paul of Tarsus",    "Church at Philippi",       "Church",           "Church at Philippi",  "Macedonia", None,     "Sent gifts once and again."),
+	("Mit Contacts Partners",   "Barnabas Levi",     "Church at Antioch",        "Church",           "Church at Antioch",   "Syria",     None,     "The sending church."),
+	("Mit Contacts Partners",   "Timothy Judean",    "Church at Ephesus",        "Church",           "Church at Ephesus",   None,        None,     "Where he serves as pastor."),
+	("Mit Contacts Tentmakers", "Paul of Tarsus",    "Priscilla of Rome",        "Fellow Tentmaker", "Tentmaking shop",     "Italy",     None,     "Works the shop with Aquila in Corinth."),
+	("Mit Contacts Tentmakers", "Silas Antiochan",   "Simon the Tanner",         "Business Mentor",  "Tannery at Joppa",    "Israel",    None,     "Lodged Peter by the sea side."),
+	("Mit Contacts Tentmakers", "Timothy Judean",    "Tyrannus of Ephesus",      "Network",          "School of Tyrannus",  None,        None,     "Lends his school for daily teaching."),
+]
+
+# Who introduced each supporter: (supporter, referred by). Both belong to the same missionary.
+_REFERRALS = [
+	("Aquila ben Pontus", "Lydia of Thyatira"),
+	("Onesiphorus Ephesian", "Phoebe of Cenchrea"),
+	("Jason of Thessalonica", "Gaius of Macedonia"),
+	("Stephanas of Achaia", "Crispus of Corinth"),
+	("Mnason of Cyprus", "Cornelius Centurion"),
+]
+
 # Dated relative to today so Coming up always has something in each range.
 # (supporter, birthday offset in days or None, anniversary offset in days or None)
 _OCCASIONS = [
@@ -362,6 +401,8 @@ def load_sample_data() -> None:
 	_ensure_prayer_letters()
 	_ensure_tasks()
 	_ensure_occasions()
+	_ensure_contacts()
+	_ensure_referrals()
 	_ensure_church_visits()
 	_ensure_email_campaigns()
 	_ensure_furloughs()
@@ -403,7 +444,7 @@ def _ensure_churches(org: str) -> None:
 
 def _ensure_missionaries(org: str) -> None:
 	for m in _MISSIONARIES:
-		if frappe.db.exists("Mit Contacts Missionaries", m["missionary_name"]):
+		if _missionary(m["missionary_name"]):
 			continue
 		data = {**m, "sending_church": _church_name(m["sending_church"])}
 		frappe.get_doc({"doctype": "Mit Contacts Missionaries", "organization": org, "support_model": "Deputation", **data}).insert(ignore_permissions=True)
@@ -414,9 +455,21 @@ def _church_name(church_name: str) -> str | None:
 	return frappe.db.get_value("Mit Directory Church", {"church_name": church_name}, "name")
 
 
+def _missionary(missionary_name: str | None) -> str | None:
+	"""Resolve a sample missionary's name to their MSN-##### record name."""
+	return missionary_name and frappe.db.get_value(
+		"Mit Contacts Missionaries", {"missionary_name": missionary_name}, "name"
+	)
+
+
+def _supporter(full_name: str | None) -> str | None:
+	"""Resolve a sample supporter's full name to their SUP-##### record name."""
+	return full_name and frappe.db.get_value("Mit Contacts Supporter", {"full_name": full_name}, "name")
+
+
 def _ensure_supporters(org: str) -> None:
 	for full, first, last, missionary, stage, _amount in _SUPPORTERS:
-		if frappe.db.exists("Mit Contacts Supporter", full):
+		if _supporter(full):
 			continue
 		frappe.get_doc(
 			{
@@ -424,7 +477,7 @@ def _ensure_supporters(org: str) -> None:
 				"full_name": full,
 				"first_name": first,
 				"last_name": last,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"partnership_stage": stage,
 				"status": "Active",
 				"organization": org,
@@ -436,13 +489,15 @@ def _ensure_pledges() -> None:
 	for full, _f, _l, missionary, _s, amount in _SUPPORTERS:
 		if amount is None:
 			continue
-		if frappe.db.exists("Mit Stewardship Pledge", {"supporter": full, "missionary": missionary}):
+		if frappe.db.exists(
+			"Mit Stewardship Pledge", {"supporter": _supporter(full), "missionary": _missionary(missionary)}
+		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Stewardship Pledge",
-				"supporter": full,
-				"missionary": missionary,
+				"supporter": _supporter(full),
+				"missionary": _missionary(missionary),
 				"fund": "General Support",
 				"amount": amount,
 				"frequency": "Monthly",
@@ -456,13 +511,13 @@ def _ensure_recurring_donations() -> None:
 	recurring_from = ("Lydia of Thyatira", "Aquila ben Pontus", "Cornelius Centurion")
 	for full in recurring_from:
 		row = next(r for r in _SUPPORTERS if r[0] == full)
-		if frappe.db.exists("Mit Stewardship Recurring Donation", {"supporter": full}):
+		if frappe.db.exists("Mit Stewardship Recurring Donation", {"supporter": _supporter(full)}):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Stewardship Recurring Donation",
-				"supporter": full,
-				"missionary": row[3],
+				"supporter": _supporter(full),
+				"missionary": _missionary(row[3]),
 				"fund": "General Support",
 				"amount": row[5],
 				"frequency": "Monthly",
@@ -485,8 +540,8 @@ def _ensure_donations() -> None:
 			frappe.get_doc(
 				{
 					"doctype": "Mit Stewardship Donation",
-					"supporter": full,
-					"missionary": missionary,
+					"supporter": _supporter(full),
+					"missionary": _missionary(missionary),
 					"fund": "General Support",
 					"amount": amount,
 					"donation_date": add_days(today(), offset),
@@ -506,7 +561,7 @@ def _ensure_trips() -> None:
 				"trip_name": t["trip_name"],
 				"status": t["status"],
 				"destination": t["destination"],
-				"missionary": t["missionary"],
+				"missionary": _missionary(t["missionary"]),
 				"total_goal": t["total_goal"],
 				"start_date": add_days(today(), t["start"]),
 				"end_date": add_days(today(), t["end"]),
@@ -538,7 +593,7 @@ def _ensure_prayer_letters() -> None:
 			{
 				"doctype": "Mit Correspondence Prayer Letter",
 				"title": title,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"letter_date": add_days(today(), offset),
 				"status": status,
 				"content": f"<p>{title} — a brief update for our prayer partners.</p>",
@@ -548,7 +603,9 @@ def _ensure_prayer_letters() -> None:
 
 def _ensure_tasks() -> None:
 	for title, task_type, tag, supporter, missionary, status, priority, due_offset in _TASKS:
-		if frappe.db.exists("Mit Correspondence Ministry Task", {"title": title, "missionary": missionary}):
+		if frappe.db.exists(
+			"Mit Correspondence Ministry Task", {"title": title, "missionary": _missionary(missionary)}
+		):
 			continue
 		frappe.get_doc(
 			{
@@ -558,8 +615,8 @@ def _ensure_tasks() -> None:
 				"tag": tag,
 				"status": status,
 				"priority": priority,
-				"missionary": missionary,
-				"supporter": supporter,
+				"missionary": _missionary(missionary),
+				"supporter": _supporter(supporter),
 				"due_date": add_days(today(), due_offset),
 			}
 		).insert(ignore_permissions=True)
@@ -569,16 +626,55 @@ def _ensure_occasions() -> None:
 	"""Give supporters birthdays and anniversaries that fall a set number of days from today.
 	Only fills dates that are empty, so a real date someone entered is never changed."""
 	for full, birthday, anniversary in _OCCASIONS:
-		if not frappe.db.exists("Mit Contacts Supporter", full):
+		if not _supporter(full):
 			continue
-		current = frappe.db.get_value("Mit Contacts Supporter", full, ["birthday", "anniversary"], as_dict=True)
+		current = frappe.db.get_value(
+			"Mit Contacts Supporter", _supporter(full), ["birthday", "anniversary"], as_dict=True
+		)
 		values = {}
 		if birthday is not None and not current.birthday:
 			values["birthday"] = add_months(add_days(today(), birthday), -12 * 45)
 		if anniversary is not None and not current.anniversary:
 			values["anniversary"] = add_months(add_days(today(), anniversary), -12 * 20)
 		if values:
-			frappe.db.set_value("Mit Contacts Supporter", full, values, update_modified=False)
+			frappe.db.set_value("Mit Contacts Supporter", _supporter(full), values, update_modified=False)
+
+
+def _ensure_contacts() -> None:
+	for i, (doctype, missionary, name, kind, organization, country, born, notes) in enumerate(_CONTACTS):
+		missionary = _missionary(missionary)
+		if not missionary or frappe.db.exists(doctype, {"contact_name": name, "missionary": missionary}):
+			continue
+		values = {
+			"doctype": doctype,
+			"contact_name": name,
+			"missionary": missionary,
+			"contact_type": kind,
+			"country": country,
+			"email": "{}@example.com".format(".".join(name.lower().replace("the ", "").split())),
+			"phone": f"555-02{i:02d}",
+			"notes": notes,
+		}
+		if organization:
+			values["organization_name"] = organization
+		if born:
+			age, days = born
+			values["birthday"] = add_months(add_days(today(), days), -12 * age)
+		frappe.get_doc(values).insert(ignore_permissions=True)
+
+
+def _ensure_referrals() -> None:
+	"""Fill Referred By on sample supporters that have none, so a referrer's Connections list someone."""
+	for supporter, referrer in _REFERRALS:
+		supporter, referrer = _supporter(supporter), _supporter(referrer)
+		if (
+			supporter
+			and referrer
+			and not frappe.db.get_value("Mit Contacts Supporter", supporter, "referred_by")
+		):
+			frappe.db.set_value(
+				"Mit Contacts Supporter", supporter, "referred_by", referrer, update_modified=False
+			)
 
 
 def _ensure_church_visits() -> None:
@@ -587,14 +683,15 @@ def _ensure_church_visits() -> None:
 		if not church:
 			continue
 		if frappe.db.exists(
-			"Mit Deputation Church Visit", {"church": church, "missionary": missionary, "visit_type": visit_type}
+			"Mit Deputation Church Visit",
+			{"church": church, "missionary": _missionary(missionary), "visit_type": visit_type},
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Deputation Church Visit",
 				"church": church,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"visit_date": add_days(today(), offset),
 				"visit_type": visit_type,
 				"status": status,
@@ -612,7 +709,7 @@ def _ensure_email_campaigns() -> None:
 			{
 				"doctype": "Mit Correspondence Email Campaign",
 				"title": title,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"subject": title,
 				"status": "Scheduled",
 				"scheduled_date": add_days(today(), offset),
@@ -623,12 +720,12 @@ def _ensure_email_campaigns() -> None:
 
 def _ensure_furloughs() -> None:
 	for missionary, start, end in _FURLOUGHS:
-		if frappe.db.exists("Mit Furlough", {"missionary": missionary, "status": "Planned"}):
+		if frappe.db.exists("Mit Furlough", {"missionary": _missionary(missionary), "status": "Planned"}):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Furlough",
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"status": "Planned",
 				"furlough_type": "Scheduled",
 				"start_date": add_days(today(), start),
@@ -639,13 +736,15 @@ def _ensure_furloughs() -> None:
 
 def _ensure_prayer_requests() -> None:
 	for title, missionary, category, status, asked, answered, text in _PRAYER_REQUESTS:
-		if frappe.db.exists("Mit Prayer Request", {"request_title": title, "missionary": missionary}):
+		if frappe.db.exists(
+			"Mit Prayer Request", {"request_title": title, "missionary": _missionary(missionary)}
+		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Prayer Request",
 				"request_title": title,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"category": category,
 				"status": status,
 				"request_text": text,
@@ -657,15 +756,15 @@ def _ensure_prayer_requests() -> None:
 
 def _ensure_profiles() -> None:
 	for missionary, slug, headline, summary, bio in _PROFILES:
-		if not frappe.db.exists("Mit Contacts Missionaries", missionary):
+		if not _missionary(missionary):
 			continue
-		if frappe.db.exists("Mit Web App Missionary Profile Page", {"missionary": missionary}):
+		if frappe.db.exists("Mit Web App Missionary Profile Page", {"missionary": _missionary(missionary)}):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Web App Missionary Profile Page",
 				"page_title": missionary,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"route": slug,
 				"is_published": 1,
 				"headline": headline,
@@ -677,7 +776,7 @@ def _ensure_profiles() -> None:
 
 def _ensure_gift_pages() -> None:
 	for missionary, title, slug, goal, recurring in _GIFT_PAGES:
-		if not frappe.db.exists("Mit Contacts Missionaries", missionary):
+		if not _missionary(missionary):
 			continue
 		if frappe.db.exists("Mit Stewardship Donation Page", title) or frappe.db.exists(
 			"Mit Stewardship Donation Page", {"slug": slug}
@@ -687,7 +786,7 @@ def _ensure_gift_pages() -> None:
 			{
 				"doctype": "Mit Stewardship Donation Page",
 				"title": title,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"slug": slug,
 				"is_active": 1,
 				"fund": "General Support" if frappe.db.exists("Mit Stewardship Fund", "General Support") else None,
@@ -708,7 +807,7 @@ def _ensure_campaigns() -> None:
 				"doctype": "Mit Web App Campaign",
 				"campaign_name": name,
 				"status": "Active",
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"campaign_type": campaign_type,
 				"start_date": today(),
 				"end_date": add_days(today(), ends),
@@ -725,12 +824,12 @@ def _ensure_page_gifts() -> None:
 		page = frappe.db.get_value(
 			"Mit Stewardship Donation Page", {"slug": slug}, ["name", "missionary", "currency"], as_dict=True
 		)
-		if not page or not frappe.db.exists("Mit Contacts Supporter", supporter):
+		if not page or not _supporter(supporter):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Stewardship Donation",
-				"supporter": supporter,
+				"supporter": _supporter(supporter),
 				"missionary": page.missionary,
 				"fund": "General Support",
 				"amount": amount,
@@ -860,7 +959,9 @@ def _visit(church_name: str, missionary: str, visit_type: str | None) -> str | N
 	if not church:
 		return None
 	return frappe.db.get_value(
-		"Mit Deputation Church Visit", {"church": church, "missionary": missionary, "visit_type": visit_type}, "name"
+		"Mit Deputation Church Visit",
+		{"church": church, "missionary": _missionary(missionary), "visit_type": visit_type},
+		"name",
 	)
 
 
@@ -894,14 +995,14 @@ def _ensure_meeting_requests() -> None:
 	) in _MEETING_REQUESTS:
 		church = _church_name(church_name)
 		if not church or frappe.db.exists(
-			"Mit Deputation Meeting Request", {"church": church, "missionary": missionary}
+			"Mit Deputation Meeting Request", {"church": church, "missionary": _missionary(missionary)}
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Deputation Meeting Request",
 				"church": church,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"status": status,
 				"first_contacted": add_days(today(), first),
 				"last_contacted": add_days(today(), first),
@@ -920,14 +1021,15 @@ def _ensure_contact_logs() -> None:
 	for church_name, missionary, offset, summary, method, contact, role, next_step, next_offset in _CONTACT_LOGS:
 		church = _church_name(church_name)
 		if not church or frappe.db.exists(
-			"Mit Deputation Church Contact Log", {"church": church, "missionary": missionary, "summary": summary}
+			"Mit Deputation Church Contact Log",
+			{"church": church, "missionary": _missionary(missionary), "summary": summary},
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Deputation Church Contact Log",
 				"church": church,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"summary": summary,
 				"contact_date": add_days(today(), offset),
 				"direction": "Outgoing",
@@ -937,7 +1039,9 @@ def _ensure_contact_logs() -> None:
 				"next_step": next_step,
 				"next_step_date": add_days(today(), next_offset),
 				"meeting_request": frappe.db.get_value(
-					"Mit Deputation Meeting Request", {"church": church, "missionary": missionary}, "name"
+					"Mit Deputation Meeting Request",
+					{"church": church, "missionary": _missionary(missionary)},
+					"name",
 				),
 			}
 		).insert(ignore_permissions=True)
@@ -945,13 +1049,15 @@ def _ensure_contact_logs() -> None:
 
 def _ensure_materials() -> None:
 	for missionary, name, material_type, received, reorder, cost in _MATERIALS:
-		if frappe.db.exists("Mit Deputation Material", {"material_name": name, "missionary": missionary}):
+		if frappe.db.exists(
+			"Mit Deputation Material", {"material_name": name, "missionary": _missionary(missionary)}
+		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Deputation Material",
 				"material_name": name,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"material_type": material_type,
 				"status": "Active",
 				"quantity_received": received,
@@ -972,7 +1078,9 @@ def _ensure_handouts() -> None:
 	added = False
 	for name, quantity in _JERUSALEM_HANDOUTS:
 		material = frappe.db.get_value(
-			"Mit Deputation Material", {"material_name": name, "missionary": "Silas Antiochan"}, "name"
+			"Mit Deputation Material",
+			{"material_name": name, "missionary": _missionary("Silas Antiochan")},
+			"name",
 		)
 		if material and material not in have:
 			doc.append("materials", {"material": material, "quantity": quantity})
@@ -983,24 +1091,27 @@ def _ensure_handouts() -> None:
 
 def _ensure_church_pledges() -> None:
 	for supporter, missionary, church_name, amount, frequency, status in _CHURCH_PLEDGES:
-		if not frappe.db.exists("Mit Contacts Supporter", supporter):
+		if not _supporter(supporter):
 			frappe.get_doc(
 				{
 					"doctype": "Mit Contacts Supporter",
 					"full_name": supporter,
-					"missionary": missionary,
+					"missionary": _missionary(missionary),
 					"partnership_stage": "Partner",
 					"status": "Active",
 					"organization": _ORG["organization_name"],
 				}
 			).insert(ignore_permissions=True)
-		if frappe.db.exists("Mit Stewardship Pledge", {"supporter": supporter, "missionary": missionary}):
+		if frappe.db.exists(
+			"Mit Stewardship Pledge",
+			{"supporter": _supporter(supporter), "missionary": _missionary(missionary)},
+		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Stewardship Pledge",
-				"supporter": supporter,
-				"missionary": missionary,
+				"supporter": _supporter(supporter),
+				"missionary": _missionary(missionary),
 				"church": _church_name(church_name),
 				"fund": "General Support",
 				"amount": amount,
@@ -1027,14 +1138,14 @@ def _ensure_love_offerings() -> None:
 		church = _church_name(church_name)
 		if not church or frappe.db.exists(
 			"Mit Deputation Love Offering",
-			{"church": church, "missionary": missionary, "offering_type": offering_type},
+			{"church": church, "missionary": _missionary(missionary), "offering_type": offering_type},
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Deputation Love Offering",
 				"church": church,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"church_visit": _visit(church_name, missionary, visit_type),
 				"offering_type": offering_type,
 				"amount": amount,
@@ -1043,7 +1154,9 @@ def _ensure_love_offerings() -> None:
 				"received_by": received_by,
 				"thank_you_sent": thanked,
 				"pledge": frappe.db.get_value(
-					"Mit Stewardship Pledge", {"supporter": pledge_supporter, "missionary": missionary}, "name"
+					"Mit Stewardship Pledge",
+					{"supporter": _supporter(pledge_supporter), "missionary": _missionary(missionary)},
+					"name",
 				)
 				if pledge_supporter
 				else None,
@@ -1055,14 +1168,14 @@ def _ensure_travel() -> None:
 	for missionary, expense_type, offset, from_place, to_place, miles, rate, amount, visit_church, reimbursed_by in _TRAVEL:
 		if frappe.db.exists(
 			"Mit Deputation Travel Log",
-			{"missionary": missionary, "expense_type": expense_type, "to_place": to_place},
+			{"missionary": _missionary(missionary), "expense_type": expense_type, "to_place": to_place},
 		):
 			continue
 		visit_church_name = _church_name(visit_church) if visit_church else None
 		frappe.get_doc(
 			{
 				"doctype": "Mit Deputation Travel Log",
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"expense_type": expense_type,
 				"travel_date": add_days(today(), offset),
 				"from_place": from_place,
@@ -1071,7 +1184,9 @@ def _ensure_travel() -> None:
 				"mileage_rate": rate,
 				"amount": amount,
 				"church_visit": frappe.db.get_value(
-					"Mit Deputation Church Visit", {"church": visit_church_name, "missionary": missionary}, "name"
+					"Mit Deputation Church Visit",
+					{"church": visit_church_name, "missionary": _missionary(missionary)},
+					"name",
 				)
 				if visit_church_name
 				else None,
@@ -1085,7 +1200,8 @@ def _ensure_conferences() -> None:
 	for name, church_name, missionary, status, start, days, apply_by, contact, role, theme in _CONFERENCES:
 		church = _church_name(church_name)
 		if not church or frappe.db.exists(
-			"Mit Deputation Missions Conference", {"conference_name": name, "missionary": missionary}
+			"Mit Deputation Missions Conference",
+			{"conference_name": name, "missionary": _missionary(missionary)},
 		):
 			continue
 		frappe.get_doc(
@@ -1093,7 +1209,7 @@ def _ensure_conferences() -> None:
 				"doctype": "Mit Deputation Missions Conference",
 				"conference_name": name,
 				"church": church,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"status": status,
 				"start_date": add_days(today(), start),
 				"end_date": add_days(today(), start + days - 1),
@@ -1107,7 +1223,9 @@ def _ensure_conferences() -> None:
 
 def _ensure_routes() -> None:
 	for name, missionary, status, start, end, stops in _ROUTES:
-		if frappe.db.exists("Mit Deputation Route Plan", {"route_name": name, "missionary": missionary}):
+		if frappe.db.exists(
+			"Mit Deputation Route Plan", {"route_name": name, "missionary": _missionary(missionary)}
+		):
 			continue
 		rows = []
 		for church_name, offset, purpose, visit_type in stops:
@@ -1125,7 +1243,7 @@ def _ensure_routes() -> None:
 			{
 				"doctype": "Mit Deputation Route Plan",
 				"route_name": name,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"status": status,
 				"start_date": add_days(today(), start),
 				"end_date": add_days(today(), end),
@@ -1136,13 +1254,15 @@ def _ensure_routes() -> None:
 
 def _ensure_support_goals() -> None:
 	for missionary, name, monthly, reach_by in _SUPPORT_GOALS:
-		if frappe.db.exists("Mit Deputation Support Goal", {"missionary": missionary, "goal_name": name}):
+		if frappe.db.exists(
+			"Mit Deputation Support Goal", {"missionary": _missionary(missionary), "goal_name": name}
+		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Deputation Support Goal",
 				"goal_name": name,
-				"missionary": missionary,
+				"missionary": _missionary(missionary),
 				"status": "Active",
 				"monthly_goal": monthly,
 				"target_date": add_days(today(), reach_by),
