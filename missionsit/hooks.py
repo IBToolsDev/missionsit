@@ -26,6 +26,7 @@ fixtures = [
 				"in",
 				[
 					"Missionary",
+					"Tentmaker",
 					"Organization Admin",
 					"Trip Leader",
 					"Church User",
@@ -179,10 +180,10 @@ doc_events = {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Tentmaker Job": {
-		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
 	},
 	"Mit Tentmaker Skills Services": {
-		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
 	},
 	"Mit Correspondence Email Campaign": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -225,6 +226,8 @@ permission_query_conditions = {
 	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.get_permission_query_conditions",
 	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.get_permission_query_conditions",
 	"Mit Directory Missionaries": "missionsit.mit_directory.doctype.mit_directory_missionaries.mit_directory_missionaries.get_permission_query_conditions",
+	"Mit Directory Missionary Team": "missionsit.mit_directory.doctype.mit_directory_missionary_team.mit_directory_missionary_team.get_permission_query_conditions",
+	"Mit Directory Tentmakers": "missionsit.tentmaker_scope.record_conditions",
 	"Mit Deputation Meeting Request": "missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputation_meeting_request.get_permission_query_conditions",
 	"Mit Deputation Travel Log": "missionsit.mit_deputation.doctype.mit_deputation_travel_log.mit_deputation_travel_log.get_permission_query_conditions",
 	"Mit Deputation Love Offering": "missionsit.mit_deputation.doctype.mit_deputation_love_offering.mit_deputation_love_offering.get_permission_query_conditions",
@@ -256,13 +259,13 @@ permission_query_conditions = {
 	"Mit Missionary Vehicle": "missionsit.missionary_scope.own_conditions",
 	"Mit Missionary Equipment": "missionsit.missionary_scope.own_conditions",
 	"Mit Missionary Ministry Goal": "missionsit.missionary_scope.own_conditions",
-	"Mit Tentmaker Job": "missionsit.missionary_scope.own_conditions",
-	"Mit Tentmaker Skills Services": "missionsit.missionary_scope.own_conditions",
+	"Mit Tentmaker Job": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.fund_conditions",
 	"Mit Trips Application": "missionsit.missionary_scope.trip_conditions",
 	"Mit Trips Participant": "missionsit.missionary_scope.trip_conditions",
-	"Mit Deputation Organization": "missionsit.missionary_scope.organization_conditions",
+	"Mit Directory Organizations": "missionsit.missionary_scope.organization_conditions",
 	# While AI is off, no list shows a Flow agent (missionsit.ai.flow_switch).
 	"Flow Agent": "missionsit.ai.flow_switch.agent_query_conditions",
 }
@@ -279,6 +282,8 @@ has_permission = {
 	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.has_permission",
 	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.has_permission",
 	"Mit Directory Missionaries": "missionsit.mit_directory.doctype.mit_directory_missionaries.mit_directory_missionaries.has_permission",
+	"Mit Directory Missionary Team": "missionsit.mit_directory.doctype.mit_directory_missionary_team.mit_directory_missionary_team.has_permission",
+	"Mit Directory Tentmakers": "missionsit.tentmaker_scope.has_record_permission",
 	"Mit Deputation Meeting Request": "missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputation_meeting_request.has_permission",
 	"Mit Deputation Travel Log": "missionsit.mit_deputation.doctype.mit_deputation_travel_log.mit_deputation_travel_log.has_permission",
 	"Mit Deputation Love Offering": "missionsit.mit_deputation.doctype.mit_deputation_love_offering.mit_deputation_love_offering.has_permission",
@@ -310,13 +315,13 @@ has_permission = {
 	"Mit Missionary Vehicle": "missionsit.missionary_scope.has_own_permission",
 	"Mit Missionary Equipment": "missionsit.missionary_scope.has_own_permission",
 	"Mit Missionary Ministry Goal": "missionsit.missionary_scope.has_own_permission",
-	"Mit Tentmaker Job": "missionsit.missionary_scope.has_own_permission",
-	"Mit Tentmaker Skills Services": "missionsit.missionary_scope.has_own_permission",
+	"Mit Tentmaker Job": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.has_fund_permission",
 	"Mit Trips Application": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Trips Participant": "missionsit.missionary_scope.has_trip_permission",
-	"Mit Deputation Organization": "missionsit.missionary_scope.has_organization_permission",
+	"Mit Directory Organizations": "missionsit.missionary_scope.has_organization_permission",
 	# The AI switch, public agents and chats open to Everyone (missionsit.ai.flow_switch). Frappe asks
 	# Flow's own hooks too, and refuses when any says no.
 	"Flow Agent": "missionsit.ai.flow_switch.has_agent_permission",

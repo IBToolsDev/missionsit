@@ -20,7 +20,6 @@
 1 listing is open to missionaries.,1 anuncio está disponible para misioneros.
 1 member,1 miembro
 1 missionary,1 misionero
-1 missionary is looking for work.,1 misionero busca trabajo.
 "1 missionary, {0} on the field.","1 misionero, {0} en el campo."
 1 more church booked.,1 iglesia más reservada.
 1 on the team,1 en el equipo
@@ -36,6 +35,7 @@
 1 supporter stands with the work.,1 sostenedor respalda la obra.
 "1 task is open, and none is late.",1 tarea está abierta y ninguna está atrasada.
 1 task is overdue.,1 tarea está atrasada.
+1 tentmaker is looking for work.,1 hacedor de tiendas busca trabajo.
 1 thing is waiting on you.,1 cosa le espera.
 2 weeks,2 semanas
 30 days,30 días
@@ -55,7 +55,11 @@ a month across all pledges,al mes entre todas las promesas
 "A room, a car, your professional care or supplies, free to a missionary family.","Un cuarto, un auto, su atención profesional o suministros, gratis para una familia misionera."
 A shared church directory kept up by every missionary who uses it. The public map in the web app shows every active church; approved missionaries also see the full profiles.,Un directorio de iglesias compartido que mantiene cada misionero que lo usa. El mapa público en la aplicación web muestra todas las iglesias activas; los misioneros aprobados también ven los perfiles completos.
 A straight line between the two churches' map pins; the road is longer.,Una línea recta entre los marcadores de las dos iglesias; por carretera es más largo.
+Accepting New Missionaries,Acepta nuevos misioneros
+Accountant,Contador
+Accredited,Acreditado
 Achieved,Logrado
+Active Members,Miembros activos
 AI Apps (MCP),Apps de IA (MCP)
 AI Is Off,La IA está desactivada
 AI Is On,La IA está activada
@@ -187,6 +191,7 @@ Amount,Monto
 Amount Raised,Monto recaudado
 An active page with a link shares <code>/donate/&lt;link&gt;</code> for online giving.,Una página activa con enlace comparte <code>/donate/&lt;link&gt;</code> para ofrendar en línea.
 An offering cannot be less than zero.,Una ofrenda no puede ser menor que cero.
+An Organization Admin manages the teams of their own organizations.,Un administrador de organización gestiona los equipos de sus propias organizaciones.
 Anniversary,Aniversario
 Annual,Anual
 Anonymous,Anónimo
@@ -226,6 +231,7 @@ Asked today,Pedida hoy
 Asked {0},Pedida {0}
 Assigned To,Asignado a
 Assistant Pastor,Pastor asistente
+Associate,Asociado
 Associates,Asociados
 Association,Vínculo
 At Home,En casa
@@ -303,7 +309,9 @@ Childhood,Infancia
 Choose a contact type.,Elija un tipo de contacto.
 "Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.","Elija un misionero o un proyecto. Las ofrendas se procesan de forma segura, recibe un recibo por correo y puede dar una vez o cada mes."
 Choose one,Elija uno
+Choose one of your own organizations for this team.,Elija una de sus propias organizaciones para este equipo.
 Church,Iglesia
+Church Accommodations,Hospedajes de iglesias
 Church Directory,Directorio de iglesias
 Church Map,Mapa de iglesias
 Church map,Mapa de iglesias
@@ -381,6 +389,7 @@ Could not load the Overview island: {0},No se pudo cargar la isla de Resumen: {0
 Could not start checkout.,No se pudo iniciar el pago.
 Could not submit application.,No se pudo enviar la solicitud.
 Counseling,Consejería
+Counselor,Consejero
 Countries,Países
 Country,País
 Country given: {0},País indicado: {0}
@@ -408,6 +417,7 @@ Declined,Rechazado
 Default,Predeterminado
 Default Fund,Fondo predeterminado
 Denomination,Denominación
+Dentist,Dentista
 Departures,Salidas
 Deployments,Periodos en el campo
 Deputation,Diputación
@@ -423,9 +433,13 @@ Directory,Directorio
 Directory Access Requests,Solicitudes de acceso al directorio
 Directory access requests,Solicitudes de acceso al directorio
 Directory Health,Salud del directorio
+Disbanded,Disuelto
+Discount,Descuento
+Discount Details,Detalles del descuento
 Display Board,Tablero de exhibición
 Display Table Provided,Mesa de exhibición provista
 Do Not Contact,No contactar
+Doctor,Médico
 DocType,DocType
 Document,Documento
 Document Number,Número de documento
@@ -477,6 +491,7 @@ Emergency contact (name and phone),Contacto de emergencia (nombre y teléfono)
 Emergency Plans,Planes de emergencia
 Employer,Empleador
 Employer / Business Name,Empleador / Nombre de la empresa
+Employer or Business,Empleador o negocio
 Employment,Empleo
 Enable Contact Form,Habilitar formulario de contacto
 Enable Donations,Habilitar donaciones
@@ -572,7 +587,9 @@ For a child: the school or home school program.,Para un hijo: la escuela o el pr
 For the review team. Not shown on the listing.,Para el equipo de revisión. No se muestra en el anuncio.
 For {0},Para {0}
 "For {0}, next on {1}","Para {0}, próximo el {1}"
+Formed On,Formado el
 Former Co-worker,Antiguo colaborador
+Forming,En formación
 Forms,Formularios
 Free,Gratis
 Free resources appear here once our team adds them.,Los recursos gratuitos aparecen aquí cuando nuestro equipo los agrega.
@@ -704,6 +721,8 @@ Incoming,Entrante
 Inspection Due,Inspección pendiente
 "Install the <b>payments</b> app, then add a Payment Gateway Account for Stripe.",Instale la aplicación <b>payments</b> y luego agregue una Cuenta de Pasarela de Pago para Stripe.
 Institution,Institución
+Institution Name,Nombre de la institución
+Institution Type,Tipo de institución
 Instructor,Instructor
 Insurance,Seguro
 Insurance Expires,Vence el seguro
@@ -726,6 +745,7 @@ Jobs ending in the next {0} days,Empleos que terminan en los próximos {0} días
 Jobs on hold,Empleos en espera
 Join a short-term trip and see the work for yourself.,Únase a un viaje de corto plazo y vea la obra por sí mismo.
 Joined Date,Fecha de ingreso
+Joined On,Se unió el
 "Know a church that is missing? Send it in, or send a whole list. Someone on our team checks each one before it appears on the map.","¿Conoce una iglesia que falta? Envíela, o envíe una lista completa. Alguien de nuestro equipo revisa cada una antes de que aparezca en el mapa."
 Known From,Se conocen de
 Label Set By,Etiqueta puesta por
@@ -735,6 +755,8 @@ Landlord Phone,Teléfono del arrendador
 Language,Idioma
 Language School,Escuela de idiomas
 Languages,Idiomas
+Languages Spoken,Idiomas que habla
+Languages Taught,Idiomas que enseña
 Lapsed,Vencido
 Last 12 months,Últimos 12 meses
 Last Contacted,Último contacto
@@ -746,15 +768,19 @@ Last visit {0},Última visita {0}
 Last Worked Out,Último cálculo
 Latest activities,Actividades recientes
 Latest gifts,Ofrendas recientes
+Lawyer,Abogado
+Leader,Líder
 Lease,Arrendamiento
 Lease End Date,Fin del arrendamiento
 Leased,Arrendado
 Leases end within 90 days,Arrendamientos que terminan en 90 días
 Leaving within {0} days and under half funded,Salen en {0} días o menos y con menos de la mitad del sostén
+Left On,Salió el
 Letter,Carta
 Letter Date,Fecha de la carta
 Letters sent this year,Cartas enviadas este año
 Link copied,Enlace copiado
+Link only your own Missionary record.,Vincule solo su propio registro de misionero.
 "Link to an existing Supporter, or leave blank and use the name fields.",Vincule a un sostenedor existente o deje en blanco y use los campos de nombre.
 Linked Donation,Donación vinculada
 Linked Task,Tarea vinculada
@@ -822,9 +848,12 @@ Meeting Request,Solicitud de reunión
 Meeting Requests,Solicitudes de reunión
 meeting requests,solicitudes de reunión
 Meeting with Pastor,Reunión con el pastor
+Member,Miembro
+Member Care,Cuidado del misionero
 Member Home,Casa de un miembro
 Member Portal,Portal de Miembros
 Members,Miembros
+"Members with no Left On date, or one still to come.","Miembros sin fecha de salida, o con una fecha todavía por llegar."
 Mentor,Mentor
 Menu,Menú
 Met Through,Conocido por medio de
@@ -860,6 +889,10 @@ Missionary Name,Nombre del misionero
 Missionary Profile Pages,Páginas de perfil de misioneros
 Missionary profiles,Perfiles de misioneros
 Missionary profiles are on their way,Los perfiles de misioneros están en camino
+Missionary Record,Registro de misionero
+Missionary Team,Equipo misionero
+Missionary Teams,Equipos misioneros
+Missionary Training Center,Centro de capacitación misionera
 Missionary? Sign in to see how to reach each one.,¿Es misionero? Inicie sesión para ver cómo contactar a cada uno.
 Missions,Misiones
 Missions AI User,Usuario de IA de misiones
@@ -898,7 +931,6 @@ Mit Deputation Love Offering,Ofrenda de amor
 Mit Deputation Material,Material
 Mit Deputation Meeting Request,Solicitud de reunión
 Mit Deputation Missions Conference,Conferencia misionera
-Mit Deputation Organization,Organización
 Mit Deputation Partnership Stage,Etapa de colaboración de diputación
 Mit Deputation Presentation,Presentación
 Mit Deputation Route Plan,Plan de ruta
@@ -915,6 +947,12 @@ Mit Directory Church Info Change,Cambio de información de la iglesia
 Mit Directory Church Note,Nota de la iglesia
 Mit Directory Church Submission,Envío de iglesia
 Mit Directory Church Verification,Verificación de iglesia
+Mit Directory Member Care Provider,Proveedor de cuidado del misionero
+Mit Directory Missionary Team,Equipo misionero
+Mit Directory Missionary Team Member,Miembro del equipo misionero
+Mit Directory Organizations,Organización
+Mit Directory Tentmakers,Hacedores de tiendas
+Mit Directory Training Institution,Institución de formación
 Mit Furlough,Licencia
 Mit Helps,Ayudas
 Mit Helps Articles,Artículo
@@ -1165,6 +1203,8 @@ Offered as a Paid Service,Ofrecido como servicio pagado
 Offered By,Ofrecido por
 Offered by,Ofrecido por
 Offered by {0},Ofrecido por {0}
+Offers a Missionary Discount,Ofrece descuento a misioneros
+Offers Distance Learning,Ofrece educación a distancia
 Office,Oficina
 Oldest first. Open one to approve it into the directory or mark it a duplicate.,Los más antiguos primero. Abra uno para aprobarlo en el directorio o marcarlo como duplicado.
 On,Encendido
@@ -1193,6 +1233,7 @@ Online giving,Ofrendas en línea
 "Only a System Manager, an Organization Admin or a Missions AI User may connect an AI app.","Solo un Administrador del sistema, un Administrador de la organización o un Usuario de IA de misiones puede conectar una app de IA."
 "Only a System Manager, an Organization Admin or a person with the Missions AI User role can connect an AI app.","Solo un Administrador del sistema, un Administrador de la organización o una persona con el rol Usuario de IA de misiones puede conectar una app de IA."
 Only an admin can approve or reject an access request.,Solo un administrador puede aprobar o rechazar una solicitud de acceso.
+Only an admin can change the team's leader or organization.,Solo un administrador puede cambiar el líder o la organización del equipo.
 Only approved missionaries can add comments or accommodations to a church profile.,Solo los misioneros aprobados pueden agregar comentarios u hospedajes al perfil de una iglesia.
 Only approved missionaries can verify church information.,Solo los misioneros aprobados pueden verificar la información de una iglesia.
 Only churches that offer this to a visiting missionary.,Solo las iglesias que ofrecen esto a un misionero visitante.
@@ -1225,6 +1266,7 @@ Organization / Company,Organización / Empresa
 Organization Admin,Administrador de la organización
 Organization Name,Nombre de la organización
 Organization Type,Tipo de organización
+Organizations,Organizaciones
 Orphanage,Orfanato
 Other,Otro
 Other Missionaries Attending,Otros misioneros asistentes
@@ -1251,7 +1293,7 @@ Paper,Papel
 Papers,Documentos
 "Papers and leases that end in the next {0} days, and any already past.","Documentos y arrendamientos que terminan en los próximos {0} días, y los que ya vencieron."
 Parent,Padre o madre
-"Part-time and full-time work a missionary takes abroad: employer, hours, visa, and the business contacts behind it.","Trabajo de medio tiempo y tiempo completo que un misionero toma en el extranjero: empleador, horas, visa y los contactos de empresa detrás."
+"Part-time and full-time work a tentmaker takes abroad: employer, hours, visa, and the skills that open the door.","Trabajo de medio tiempo y de tiempo completo que un hacedor de tiendas toma en el extranjero: empleador, horas, visa y las habilidades que abren la puerta."
 Participant,Participante
 Participants,Participantes
 Partner,Socio
@@ -1271,6 +1313,7 @@ Past visits still marked planned,Visitas pasadas aún marcadas como planificadas
 Pastor,Pastor
 Pastor Name,Nombre del pastor
 Pastor {0},Pastor {0}
+Pastoral Care,Cuidado pastoral
 Paused,En pausa
 Paused pledges,Promesas en pausa
 Payment,Pago
@@ -1358,6 +1401,7 @@ Prayer wall,Muro de oración
 Praying,En oración
 Praying now,En oración ahora
 Preferred Language,Idioma preferido
+Preparing,En preparación
 Presentation,Presentación
 Presentation Name,Nombre de la presentación
 Presentations,Presentaciones
@@ -1373,6 +1417,7 @@ Professional,Profesional
 Proficiency,Dominio
 Profile Image,Imagen de perfil
 "Profiles, Comments and Support Raising","Perfiles, comentarios y levantamiento de sostén"
+Programs,Programas
 Progress,Progreso
 Project,Proyecto
 Project Name,Nombre del proyecto
@@ -1385,6 +1430,8 @@ Promised,Prometido
 Prophet's Chamber,Cuarto del profeta
 Prospective,Prospecto
 Provide a Supporter or a Full Name.,Indique un sostenedor o un nombre completo.
+Provider Name,Nombre del proveedor
+Provider Type,Tipo de proveedor
 Provides Visa / Residency,Proporciona visa / residencia
 Public Agents Are Off,Los agentes públicos están desactivados
 Public Notes,Notas públicas
@@ -1423,6 +1470,7 @@ Recent applications,Solicitudes recientes
 Recent interactions,Interacciones recientes
 Recent verifications,Verificaciones recientes
 Recipients,Destinatarios
+Recommended By,Recomendado por
 Record,Registro
 Record a donation,Registrar una donación
 Record a verification,Registrar una verificación
@@ -1477,6 +1525,9 @@ Route Map,Mapa de la ruta
 Route Name,Nombre de la ruta
 Route Plan,Plan de ruta
 Route Plans,Planes de ruta
+Row {0}: add only missionaries of the team's organization.,Fila {0}: agregue solo misioneros de la organización del equipo.
+Row {0}: Left On must be after Joined On.,Fila {0}: la fecha de salida debe ser posterior a la fecha de ingreso.
+Row {0}: {1} is already on this team.,Fila {0}: {1} ya está en este equipo.
 RV Space,Espacio para casa rodante
 Salvations,Salvaciones
 salvations in field reports over the last 12 months,salvaciones en los informes de campo de los últimos 12 meses
@@ -1507,6 +1558,7 @@ See everyone,Ver a todos
 See upcoming trips,Ver próximos viajes
 Seeking,Buscando
 Seeking work,Buscando trabajo
+"Sees missionaries by phone or video, wherever they are.","Atiende a los misioneros por teléfono o video, dondequiera que estén."
 Seminary,Seminario
 Send another request,Enviar otra petición
 Send at most 100 at a time.,Envíe como máximo 100 a la vez.
@@ -1531,6 +1583,7 @@ Sent To,Enviado a
 Serial Number,Número de serie
 Series,Serie
 "Serve alongside our missionaries for a week or two. Each trip is led by someone on the field, and the team raises its support together.","Sirva junto a nuestros misioneros durante una o dos semanas. Cada viaje lo dirige alguien en el campo, y el equipo levanta su sostén en conjunto."
+Serves Remotely,Atiende a distancia
 Service,Servicio
 Service Times,Horarios de culto
 Services Held,Cultos realizados
@@ -1548,6 +1601,7 @@ Setup steps done,Pasos de configuración hechos
 Sewer Hookup,Conexión de desagüe
 Share with Prayer Team,Compartir con el equipo de oración
 Sharing,Compartir
+Short-term,Corto plazo
 "Short-term missions trips: planning, applications, participants and expenses.","Viajes misioneros de corto plazo: planificación, solicitudes, participantes y gastos."
 Short-term trips,Viajes de corto plazo
 Show,Mostrar
@@ -1588,6 +1642,7 @@ Son,Hijo
 Sort Order,Orden de clasificación
 Source,Origen
 Special Project,Proyecto especial
+Specialty,Especialidad
 "Spent against each line, the fullest first.","Gastado en cada partida, la más llena primero."
 spent since 1 January,gastado desde el 1 de enero
 Spouse,Cónyuge
@@ -1598,6 +1653,7 @@ Stage Name,Nombre de la etapa
 Start Date,Fecha de inicio
 State / Province,Estado / Provincia
 State or province,Estado o provincia
+State or Province,Estado o provincia
 states and countries,estados y países
 Status,Estado
 steps done,pasos hechos
@@ -1645,13 +1701,16 @@ Tasks due this week,Tareas que vencen esta semana
 Teacher,Maestro
 Teaching,Enseñanza
 Team Leader,Líder del equipo
+Team Leader Name,Nombre del líder del equipo
 Team members furthest from their goal first.,Primero los miembros del equipo más lejos de su meta.
 Team Name,Nombre del equipo
+Teams,Equipos
 Technical,Técnico
 Tell us more,Cuéntenos más
 "Tell us what is on your heart. Someone on our team reads every request before it goes on the wall, and we pray for each one.","Cuéntenos lo que hay en su corazón. Alguien de nuestro equipo lee cada petición antes de que vaya al muro, y oramos por cada una."
 Tentmaker,Hacedor de tiendas
 Tentmaker Jobs,Empleos de hacedor de tiendas
+Tentmaker Name,Nombre del hacedor de tiendas
 Tentmakers,Hacedores de tiendas
 Tentmaking,Hacer tiendas
 Tested By,Evaluado por
@@ -1676,6 +1735,7 @@ The earliest of the three dates. Set on save.,La primera de las tres fechas. Se 
 The End Date must be after the Start Date.,La fecha de fin debe ser posterior a la fecha de inicio.
 The Expiry Date must be after the Issue Date.,La fecha de vencimiento debe ser posterior a la fecha de emisión.
 The field report figure that counts toward this goal.,La cifra del informe de campo que cuenta para esta meta.
+The login that keeps this record. A Tentmaker sees only their own.,El usuario que lleva este registro. Un hacedor de tiendas ve solo el suyo.
 The Missionary home could not load: {0},No se pudo cargar el inicio de Misionero: {0}
 The church map could not draw: {0},No se pudo dibujar el mapa de iglesias: {0}
 The church map could not load: {0},No se pudo cargar el mapa de iglesias: {0}
@@ -1728,6 +1788,7 @@ The Sunday or date you asked for.,El domingo o la fecha que pidió.
 The Tentmaker home could not load: {0},No se pudo cargar el inicio de Hacedor de tiendas: {0}
 The total from this year's field reports. Updated when a report is saved.,El total de los informes de campo de este año. Se actualiza al guardar un informe.
 The Trips home could not load: {0},No se pudo cargar el inicio de Viajes: {0}
+"The visa the work gives, such as a work permit or a business visa.","La visa que da el trabajo, como un permiso de trabajo o una visa de negocios."
 The Visit You Asked For,La visita que pidió
 "The supporter who introduced this one, so that you can thank them.","El sostenedor que presentó a este, para que pueda agradecerle."
 The web app,La aplicación web
@@ -1771,11 +1832,14 @@ Total Miles,Millas totales
 Total Received,Total recibido
 Toward full support,Hacia el sostén completo
 Trade,Oficio
+Trade or Profession,Oficio o profesión
 Training,Capacitación
+Training Institutions,Instituciones de formación
 Training Type,Tipo de formación
 Transfer,Transferencia
 Translator,Traductor
 Travel,Viaje
+Travel Agent,Agente de viajes
 Travel Log,Registro de viaje
 Travel Reimbursement,Reembolso de viaje
 Travelling,De viaje
@@ -1810,6 +1874,7 @@ Type,Tipo
 Undecided,Indeciso
 Under Review,En revisión
 Under way now: {0}.,En marcha ahora: {0}.
+University,Universidad
 Unknown,Desconocido
 Unverified,No verificada
 Upcoming trips,Próximos viajes
@@ -1840,6 +1905,8 @@ View,Ver
 View and Comment on Profiles,Ver y comentar perfiles
 View Church Profiles,Ver perfiles de iglesias
 Visa,Visa
+Visa Expiry Date,Vencimiento de la visa
+Visa Type,Tipo de visa
 Visit,Visita
 Visit booked,Visita reservada
 Visit Date,Fecha de la visita
@@ -1882,6 +1949,7 @@ What visitors can do,Qué pueden hacer los visitantes
 What Was Said,Lo que se dijo
 "When a request is answered, it moves here so we can give thanks together.","Cuando una petición es respondida, pasa aquí para que podamos dar gracias juntos."
 When it is available,Cuándo está disponible
+When this tentmaker is also a missionary in the app.,Cuando este hacedor de tiendas también es misionero en la aplicación.
 When to try again if you have not heard back.,Cuándo volver a intentar si no ha recibido respuesta.
 When you hope to leave for the field.,Cuándo espera partir al campo.
 When You Speak,Cuándo predica
@@ -1931,11 +1999,13 @@ Your record,Su registro
 Your record has no field country,Su registro no tiene país de campo
 Your record is not verified yet,Su registro aún no está verificado
 Your request is with our team. It appears on the wall once they have read it.,Su petición está con nuestro equipo. Aparece en el muro cuando la hayan leído.
+Your Tentmaker record must keep your own user.,Su registro de hacedor de tiendas debe conservar su propio usuario.
 Your work,Su trabajo
 Zero retention,Retención cero
 delete its tokens,elimine sus tokens
 "{0} active churches, {1}% checked in the last year.","{0} iglesias activas, {1}% verificadas el último año."
 {0} activities,{0} actividades
+{0} already has a Tentmaker record: {1}.,{0} ya tiene un registro de hacedor de tiendas: {1}.
 {0} and {1},{0} y {1}
 {0} attended,{0} asistieron
 {0} campaign,Campaña {0}
@@ -1967,7 +2037,6 @@ delete its tokens,elimine sus tokens
 {0} miles from the route · Click to open,A {0} millas de la ruta · Haga clic para abrir
 {0} missionaries,{0} misioneros
 {0} missionaries are home on furlough.,{0} misioneros están en casa de licencia.
-{0} missionaries are looking for work.,{0} misioneros buscan trabajo.
 {0} missionaries: {1}% supported together,{0} misioneros: {1}% sostenidos en conjunto
 {0} more churches booked.,{0} iglesias más reservadas.
 {0} of {1},{0} de {1}
@@ -1987,6 +2056,7 @@ delete its tokens,elimine sus tokens
 {0} supporters stand with the work.,{0} sostenedores respaldan la obra.
 "{0} tasks are open, and none is late.",{0} tareas están abiertas y ninguna está atrasada.
 {0} tasks are overdue.,{0} tareas están atrasadas.
+{0} tentmakers are looking for work.,{0} hacedores de tiendas buscan trabajo.
 {0} things are waiting on you.,{0} cosas le esperan.
 {0} turned off,{0} desactivado
 {0} turned on,{0} activado

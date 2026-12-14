@@ -3,8 +3,9 @@
 
 """Server side of the Tentmaker home, read by the shared module home island.
 
-The work that keeps a missionary on the field: the jobs held and sought, which of them carry a
-visa, the hours they take, the people behind them, and the skills on offer.
+The work that keeps a tentmaker on the field: the jobs held and sought, which of them carry a visa, the
+hours they take, the people behind them, and the skills on offer. A Tentmaker sees their own work; an
+admin sees every tentmaker's (missionsit.tentmaker_scope).
 """
 
 import frappe
@@ -15,7 +16,7 @@ from missionsit import module_home as mh
 JOB = "Mit Tentmaker Job"
 CONTACT = "Mit Contacts Business"
 SKILL = "Mit Tentmaker Skills Services"
-MISSIONARY = "Mit Directory Missionaries"
+TENTMAKER = "Mit Directory Tentmakers"
 
 ENDING_DAYS = 90
 JOB_TONE = {"Active": "green", "Seeking": "accent", "On Hold": "orange", "Ended": "gray"}
@@ -36,7 +37,7 @@ def get_home() -> dict:
 		)
 	elif seeking:
 		headline = mh.plural(
-			seeking, _("1 missionary is looking for work."), _("{0} missionaries are looking for work.")
+			seeking, _("1 tentmaker is looking for work."), _("{0} tentmakers are looking for work.")
 		)
 	else:
 		headline = _("No tentmaking work recorded. Add the job that gives you a reason to be there.")
@@ -47,8 +48,8 @@ def get_home() -> dict:
 		icon="briefcase",
 		sidebar="Tentmaker",
 		lede=_(
-			"Part-time and full-time work a missionary takes abroad: employer, hours, visa, and the "
-			"business contacts behind it."
+			"Part-time and full-time work a tentmaker takes abroad: employer, hours, visa, and the "
+			"skills that open the door."
 		),
 		headline=headline,
 		stats=[
@@ -86,7 +87,7 @@ def get_home() -> dict:
 		sections=[
 			_jobs(),
 			_countries(),
-			_contacts(),
+			_contacts() if frappe.has_permission(CONTACT, "read") else None,
 			_skills(),
 		],
 	)
@@ -99,7 +100,7 @@ def _jobs() -> dict:
 		[
 			"name",
 			"job_title",
-			"missionary",
+			"tentmaker",
 			"job_type",
 			"status",
 			"employer",
@@ -112,7 +113,7 @@ def _jobs() -> dict:
 		order_by="status asc, modified desc",
 		limit=8,
 	)
-	names = mh.titles(MISSIONARY, "missionary_name", [j.missionary for j in found])
+	names = mh.titles(TENTMAKER, "tentmaker_name", [j.tentmaker for j in found])
 	order = {"Active": 0, "Seeking": 1, "On Hold": 2}
 	found.sort(key=lambda j: order.get(j.status, 3))
 	return mh.section(
@@ -125,7 +126,7 @@ def _jobs() -> dict:
 				JOB,
 				j.name,
 				meta=mh.join(
-					names.get(j.missionary, j.missionary),
+					names.get(j.tentmaker, j.tentmaker),
 					j.employer,
 					", ".join(x for x in (j.city, j.country) if x),
 					_("{0} h a week").format(j.hours_per_week) if j.hours_per_week else "",
@@ -170,11 +171,11 @@ def _skills() -> dict:
 	found = mh.rows(
 		SKILL,
 		{},
-		["name", "skill_name", "missionary", "category", "proficiency", "offered_as_service"],
+		["name", "skill_name", "tentmaker", "category", "proficiency", "offered_as_service"],
 		order_by="offered_as_service desc, modified desc",
 		limit=8,
 	)
-	names = mh.titles(MISSIONARY, "missionary_name", [s.missionary for s in found])
+	names = mh.titles(TENTMAKER, "tentmaker_name", [s.tentmaker for s in found])
 	return mh.section(
 		"list",
 		"skills",
@@ -185,7 +186,7 @@ def _skills() -> dict:
 				SKILL,
 				s.name,
 				meta=mh.join(
-					names.get(s.missionary, s.missionary),
+					names.get(s.tentmaker, s.tentmaker),
 					_(s.category) if s.category else "",
 					_(s.proficiency) if s.proficiency else "",
 				),

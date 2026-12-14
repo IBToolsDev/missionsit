@@ -17,7 +17,7 @@ import frappe
 
 MISSIONARY = "Mit Directory Missionaries"
 TRIP = "Mit Trips"
-ORGANIZATION = "Mit Deputation Organization"
+ORGANIZATION = "Mit Directory Organizations"
 UNLIMITED_ROLES = ("System Manager", "Organization Admin")
 
 

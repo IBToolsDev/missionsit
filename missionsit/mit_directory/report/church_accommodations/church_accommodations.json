@@ -1,0 +1,35 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-12-14 18:10:00.000000",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "json": "{\"filters\": [[\"Mit Directory Church Accommodation\", \"accommodation_type\", \"is\", \"set\"]], \"fields\": [[\"name\", \"Mit Directory Church\"], [\"church_name\", \"Mit Directory Church\"], [\"city\", \"Mit Directory Church\"], [\"state_province\", \"Mit Directory Church\"], [\"country\", \"Mit Directory Church\"], [\"accommodation_type\", \"Mit Directory Church Accommodation\"], [\"available\", \"Mit Directory Church Accommodation\"], [\"beds\", \"Mit Directory Church Accommodation\"], [\"electric_hookup\", \"Mit Directory Church Accommodation\"], [\"water_hookup\", \"Mit Directory Church Accommodation\"], [\"sewer_hookup\", \"Mit Directory Church Accommodation\"], [\"contact_name\", \"Mit Directory Church Accommodation\"], [\"contact_phone\", \"Mit Directory Church Accommodation\"]], \"order_by\": \"`tabMit Directory Church`.`church_name` asc\", \"add_totals_row\": 0, \"page_length\": 100, \"column_widths\": {\"name\": 120, \"church_name\": 240, \"city\": 120, \"state_province\": 100, \"country\": 100, \"accommodation_type\": 140, \"available\": 80, \"beds\": 60, \"electric_hookup\": 80, \"water_hookup\": 80, \"sewer_hookup\": 80, \"contact_name\": 140, \"contact_phone\": 120}, \"group_by\": null}",
+ "letterhead": null,
+ "modified": "2026-12-14 18:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Directory",
+ "name": "Church Accommodations",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Mit Directory Church",
+ "report_name": "Church Accommodations",
+ "report_type": "Report Builder",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Organization Admin"
+  },
+  {
+   "role": "Missionary"
+  }
+ ],
+ "timeout": 0
+}

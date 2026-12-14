@@ -7,7 +7,7 @@
  "field_order": [
   "naming_series",
   "job_title",
-  "missionary",
+  "tentmaker",
   "column_break_1",
   "job_type",
   "status",
@@ -39,12 +39,12 @@
    "search_index": 1
   },
   {
-   "fieldname": "missionary",
+   "fieldname": "tentmaker",
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Missionary",
-   "options": "Mit Directory Missionaries",
+   "label": "Tentmaker",
+   "options": "Mit Directory Tentmakers",
    "reqd": 1
   },
   {
@@ -126,7 +126,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-12 14:00:00.000000",
+ "modified": "2026-12-14 18:47:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Tentmaker",
  "name": "Mit Tentmaker Job",
@@ -153,7 +153,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Missionary",
+   "role": "Tentmaker",
    "share": 0,
    "write": 1
   },
@@ -170,7 +170,7 @@
    "write": 0
   }
  ],
- "search_fields": "job_title,missionary,employer",
+ "search_fields": "job_title,tentmaker,employer",
  "sort_field": "job_title",
  "sort_order": "ASC",
  "title_field": "job_title",

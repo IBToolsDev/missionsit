@@ -15,6 +15,7 @@
   "last_tested_on",
   "column_break_2",
   "tested_by",
+  "language_school",
   "section_break_3",
   "notes"
  ],
@@ -80,6 +81,12 @@
    "label": "Tested By"
   },
   {
+   "fieldname": "language_school",
+   "fieldtype": "Link",
+   "label": "Language School",
+   "options": "Mit Directory Training Institution"
+  },
+  {
    "fieldname": "section_break_3",
    "fieldtype": "Section Break"
   },
@@ -90,7 +97,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 17:30:00.000000",
+ "modified": "2026-12-14 18:28:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Missionary",
  "name": "Mit Missionary Language",

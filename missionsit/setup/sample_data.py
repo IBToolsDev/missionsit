@@ -402,6 +402,62 @@ _MISSIONARY_LOGINS = [
 
 # The Missionary module's own lists: (doctype, the field that tells records apart, rows). A whole number
 # in a date field is a day offset from today, so the expiry warnings always have something to show.
+# Training institutions: (name, type, country, city, languages taught).
+_TRAINING_INSTITUTIONS = [
+	("School of Gamaliel",                "Seminary",                   "Israel",  "Jerusalem", None),
+	("School of Tyrannus",                "Bible College",              "Türkiye", "Ephesus",   None),
+	("Antioch Missionary Training Center", "Missionary Training Center", "Syria",   "Antioch",   None),
+	("Berea Greek Language School",       "Language School",            "Greece",  "Berea",     "Greek"),
+	("Meroe Language School",             "Language School",            "Sudan",   "Meroe",     "Ge'ez\nArabic"),
+]
+
+# Member care providers: (name, type, specialty, country, city, serves remotely, discount details).
+_MEMBER_CARE = [
+	("Luke the Physician",   "Doctor",        "Family medicine",               "Greece",  "Philippi",  1, "No charge for missionaries on the field."),
+	("Zenas the Lawyer",     "Lawyer",        "Visas and residence permits",   "Greece",  "Heraklion", 1, "Half fee for visa work."),
+	("Erastus of Corinth",   "Accountant",    "Missionary taxes and support",  "Greece",  "Corinth",   1, "Free first year of tax filing."),
+	("Onesiphorus Care",     "Counselor",     "Rest and refreshment",          "Türkiye", "Ephesus",   1, None),
+	("Tychicus Travel",      "Travel Agent",  "Missionary airfares",           "Türkiye", "Ephesus",   0, "Waived booking fees."),
+]
+
+# Missionary teams: (team, status, leader, country, city, formed on, purpose, members). Each member is
+# (missionary, role, joined on, left on). A whole number is a day offset from today.
+# Tentmakers: Aquila and Priscilla made tents at Corinth, and Paul worked with them (Acts 18:3). Paul's
+# Tentmaker record links to his Missionary record. A whole number in a date field is a day offset.
+_TENTMAKERS = [
+	{"tentmaker_name": "Aquila of Pontus",     "trade": "Tentmaker",      "employer": "Aquila and Priscilla Tents", "field_country": "Greece", "city": "Corinth", "home_country": "Italy", "visa_type": "Business visa", "visa_expiry_date": 200},
+	{"tentmaker_name": "Priscilla of Corinth", "trade": "Weaving teacher", "employer": "Corinth Weavers' Guild",     "field_country": "Greece", "city": "Corinth", "home_country": "Italy", "visa_type": "Work permit",   "visa_expiry_date": 75},
+	{"tentmaker_name": "Paul of Tarsus",       "trade": "Tentmaker",      "employer": "Aquila and Priscilla Tents", "field_country": "Greece", "city": "Corinth", "missionary": "Paul of Tarsus"},
+]
+
+# Tentmaker jobs: (tentmaker, job, type, status, employer, country, city, start, end, hours a week, gives a visa).
+_TENTMAKER_JOBS = [
+	("Aquila of Pontus",     "Tent and awning maker",        "Business",   "Active",  "Aquila and Priscilla Tents", "Greece",  "Corinth", -700, None, 40, 1),
+	("Aquila of Pontus",     "Market stall at Ephesus",      "Business",   "Seeking", None,                         "Türkiye", "Ephesus", None, None, 15, 0),
+	("Priscilla of Corinth", "Weaving teacher at the guild", "Teaching",   "Active",  "Corinth Weavers' Guild",     "Greece",  "Corinth", -300, 60,   12, 1),
+	("Paul of Tarsus",       "Tentmaking with Aquila",       "Employment", "Active",  "Aquila and Priscilla Tents", "Greece",  "Corinth", -600, None, 20, 0),
+]
+
+# Tentmaker skills: (tentmaker, skill, category, proficiency, offered as a service).
+_TENTMAKER_SKILLS = [
+	("Aquila of Pontus",     "Tent making",             "Trade",    "Expert",   1),
+	("Aquila of Pontus",     "Leatherwork",             "Trade",    "Advanced", 1),
+	("Priscilla of Corinth", "Teaching the scriptures", "Teaching", "Expert",   0),
+	("Priscilla of Corinth", "Greek",                   "Language", "Expert",   0),
+	("Paul of Tarsus",       "Tent making",             "Trade",    "Advanced", 0),
+]
+
+_TENTMAKER_LOGIN = {"tentmaker": "Aquila of Pontus", "email": "aquila@example.com", "first_name": "Aquila", "last_name": "of Pontus"}
+
+_TEAMS = [
+	("Macedonia Team", "Active", "Paul of Tarsus", "Greece", "Philippi", -400,
+	 "Plant churches in the cities of Macedonia and Achaia.",
+	 [("Silas Antiochan", "Member", -400, None), ("Timothy Judean", "Member", -300, None)]),
+	("Cyprus Team", "Active", "Barnabas Levi", "Cyprus", "Salamis", -3650,
+	 "Preach the word in the synagogues of Cyprus.",
+	 [("Paul of Tarsus", "Member", -3650, -3400)]),
+]
+
 _MISSIONARY_RECORDS = [
 	("Mit Missionary Document", "document_number", [
 		{"missionary": "Paul of Tarsus",    "document_type": "Passport",               "document_number": "TRS-0001", "country": "Türkiye",  "issue_date": -1800, "expiry_date": 60},
@@ -433,16 +489,16 @@ _MISSIONARY_RECORDS = [
 	]),
 	("Mit Missionary Language", "language_name", [
 		{"missionary": "Paul of Tarsus",    "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1},
-		{"missionary": "Paul of Tarsus",    "language_name": "Hebrew",  "proficiency": "Fluent",       "last_tested_on": -4000, "tested_by": "School of Gamaliel"},
+		{"missionary": "Paul of Tarsus",    "language_name": "Hebrew",  "proficiency": "Fluent",       "last_tested_on": -4000, "language_school": "School of Gamaliel"},
 		{"missionary": "Paul of Tarsus",    "language_name": "Latin",   "proficiency": "Intermediate"},
 		{"missionary": "Barnabas Levi",     "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1},
 		{"missionary": "Philip Evangelist", "language_name": "Greek",   "proficiency": "Fluent",       "is_ministry_language": 1},
-		{"missionary": "Philip Evangelist", "language_name": "Ge'ez",   "proficiency": "Beginner",     "last_tested_on": -90, "tested_by": "Meroe language school"},
+		{"missionary": "Philip Evangelist", "language_name": "Ge'ez",   "proficiency": "Beginner",     "last_tested_on": -90, "language_school": "Meroe Language School"},
 	]),
 	("Mit Missionary Training", "training_name", [
-		{"missionary": "Paul of Tarsus",  "training_name": "Study of the law",           "training_type": "Seminary",        "status": "Completed", "institution": "School of Gamaliel, Jerusalem", "start_date": -5500, "completion_date": -4400},
-		{"missionary": "Timothy Judean",  "training_name": "Ministry training with Paul", "training_type": "Cross-Cultural",  "status": "Completed", "institution": "Church at Lystra",              "start_date": -1800, "completion_date": -600},
-		{"missionary": "Silas Antiochan", "training_name": "Greek for the field",        "training_type": "Language School", "status": "Planned",   "institution": "Antioch Sending Society",       "start_date": 30},
+		{"missionary": "Paul of Tarsus",  "training_name": "Study of the law",           "training_type": "Seminary",        "status": "Completed", "institution": "School of Gamaliel",            "start_date": -5500, "completion_date": -4400},
+		{"missionary": "Timothy Judean",  "training_name": "Ministry training with Paul", "training_type": "Cross-Cultural",  "status": "Completed", "institution": "Antioch Missionary Training Center","start_date": -1800, "completion_date": -600},
+		{"missionary": "Silas Antiochan", "training_name": "Greek for the field",        "training_type": "Language School", "status": "Planned",   "institution": "Berea Greek Language School","start_date": 30},
 	]),
 	("Mit Missionary Emergency Plan", "title", [
 		{"missionary": "Paul of Tarsus",    "title": "Corinth emergency plan", "reviewed_on": -60, "home_contact_name": "First Baptist Church of Antioch", "field_contact_name": "Aquila and Priscilla", "embassy_name": "Embassy at Athens", "meeting_point": "The house of Justus, next to the synagogue", "evacuation_plan": "<p>Leave by night through Cenchrea and sail for Syria.</p>", "insurer": "Antioch Sending Society"},
@@ -513,14 +569,17 @@ def load_sample_data() -> None:
 	_ensure_conferences()
 	_ensure_routes()
 	_ensure_support_goals()
+	_ensure_directory_lists()
 	_ensure_missionary_records()
+	_ensure_teams(org)
+	_ensure_tentmakers(org)
 	_ensure_missionary_logins()
 	frappe.db.commit()
 
 
 def _ensure_organization() -> str:
-	if not frappe.db.exists("Mit Deputation Organization", _ORG["organization_name"]):
-		frappe.get_doc({"doctype": "Mit Deputation Organization", **_ORG}).insert(ignore_permissions=True)
+	if not frappe.db.exists("Mit Directory Organizations", _ORG["organization_name"]):
+		frappe.get_doc({"doctype": "Mit Directory Organizations", **_ORG}).insert(ignore_permissions=True)
 	return _ORG["organization_name"]
 
 
@@ -1366,7 +1425,48 @@ def _ensure_missionary_records() -> None:
 			if not missionary or frappe.db.exists(doctype, {"missionary": missionary, key: _day(key, row[key])}):
 				continue
 			data = {field: _day(field, value) for field, value in row.items()}
+			for field in ("institution", "language_school"):
+				if data.get(field):
+					data[field] = _institution(data[field])
 			frappe.get_doc({"doctype": doctype, **data, "missionary": missionary}).insert(ignore_permissions=True)
+
+
+def _ensure_directory_lists() -> None:
+	"""The sample training institutions and member care providers."""
+	for name, institution_type, country, city, languages in _TRAINING_INSTITUTIONS:
+		if not _institution(name):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Directory Training Institution",
+					"institution_name": name,
+					"institution_type": institution_type,
+					"country": country,
+					"city": city,
+					"languages_taught": languages,
+				}
+			).insert(ignore_permissions=True)
+	for name, provider_type, specialty, country, city, serves_remotely, discount in _MEMBER_CARE:
+		if frappe.db.exists("Mit Directory Member Care Provider", {"provider_name": name}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Directory Member Care Provider",
+				"provider_name": name,
+				"provider_type": provider_type,
+				"specialty": specialty,
+				"country": country,
+				"city": city,
+				"serves_remotely": serves_remotely,
+				"has_discount": int(bool(discount)),
+				"discount_details": discount,
+				"recommended_by": "Paul of Tarsus",
+			}
+		).insert(ignore_permissions=True)
+
+
+def _institution(institution_name: str) -> str | None:
+	"""Resolve a sample institution's name to its INST-##### record name."""
+	return frappe.db.get_value("Mit Directory Training Institution", {"institution_name": institution_name}, "name")
 
 
 def _day(field: str, value):
@@ -1374,6 +1474,118 @@ def _day(field: str, value):
 	if field.endswith(("_date", "_on")) and isinstance(value, int):
 		return add_days(today(), value)
 	return value
+
+
+def _ensure_teams(org: str) -> None:
+	"""The sample missionary teams, each under the sample organization."""
+	for team_name, status, leader, country, city, formed_on, purpose, members in _TEAMS:
+		if frappe.db.exists("Mit Directory Missionary Team", {"team_name": team_name}):
+			continue
+		team = frappe.get_doc(
+			{
+				"doctype": "Mit Directory Missionary Team",
+				"team_name": team_name,
+				"status": status,
+				"leader": _missionary(leader),
+				"field_country": country,
+				"city": city,
+				"formed_on": _day("formed_on", formed_on),
+				"organization": org,
+				"sending_church": _church_name("First Baptist Church of Antioch"),
+				"purpose": purpose,
+			}
+		)
+		for missionary, role, joined_on, left_on in members:
+			team.append(
+				"members",
+				{
+					"missionary": _missionary(missionary),
+					"role": role,
+					"joined_on": _day("joined_on", joined_on),
+					"left_on": _day("left_on", left_on),
+				},
+			)
+		team.insert(ignore_permissions=True)
+
+
+def _ensure_tentmakers(org: str) -> None:
+	"""The sample tentmakers, their jobs and skills, and the Tentmaker login."""
+	for row in _TENTMAKERS:
+		if _tentmaker(row["tentmaker_name"]):
+			continue
+		data = {field: _day(field, value) for field, value in row.items()}
+		data["missionary"] = _missionary(data.get("missionary"))
+		frappe.get_doc(
+			{
+				"doctype": "Mit Directory Tentmakers",
+				"organization": org,
+				"sending_church": _church_name("First Baptist Church of Antioch"),
+				**data,
+			}
+		).insert(ignore_permissions=True)
+	for tentmaker, title, job_type, status, employer, country, city, start, end, hours, visa in _TENTMAKER_JOBS:
+		name = _tentmaker(tentmaker)
+		if not name or frappe.db.exists("Mit Tentmaker Job", {"tentmaker": name, "job_title": title}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Tentmaker Job",
+				"tentmaker": name,
+				"job_title": title,
+				"job_type": job_type,
+				"status": status,
+				"employer": employer,
+				"country": country,
+				"city": city,
+				"start_date": _day("start_date", start),
+				"end_date": _day("end_date", end),
+				"hours_per_week": hours,
+				"provides_visa": visa,
+			}
+		).insert(ignore_permissions=True)
+	for tentmaker, skill, category, proficiency, offered in _TENTMAKER_SKILLS:
+		name = _tentmaker(tentmaker)
+		if not name or frappe.db.exists("Mit Tentmaker Skills Services", {"tentmaker": name, "skill_name": skill}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Tentmaker Skills Services",
+				"tentmaker": name,
+				"skill_name": skill,
+				"category": category,
+				"proficiency": proficiency,
+				"offered_as_service": offered,
+			}
+		).insert(ignore_permissions=True)
+	_ensure_login(_TENTMAKER_LOGIN, "Tentmaker", "Mit Directory Tentmakers", _tentmaker(_TENTMAKER_LOGIN["tentmaker"]))
+
+
+def _ensure_login(login: dict, role: str, doctype: str, record: str | None) -> None:
+	"""Create the user in *login* with *role*, and link it to *record*. A login that exists keeps its
+	password."""
+	if not record:
+		return
+	if not frappe.db.exists("User", login["email"]):
+		frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": login["email"],
+				"first_name": login["first_name"],
+				"last_name": login["last_name"],
+				"send_welcome_email": 0,
+				"roles": [{"role": role}],
+			}
+		).insert(ignore_permissions=True)
+		update_password(login["email"], login["email"])
+	if not frappe.db.get_value(doctype, record, "user"):
+		frappe.db.set_value(doctype, record, "user", login["email"])
+
+
+def _tentmaker(tentmaker_name: str | None) -> str | None:
+	"""Resolve a sample tentmaker's name to their TMK-##### record name."""
+	return tentmaker_name and frappe.db.get_value(
+		"Mit Directory Tentmakers", {"tentmaker_name": tentmaker_name}, "name"
+	)
 
 
 def _ensure_missionary_logins() -> None:
@@ -1387,20 +1599,7 @@ def _ensure_missionary_login(login: dict) -> None:
 	missionary = _missionary(login["missionary"])
 	if not missionary:
 		return
-	if not frappe.db.exists("User", login["email"]):
-		frappe.get_doc(
-			{
-				"doctype": "User",
-				"email": login["email"],
-				"first_name": login["first_name"],
-				"last_name": login["last_name"],
-				"send_welcome_email": 0,
-				"roles": [{"role": "Missionary"}],
-			}
-		).insert(ignore_permissions=True)
-		update_password(login["email"], login["email"])
-	if not frappe.db.get_value("Mit Directory Missionaries", missionary, "user"):
-		frappe.db.set_value("Mit Directory Missionaries", missionary, "user", login["email"])
+	_ensure_login(login, "Missionary", "Mit Directory Missionaries", missionary)
 	if login.get("directory_access") and not frappe.db.exists("Mit Directory Access Request", {"missionary": missionary}):
 		frappe.get_doc(
 			{

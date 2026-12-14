@@ -70,8 +70,9 @@
   },
   {
    "fieldname": "institution",
-   "fieldtype": "Data",
-   "label": "Institution"
+   "fieldtype": "Link",
+   "label": "Institution",
+   "options": "Mit Directory Training Institution"
   },
   {
    "fieldname": "start_date",
@@ -103,7 +104,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 17:30:00.000000",
+ "modified": "2026-12-14 18:28:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Missionary",
  "name": "Mit Missionary Training",
