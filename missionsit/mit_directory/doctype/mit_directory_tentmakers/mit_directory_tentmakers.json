@@ -1,0 +1,249 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-14 18:47:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "naming_series",
+  "tentmaker_name",
+  "user",
+  "column_break_1",
+  "status",
+  "trade",
+  "employer",
+  "section_break_field",
+  "field_country",
+  "city",
+  "home_country",
+  "column_break_2",
+  "visa_type",
+  "visa_expiry_date",
+  "section_break_sending",
+  "organization",
+  "sending_church",
+  "column_break_3",
+  "missionary",
+  "contact_tab",
+  "email",
+  "column_break_contact",
+  "phone",
+  "notes_tab",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "default": "TMK-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "TMK-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "tentmaker_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tentmaker Name",
+   "reqd": 1
+  },
+  {
+   "description": "The login that keeps this record. A Tentmaker sees only their own.",
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "On Field",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Preparing\nOn Field\nHome Assignment\nRetired"
+  },
+  {
+   "fieldname": "trade",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trade or Profession"
+  },
+  {
+   "fieldname": "employer",
+   "fieldtype": "Data",
+   "label": "Employer or Business"
+  },
+  {
+   "fieldname": "section_break_field",
+   "fieldtype": "Section Break",
+   "label": "Field"
+  },
+  {
+   "fieldname": "field_country",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Field Country",
+   "options": "Country"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "home_country",
+   "fieldtype": "Link",
+   "label": "Home Country",
+   "options": "Country"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The visa the work gives, such as a work permit or a business visa.",
+   "fieldname": "visa_type",
+   "fieldtype": "Data",
+   "label": "Visa Type"
+  },
+  {
+   "fieldname": "visa_expiry_date",
+   "fieldtype": "Date",
+   "label": "Visa Expiry Date"
+  },
+  {
+   "fieldname": "section_break_sending",
+   "fieldtype": "Section Break",
+   "label": "Sent By"
+  },
+  {
+   "fieldname": "organization",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Organization",
+   "options": "Mit Directory Organizations"
+  },
+  {
+   "fieldname": "sending_church",
+   "fieldtype": "Link",
+   "label": "Sending Church",
+   "options": "Mit Directory Church"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "When this tentmaker is also a missionary in the app.",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary Record",
+   "options": "Mit Directory Missionaries"
+  },
+  {
+   "fieldname": "contact_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contact"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "notes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [
+  {
+   "group": "Work",
+   "link_doctype": "Mit Tentmaker Job",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Tentmaker Skills Services",
+   "link_fieldname": "tentmaker"
+  }
+ ],
+ "modified": "2026-12-14 18:47:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Directory",
+ "name": "Mit Directory Tentmakers",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Tentmaker",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "tentmaker_name,trade,field_country",
+ "show_title_field_in_link": 1,
+ "sort_field": "tentmaker_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "tentmaker_name",
+ "track_changes": 1
+}

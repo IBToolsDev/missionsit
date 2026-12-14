@@ -60,4 +60,4 @@ def has_permission(doc, ptype=None, user=None) -> bool:
 
 def _organizations_of(user: str) -> list[str]:
 	"""The organizations whose admin is *user*."""
-	return frappe.get_all("Mit Deputation Organization", filters={"admin_user": user}, pluck="name")
+	return frappe.get_all("Mit Directory Organizations", filters={"admin_user": user}, pluck="name")

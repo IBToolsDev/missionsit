@@ -37,8 +37,15 @@
 
 ### Directory
 - Churches, with submissions, verifications and access requests
+- Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
 - A missionary sees and changes only their own record; an organization admin sees their organization's missionaries, and a System Manager sees them all
+- Missionary Teams: missionaries who serve together on one field, with a leader, the members' roles and the dates they joined and left. An organization admin manages their organization's teams, and a missionary reads the teams they lead or belong to
+- Organizations: the mission boards, agencies and sending societies that missionaries, teams, churches and trips work under. A missionary sees and changes only the organization their record names
+- Training Institutions: Bible colleges, seminaries, language schools and missionary training centers. Missionary training and languages link to them
+- Member Care: counselors, doctors, dentists, lawyers, accountants and travel agents who serve missionaries, with their specialty, place and any missionary discount
+- Tentmakers: one record for each tentmaker, with trade, employer, field, visa and organization, which their jobs and skills name. A Tentmaker logs in with the Tentmaker role and sees only their own record. A tentmaker who is also a missionary links to their Missionary record
+- Every missionary reads Training Institutions and Member Care and may add to them, and changes only the entries they added; admins change any
 
 ### Contacts
 - A record for each kind of person a missionary knows: supporters, family, friends, associates, fellow missionaries, partners, business contacts, tentmakers and the people they reach, each kept to that missionary
@@ -87,8 +94,9 @@
 
 ### Missionary life
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home
-- Tentmaker jobs: part-time or full-time work a missionary takes abroad, with employer, country, hours, and whether the job provides a visa
-- Skills and services that tentmaker missionaries offer, with their business contacts kept in Contacts
+- Tentmaker jobs: part-time or full-time work a tentmaker takes abroad, with employer, country, hours, and whether the job provides a visa
+- Skills and services that tentmakers offer
+- A Tentmaker sees only their own jobs and skills; admins see every tentmaker's
 - Ministry projects and activities so a missionary can report what the funds are accomplishing on the field, with linked ministry partners
 
 ### Marketplace
@@ -179,7 +187,7 @@ To try the web app with sample missionaries, prayer requests, listings and gift 
 bench --site your-site.localhost execute missionsit.setup.sample_data.load_sample_data
 ```
 
-The sample data also adds two Missionary logins, with the email as the password: `paul@example.com` for Paul of Tarsus, who is on the field, and `silas@example.com` for Silas Antiochan, who is on deputation. Silas has an approved Directory Access Request, so he can open the church map. Sign in with them to see the desk as a missionary sees it. Load the sample data only on a test site.
+The sample data also adds two Missionary logins, with the email as the password: `paul@example.com` for Paul of Tarsus, who is on the field, and `silas@example.com` for Silas Antiochan, who is on deputation. A Tentmaker login, `aquila@example.com`, is linked to Aquila of Pontus. Silas has an approved Directory Access Request, so he can open the church map. Sign in with them to see the desk as a missionary sees it. Load the sample data only on a test site.
 
 ## 🏠 Module homes
 

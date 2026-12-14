@@ -53,7 +53,7 @@ def make_missionary(key: str) -> tuple[str, str, str]:
 		}
 	)
 	organization = make(
-		{"doctype": "Mit Deputation Organization", "organization_name": f"Scope Agency {key}"}
+		{"doctype": "Mit Directory Organizations", "organization_name": f"Scope Agency {key}"}
 	).name
 	missionary = make(
 		{
@@ -79,7 +79,7 @@ class TestMissionaryScope(IntegrationTestCase):
 			trip = make({"doctype": "Mit Trips", "trip_name": f"Scope Trip {key}", "missionary": missionary})
 			cls.records[key] = {
 				"Mit Directory Missionaries": missionary,
-				"Mit Deputation Organization": organizations[key],
+				"Mit Directory Organizations": organizations[key],
 				"Mit Trips": trip.name,
 				"Mit Trips Application": make(
 					{
@@ -113,20 +113,6 @@ class TestMissionaryScope(IntegrationTestCase):
 					doctype: make({"doctype": doctype, **fields, "missionary": missionary}).name
 					for doctype, fields in MISSIONARY_DOCTYPES.items()
 				},
-				"Mit Tentmaker Job": make(
-					{
-						"doctype": "Mit Tentmaker Job",
-						"job_title": f"Scope Job {key}",
-						"missionary": missionary,
-					}
-				).name,
-				"Mit Tentmaker Skills Services": make(
-					{
-						"doctype": "Mit Tentmaker Skills Services",
-						"skill_name": f"Scope Skill {key}",
-						"missionary": missionary,
-					}
-				).name,
 			}
 			cls.records[key]["Mit Contacts All"] = frappe.db.get_value(
 				"Mit Contacts All",
@@ -303,8 +289,6 @@ class TestMissionaryScope(IntegrationTestCase):
 			("Mit Correspondence Email Campaign", "title"),
 			("Mit Stewardship Fund", "fund_name"),
 			*((doctype, "contact_name") for doctype in CONTACT_DOCTYPES),
-			("Mit Tentmaker Job", "job_title"),
-			("Mit Tentmaker Skills Services", "skill_name"),
 		):
 			doc = frappe.get_doc({"doctype": doctype, field: f"Scope New {doctype}"}).insert()
 			self.assertEqual(doc.missionary, self.a, doctype)

@@ -11,6 +11,7 @@ missionsit.patches.move_interaction_to_correspondence
 missionsit.patches.remove_supporter_groups
 missionsit.patches.move_organization_to_deputation
 missionsit.patches.move_missionaries_to_directory
+missionsit.patches.move_organizations_to_directory
 
 
 # Patches added in this section will be executed after doctypes are migrated
@@ -32,3 +33,5 @@ missionsit.patches.name_contacts_by_series
 missionsit.patches.contact_notes_as_text_editor
 missionsit.patches.retire_associate_missionary_types
 missionsit.patches.relink_missionary_sidebars
+missionsit.patches.link_training_institutions
+missionsit.patches.move_tentmaking_to_tentmakers

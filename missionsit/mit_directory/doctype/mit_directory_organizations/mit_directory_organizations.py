@@ -7,7 +7,7 @@ import frappe
 from frappe.model.document import Document
 
 
-class MitDeputationOrganization(Document):
+class MitDirectoryOrganizations(Document):
 	"""A sending church, agency, mission board, or other supporting organization."""
 
 	def validate(self):
