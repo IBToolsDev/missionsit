@@ -25,6 +25,7 @@
 1 on the team,1 en el equipo
 1 person prayed,1 persona oró
 1 place to stay near the route,1 lugar para hospedarse cerca de la ruta
+1 prayer this week,1 oración esta semana
 1 project is under way.,1 proyecto está en marcha.
 1 request being prayed for,1 petición en oración
 1 request is being prayed for.,1 petición está en oración.
@@ -37,6 +38,7 @@
 1 task is overdue.,1 tarea está atrasada.
 1 tentmaker is looking for work.,1 hacedor de tiendas busca trabajo.
 1 thing is waiting on you.,1 cosa le espera.
+1 to 31. In a shorter month the person prays on its last day.,Del 1 al 31. En un mes más corto la persona ora el último día.
 2 weeks,2 semanas
 30 days,30 días
 90 days,90 días
@@ -55,11 +57,13 @@ a month across all pledges,al mes entre todas las promesas
 "A room, a car, your professional care or supplies, free to a missionary family.","Un cuarto, un auto, su atención profesional o suministros, gratis para una familia misionera."
 A shared church directory kept up by every missionary who uses it. The public map in the web app shows every active church; approved missionaries also see the full profiles.,Un directorio de iglesias compartido que mantiene cada misionero que lo usa. El mapa público en la aplicación web muestra todas las iglesias activas; los misioneros aprobados también ven los perfiles completos.
 A straight line between the two churches' map pins; the road is longer.,Una línea recta entre los marcadores de las dos iglesias; por carretera es más largo.
+"A word to the people praying, shown above the calendar.","Una palabra para quienes oran, que se muestra encima del calendario."
 Accepting New Missionaries,Acepta nuevos misioneros
 Accountant,Contador
 Accredited,Acreditado
 Achieved,Logrado
 Active Members,Miembros activos
+Add at least one day before you send the calendar.,Añada al menos un día antes de enviar el calendario.
 AI Apps (MCP),Apps de IA (MCP)
 AI Is Off,La IA está desactivada
 AI Is On,La IA está activada
@@ -154,6 +158,7 @@ All articles,Todos los artículos
 All budget lines,Todas las partidas del presupuesto
 All churches,Todas las iglesias
 All clear: {0}.,Todo en orden: {0}.
+All commitments,Todos los compromisos
 All completed,Todos completados
 All contacts,Todos los contactos
 All Contacts,Todos los contactos
@@ -171,6 +176,7 @@ All online gifts,Todas las ofrendas en línea
 All open tasks,Todas las tareas abiertas
 All planned,Todos planificados
 All planned visits,Todas las visitas planificadas
+All praise,Toda la alabanza
 All prayer letters,Todas las cartas de oración
 All presentations,Todas las presentaciones
 All projects,Todos los proyectos
@@ -204,7 +210,9 @@ Answered questions,Preguntas respondidas
 Answered the same day,Respondida el mismo día
 Answered {0},Respondida el {0}
 Answered. Praise God!,Respondida. ¡Gloria a Dios!
+Answers Request,Responde a la petición
 Any,Cualquiera
+Any day of the month. It is saved as the first.,Cualquier día del mes. Se guarda como el primero.
 App,App
 App: {0} (the name the app gave itself),App: {0} (el nombre que la app se dio a sí misma)
 Applicant Name,Nombre del solicitante
@@ -260,6 +268,7 @@ Bio,Biografía
 Birthday,Cumpleaños
 Birthdays,Cumpleaños
 Birthdays and anniversaries,Cumpleaños y aniversarios
+Blank when a visitor to the Prayer Wall prayed without signing in.,En blanco cuando un visitante del muro de oración oró sin iniciar sesión.
 Blended,Mixto
 Blocked from Flow Knowledge,Bloqueados del conocimiento de Flow
 Body,Cuerpo
@@ -308,8 +317,12 @@ Child,Hijo o hija
 Childhood,Infancia
 Choose a contact type.,Elija un tipo de contacto.
 "Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.","Elija un misionero o un proyecto. Las ofrendas se procesan de forma segura, recibe un recibo por correo y puede dar una vez o cada mes."
+Choose a prayer request of the same missionary.,Elija una petición de oración del mismo misionero.
+Choose a prayer team of the same missionary.,Elija un equipo de oración del mismo misionero.
+"Choose a supporter or a user, or enter the name of the person who prays.","Elija un colaborador o un usuario, o escriba el nombre de la persona que ora."
 Choose one,Elija uno
 Choose one of your own organizations for this team.,Elija una de sus propias organizaciones para este equipo.
+Choose the prayer team to send the calendar to.,Elija el equipo de oración al que enviar el calendario.
 Church,Iglesia
 Church Accommodations,Hospedajes de iglesias
 Church Directory,Directorio de iglesias
@@ -398,6 +411,7 @@ Create visits,Crear visitas
 Create your first missionary,Cree su primer misionero
 Created Church,Iglesia creada
 Created Trip Participant {0} for {1}.,Se creó el participante de viaje {0} para {1}.
+Critical,Crítica
 Cross-Cultural,Transcultural
 Currency,Moneda
 Current,Actual
@@ -411,8 +425,13 @@ Date of birth,Fecha de nacimiento
 Date Requested,Fecha de petición
 Dates,Fechas
 Daughter,Hija
+Day of the Month,Día del mes
+Day of the Week,Día de la semana
+Day {0} of each month,El día {0} de cada mes
 Day {0} of {1},Día {0} de {1}
+Days,Días
 Deacon,Diácono
+"Dear {0},",Estimado/a {0}:
 Declined,Rechazado
 Default,Predeterminado
 Default Fund,Fondo predeterminado
@@ -425,6 +444,7 @@ Deputation Schedule,Calendario de diputación
 Describe it,Descríbalo
 "Describe what you are offering, so a missionary knows whether it fits.","Describa lo que ofrece, para que un misionero sepa si le sirve."
 Description,Descripción
+Desk,Escritorio
 Destination,Destino
 Details,Detalles
 Details Changed,Detalles cambiados
@@ -466,11 +486,13 @@ Dropped,Abandonado
 Due Date,Fecha de vencimiento
 Duplicate,Duplicado
 DVD,DVD
+"Each answer of ""praying"" is logged on this request.","Cada respuesta de ""orando"" se registra en esta petición."
 "Each missionary appears here once their profile page is published. In the meantime, you can pray with them on the Prayer Wall or give to the work.","Cada misionero aparece aquí cuando se publica su página de perfil. Mientras tanto, puede orar con ellos en el Muro de Oración u ofrendar para la obra."
 "Each one is on the field, at home on assignment, or raising support to go.","Cada uno está en el campo, en casa por asignación o levantando sostén para ir."
 Edit this answer,Editar esta respuesta
 Electric Hookup,Conexión eléctrica
 Email,Correo electrónico
+Email and SMS,Correo y SMS
 Email campaign,Campaña de correo
 Email Campaigns,Campañas de correo
 Email campaigns go only to supporters who agreed to receive them.,Las campañas de correo solo llegan a los sostenedores que aceptaron recibirlas.
@@ -479,6 +501,10 @@ Email campaigns scheduled in the next {0} days.,Campañas de correo programadas 
 Email Consent,Consentimiento de correo
 Email Consent Date,Fecha de consentimiento de correo
 Email given: {0},Correo indicado: {0}
+"Email the person on each of their days, with the missionary's requests shared with the team.","Enviar un correo a la persona en cada uno de sus días, con las peticiones del misionero compartidas con el equipo."
+Email this calendar to the prayer team now?,¿Enviar ahora este calendario por correo al equipo de oración?
+Email to team,Enviar al equipo
+Email to team again,Enviar al equipo otra vez
 Emails,Correos
 Emails scheduled,Correos programados
 Emails that failed to send,Correos que no se pudieron enviar
@@ -514,6 +540,7 @@ Equipment,Equipo
 Evacuation Plan,Plan de evacuación
 Evangelism,Evangelismo
 Evangelist,Evangelista
+Every day,Cada día
 Every field report has been sent.,Todos los informes de campo se han enviado.
 "Every Flow User can use this agent, with their own permissions. Set Roles so that only the people who need it can use it.","Todo Usuario de Flow puede usar este agente, con sus propios permisos. Defina los Roles para que solo lo usen las personas que lo necesitan."
 Every church needs a name.,Cada iglesia necesita un nombre.
@@ -521,6 +548,7 @@ Every donation is given to a fund. General Support is made for you.,Cada donaci�
 "Every gift goes to a named missionary or project, and you can see how close each one is.","Cada ofrenda va a un misionero o proyecto con nombre, y puede ver qué tan cerca está cada uno."
 Every task is done. Write to someone who would be glad to hear from you.,Todas las tareas están hechas. Escriba a alguien que se alegraría de saber de usted.
 Every visit and meeting on this route already has a Church Visit.,Cada visita y reunión de esta ruta ya tiene una Visita a iglesia.
+Every {0},Cada {0}
 Everything,Todo
 Everything is set up.,Todo está configurado.
 Everything you have had printed or bought; add to it when you restock.,Todo lo que ha mandado imprimir o comprado; agregue más cuando reponga.
@@ -550,6 +578,8 @@ Field reports to send,Informes de campo por enviar
 Field Summary,Resumen del campo
 Field Work,Trabajo de campo
 File,Archivo
+Fill from requests,Llenar con peticiones
+Filled in from the supporter or the user.,Se llena a partir del colaborador o del usuario.
 Filter by country,Filtrar por país
 Filter by kind,Filtrar por tipo
 Filter by what it is about,Filtrar por tema
@@ -569,6 +599,7 @@ Flow Knowledge,Conocimiento de Flow
 "Flow copies the content fields of each {0} record that this source reads, and everyone who uses an agent with this knowledge can read them, whatever their own permissions. A Missionary would see other missionaries' records. Flow also sends the text to the embedding model. Set Roles on each agent that has this knowledge.","Flow copia los campos de contenido de cada registro de {0} que lee esta fuente, y todos los que usan un agente con este conocimiento pueden leerlos, sean cuales sean sus propios permisos. Un Misionero vería los registros de otros misioneros. Flow también envía el texto al modelo de embeddings. Defina los Roles de cada agente que tenga este conocimiento."
 "Flow copies the records of a knowledge source without checking who may read them, and every user of an agent with that knowledge can read the copy. No knowledge source can read these doctypes, or any MissionsIT doctype that holds missionary data.","Flow copia los registros de una fuente de conocimiento sin comprobar quién puede leerlos, y todo usuario de un agente con ese conocimiento puede leer la copia. Ninguna fuente de conocimiento puede leer estos DocTypes, ni ningún DocType de MissionsIT con datos de misioneros."
 Fluent,Fluido
+Focus,Enfoque
 Follow up after visiting {0},Dar seguimiento después de visitar {0}
 Follow up with {0},Dar seguimiento a {0}
 Follow-up,Seguimiento
@@ -597,6 +628,7 @@ Free resources appear here once our team adds them.,Los recursos gratuitos apare
 "Free resources for missionaries: a place to stay on furlough, a car to borrow, care from a doctor or counselor, books and supplies for the field. Given by churches, businesses and families.","Recursos gratuitos para misioneros: un lugar donde hospedarse durante la licencia, un auto prestado, atención de un médico o consejero, libros y suministros para el campo. Ofrecidos por iglesias, empresas y familias."
 Freelance,Independiente
 Frequency,Frecuencia
+friend,amigo
 Friends,Amigos
 From,Desde
 From Churches,De iglesias
@@ -696,6 +728,8 @@ Housing,Vivienda
 How,Cómo
 How far ahead,Con cuánta anticipación
 How fresh is the directory,Qué tan actualizado está el directorio
+How God answered,Cómo respondió Dios
+How It Was Resolved,Cómo se resolvió
 How missionaries can reach you,Cómo pueden contactarle los misioneros
 "How much monthly support you need to reach the field, and how far your pledges have come.",Cuánto sostén mensual necesita para llegar al campo y cuánto han avanzado sus promesas.
 How the visits went,Cómo fueron las visitas
@@ -703,6 +737,7 @@ How the visits went,Cómo fueron las visitas
 How to reach them is shown to missionaries.,La forma de contacto se muestra a los misioneros.
 How-to articles,Artículos de instrucciones
 How-to articles and frequently asked questions for missionaries using MissionsIT.,Artículos de instrucciones y preguntas frecuentes para misioneros que usan MissionsIT.
+I am praying,Estoy orando
 I prayed,Oré
 I prayed for this. {0} prayed so far.,Oré por esto. {0} han orado hasta ahora.
 Important Dates,Fechas importantes
@@ -733,6 +768,7 @@ Interactions,Interacciones
 Intercessor,Intercesor
 Intercessors,Intercesores
 Intermediate,Intermedio
+Introduction,Introducción
 Invited,Invitado
 Is Active,Está activo
 Issue Date,Fecha de emisión
@@ -746,6 +782,7 @@ Jobs on hold,Empleos en espera
 Join a short-term trip and see the work for yourself.,Únase a un viaje de corto plazo y vea la obra por sí mismo.
 Joined Date,Fecha de ingreso
 Joined On,Se unió el
+Keep it short: it can go out as a text message.,Que sea breve: puede enviarse como mensaje de texto.
 "Know a church that is missing? Send it in, or send a whole list. Someone on our team checks each one before it appears on the map.","¿Conoce una iglesia que falta? Envíela, o envíe una lista completa. Alguien de nuestro equipo revisa cada una antes de que aparezca en el mapa."
 Known From,Se conocen de
 Label Set By,Etiqueta puesta por
@@ -761,6 +798,7 @@ Lapsed,Vencido
 Last 12 months,Últimos 12 meses
 Last Contacted,Último contacto
 Last Name,Apellido
+Last Reminded On,Último recordatorio el
 Last Tested On,Última evaluación
 Last Used,Último uso
 Last Verified,Última verificación
@@ -774,12 +812,16 @@ Lease,Arrendamiento
 Lease End Date,Fin del arrendamiento
 Leased,Arrendado
 Leases end within 90 days,Arrendamientos que terminan en 90 días
+Leave blank to keep the commitment open.,Déjelo en blanco para mantener el compromiso abierto.
 Leaving within {0} days and under half funded,Salen en {0} días o menos y con menos de la mitad del sostén
+"Left blank on a request day, it becomes the request's title.","Si se deja en blanco en un día de petición, toma el título de la petición."
+"Left blank, it becomes ""Prayer calendar"" and the month.","Si se deja en blanco, será ""Calendario de oración"" y el mes."
 Left On,Salió el
 Letter,Carta
 Letter Date,Fecha de la carta
 Letters sent this year,Cartas enviadas este año
 Link copied,Enlace copiado
+Link not found,Enlace no encontrado
 Link only your own Missionary record.,Vincule solo su propio registro de misionero.
 "Link to an existing Supporter, or leave blank and use the name fields.",Vincule a un sostenedor existente o deje en blanco y use los campos de nombre.
 Linked Donation,Donación vinculada
@@ -801,6 +843,7 @@ Log a conversation,Registrar una conversación
 Log an activity,Registrar una actividad
 Log an interaction,Registrar una interacción
 Log Interaction,Registrar interacción
+Log prayer only for your own prayer requests.,Registre oración solo para sus propias peticiones.
 Log travel,Registrar viaje
 Logout,Cerrar sesión
 Love Offering,Ofrenda de amor
@@ -809,6 +852,7 @@ Love Offerings,Ofrendas de amor
 Love offerings with no thank-you sent,Ofrendas de amor sin agradecimiento enviado
 Low,Baja
 "Make and model, such as Toyota Land Cruiser.","Marca y modelo, como Toyota Land Cruiser."
+Mark resolved,Marcar como resuelta
 Mark sent,Marcar enviado
 MCP is closed,MCP está cerrado
 "MCP is one setting for the whole site, so the users of {0} lose MCP too.","MCP es un solo ajuste para todo el sitio, así que los usuarios de {0} también pierden MCP."
@@ -856,6 +900,7 @@ Members,Miembros
 "Members with no Left On date, or one still to come.","Miembros sin fecha de salida, o con una fecha todavía por llegar."
 Mentor,Mentor
 Menu,Menú
+Message,Mensaje
 Met Through,Conocido por medio de
 Method,Método
 Mileage,Kilometraje
@@ -977,7 +1022,14 @@ Mit Outreach Activity,Actividad
 Mit Outreach Partner,Socio de alcance
 Mit Outreach Project,Proyecto
 Mit Overview,Resumen
+Mit Prayer Alert,Alerta de oración
+Mit Prayer Alert Recipient,Destinatario de la alerta de oración
+Mit Prayer Calendar,Calendario de oración
+Mit Prayer Calendar Day,Día del calendario de oración
+Mit Prayer Commitment,Compromiso de oración
 Mit Prayer Letter,Carta de oración
+Mit Prayer Log,Registro de oración
+Mit Prayer Praise Report,Informe de alabanza
 Mit Prayer Request,Petición de oración
 Mit Prayer Team,Equipo de oración
 Mit Prayer Team Member,Miembro del equipo de oración
@@ -1008,6 +1060,7 @@ Mit Web App Web Form Settings,Configuración de formularios web
 Mobile,Móvil
 Model Year,Año del modelo
 Modules,Módulos
+Month,Mes
 Monthly,Mensual
 Monthly giving,Ofrendas mensuales
 Monthly giving available,Ofrendas mensuales disponibles
@@ -1133,13 +1186,17 @@ No listings yet.,Aún no hay anuncios.
 "No ministry goals for this year yet. Add one, and the field reports count toward it.",Aún no hay metas ministeriales este año. Agregue una y los informes de campo contarán para ella.
 No missionaries yet.,Aún no hay misioneros.
 No missionaries yet. Add them under Missionaries in the Directory.,"Aún no hay misioneros. Agréguelos en Misioneros, dentro del Directorio."
+No one has committed to pray today. Add a prayer commitment for each team member's day.,Nadie se ha comprometido a orar hoy. Añada un compromiso de oración para el día de cada miembro del equipo.
 No one is on furlough right now.,Nadie está de licencia en este momento.
 No one matches.,Nadie coincide.
 No one on an upcoming team has a fundraising goal yet.,Nadie en un equipo próximo tiene todavía una meta de recaudación.
+No one on the prayer team has an email address.,Nadie del equipo de oración tiene correo electrónico.
+No one on the prayer team has an email or a mobile number.,Nadie del equipo de oración tiene correo o número móvil.
 No open financial period covers today. Add one to track spending against a budget.,Ningún período financiero abierto cubre hoy. Agregue uno para seguir el gasto frente a un presupuesto.
 No open tasks.,No hay tareas abiertas.
 No outreach recorded yet. Add the work your support makes possible.,Aún no hay alcance registrado. Agregue la obra que su sostén hace posible.
 No partnership stages yet.,Aún no hay etapas de colaboración.
+No praise reports yet. Tell what God has done.,Aún no hay informes de alabanza. Cuente lo que Dios ha hecho.
 No prayer letters yet.,Aún no hay cartas de oración.
 No prayer teams yet. A team lets you share requests with the people who pray.,Aún no hay equipos de oración. Un equipo le permite compartir peticiones con quienes oran.
 No prayer updates yet. Post one when there is news or an answer to share.,Aún no hay actualizaciones de oración. Publique una cuando haya noticias o una respuesta que compartir.
@@ -1177,6 +1234,7 @@ Not verified yet,Aún no verificada
 Not Visited,No visitada
 Not visited,No visitada
 Note,Nota
+Note of Encouragement,Nota de ánimo
 Notes,Notas
 Nothing booked in the next {0} days.,Nada reservado en los próximos {0} días.
 Nothing ends in the next {0} days.,Nada termina en los próximos {0} días.
@@ -1221,6 +1279,7 @@ On the teams,En los equipos
 On the web,En la web
 on {0},el {0}
 One church,Una iglesia
+One focus for each day. Fill from requests adds the requests shared with the team on the free days.,Un enfoque para cada día. Llenar con peticiones añade las peticiones compartidas con el equipo en los días libres.
 One line: what was said.,Una línea: lo que se dijo.
 One of our missionaries,Uno de nuestros misioneros
 One-time,Única vez
@@ -1230,6 +1289,7 @@ Online,En línea
 Online gifts,Ofrendas en línea
 Online giving,Ofrendas en línea
 "Online giving is paused for now. To give, contact the office.","Las ofrendas en línea están en pausa por ahora. Para ofrendar, comuníquese con la oficina."
+Only a sent alert can be resolved.,Solo una alerta enviada puede resolverse.
 "Only a System Manager, an Organization Admin or a Missions AI User may connect an AI app.","Solo un Administrador del sistema, un Administrador de la organización o un Usuario de IA de misiones puede conectar una app de IA."
 "Only a System Manager, an Organization Admin or a person with the Missions AI User role can connect an AI app.","Solo un Administrador del sistema, un Administrador de la organización o una persona con el rol Usuario de IA de misiones puede conectar una app de IA."
 Only an admin can approve or reject an access request.,Solo un administrador puede aprobar o rechazar una solicitud de acceso.
@@ -1332,6 +1392,7 @@ people you work with,personas con quienes trabaja
 Period,Período
 Period Name,Nombre del período
 Period Type,Tipo de período
+Person,Persona
 Personal,Personal
 Phone,Teléfono
 Phone Call,Llamada telefónica
@@ -1373,19 +1434,36 @@ Postal Code,Código postal
 Postal code,Código postal
 Posts from the web app to review,Publicaciones de la aplicación web por revisar
 Power,Energía
+Praise,Alabanza
+Praise on {0},Alabanza del {0}
+Praise Reports,Informes de alabanza
 Pray,Orar
+Pray For,Orar por
 "Pray for what our missionaries are asking God for, and tell us what to pray for you.","Ore por lo que nuestros misioneros piden a Dios, y díganos por qué orar por usted."
 Pray for {0},Ore por {0}
 Pray with us,Ore con nosotros
+Prayed By,Oró
+Prayed On,Oró el
+Prayed this week,Oraciones esta semana
 Prayer,Oración
+Prayer Alert,Alerta de oración
+Prayer alert SMS failed,Falló el SMS de la alerta de oración
+Prayer Calendar,Calendario de oración
+Prayer Calendar Day,Día del calendario de oración
+"Prayer calendar, {0}","Calendario de oración, {0}"
+Prayer Calendars,Calendarios de oración
 Prayer Card,Tarjeta de oración
 Prayer cards and other materials you left with this church; they come off what you have on hand.,Tarjetas de oración y otros materiales que dejó en esta iglesia; se descuentan de lo que tiene disponible.
 "Prayer cards, display boards, DVDs and other things you take to churches: how many are left.","Tarjetas de oración, tableros, DVD y otras cosas que lleva a las iglesias: cuántas quedan."
+Prayer Commitment,Compromiso de oración
+Prayer Commitments,Compromisos de oración
 Prayer Letter,Carta de oración
 Prayer Letters,Cartas de oración
 Prayer letters,Cartas de oración
 Prayer letters in draft,Cartas de oración en borrador
+Prayer Log,Registro de oración
 Prayer Needs,Peticiones de oración
+Prayer reminder not sent,Recordatorio de oración no enviado
 Prayer Request,Petición de oración
 Prayer Requests,Peticiones de oración
 Prayer requests,Peticiones de oración
@@ -1398,8 +1476,13 @@ Prayer updates,Actualizaciones de oración
 Prayer updates in draft,Actualizaciones de oración en borrador
 Prayer Wall,Muro de Oración
 Prayer wall,Muro de oración
+prayers logged in {0} days,oraciones registradas en {0} días
 Praying,En oración
+Praying for {0},Orando por {0}
 Praying now,En oración ahora
+Praying Since,Orando desde
+Praying today,Orando hoy
+Prays,Ora
 Preferred Language,Idioma preferido
 Preparing,En preparación
 Presentation,Presentación
@@ -1453,6 +1536,7 @@ Radio,Radio
 Rate per Mile,Tarifa por milla
 Reach It By,Alcanzarla antes de
 Reached,Alcanzado
+Reached By,Contactado por
 "Reaching out to a church before a visit is booked: who you spoke to, when to follow up, and what they said.","Contactar a una iglesia antes de reservar una visita: con quién habló, cuándo dar seguimiento y qué dijeron."
 Read more,Leer más
 "Read where each one serves and what they are working on, then pray for them or give to their support.","Lea dónde sirve cada uno y en qué está trabajando, luego ore por ellos u ofrende para su sostén."
@@ -1502,12 +1586,16 @@ Reporting,Informes
 Request,Petición
 Request Title,Título de la petición
 Requested Date,Fecha solicitada
+Requests,Peticiones
 Requests appear here once our missionaries share them.,Las peticiones aparecen aquí cuando nuestros misioneros las comparten.
 Requests from the web app to review,Peticiones de la aplicación web por revisar
 Requests in prayer over {0} days,Peticiones en oración por más de {0} días
 Requests not shared with a team,Peticiones no compartidas con un equipo
 Residence Permit,Permiso de residencia
 Residences,Residencias
+Resolved,Resuelta
+Resolved On,Resuelta el
+Response Key,Clave de respuesta
 Retired,Jubilado
 Retirement,Jubilación
 Retreat,Retiro
@@ -1526,8 +1614,12 @@ Route Name,Nombre de la ruta
 Route Plan,Plan de ruta
 Route Plans,Planes de ruta
 Row {0}: add only missionaries of the team's organization.,Fila {0}: agregue solo misioneros de la organización del equipo.
+Row {0}: choose a prayer request of the same missionary.,Fila {0}: elija una petición de oración del mismo misionero.
+Row {0}: enter what to pray for.,Fila {0}: escriba por qué orar.
 Row {0}: Left On must be after Joined On.,Fila {0}: la fecha de salida debe ser posterior a la fecha de ingreso.
+Row {0}: {1} has a focus already.,Fila {0}: {1} ya tiene un enfoque.
 Row {0}: {1} is already on this team.,Fila {0}: {1} ya está en este equipo.
+Row {0}: {1} is not in {2}.,Fila {0}: {1} no está en {2}.
 RV Space,Espacio para casa rodante
 Salvations,Salvaciones
 salvations in field reports over the last 12 months,salvaciones en los informes de campo de los últimos 12 meses
@@ -1538,12 +1630,14 @@ Say in a line what we can pray for.,Diga en una línea por qué podemos orar.
 Say what we can pray for.,Diga por qué podemos orar.
 Say what you are offering.,Diga lo que ofrece.
 Scan,Escaneo
+Schedule,Horario
 Schedule / Availability,Horario / Disponibilidad
 Schedule Name,Nombre del calendario
 Scheduled,Programado
 Scheduled Date,Fecha programada
 School,Escuela
 Schooling,Escolaridad
+Scripture,Escritura
 Search,Buscar
 Search by name,Buscar por nombre
 Search by name or place,Buscar por nombre o lugar
@@ -1560,13 +1654,18 @@ Seeking,Buscando
 Seeking work,Buscando trabajo
 "Sees missionaries by phone or video, wherever they are.","Atiende a los misioneros por teléfono o video, dondequiera que estén."
 Seminary,Seminario
+Send a Reminder,Enviar un recordatorio
+Send alert,Enviar alerta
+Send an urgent alert,Enviar una alerta urgente
 Send another request,Enviar otra petición
 Send at most 100 at a time.,Envíe como máximo 100 a la vez.
 Send at most {0} churches at a time. Split the list and send the rest after.,Envíe como máximo {0} iglesias a la vez. Divida la lista y envíe el resto después.
+Send By,Enviar por
 Send my post for review,Enviar mi publicación para revisión
 Send my request,Enviar mi petición
 Send the church for review,Enviar la iglesia para revisión
 Send the list for review,Enviar la lista para revisión
+Send this alert to the prayer team now?,¿Enviar esta alerta al equipo de oración ahora?
 Send {0} a birthday card,Enviar a {0} una tarjeta de cumpleaños
 Send {0} an anniversary card,Enviar a {0} una tarjeta de aniversario
 Sender Email,Correo del remitente
@@ -1579,7 +1678,9 @@ Sent,Enviado
 Sent By,Enviado por
 Sent Date,Fecha de envío
 Sent from the Web App,Enviado desde la aplicación web
+Sent On,Enviada el
 Sent To,Enviado a
+Sent to {0} people.,Enviada a {0} personas.
 Serial Number,Número de serie
 Series,Serie
 "Serve alongside our missionaries for a week or two. Each trip is led by someone on the field, and the team raises its support together.","Sirva junto a nuestros misioneros durante una o dos semanas. Cada viaje lo dirige alguien en el campo, y el equipo levanta su sostén en conjunto."
@@ -1599,6 +1700,7 @@ Set up an email account for outgoing mail,Configurar una cuenta de correo para e
 Settings,Configuración
 Setup steps done,Pasos de configuración hechos
 Sewer Hookup,Conexión de desagüe
+Share praise,Compartir alabanza
 Share with Prayer Team,Compartir con el equipo de oración
 Sharing,Compartir
 Short-term,Corto plazo
@@ -1611,6 +1713,7 @@ Show everything,Mostrar todo
 Show less,Mostrar menos
 Show more,Mostrar más
 "Show my first name on the wall. Otherwise it says ""{0}"".","Mostrar mi nombre en el muro. De lo contrario dice ""{0}""."
+Show on the Prayer Wall,Mostrar en el muro de oración
 Show only,Mostrar solo
 Show Their First Name on the Wall,Mostrar su nombre en el muro
 Show trends for,Mostrar tendencias de
@@ -1635,6 +1738,8 @@ Slideshow,Presentación de diapositivas
 Slug,Slug
 "Slug {0} must contain only lowercase letters, numbers and hyphens.","El slug {0} solo puede contener letras minúsculas, números y guiones."
 SMS,SMS
+SMS needs an SMS gateway in SMS Settings.,El SMS necesita una pasarela en la configuración de SMS.
+"SMS Settings has no gateway, so the alert went by email only.","La configuración de SMS no tiene pasarela, así que la alerta salió solo por correo."
 Social Media,Redes sociales
 Sold,Vendido
 Someone visiting,Alguien de visita
@@ -1659,6 +1764,7 @@ Status,Estado
 steps done,pasos hechos
 Stewardship,Mayordomía
 Stops,Paradas
+Story,Historia
 "Straight-line miles between the stops, in order; the road is longer.","Millas en línea recta entre las paradas, en orden; por carretera es más largo."
 Street address,Dirección
 Stripe,Stripe
@@ -1720,10 +1826,13 @@ Thank,Agradecer
 Thank You,Gracias
 Thank You Card,Tarjeta de agradecimiento
 Thank you for giving. Your post is waiting for review.,Gracias por dar. Su publicación espera revisión.
+Thank you for praying,Gracias por orar
+Thank you for praying today for {0}.,Gracias por orar hoy por {0}.
 Thank You Message,Mensaje de agradecimiento
 Thank you. The church is waiting for review.,Gracias. La iglesia espera revisión.
 Thank you. We are praying with you.,Gracias. Estamos orando con usted.
 Thank you. We will reach out soon.,Gracias. Nos comunicaremos pronto.
+Thank you. You are already praying for this.,Gracias. Ya está orando por esto.
 Thank you. {0} churches are waiting for review.,Gracias. {0} iglesias esperan revisión.
 Thank {0} for their first gift,Agradecer a {0} por su primera ofrenda
 Thank-you Sent,Agradecimiento enviado
@@ -1731,6 +1840,7 @@ That did not go through. Try again.,No se pudo completar. Inténtelo de nuevo.
 That missionary profile is not published.,Ese perfil de misionero no está publicado.
 That prayer request is not on the Prayer Wall.,Esa petición de oración no está en el Muro de Oración.
 The address the missionary gave the government for their visa or residence permit.,La dirección que el misionero dio al gobierno para su visa o permiso de residencia.
+The day of the month must be from 1 to 31.,El día del mes debe ser del 1 al 31.
 The earliest of the three dates. Set on save.,La primera de las tres fechas. Se calcula al guardar.
 The End Date must be after the Start Date.,La fecha de fin debe ser posterior a la fecha de inicio.
 The Expiry Date must be after the Issue Date.,La fecha de vencimiento debe ser posterior a la fecha de emisión.
@@ -1764,6 +1874,8 @@ The Marketplace home could not load: {0},No se pudo cargar el inicio del Mercado
 The Marketplace is not taking posts right now.,El Mercado no está recibiendo publicaciones en este momento.
 The Missionary home warns 90 days before this date.,El inicio de Misionero avisa 90 días antes de esta fecha.
 The missionary preaches or teaches in this language.,El misionero predica o enseña en este idioma.
+"The missionary whose request it is, filled in from the request.","El misionero de la petición, tomado de la petición."
+The missionary will see that you are praying.,El misionero verá que está orando.
 The Moved Out On date must be after the Moved In On date.,La fecha de salida debe ser posterior a la fecha de llegada.
 The next {0} days.,Los próximos {0} días.
 The Outreach home could not load: {0},No se pudo cargar el inicio de Alcance: {0}
@@ -1779,15 +1891,19 @@ The Prayer Wall home could not load: {0},No se pudo cargar el inicio del Muro de
 The Prayer Wall is not taking new requests right now. You can still pray for the ones here.,El Muro de Oración no está recibiendo nuevas peticiones en este momento. Todavía puede orar por las que están aquí.
 The Prayer Wall is not taking requests right now.,El Muro de Oración no está recibiendo peticiones en este momento.
 The request could not be sent. Try again.,No se pudo enviar la petición. Inténtelo de nuevo.
+"The request this praise answers, if any. Saving marks it Answered.","La petición que responde esta alabanza, si la hay. Al guardar se marca como respondida."
 The road ahead,El camino por delante
 The route map could not load: {0},No se pudo cargar el mapa de la ruta: {0}
 The sending church or agency that receives this report.,La iglesia que envía o la agencia que recibe este informe.
 "The settings every module shares, and a checklist that ticks itself off as you set up.","La configuración que comparten todos los módulos, y una lista que se marca sola a medida que configura."
 The Stewardship home could not load: {0},No se pudo cargar el inicio de Mayordomía: {0}
 The Sunday or date you asked for.,El domingo o la fecha que pidió.
+The team that Email to team sends the calendar to.,El equipo al que Enviar al equipo manda el calendario.
+"The team the alert goes to: each member's email, and their mobile when SMS is on.","El equipo al que va la alerta: el correo de cada miembro, y su móvil cuando el SMS está activado."
 The Tentmaker home could not load: {0},No se pudo cargar el inicio de Hacedor de tiendas: {0}
 The total from this year's field reports. Updated when a report is saved.,El total de los informes de campo de este año. Se actualiza al guardar un informe.
 The Trips home could not load: {0},No se pudo cargar el inicio de Viajes: {0}
+The Until date is before the From date.,La fecha Hasta es anterior a la fecha Desde.
 "The visa the work gives, such as a work permit or a business visa.","La visa que da el trabajo, como un permiso de trabajo o una visa de negocios."
 The Visit You Asked For,La visita que pidió
 "The supporter who introduced this one, so that you can thank them.","El sostenedor que presentó a este, para que pueda agradecerle."
@@ -1802,6 +1918,7 @@ There is no {0} trend called {1}.,No hay una tendencia de {0} llamada {1}.
 There is nothing to plan for this item.,No hay nada que planificar para este elemento.
 There is nowhere to give online yet,Todavía no hay dónde ofrendar en línea
 These columns will be left out: {0}.,Estas columnas se omitirán: {0}.
+This alert has already been sent.,Esta alerta ya fue enviada.
 "This app can now see and change what {0} can see and change, and it sends what it reads to the company behind it. If you did not expect this, revoke it: {1}.","Esta app ahora puede ver y cambiar lo que {0} puede ver y cambiar, y envía lo que lee a la empresa que la ofrece. Si no lo esperaba, revóquela: {1}."
 This browser cannot tell where you are.,Este navegador no puede saber dónde está usted.
 This campaign has already been sent.,Esta campaña ya fue enviada.
@@ -1810,6 +1927,7 @@ This page could not load: {0},No se pudo cargar esta página: {0}
 This page does not accept recurring gifts.,Esta página no acepta ofrendas recurrentes.
 This page is not here,Esta página no está aquí
 This part of the portal is not open to you,Esta parte del portal no está abierta para usted
+This prayer alert link is not valid.,Este enlace de alerta de oración no es válido.
 This team is full,Este equipo está completo
 This trend could not load: {0},No se pudo cargar esta tendencia: {0}
 "This trigger runs as Administrator, who can read and change everything, every missionary's records included. Set Run As to a user with only the roles that the trigger needs.","Este disparador se ejecuta como Administrator, que puede leer y cambiar todo, incluidos los registros de cada misionero. Defina Ejecutar como con un usuario que tenga solo los roles que el disparador necesita."
@@ -1824,6 +1942,8 @@ To the supporters of {0},A los sostenedores de {0}
 to {0},hasta el {0}
 Today,Hoy
 today,hoy
+Today on the prayer calendar:,Hoy en el calendario de oración:
+Today you pray for {0},Hoy usted ora por {0}
 Tolls & Parking,Peajes y estacionamiento
 Tomorrow,Mañana
 Topics,Temas
@@ -1876,6 +1996,7 @@ Under Review,En revisión
 Under way now: {0}.,En marcha ahora: {0}.
 University,Universidad
 Unknown,Desconocido
+Until,Hasta
 Unverified,No verificada
 Upcoming trips,Próximos viajes
 Update,Actualización
@@ -1884,6 +2005,13 @@ Update Title,Título de la actualización
 Updated,Actualizado
 updated {0},actualizado {0}
 Upload a CSV file,Subir un archivo CSV
+Urgency,Urgencia
+Urgent,Urgente
+Urgent Alerts,Alertas urgentes
+Urgent alerts not resolved yet,Alertas urgentes sin resolver
+Urgent prayer: {0},Oración urgente: {0}
+Use Email to team to send the calendar.,Use Enviar al equipo para mandar el calendario.
+Use Send alert or Mark resolved to change the status.,Use Enviar alerta o Marcar como resuelta para cambiar el estado.
 "Used in the public URL. Lowercase letters, numbers and hyphens only.","Se usa en la URL pública. Solo letras minúsculas, números y guiones."
 User,Usuario
 User who has Organization Admin access to missionaries in this organization.,Usuario con acceso de Administrador de la organización a los misioneros de esta organización.
@@ -1939,6 +2067,7 @@ Welcome Message,Mensaje de bienvenida
 Went well,Salió bien
 What are you offering?,¿Qué ofrece?
 What can we pray for?,¿Por qué podemos orar?
+What God Did,Lo que Dios hizo
 What is on offer,Lo que se ofrece
 What it is about,De qué se trata
 "What it is, who it is for, and anything a missionary should know.","Qué es, para quién es y todo lo que un misionero debe saber."
@@ -1947,6 +2076,7 @@ What kind of help it is,Qué tipo de ayuda es
 What to add,Qué agregar
 What visitors can do,Qué pueden hacer los visitantes
 What Was Said,Lo que se dijo
+When,Cuándo
 "When a request is answered, it moves here so we can give thanks together.","Cuando una petición es respondida, pasa aquí para que podamos dar gracias juntos."
 When it is available,Cuándo está disponible
 When this tentmaker is also a missionary in the app.,Cuando este hacedor de tiendas también es misionero en la aplicación.
@@ -1965,6 +2095,8 @@ Which requests,Qué peticiones
 "While this is off, nobody can start or continue a Flow chat or connect an AI app over MCP, and no Flow knowledge source reads. Turning it off closes MCP and turns off Auto Sync on every knowledge source that reads a doctype. A Flow trigger that an app ships stays enabled, and each time it fires it fails and leaves an Error Log.","Mientras esto esté desactivado, nadie puede iniciar ni continuar un chat de Flow ni conectar una app de IA por MCP, y ninguna fuente de conocimiento de Flow lee datos. Al desactivarlo se cierra MCP y se desactiva Auto Sync en cada fuente de conocimiento que lee un DocType. Un disparador de Flow que trae una app sigue activado, y cada vez que se dispara falla y deja un Error Log."
 Who,Quién
 "Who keeps it while the missionary is away, such as on furlough.","Quién lo cuida mientras el misionero está fuera, como durante su licencia."
+Who Prayed,Quién oró
+Who Prays,Quién ora
 Who You Spoke To,Con quién habló
 Who sees what this model is sent. Set it from the provider's terms.,Quién ve lo que se envía a este modelo. Defínala según los términos del proveedor.
 Why do you want to join this trip?,¿Por qué quiere unirse a este viaje?
@@ -1999,6 +2131,7 @@ Your record,Su registro
 Your record has no field country,Su registro no tiene país de campo
 Your record is not verified yet,Su registro aún no está verificado
 Your request is with our team. It appears on the wall once they have read it.,Su petición está con nuestro equipo. Aparece en el muro cuando la hayan leído.
+Your schedule: {0},Su horario: {0}
 Your Tentmaker record must keep your own user.,Su registro de hacedor de tiendas debe conservar su propio usuario.
 Your work,Su trabajo
 Zero retention,Retención cero
@@ -2007,6 +2140,7 @@ delete its tokens,elimine sus tokens
 {0} activities,{0} actividades
 {0} already has a Tentmaker record: {1}.,{0} ya tiene un registro de hacedor de tiendas: {1}.
 {0} and {1},{0} y {1}
+{0} asks for urgent prayer.,{0} pide oración urgente.
 {0} attended,{0} asistieron
 {0} campaign,Campaña {0}
 {0} church visits in the next {1} days.,{0} visitas a iglesias en los próximos {1} días.
@@ -2015,6 +2149,7 @@ delete its tokens,elimine sus tokens
 {0} connected an app to your missions site,{0} conectó una app a su sitio de misiones
 "{0} connected an app, perhaps an AI app such as Claude or ChatGPT, to this site.","{0} conectó una app a este sitio, quizá una app de IA como Claude o ChatGPT."
 {0} countries,{0} países
+{0} days added.,{0} días añadidos.
 {0} days ago,hace {0} días
 {0} days in prayer,{0} días en oración
 {0} days left,Quedan {0} días
@@ -2045,6 +2180,7 @@ delete its tokens,elimine sus tokens
 {0} on the team,{0} en el equipo
 {0} people prayed,{0} personas oraron
 {0} places to stay near the route,{0} lugares para hospedarse cerca de la ruta
+{0} prayers this week,{0} oraciones esta semana
 {0} projects are under way.,{0} proyectos están en marcha.
 {0} requests are being prayed for.,{0} peticiones están en oración.
 {0} requests are on the Prayer Wall. Pray for one and tap to say you did.,{0} peticiones están en el Muro de Oración. Ore por una y toque para decir que lo hizo.

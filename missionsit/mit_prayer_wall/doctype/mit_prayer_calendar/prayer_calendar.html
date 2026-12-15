@@ -1,0 +1,50 @@
+{#- This source code is freely given for the sake of the gospel (Matthew 10:8)
+    and is licensed under MIT No Attribution (MIT-0). -#}
+{#- A prayer calendar as a month grid to print (layout "grid") or a list of days for email (layout "list"). -#}
+<div class="mit-prayer-calendar" style="font-family: inherit; color: #1f272e;">
+	<h2 style="margin: 0 0 4px;">{{ doc.calendar_title | e }}</h2>
+	<p style="margin: 0 0 12px; color: #6b7280;">{{ _("Praying for {0}").format(missionary or doc.missionary) | e }}</p>
+	{% if doc.intro %}<p style="margin: 0 0 16px;">{{ doc.intro | e }}</p>{% endif %}
+	{% if layout == "grid" %}
+	<table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+		<thead>
+			<tr>
+				{% for name in weekdays %}
+				<th style="border: 1px solid #d1d5db; padding: 4px; font-size: 11px; background: #f3f4f6;">{{ name | e }}</th>
+				{% endfor %}
+			</tr>
+		</thead>
+		<tbody>
+			{% for week in doc.get_weeks() %}
+			<tr>
+				{% for cell in week %}
+				<td style="border: 1px solid #d1d5db; padding: 4px; height: 90px; vertical-align: top; font-size: 10px;">
+					{% if cell %}
+					<div style="font-weight: bold; font-size: 12px;">{{ cell.day.day }}</div>
+					{% if cell.row %}
+					<div>{{ cell.row.focus | e }}</div>
+					{% if cell.row.scripture %}<div style="color: #6b7280; font-style: italic;">{{ cell.row.scripture | e }}</div>{% endif %}
+					{% endif %}
+					{% endif %}
+				</td>
+				{% endfor %}
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}
+	<table style="width: 100%; border-collapse: collapse;">
+		{% for row in doc.days %}
+		<tr>
+			<td style="padding: 6px 8px; vertical-align: top; white-space: nowrap; font-weight: bold; border-bottom: 1px solid #e5e7eb;">
+				{{ frappe.utils.format_date(row.day, "EEE d") | e }}
+			</td>
+			<td style="padding: 6px 8px; vertical-align: top; border-bottom: 1px solid #e5e7eb;">
+				<div><b>{{ row.focus | e }}</b>{% if row.scripture %} <i style="color: #6b7280;">({{ row.scripture | e }})</i>{% endif %}</div>
+				{% if row.details %}<div>{{ row.details | e }}</div>{% endif %}
+			</td>
+		</tr>
+		{% endfor %}
+	</table>
+	{% endif %}
+</div>

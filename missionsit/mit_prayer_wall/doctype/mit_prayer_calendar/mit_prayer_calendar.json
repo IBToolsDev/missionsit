@@ -1,0 +1,166 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-15 05:29:06.000000",
+ "default_print_format": "Mit Prayer Calendar",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "calendar_title",
+  "missionary",
+  "prayer_team",
+  "column_break_1",
+  "month",
+  "status",
+  "sent_on",
+  "sent_count",
+  "section_break_intro",
+  "intro",
+  "section_break_days",
+  "days"
+ ],
+ "fields": [
+  {
+   "default": "PCAL-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "PCAL-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "description": "Left blank, it becomes \"Prayer calendar\" and the month.",
+   "fieldname": "calendar_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "description": "The team that Email to team sends the calendar to.",
+   "fieldname": "prayer_team",
+   "fieldtype": "Link",
+   "label": "Prayer Team",
+   "options": "Mit Prayer Team"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Any day of the month. It is saved as the first.",
+   "fieldname": "month",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Month",
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nSent",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.status == 'Sent'",
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Sent On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.status == 'Sent'",
+   "fieldname": "sent_count",
+   "fieldtype": "Int",
+   "label": "Sent To",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_intro",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "A word to the people praying, shown above the calendar.",
+   "fieldname": "intro",
+   "fieldtype": "Small Text",
+   "label": "Introduction"
+  },
+  {
+   "fieldname": "section_break_days",
+   "fieldtype": "Section Break",
+   "label": "Days"
+  },
+  {
+   "description": "One focus for each day. Fill from requests adds the requests shared with the team on the free days.",
+   "fieldname": "days",
+   "fieldtype": "Table",
+   "label": "Days",
+   "options": "Mit Prayer Calendar Day"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 05:29:06.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Prayer Wall",
+ "name": "Mit Prayer Calendar",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "calendar_title,missionary",
+ "show_title_field_in_link": 1,
+ "sort_field": "month",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "calendar_title",
+ "track_changes": 1
+}

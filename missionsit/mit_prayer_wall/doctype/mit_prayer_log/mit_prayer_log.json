@@ -1,0 +1,160 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-15 05:09:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "prayer_request",
+  "request_title",
+  "missionary",
+  "column_break_1",
+  "prayed_on",
+  "source",
+  "section_break_who",
+  "prayed_by_name",
+  "supporter",
+  "user",
+  "column_break_2",
+  "note"
+ ],
+ "fields": [
+  {
+   "default": "PLOG-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "PLOG-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "prayer_request",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Prayer Request",
+   "options": "Mit Prayer Request",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fetch_from": "prayer_request.request_title",
+   "fieldname": "request_title",
+   "fieldtype": "Data",
+   "label": "Request",
+   "read_only": 1
+  },
+  {
+   "description": "The missionary whose request it is, filled in from the request.",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Now",
+   "fieldname": "prayed_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Prayed On",
+   "reqd": 1
+  },
+  {
+   "default": "Desk",
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Source",
+   "options": "Desk\nPrayer Wall\nPrayer Alert"
+  },
+  {
+   "fieldname": "section_break_who",
+   "fieldtype": "Section Break",
+   "label": "Who Prayed"
+  },
+  {
+   "description": "Blank when a visitor to the Prayer Wall prayed without signing in.",
+   "fieldname": "prayed_by_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Prayed By"
+  },
+  {
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "label": "Supporter",
+   "options": "Mit Contacts Supporter"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note of Encouragement"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 05:59:46.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Prayer Wall",
+ "name": "Mit Prayer Log",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "prayer_request,prayed_by_name",
+ "sort_field": "prayed_on",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

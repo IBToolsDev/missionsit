@@ -35,3 +35,4 @@ missionsit.patches.retire_associate_missionary_types
 missionsit.patches.relink_missionary_sidebars
 missionsit.patches.link_training_institutions
 missionsit.patches.move_tentmaking_to_tentmakers
+missionsit.patches.fill_prayer_missionary
