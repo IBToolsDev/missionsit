@@ -1,10 +1,17 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Email Campaign: a bulk email from a missionary to their supporters who gave email consent."""
+"""Email Campaign: a bulk email from a missionary to their supporters who gave email consent, or to the
+members of one of their mailing lists who gave it."""
 
 import frappe
 from frappe.model.document import Document
+
+from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_correspondence_mailing_list import (
+	get_member_supporters,
+)
+
+LIST = "Mit Correspondence Mailing List"
 
 
 class MitCorrespondenceEmailCampaign(Document):
@@ -13,6 +20,11 @@ class MitCorrespondenceEmailCampaign(Document):
 	def validate(self):
 		if self.status == "Scheduled" and not self.scheduled_date:
 			frappe.throw(frappe._("Set a Scheduled Date before marking the campaign Scheduled."))
+		if (
+			self.mailing_list
+			and frappe.db.get_value(LIST, self.mailing_list, "missionary") != self.missionary
+		):
+			frappe.throw(frappe._("Choose a mailing list of the same missionary."))
 
 	@frappe.whitelist(methods=["POST"])
 	def send_now(self) -> dict:
@@ -40,12 +52,12 @@ class MitCorrespondenceEmailCampaign(Document):
 		return {"count": len(recipients)}
 
 	def _collect_recipients(self) -> list[str]:
-		"""Emails of this campaign's missionary's supporters who gave email consent."""
+		"""Emails of this campaign's missionary's supporters who gave email consent and are not marked Do Not
+		Contact, only the mailing list's members when it names one."""
 		if not self.missionary:
 			return []
-		rows = frappe.get_all(
-			"Mit Contacts Supporter",
-			filters={"missionary": self.missionary, "consent_email": 1},
-			pluck="email",
-		)
+		filters = {"missionary": self.missionary, "consent_email": 1, "status": ["!=", "Do Not Contact"]}
+		if self.mailing_list:
+			filters["name"] = ["in", get_member_supporters(self.mailing_list) or [""]]
+		rows = frappe.get_all("Mit Contacts Supporter", filters=filters, pluck="email")
 		return [row for row in rows if row]

@@ -39,6 +39,9 @@ MISSIONARY_DOCTYPES = {
 	"Mit Prayer Praise Report": {"praise_title": "Scope Praise", "story": "Scope story."},
 	"Mit Prayer Commitment": {"person_name": "Scope Person", "frequency": "Daily"},
 	"Mit Prayer Calendar": {"month": "2026-03-01"},
+	"Mit Correspondence Mailing List": {"list_name": "Scope List"},
+	"Mit Correspondence Postal Mailing": {"mailing_title": "Scope Mailing"},
+	"Mit Correspondence Log": {"subject": "Scope Log"},
 }
 
 

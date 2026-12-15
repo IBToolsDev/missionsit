@@ -12,6 +12,7 @@
   "column_break_1",
   "subject",
   "prayer_letter",
+  "mailing_list",
   "scheduled_date",
   "sent_date",
   "recipients_count",
@@ -62,6 +63,13 @@
    "options": "Mit Correspondence Prayer Letter"
   },
   {
+   "description": "Send only to this list's members who gave email consent. Leave blank to send to every supporter of the missionary who gave it.",
+   "fieldname": "mailing_list",
+   "fieldtype": "Link",
+   "label": "Mailing List",
+   "options": "Mit Correspondence Mailing List"
+  },
+  {
    "fieldname": "scheduled_date",
    "fieldtype": "Datetime",
    "label": "Scheduled Date"
@@ -94,7 +102,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-12 18:40:00.000000",
+ "modified": "2026-12-15 06:16:33.000000",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Email Campaign",

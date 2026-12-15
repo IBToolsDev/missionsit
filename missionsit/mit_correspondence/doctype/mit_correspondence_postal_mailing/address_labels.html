@@ -1,0 +1,28 @@
+{#- This source code is freely given for the sake of the gospel (Matthew 10:8)
+    and is licensed under MIT No Attribution (MIT-0). -#}
+{#- Address labels, three across and ten down, the size of a common 30-label Letter sheet (1 x 2 5/8 in). -#}
+<style>
+	.mit-labels { width: 8.5in; }
+	.mit-labels table { border-collapse: separate; border-spacing: 0.125in 0; table-layout: fixed; margin-left: -0.125in; }
+	.mit-labels td { width: 2.625in; height: 1in; padding: 0.08in 0.15in; vertical-align: middle; overflow: hidden;
+		font-size: 10pt; line-height: 1.25; }
+	.mit-labels .sheet { page-break-after: always; }
+	.mit-labels .sheet:last-child { page-break-after: auto; }
+</style>
+<div class="mit-labels">
+	{% set rows = doc.recipients | selectattr("address_display") | list %}
+	{% for sheet in rows | batch(30) %}
+	<div class="sheet">
+		<table>
+			{% for line in sheet | batch(3) %}
+			<tr>
+				{% for row in line %}
+				<td><b>{{ row.recipient_name | e }}</b><br>{{ row.address_display | e | replace("&lt;br&gt;", "<br>") }}</td>
+				{% endfor %}
+				{% for _ in range(3 - line | length) %}<td></td>{% endfor %}
+			</tr>
+			{% endfor %}
+		</table>
+	</div>
+	{% endfor %}
+</div>

@@ -16,6 +16,7 @@
 1 day in prayer,1 día en oración
 1 day left,Queda 1 día
 1 day left.,Queda 1 día.
+1 gift is waiting for thanks.,1 ofrenda espera agradecimiento.
 1 job is holding the door open.,1 empleo mantiene la puerta abierta.
 1 listing is open to missionaries.,1 anuncio está disponible para misioneros.
 1 member,1 miembro
@@ -57,6 +58,7 @@ a month across all pledges,al mes entre todas las promesas
 "A room, a car, your professional care or supplies, free to a missionary family.","Un cuarto, un auto, su atención profesional o suministros, gratis para una familia misionera."
 A shared church directory kept up by every missionary who uses it. The public map in the web app shows every active church; approved missionaries also see the full profiles.,Un directorio de iglesias compartido que mantiene cada misionero que lo usa. El mapa público en la aplicación web muestra todas las iglesias activas; los misioneros aprobados también ven los perfiles completos.
 A straight line between the two churches' map pins; the road is longer.,Una línea recta entre los marcadores de las dos iglesias; por carretera es más largo.
+"A week after the gift, set when the thank-you is made.",Una semana después de la ofrenda; se fija al crear el agradecimiento.
 "A word to the people praying, shown above the calendar.","Una palabra para quienes oran, que se muestra encima del calendario."
 Accepting New Missionaries,Acepta nuevos misioneros
 Accountant,Contador
@@ -64,6 +66,11 @@ Accredited,Acreditado
 Achieved,Logrado
 Active Members,Miembros activos
 Add at least one day before you send the calendar.,Añada al menos un día antes de enviar el calendario.
+Add supporters,Añadir sostenedores
+"Add supporters adds the missionary's active supporters, by how they like to hear from you.","Añadir sostenedores añade los sostenedores activos del misionero, según cómo prefieren recibir noticias."
+Add the recipients first.,Añada primero los destinatarios.
+Added On,Añadido el
+Adds the missionary's active supporters who like to hear from you this way. Tick none to add all.,Añade los sostenedores activos del misionero que prefieren recibir noticias de esta forma. No marque ninguno para añadirlos a todos.
 AI Apps (MCP),Apps de IA (MCP)
 AI Is Off,La IA está desactivada
 AI Is On,La IA está activada
@@ -166,6 +173,7 @@ All donations,Todas las donaciones
 All field reports,Todos los informes de campo
 All funds,Todos los fondos
 All gift pages,Todas las páginas de ofrendas
+All gifts to thank,Todas las ofrendas por agradecer
 All interactions,Todas las interacciones
 All itineraries,Todos los itinerarios
 All jobs,Todos los empleos
@@ -298,6 +306,7 @@ Campaign Name,Nombre de la campaña
 Campaigns,Campañas
 Campground,Campamento
 Cancelled,Cancelado
+Card,Tarjeta
 Card planned,Tarjeta planificada
 Cared For By,A cargo de
 Carry a visa,Lleva visa
@@ -316,10 +325,12 @@ Checked this year,Verificadas este año
 Child,Hijo o hija
 Childhood,Infancia
 Choose a contact type.,Elija un tipo de contacto.
+Choose a mailing list of the same missionary.,Elija una lista de correo del mismo misionero.
 "Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.","Elija un misionero o un proyecto. Las ofrendas se procesan de forma segura, recibe un recibo por correo y puede dar una vez o cada mes."
+Choose a prayer letter of the same missionary.,Elija una carta de oración del mismo misionero.
 Choose a prayer request of the same missionary.,Elija una petición de oración del mismo misionero.
 Choose a prayer team of the same missionary.,Elija un equipo de oración del mismo misionero.
-"Choose a supporter or a user, or enter the name of the person who prays.","Elija un colaborador o un usuario, o escriba el nombre de la persona que ora."
+"Choose a supporter or a user, or enter the name of the person who prays.","Elija un sostenedor o un usuario, o escriba el nombre de la persona que ora."
 Choose one,Elija uno
 Choose one of your own organizations for this team.,Elija una de sus propias organizaciones para este equipo.
 Choose the prayer team to send the calendar to.,Elija el equipo de oración al que enviar el calendario.
@@ -501,6 +512,8 @@ Email campaigns scheduled in the next {0} days.,Campañas de correo programadas 
 Email Consent,Consentimiento de correo
 Email Consent Date,Fecha de consentimiento de correo
 Email given: {0},Correo indicado: {0}
+Email thanks,Agradecer por correo
+Email the message to the supporter now?,¿Enviar ahora el mensaje al sostenedor por correo?
 "Email the person on each of their days, with the missionary's requests shared with the team.","Enviar un correo a la persona en cada uno de sus días, con las peticiones del misionero compartidas con el equipo."
 Email this calendar to the prayer team now?,¿Enviar ahora este calendario por correo al equipo de oración?
 Email to team,Enviar al equipo
@@ -546,6 +559,7 @@ Every field report has been sent.,Todos los informes de campo se han enviado.
 Every church needs a name.,Cada iglesia necesita un nombre.
 Every donation is given to a fund. General Support is made for you.,Cada donación se asigna a un fondo. Se creó Sostén General para usted.
 "Every gift goes to a named missionary or project, and you can see how close each one is.","Cada ofrenda va a un misionero o proyecto con nombre, y puede ver qué tan cerca está cada uno."
+Every gift is thanked.,Todas las ofrendas están agradecidas.
 Every task is done. Write to someone who would be glad to hear from you.,Todas las tareas están hechas. Escriba a alguien que se alegraría de saber de usted.
 Every visit and meeting on this route already has a Church Visit.,Cada visita y reunión de esta ruta ya tiene una Visita a iglesia.
 Every {0},Cada {0}
@@ -579,7 +593,7 @@ Field Summary,Resumen del campo
 Field Work,Trabajo de campo
 File,Archivo
 Fill from requests,Llenar con peticiones
-Filled in from the supporter or the user.,Se llena a partir del colaborador o del usuario.
+Filled in from the supporter or the user.,Se llena a partir del sostenedor o del usuario.
 Filter by country,Filtrar por país
 Filter by kind,Filtrar por tipo
 Filter by what it is about,Filtrar por tema
@@ -653,13 +667,20 @@ Furloughs past their end date,Licencias pasada su fecha de fin
 Furniture,Muebles
 Gateway Subscription ID,ID de suscripción de la pasarela
 General Ledger,Libro mayor
+Get recipients,Obtener destinatarios
+Get recipients takes the list's members. Without a list it takes the supporters who prefer paper.,"Obtener destinatarios toma los miembros de la lista. Sin lista, toma los sostenedores que prefieren papel."
 Getting Started,Primeros pasos
 Gift,Ofrenda
+Gift Date,Fecha de la ofrenda
 Gift page,Página de ofrendas
 Gift page for {0},Página de ofrendas para {0}
 Gift pages,Páginas de ofrendas
 "Gift pages appear here once one is made active. Until then, contact the office to give.","Las páginas de ofrendas aparecen aquí cuando se activa una. Mientras tanto, comuníquese con la oficina para ofrendar."
+Gift Thank You,Agradecimiento de ofrenda
 Gift to {0},Ofrenda para {0}
+Gifts not thanked within {0} days,Ofrendas no agradecidas en {0} días
+Gifts to Thank,Ofrendas por agradecer
+Gifts to thank,Ofrendas por agradecer
 Give,Ofrendar
 Give a missionary a full support target,Asigne a un misionero una meta de sostén completo
 Give securely,Ofrende de forma segura
@@ -804,6 +825,7 @@ Last Used,Último uso
 Last Verified,Última verificación
 Last visit {0},Última visita {0}
 Last Worked Out,Último cálculo
+Late,Atrasado
 Latest activities,Actividades recientes
 Latest gifts,Ofrendas recientes
 Lawyer,Abogado
@@ -826,6 +848,7 @@ Link only your own Missionary record.,Vincule solo su propio registro de misione
 "Link to an existing Supporter, or leave blank and use the name fields.",Vincule a un sostenedor existente o deje en blanco y use los campos de nombre.
 Linked Donation,Donación vinculada
 Linked Task,Tarea vinculada
+List Name,Nombre de la lista
 List Upload,Carga de lista
 List upload,Carga de lista
 Listing Title,Título del anuncio
@@ -843,17 +866,26 @@ Log a conversation,Registrar una conversación
 Log an activity,Registrar una actividad
 Log an interaction,Registrar una interacción
 Log Interaction,Registrar interacción
+Log only your own correspondence.,Registre solo su propia correspondencia.
 Log prayer only for your own prayer requests.,Registre oración solo para sus propias peticiones.
 Log travel,Registrar viaje
+Logged for {0} supporters.,Registrado para {0} sostenedores.
 Logout,Cerrar sesión
 Love Offering,Ofrenda de amor
 Love Offerings,Ofrendas de amor
 "Love offerings and honoraria a church gives at a visit, kept apart from monthly support.","Ofrendas de amor y honorarios que una iglesia da en una visita, separados del sostén mensual."
 Love offerings with no thank-you sent,Ofrendas de amor sin agradecimiento enviado
 Low,Baja
+Mailing Address,Dirección postal
+Mailing Date,Fecha de envío
+Mailing List,Lista de correo
+Mailing List Member,Miembro de la lista de correo
+Mailing Lists,Listas de correo
 "Make and model, such as Toyota Land Cruiser.","Marca y modelo, como Toyota Land Cruiser."
 Mark resolved,Marcar como resuelta
 Mark sent,Marcar enviado
+Mark thanked,Marcar agradecido
+Mark this mailing sent and log it for each recipient?,¿Marcar este envío como enviado y registrarlo para cada destinatario?
 MCP is closed,MCP está cerrado
 "MCP is one setting for the whole site, so the users of {0} lose MCP too.","MCP es un solo ajuste para todo el sitio, así que los usuarios de {0} también pierden MCP."
 MCP is open,MCP está abierto
@@ -963,9 +995,14 @@ Mit Contacts Tentmakers,Hacedores de tiendas
 Mit Correspondence,Correspondencia
 Mit Correspondence Email,Correo
 Mit Correspondence Email Campaign,Campaña de correo
+Mit Correspondence Gift Thank You,Agradecimiento de ofrenda
 Mit Correspondence Interaction,Interacción
 Mit Correspondence Log,Registro de correspondencia
+Mit Correspondence Mailing List,Lista de correo
+Mit Correspondence Mailing List Member,Miembro de la lista de correo
 Mit Correspondence Ministry Task,Tarea ministerial
+Mit Correspondence Postal Mailing,Envío postal
+Mit Correspondence Postal Mailing Recipient,Destinatario del envío postal
 Mit Correspondence Prayer Letter,Envío de carta de oración
 Mit Deputation,Diputación
 Mit Deputation Church Contact Log,Registro de contacto con iglesias
@@ -1110,6 +1147,7 @@ New listing,Nuevo anuncio
 New ministry goal,Nueva meta ministerial
 New partnership stage,Nueva etapa de colaboración
 New pledge,Nueva promesa
+New postal mailing,Nuevo envío postal
 New prayer letter,Nueva carta de oración
 New presentation,Nueva presentación
 New profile page,Nueva página de perfil
@@ -1397,6 +1435,7 @@ Personal,Personal
 Phone,Teléfono
 Phone Call,Llamada telefónica
 Photo,Foto
+Pieces,Piezas
 Place,Lugar
 Placement,Colocación
 Places,Lugares
@@ -1430,8 +1469,13 @@ Positive,Positivo
 Post a free resource,Publicar un recurso gratuito
 Post an update,Publicar una actualización
 Post another,Publicar otro
+Postage,Franqueo
+Postage per Piece,Franqueo por pieza
 Postal Code,Código postal
 Postal code,Código postal
+Postal Mailing,Envío postal
+Postal Mailing Recipient,Destinatario del envío postal
+Postal Mailings,Envíos postales
 Posts from the web app to review,Publicaciones de la aplicación web por revisar
 Power,Energía
 Praise,Alabanza
@@ -1484,12 +1528,14 @@ Praying Since,Orando desde
 Praying today,Orando hoy
 Prays,Ora
 Preferred Language,Idioma preferido
+Prefers,Prefiere
 Preparing,En preparación
 Presentation,Presentación
 Presentation Name,Nombre de la presentación
 Presentations,Presentaciones
 Primary Contact,Contacto principal
 Print,Impreso
+Print the Address Labels print format to get a sheet of labels.,Imprima el formato Etiquetas de dirección para obtener una hoja de etiquetas.
 Printing,Impresión
 Prior missions or ministry experience,Experiencia misionera o ministerial previa
 Priority,Prioridad
@@ -1619,6 +1665,7 @@ Row {0}: enter what to pray for.,Fila {0}: escriba por qué orar.
 Row {0}: Left On must be after Joined On.,Fila {0}: la fecha de salida debe ser posterior a la fecha de ingreso.
 Row {0}: {1} has a focus already.,Fila {0}: {1} ya tiene un enfoque.
 Row {0}: {1} is already on this team.,Fila {0}: {1} ya está en este equipo.
+Row {0}: {1} is marked Do Not Contact.,Fila {0}: {1} está marcado como No contactar.
 Row {0}: {1} is not in {2}.,Fila {0}: {1} no está en {2}.
 RV Space,Espacio para casa rodante
 Salvations,Salvaciones
@@ -1663,6 +1710,7 @@ Send at most {0} churches at a time. Split the list and send the rest after.,Env
 Send By,Enviar por
 Send my post for review,Enviar mi publicación para revisión
 Send my request,Enviar mi petición
+Send only to this list's members who gave email consent. Leave blank to send to every supporter of the missionary who gave it.,Enviar solo a los miembros de esta lista que dieron su consentimiento de correo. Déjelo en blanco para enviar a todos los sostenedores del misionero que lo dieron.
 Send the church for review,Enviar la iglesia para revisión
 Send the list for review,Enviar la lista para revisión
 Send this alert to the prayer team now?,¿Enviar esta alerta al equipo de oración ahora?
@@ -1734,6 +1782,7 @@ Skill / Service,Habilidad / Servicio
 Skills & Services,Habilidades y servicios
 Skills and services,Habilidades y servicios
 Skip to content,Saltar al contenido
+Skipped,Omitido
 Slideshow,Presentación de diapositivas
 Slug,Slug
 "Slug {0} must contain only lowercase letters, numbers and hyphens.","El slug {0} solo puede contener letras minúsculas, números y guiones."
@@ -1788,6 +1837,7 @@ Support Model,Modelo de sostén
 Support raised,Sostén levantado
 Support raising,Levantamiento de sostén
 Supporter,Sostenedor
+Supporter Name,Nombre del sostenedor
 Supporters,Sostenedores
 "Supporters move through these stages, from first contact to partner.","Los sostenedores pasan por estas etapas, del primer contacto a socio."
 "Supporters, gifts and visits all belong to a missionary.","Los sostenedores, las ofrendas y las visitas pertenecen a un misionero."
@@ -1823,7 +1873,10 @@ Tested By,Evaluado por
 Testing,Evaluación
 Text Message,Mensaje de texto
 Thank,Agradecer
+Thank By,Agradecer antes de
+Thank only the gifts to your own ministry.,Agradezca solo las ofrendas a su propio ministerio.
 Thank You,Gracias
+Thank you,Gracias
 Thank You Card,Tarjeta de agradecimiento
 Thank you for giving. Your post is waiting for review.,Gracias por dar. Su publicación espera revisión.
 Thank you for praying,Gracias por orar
@@ -1836,6 +1889,14 @@ Thank you. You are already praying for this.,Gracias. Ya está orando por esto.
 Thank you. {0} churches are waiting for review.,Gracias. {0} iglesias esperan revisión.
 Thank {0} for their first gift,Agradecer a {0} por su primera ofrenda
 Thank-you Sent,Agradecimiento enviado
+"Thank-yous, follow-up tasks, prayer letters, emails and post: everything you send to supporters.","Agradecimientos, tareas de seguimiento, cartas de oración, correos y envíos postales: todo lo que envía a sus sostenedores."
+Thanked,Agradecido
+Thanked By,Agradecido por
+Thanked by email.,Agradecido por correo.
+Thanked By User,Agradecido por el usuario
+Thanked On,Agradecido el
+Thanks,Agradecimiento
+Thanks for the gift of {0},Gracias por la ofrenda de {0}
 That did not go through. Try again.,No se pudo completar. Inténtelo de nuevo.
 That missionary profile is not published.,Ese perfil de misionero no está publicado.
 That prayer request is not on the Prayer Wall.,Esa petición de oración no está en el Muro de Oración.
@@ -1898,6 +1959,7 @@ The sending church or agency that receives this report.,La iglesia que envía o 
 "The settings every module shares, and a checklist that ticks itself off as you set up.","La configuración que comparten todos los módulos, y una lista que se marca sola a medida que configura."
 The Stewardship home could not load: {0},No se pudo cargar el inicio de Mayordomía: {0}
 The Sunday or date you asked for.,El domingo o la fecha que pidió.
+"The supporter's address, filled in on save.","La dirección del sostenedor, que se llena al guardar."
 The team that Email to team sends the calendar to.,El equipo al que Enviar al equipo manda el calendario.
 "The team the alert goes to: each member's email, and their mobile when SMS is on.","El equipo al que va la alerta: el correo de cada miembro, y su móvil cuando el SMS está activado."
 The Tentmaker home could not load: {0},No se pudo cargar el inicio de Hacedor de tiendas: {0}
@@ -1923,6 +1985,8 @@ This alert has already been sent.,Esta alerta ya fue enviada.
 This browser cannot tell where you are.,Este navegador no puede saber dónde está usted.
 This campaign has already been sent.,Esta campaña ya fue enviada.
 This church declined. Change the status first if they have said yes since.,Esta iglesia declinó. Cambie primero el estado si desde entonces dijeron que sí.
+This gift has been thanked already.,Esta ofrenda ya fue agradecida.
+This mailing has been sent.,Este envío ya se mandó.
 This page could not load: {0},No se pudo cargar esta página: {0}
 This page does not accept recurring gifts.,Esta página no acepta ofrendas recurrentes.
 This page is not here,Esta página no está aquí
@@ -1938,6 +2002,7 @@ To Do,Por hacer
 To do,Por hacer
 "To open MCP again, turn on AI in {0}, then tick Enable MCP in {1}.","Para abrir MCP de nuevo, active la IA en {0} y luego marque Enable MCP en {1}."
 To review,Por revisar
+To Thank,Por agradecer
 To the supporters of {0},A los sostenedores de {0}
 to {0},hasta el {0}
 Today,Hoy
@@ -1949,6 +2014,7 @@ Tomorrow,Mañana
 Topics,Temas
 Total Goal,Meta total
 Total Miles,Millas totales
+Total Postage,Franqueo total
 Total Received,Total recibido
 Toward full support,Hacia el sostén completo
 Trade,Oficio
@@ -2011,6 +2077,7 @@ Urgent Alerts,Alertas urgentes
 Urgent alerts not resolved yet,Alertas urgentes sin resolver
 Urgent prayer: {0},Oración urgente: {0}
 Use Email to team to send the calendar.,Use Enviar al equipo para mandar el calendario.
+Use Mark sent to change the status.,Use Marcar enviado para cambiar el estado.
 Use Send alert or Mark resolved to change the status.,Use Enviar alerta o Marcar como resuelta para cambiar el estado.
 "Used in the public URL. Lowercase letters, numbers and hyphens only.","Se usa en la URL pública. Solo letras minúsculas, números y guiones."
 User,Usuario
@@ -2069,13 +2136,16 @@ What are you offering?,¿Qué ofrece?
 What can we pray for?,¿Por qué podemos orar?
 What God Did,Lo que Dios hizo
 What is on offer,Lo que se ofrece
+What Is Sent,Qué se envía
 What it is about,De qué se trata
 "What it is, who it is for, and anything a missionary should know.","Qué es, para quién es y todo lo que un misionero debe saber."
 What kind of help it is,Qué tipo de ayuda es
 "What our missionaries and the people around us are asking God for. Pray for one, tap the button to say you did, and come back to see what He has answered.","Lo que nuestros misioneros y las personas a nuestro alrededor piden a Dios. Ore por una, toque el botón para decir que lo hizo y vuelva para ver lo que Él ha respondido."
+What the List Is For,Para qué es la lista
 What to add,Qué agregar
 What visitors can do,Qué pueden hacer los visitantes
 What Was Said,Lo que se dijo
+What you said or wrote. Email thanks sends it to the supporter.,Lo que dijo o escribió. Agradecer por correo se lo envía al sostenedor.
 When,Cuándo
 "When a request is answered, it moves here so we can give thanks together.","Cuando una petición es respondida, pasa aquí para que podamos dar gracias juntos."
 When it is available,Cuándo está disponible
@@ -2106,10 +2176,12 @@ Work,Trabajo
 Work held and sought,Trabajo que tienen y que buscan
 Work out again,Volver a calcular
 Work Permit,Permiso de trabajo
+Write the message first.,Escriba primero el mensaje.
 Year,Año
 Yes,Sí
 Yesterday,Ayer
 yesterday,ayer
+You can choose only yourself as the user. Add other people as supporters.,Solo puede elegirse a sí mismo como usuario. Añada a otras personas como sostenedores.
 You can only keep deputation records under your own name.,Solo puede mantener registros de diputación a su propio nombre.
 You can view names and locations for other churches.,Puede ver los nombres y ubicaciones de otras iglesias.
 You do not have access to {0}.,No tiene acceso a {0}.
@@ -2155,16 +2227,21 @@ delete its tokens,elimine sus tokens
 {0} days left,Quedan {0} días
 {0} days left.,Quedan {0} días.
 "{0} gatherings in the last year, reaching {1} people.","{0} reuniones en el último año, alcanzando a {1} personas."
+{0} gifts are waiting for thanks.,{0} ofrendas esperan agradecimiento.
 {0} given,{0} ofrendado
 "{0} given in the last 12 months, from {1} givers.","{0} ofrendado en los últimos 12 meses, de {1} dadores."
 {0} given: {1},{0} ofrendado: {1}
 {0} h a week,{0} h por semana
+{0} has no email address.,{0} no tiene correo electrónico.
 {0} home,Inicio de {0}
+{0} is marked Do Not Contact.,{0} está marcado como No contactar.
+{0} is not a supporter of this missionary.,{0} no es sostenedor de este misionero.
 {0} is not a web app switch.,{0} no es un interruptor de la aplicación web.
 {0} is not an email address.,{0} no es una dirección de correo.
 {0} is not part of the Member Portal.,{0} no forma parte del Portal de Miembros.
 "{0} is where people meet the missions: missionaries, trips and giving, at {1}.","{0} es donde la gente conoce las misiones: misioneros, viajes y ofrendas, en {1}."
 {0} jobs are holding the door open.,{0} empleos mantienen la puerta abierta.
+{0} left out with no address.,{0} omitidos por no tener dirección.
 {0} listings are open to missionaries.,{0} anuncios están disponibles para misioneros.
 {0} lists,Listas de {0}
 {0} lists every connected app.,{0} muestra todas las apps conectadas.
@@ -2182,6 +2259,7 @@ delete its tokens,elimine sus tokens
 {0} places to stay near the route,{0} lugares para hospedarse cerca de la ruta
 {0} prayers this week,{0} oraciones esta semana
 {0} projects are under way.,{0} proyectos están en marcha.
+{0} recipients added.,{0} destinatarios añadidos.
 {0} requests are being prayed for.,{0} peticiones están en oración.
 {0} requests are on the Prayer Wall. Pray for one and tap to say you did.,{0} peticiones están en el Muro de Oración. Ore por una y toque para decir que lo hizo.
 {0} requests being prayed for,{0} peticiones en oración
@@ -2189,6 +2267,7 @@ delete its tokens,elimine sus tokens
 {0} serving in {1}.,{0} sirviendo en {1}.
 {0} steps left to finish setting up.,Faltan {0} pasos para terminar la configuración.
 {0} stops,{0} paradas
+{0} supporters added.,{0} sostenedores añadidos.
 {0} supporters stand with the work.,{0} sostenedores respaldan la obra.
 "{0} tasks are open, and none is late.",{0} tareas están abiertas y ninguna está atrasada.
 {0} tasks are overdue.,{0} tareas están atrasadas.
@@ -2206,6 +2285,7 @@ delete its tokens,elimine sus tokens
 {0}% of {1},{0}% de {1}
 {0}% of {1} a month,{0}% de {1} al mes
 {0}% supported,{0}% sostenido
+{0}% thanked within {1} days,{0}% agradecidas en {1} días
 "{0}, from the web app","{0}, desde la aplicación web"
 "{0}, led with {1}","{0}, dirigido con {1}"
 "{0}, serving in {1}.","{0}, sirviendo en {1}."
