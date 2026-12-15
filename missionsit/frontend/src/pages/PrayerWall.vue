@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import PageState from '@/components/PageState.vue'
 import PrayerCard from '@/components/PrayerCard.vue'
 import PrayerForm from '@/components/PrayerForm.vue'
+import PraiseCard from '@/components/PraiseCard.vue'
 import { pageResource, site } from '@/data'
 import { scrollToHashWhenLoaded } from '@/scrollToHash'
 import { plural } from '@/utils'
@@ -20,10 +21,15 @@ const answered = computed(() => requests.value.filter((r) => r.answered))
 const inView = computed(() => (view.value === 'answered' ? answered.value : praying.value))
 // Only the categories that have a request in this view, in the order the desk lists them.
 const categories = computed(() => {
-  const present = new Set(inView.value.map((r) => r.category).filter(Boolean))
+  const items = view.value === 'answered' ? [...inView.value, ...(wall.data?.praise || [])] : inView.value
+  const present = new Set(items.map((r) => r.category).filter(Boolean))
   return (wall.data?.categories || []).filter((c) => present.has(c))
 })
 const shown = computed(() => inView.value.filter((r) => !category.value || r.category === category.value))
+// Praise that answers no request on the wall, shown under the answered requests.
+const praise = computed(() =>
+  view.value === 'answered' ? (wall.data?.praise || []).filter((p) => !category.value || p.category === category.value) : [],
+)
 
 function choose(next) {
   view.value = next
@@ -77,8 +83,9 @@ function choose(next) {
             </button>
           </div>
 
-          <div v-if="shown.length" class="mt-6 grid gap-5 sm:grid-cols-2">
+          <div v-if="shown.length || praise.length" class="mt-6 grid gap-5 sm:grid-cols-2">
             <PrayerCard v-for="r in shown" :key="r.name" :request="r" />
+            <PraiseCard v-for="p in praise" :key="p.name" :praise="p" />
           </div>
           <div v-else class="mt-6 rounded-6 border border-dashed border-ink/15 px-6 py-12 text-center">
             <span class="lucide-hand-heart mx-auto block size-8 text-ink-soft/60" aria-hidden="true" />

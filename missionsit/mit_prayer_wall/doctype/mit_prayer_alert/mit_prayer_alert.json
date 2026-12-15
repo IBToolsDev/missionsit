@@ -1,0 +1,214 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-15 05:09:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "alert_title",
+  "missionary",
+  "prayer_team",
+  "prayer_request",
+  "column_break_1",
+  "urgency",
+  "status",
+  "send_by",
+  "section_break_message",
+  "message",
+  "section_break_sent",
+  "sent_on",
+  "sent_count",
+  "praying_count",
+  "column_break_2",
+  "resolved_on",
+  "resolution",
+  "section_break_recipients",
+  "recipients"
+ ],
+ "fields": [
+  {
+   "default": "PALERT-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "PALERT-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "alert_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "description": "The team the alert goes to: each member's email, and their mobile when SMS is on.",
+   "fieldname": "prayer_team",
+   "fieldtype": "Link",
+   "label": "Prayer Team",
+   "options": "Mit Prayer Team",
+   "reqd": 1
+  },
+  {
+   "description": "Each answer of \"praying\" is logged on this request.",
+   "fieldname": "prayer_request",
+   "fieldtype": "Link",
+   "label": "Prayer Request",
+   "options": "Mit Prayer Request"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Urgent",
+   "fieldname": "urgency",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Urgency",
+   "options": "Urgent\nCritical"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nSent\nResolved",
+   "read_only": 1
+  },
+  {
+   "default": "Email",
+   "description": "SMS needs an SMS gateway in SMS Settings.",
+   "fieldname": "send_by",
+   "fieldtype": "Select",
+   "label": "Send By",
+   "options": "Email\nEmail and SMS"
+  },
+  {
+   "fieldname": "section_break_message",
+   "fieldtype": "Section Break",
+   "label": "Message"
+  },
+  {
+   "description": "Keep it short: it can go out as a text message.",
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Message",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.status != 'Draft'",
+   "fieldname": "section_break_sent",
+   "fieldtype": "Section Break",
+   "label": "Sent"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Sent On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sent_count",
+   "fieldtype": "Int",
+   "label": "Sent To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "praying_count",
+   "fieldtype": "Int",
+   "label": "Praying",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "resolved_on",
+   "fieldtype": "Datetime",
+   "label": "Resolved On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resolution",
+   "fieldtype": "Small Text",
+   "label": "How It Was Resolved"
+  },
+  {
+   "depends_on": "eval:doc.status != 'Draft'",
+   "fieldname": "section_break_recipients",
+   "fieldtype": "Section Break",
+   "label": "Recipients"
+  },
+  {
+   "fieldname": "recipients",
+   "fieldtype": "Table",
+   "label": "Recipients",
+   "options": "Mit Prayer Alert Recipient",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 05:09:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Prayer Wall",
+ "name": "Mit Prayer Alert",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "alert_title,missionary",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "alert_title",
+ "track_changes": 1
+}

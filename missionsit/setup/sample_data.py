@@ -179,6 +179,61 @@ _PRAYER_REQUESTS = [
 ]
 
 
+# Prayer teams: (team, missionary, members who are supporters).
+_PRAYER_TEAMS = [
+	("Corinth prayer team", "Paul of Tarsus", ["Lydia of Thyatira", "Aquila ben Pontus"]),
+]
+
+# Prayers logged this week on the wall: (request, hours ago, who prayed or None for a visitor).
+_PRAYER_LOGS = [
+	("Open doors in Berea",          3,  None),
+	("Open doors in Berea",          20, "Lydia of Thyatira"),
+	("Open doors in Berea",          50, None),
+	("Recovery after knee surgery",  6,  "Gaius of Macedonia"),
+	("Recovery after knee surgery",  30, None),
+	("Funds for the Macedonia trip", 12, "Aquila ben Pontus"),
+]
+
+# Praise reports: (title, missionary, request it answers or None, days ago, shown on the wall, story).
+_PRAISE_REPORTS = [
+	("Every bag arrived in Salamis", "Barnabas Levi", "Safe arrival in Cyprus", -31, 1,
+	 "We landed at Salamis with every bag and the boxes of Bibles. The brothers met us at the harbour."),
+	("A translator for the Amharic class", "Philip Evangelist", "A translator in Addis Ababa", -12, 1,
+	 "A believer from the treasury of the queen offered to translate. The class starts next week."),
+	("A house church in Corinth", "Paul of Tarsus", None, -20, 1,
+	 "Justus opened his house next to the synagogue. Crispus and all his house believed, and many of the Corinthians with them."),
+]
+
+# A resolved urgent alert: (title, missionary, team, request or None, days ago, message, resolution,
+# recipients as (supporter, praying)).
+_PRAYER_ALERTS = [
+	("Paul and Silas in prison at Philippi", "Paul of Tarsus", "Corinth prayer team", None, -45,
+	 "Paul and Silas were beaten and put in the inner prison at Philippi. Pray for their release.",
+	 "At midnight an earthquake opened the doors. The jailer and all his house believed and were baptized.",
+	 [("Lydia of Thyatira", 1), ("Aquila ben Pontus", 1)]),
+]
+
+# Prayer commitments: (supporter, missionary, team, frequency, weekday or day of the month).
+_PRAYER_COMMITMENTS = [
+	("Lydia of Thyatira",  "Paul of Tarsus", "Corinth prayer team", "Weekly",  "Monday"),
+	("Aquila ben Pontus",  "Paul of Tarsus", "Corinth prayer team", "Daily",   None),
+	("Gaius of Macedonia", "Barnabas Levi",  None,                  "Monthly", 5),
+]
+
+# This month's prayer calendar: (missionary, team, intro, days as (day of the month, focus type, focus,
+# scripture, details)). Fill from requests then adds the requests shared with the team.
+_PRAYER_CALENDARS = [
+	("Paul of Tarsus", "Corinth prayer team",
+	 "Thank you for praying with us this month. Each day has one thing to bring before the Lord.",
+	 [(1,  "City",     "Corinth",                              "Acts 18:9-10", "Many people in this city belong to the Lord."),
+	  (2,  "Person",   "Timothy, teaching the church in Ephesus", "1 Timothy 4:12", None),
+	  (3,  "Ministry", "Tentmaking with Aquila and Priscilla", "Acts 18:3",    "Work that pays the rent and opens doors."),
+	  (4,  "City",     "Ephesus",                              "Acts 19:20",   None),
+	  (15, "Person",   "Crispus and his household",            "Acts 18:8",    None),
+	  (25, "Other",    "The letters to the churches",          "2 Thessalonians 3:1", None)]),
+]
+
+
 # Published profile pages, so the web app's Missionaries page has people on it.
 # (missionary, slug, headline, field summary, bio paragraphs)
 _PROFILES = [
@@ -557,6 +612,12 @@ def load_sample_data() -> None:
 	_ensure_church_pins()
 	_ensure_prayer_wall()
 	_ensure_visitor_prayers()
+	_ensure_prayer_teams()
+	_ensure_prayer_logs()
+	_ensure_praise_reports()
+	_ensure_prayer_alerts()
+	_ensure_prayer_commitments()
+	_ensure_prayer_calendars()
 	_ensure_listings()
 	_ensure_accommodations()
 	_ensure_meeting_requests()
@@ -1030,6 +1091,148 @@ def _ensure_prayer_wall() -> None:
 			frappe.db.set_value(
 				"Mit Prayer Request", name, {"wall_status": "Shown", "prayed_count": prayed}, update_modified=False
 			)
+
+
+def _request(title: str) -> str | None:
+	return frappe.db.get_value("Mit Prayer Request", {"request_title": title}, "name")
+
+
+def _ensure_prayer_teams() -> None:
+	for team_name, missionary, members in _PRAYER_TEAMS:
+		if frappe.db.exists("Mit Prayer Team", {"team_name": team_name}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Team",
+				"team_name": team_name,
+				"missionary": _missionary(missionary),
+				"is_active": 1,
+				"members": [{"supporter": _supporter(m), "role": "Intercessor"} for m in members],
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_prayer_logs() -> None:
+	"""A week of prayer on the wall. Only for requests with no log yet, so a reload adds none."""
+	logged = set(frappe.get_all("Mit Prayer Log", pluck="prayer_request"))
+	for title, hours, supporter in _PRAYER_LOGS:
+		request = _request(title)
+		if not request or request in logged:
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Log",
+				"prayer_request": request,
+				"prayed_on": frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=-hours),
+				"source": "Prayer Wall",
+				"supporter": _supporter(supporter),
+				"prayed_by_name": supporter,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_praise_reports() -> None:
+	for title, missionary, request, days, shown, story in _PRAISE_REPORTS:
+		if frappe.db.exists("Mit Prayer Praise Report", {"praise_title": title}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Praise Report",
+				"praise_title": title,
+				"missionary": _missionary(missionary),
+				"prayer_request": _request(request) if request else None,
+				"praise_date": add_days(today(), days),
+				"show_on_wall": shown,
+				"story": f"<p>{story}</p>",
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_prayer_alerts() -> None:
+	"""A sent and resolved alert, with its recipients, as if it went out. Nothing is emailed."""
+	for title, missionary, team, request, days, message, resolution, recipients in _PRAYER_ALERTS:
+		team_name = frappe.db.get_value("Mit Prayer Team", {"team_name": team}, "name")
+		if not team_name or frappe.db.exists("Mit Prayer Alert", {"alert_title": title}):
+			continue
+		sent_on = frappe.utils.add_to_date(frappe.utils.now_datetime(), days=days)
+		alert = frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Alert",
+				"alert_title": title,
+				"missionary": _missionary(missionary),
+				"prayer_team": team_name,
+				"prayer_request": _request(request) if request else None,
+				"urgency": "Critical",
+				"status": "Resolved",
+				"message": message,
+				"sent_on": sent_on,
+				"resolved_on": frappe.utils.add_to_date(sent_on, days=1),
+				"resolution": resolution,
+				"sent_count": len(recipients),
+				"praying_count": sum(praying for _s, praying in recipients),
+				"recipients": [
+					{
+						"recipient_name": supporter,
+						"supporter": _supporter(supporter),
+						"reached_by": "Email",
+						"is_praying": praying,
+						"praying_on": frappe.utils.add_to_date(sent_on, hours=1) if praying else None,
+					}
+					for supporter, praying in recipients
+				],
+			}
+		)
+		alert.flags.status_change = True
+		alert.insert(ignore_permissions=True)
+
+
+def _ensure_prayer_commitments() -> None:
+	for supporter, missionary, team, frequency, day in _PRAYER_COMMITMENTS:
+		name = _supporter(supporter)
+		if not name or frappe.db.exists("Mit Prayer Commitment", {"supporter": name}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Commitment",
+				"missionary": _missionary(missionary),
+				"prayer_team": frappe.db.get_value("Mit Prayer Team", {"team_name": team}, "name") if team else None,
+				"supporter": name,
+				"frequency": frequency,
+				"weekday": day if frequency == "Weekly" else None,
+				"day_of_month": day if frequency == "Monthly" else 0,
+				"start_date": add_days(today(), -60),
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_prayer_calendars() -> None:
+	"""A calendar for this month, filled from the requests too. Only when the missionary has none yet."""
+	month = frappe.utils.getdate(today()).replace(day=1)
+	for missionary, team, intro, days in _PRAYER_CALENDARS:
+		missionary = _missionary(missionary)
+		if not missionary or frappe.db.exists("Mit Prayer Calendar", {"missionary": missionary}):
+			continue
+		calendar = frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Calendar",
+				"missionary": missionary,
+				"prayer_team": frappe.db.get_value("Mit Prayer Team", {"team_name": team}, "name"),
+				"month": month,
+				"intro": intro,
+				"days": [
+					{
+						"day": add_days(month, day - 1),
+						"focus_type": kind,
+						"focus": focus,
+						"scripture": verse,
+						"details": details,
+					}
+					for day, kind, focus, verse, details in days
+				],
+			}
+		).insert(ignore_permissions=True)
+		calendar.flags.ignore_permissions = True
+		calendar.fill_from_requests()
 
 
 def _ensure_visitor_prayers() -> None:

@@ -1,0 +1,138 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-15 05:09:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "praise_title",
+  "missionary",
+  "praise_date",
+  "column_break_1",
+  "category",
+  "prayer_request",
+  "show_on_wall",
+  "section_break_story",
+  "story"
+ ],
+ "fields": [
+  {
+   "default": "PRAISE-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "PRAISE-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "praise_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "praise_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Category",
+   "options": "Field Work\nFamily\nHealth\nSupport\nTravel\nPersonal\nOther"
+  },
+  {
+   "description": "The request this praise answers, if any. Saving marks it Answered.",
+   "fieldname": "prayer_request",
+   "fieldtype": "Link",
+   "label": "Answers Request",
+   "options": "Mit Prayer Request"
+  },
+  {
+   "fieldname": "show_on_wall",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Show on the Prayer Wall"
+  },
+  {
+   "fieldname": "section_break_story",
+   "fieldtype": "Section Break",
+   "label": "What God Did"
+  },
+  {
+   "fieldname": "story",
+   "fieldtype": "Text Editor",
+   "label": "Story",
+   "reqd": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 05:09:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Prayer Wall",
+ "name": "Mit Prayer Praise Report",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "praise_title,missionary",
+ "show_title_field_in_link": 1,
+ "sort_field": "praise_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "praise_title",
+ "track_changes": 1
+}

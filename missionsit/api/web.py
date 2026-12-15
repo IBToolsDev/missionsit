@@ -22,6 +22,10 @@ from frappe.rate_limiter import rate_limit
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
 PRAYER = "Mit Prayer Request"
+PRAYER_LOG = "Mit Prayer Log"
+PRAISE = "Mit Prayer Praise Report"
+# "Prayed this week" on the wall counts the prayers logged in this many days.
+PRAYED_WEEK_DAYS = 7
 LISTING = "Mit Marketplace Listing"
 # Answered prayer stays on the wall this long, as a record of what God has done.
 ANSWERED_SHOWN_DAYS = 365
@@ -123,7 +127,11 @@ def get_give() -> dict:
 def get_prayer_wall() -> dict:
 	"""Every request on the wall, the ones still being prayed for first, and the categories a
 	visitor can choose from when they send one."""
-	return {"requests": _wall_requests(), "categories": _options(PRAYER, "category")}
+	return {
+		"requests": _wall_requests(),
+		"praise": _wall_praise(),
+		"categories": _options(PRAYER, "category"),
+	}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -131,13 +139,18 @@ def get_prayer_wall() -> dict:
 def pray_for(name: str) -> dict:
 	"""Count one more prayer for a request on the wall. The page remembers which requests a
 	visitor has prayed for, so a tap is counted once per browser; the rate limit stops a script
-	from running the count up."""
+	from running the count up. Each prayer is logged, so the missionary sees when people prayed."""
 	if frappe.db.get_value(PRAYER, name, "wall_status") != "Shown":
 		frappe.throw(_("That prayer request is not on the Prayer Wall."), frappe.DoesNotExistError)
-	frappe.db.sql(
-		"update `tabMit Prayer Request` set prayed_count = coalesce(prayed_count, 0) + 1 where name = %s",
-		name,
-	)
+	user = frappe.session.user
+	frappe.get_doc(
+		{
+			"doctype": PRAYER_LOG,
+			"prayer_request": name,
+			"source": "Prayer Wall",
+			"user": None if user == "Guest" else user,
+		}
+	).insert(ignore_permissions=True)
 	return {"name": name, "prayed": frappe.db.get_value(PRAYER, name, "prayed_count") or 0}
 
 
@@ -517,6 +530,8 @@ def _wall_requests(missionary: str | None = None) -> list[dict]:
 	]
 	names = _missionary_names([r.missionary for r in rows])
 	profiles = {p["missionary"]: p for p in _published_profiles()} if any(r.missionary for r in rows) else {}
+	prayed_week = _prayed_week([r.name for r in rows])
+	praise = {p["request"]: p["story"] for p in _shown_praise() if p["request"]}
 
 	def who(r) -> dict:
 		if r.missionary:
@@ -539,6 +554,8 @@ def _wall_requests(missionary: str | None = None) -> list[dict]:
 			"date_requested": str(frappe.utils.getdate(r.date_requested or r.creation)),
 			"date_answered": str(r.date_answered) if r.date_answered else None,
 			"prayed": r.prayed_count or 0,
+			"prayed_week": prayed_week.get(r.name, 0),
+			"praise": praise.get(r.name),
 			"from": who(r),
 		}
 		for r in rows
@@ -550,6 +567,61 @@ def _wall_requests(missionary: str | None = None) -> list[dict]:
 		reverse=True,
 	)
 	return praying + answered
+
+
+def _prayed_week(requests: list[str]) -> dict[str, int]:
+	"""How many prayers were logged for each of *requests* in the last week."""
+	if not requests:
+		return {}
+	since = frappe.utils.add_days(frappe.utils.now_datetime(), -PRAYED_WEEK_DAYS)
+	rows = frappe.db.sql(
+		f"""select prayer_request, count(*) from `tab{PRAYER_LOG}`
+		where prayed_on >= %s and prayer_request in %s group by prayer_request""",
+		(since, tuple(requests)),
+	)
+	return {request: count for request, count in rows}
+
+
+def _shown_praise() -> list[dict]:
+	"""Praise reports set to show on the wall from the last year, newest first."""
+	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -ANSWERED_SHOWN_DAYS)
+	rows = frappe.get_all(
+		PRAISE,
+		filters={"show_on_wall": 1, "praise_date": [">=", cutoff]},
+		fields=["name", "praise_title", "story", "praise_date", "category", "missionary", "prayer_request"],
+		order_by="praise_date desc",
+	)
+	return [
+		{
+			"name": r.name,
+			"title": r.praise_title,
+			"story": frappe.utils.strip_html(r.story or "").strip(),
+			"date": str(r.praise_date),
+			"category": r.category,
+			"missionary": r.missionary,
+			"request": r.prayer_request,
+		}
+		for r in rows
+	]
+
+
+def _wall_praise() -> list[dict]:
+	"""Praise to show on its own: the shown praise reports that answer no request on the wall. Each
+	carries its missionary's name, and their profile when it is published."""
+	shown = set(frappe.get_all(PRAYER, filters={"wall_status": "Shown"}, pluck="name"))
+	praise = [p for p in _shown_praise() if p["request"] not in shown]
+	names = _missionary_names([p["missionary"] for p in praise])
+	profiles = {p["missionary"]: p for p in _published_profiles()} if praise else {}
+	for p in praise:
+		profile = profiles.get(p["missionary"]) or {}
+		p["from"] = {
+			"kind": "missionary",
+			"name": names.get(p.pop("missionary"), None),
+			"slug": profile.get("slug"),
+			"image": profile.get("image"),
+		}
+		p.pop("request")
+	return praise
 
 
 def _listings(limit: int | None = None, with_contact: bool = False) -> list[dict]:

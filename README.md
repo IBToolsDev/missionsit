@@ -91,6 +91,11 @@
 - Prayer requests from a missionary, with a category and a status so answered prayer can be marked
 - Prayer teams built from supporters; a request can be shared with the team or kept private
 - Prayer updates post progress and answers to the people praying
+- Prayer log records who prayed for which request and when; the wall shows how many prayed this week
+- Praise reports tell how God answered, with an optional link to the request they answer, and can be shown on the wall
+- Prayer commitments: a supporter or user prays for a missionary every day, on one day each week, or on one day each month. The Prayer Wall home shows who prays today, and each person gets an email reminder on their day
+- Prayer calendars give a month of daily focus (a request, a person, a city or a ministry), print as a month grid, and can be emailed to the prayer team
+- Urgent prayer alerts go at once to a prayer team by email, or email and SMS, and record who answered "I am praying". Email needs an outgoing Email Account; SMS needs a gateway in SMS Settings
 
 ### Missionary life
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home
@@ -173,7 +178,7 @@ bench --site your-site.localhost set-config missions_map_style "https://tiles.ex
 The web app's pages:
 
 - **Missionaries**: every missionary whose Missionary Profile Page is published, with a search and a country filter. Each profile shows the missionary's gift pages, trips and prayer requests.
-- **Prayer Wall**: prayer requests set to *Shown* in the desk's **On the Prayer Wall** field, with an "I prayed" count on each. Visitors can send a request; it waits as *Waiting for review* until someone shows it.
+- **Prayer Wall**: prayer requests set to *Shown* in the desk's **On the Prayer Wall** field, with an "I prayed" count and the prayers of the last week on each. The Answered view also shows the praise reports set to show on the wall. Visitors can send a request; it waits as *Waiting for review* until someone shows it.
 - **Church Directory**: the map of churches, a search that flies to a church by name, a "Near me" button, and the form for adding churches.
 - **Marketplace**: free resources for missionaries (a place to stay, a car, care, books, supplies). Anyone can post one; it waits in *Pending Review* until it is made Active. Visitors see what is offered and where; only signed-in missionaries and admins see how to reach the person offering it.
 - **Give**: gift pages and campaigns, each linked to the missionary's profile.

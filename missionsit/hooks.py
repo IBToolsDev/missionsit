@@ -179,6 +179,27 @@ doc_events = {
 	"Mit Missionary Ministry Goal": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	"Mit Prayer Request": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Prayer Team": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Prayer Update": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Prayer Praise Report": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Prayer Alert": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Prayer Commitment": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Prayer Calendar": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Tentmaker Job": {
 		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
 	},
@@ -260,6 +281,14 @@ permission_query_conditions = {
 	"Mit Missionary Equipment": "missionsit.missionary_scope.own_conditions",
 	"Mit Missionary Ministry Goal": "missionsit.missionary_scope.own_conditions",
 	"Mit Tentmaker Job": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Prayer Request": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Team": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Update": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Log": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Praise Report": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Alert": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Commitment": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Calendar": "missionsit.missionary_scope.own_conditions",
 	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.fund_conditions",
@@ -316,6 +345,14 @@ has_permission = {
 	"Mit Missionary Equipment": "missionsit.missionary_scope.has_own_permission",
 	"Mit Missionary Ministry Goal": "missionsit.missionary_scope.has_own_permission",
 	"Mit Tentmaker Job": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Prayer Request": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Team": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Update": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Log": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Praise Report": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Alert": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Commitment": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Calendar": "missionsit.missionary_scope.has_own_permission",
 	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.has_fund_permission",
@@ -333,6 +370,7 @@ scheduler_events = {
 	"daily": [
 		"missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.advance_due_recurring_donations",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
+		"missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment.send_reminders",
 	],
 }
 

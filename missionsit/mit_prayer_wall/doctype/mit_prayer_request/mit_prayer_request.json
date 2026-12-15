@@ -109,6 +109,7 @@
   },
   {
    "default": "1",
+   "description": "Shared requests go to the people of the prayer team named here, or of any of the missionary's teams when none is named: in prayer reminders and prayer calendars.",
    "fieldname": "share_with_prayer_team",
    "fieldtype": "Check",
    "label": "Share with Prayer Team"
@@ -129,7 +130,7 @@
   },
   {
    "default": "0",
-   "description": "Counts each tap of I prayed on the Prayer Wall.",
+   "description": "Counts each prayer logged for this request: I prayed on the Prayer Wall, an answer to an urgent alert, or a log from the desk.",
    "fieldname": "prayed_count",
    "fieldtype": "Int",
    "label": "Times Prayed For",
@@ -168,8 +169,24 @@
    "label": "Show Their First Name on the Wall"
   }
  ],
- "links": [],
- "modified": "2026-12-02 12:00:00.000000",
+ "links": [
+  {
+   "group": "Prayer",
+   "link_doctype": "Mit Prayer Log",
+   "link_fieldname": "prayer_request"
+  },
+  {
+   "group": "Prayer",
+   "link_doctype": "Mit Prayer Praise Report",
+   "link_fieldname": "prayer_request"
+  },
+  {
+   "group": "Prayer",
+   "link_doctype": "Mit Prayer Alert",
+   "link_fieldname": "prayer_request"
+  }
+ ],
+ "modified": "2026-12-15 05:59:46.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Request",
@@ -193,7 +210,6 @@
    "delete": 1,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,

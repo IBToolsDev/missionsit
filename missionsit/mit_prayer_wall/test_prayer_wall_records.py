@@ -1,0 +1,203 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Tests for the Prayer Log, Praise Reports and Urgent Prayer Alerts: who sees them, what they change on
+the request, and the "I am praying" answer to an alert."""
+
+from unittest.mock import patch
+
+import frappe
+from frappe.tests import IntegrationTestCase
+
+from missionsit.api import web
+from missionsit.mit_prayer_wall.doctype.mit_prayer_alert import mit_prayer_alert
+
+REQUEST = "Mit Prayer Request"
+LOG = "Mit Prayer Log"
+PRAISE = "Mit Prayer Praise Report"
+ALERT = "Mit Prayer Alert"
+RECIPIENT = "Mit Prayer Alert Recipient"
+
+
+def make(doc: dict):
+	return frappe.get_doc(doc).insert(ignore_permissions=True)
+
+
+def make_missionary(key: str) -> tuple[str, str]:
+	user = make(
+		{
+			"doctype": "User",
+			"email": f"pray-{key}@example.com",
+			"first_name": f"Pray {key}",
+			"send_welcome_email": 0,
+			"roles": [{"role": "Missionary"}],
+		}
+	).name
+	return user, make(
+		{"doctype": "Mit Directory Missionaries", "missionary_name": f"Pray {key}", "user": user}
+	).name
+
+
+def call(method, **kwargs):
+	"""Call a whitelisted method without its rate limit, which needs a web request."""
+	return getattr(method, "__wrapped__", method)(**kwargs)
+
+
+class TestPrayerWallRecords(IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		frappe.set_user("Administrator")
+		cls.user_a, cls.a = make_missionary("a")
+		cls.user_b, cls.b = make_missionary("b")
+		cls.requests = {
+			key: make(
+				{
+					"doctype": REQUEST,
+					"request_title": f"Pray Request {key}",
+					"missionary": missionary,
+					"status": "Active",
+					"wall_status": "Shown",
+				}
+			).name
+			for key, missionary in (("a", cls.a), ("b", cls.b))
+		}
+		supporters = [
+			make(
+				{
+					"doctype": "Mit Contacts Supporter",
+					"full_name": f"Pray Supporter {n}",
+					"missionary": cls.a,
+					"email": f"pray-supporter-{n}@example.com",
+					"status": status,
+				}
+			).name
+			for n, status in ((1, "Active"), (2, "Active"), (3, "Do Not Contact"))
+		]
+		cls.team = make(
+			{
+				"doctype": "Mit Prayer Team",
+				"team_name": "Pray Team A",
+				"missionary": cls.a,
+				"is_active": 1,
+				"members": [{"supporter": s} for s in supporters],
+			}
+		).name
+
+	@classmethod
+	def tearDownClass(cls):
+		frappe.set_user("Administrator")
+		frappe.db.rollback()
+		super().tearDownClass()
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_wall_prayer_is_logged_and_counted(self):
+		request = self.requests["b"]
+		before = frappe.db.get_value(REQUEST, request, "prayed_count") or 0
+		frappe.set_user("Guest")
+		result = call(web.pray_for, name=request)
+		frappe.set_user("Administrator")
+		self.assertEqual(result["prayed"], before + 1)
+		self.assertTrue(frappe.db.exists(LOG, {"prayer_request": request, "source": "Prayer Wall"}))
+		shown = next(r for r in web.get_prayer_wall()["requests"] if r["name"] == request)
+		self.assertGreaterEqual(shown["prayed_week"], 1)
+
+	def test_missionary_sees_and_logs_only_own_requests(self):
+		frappe.set_user(self.user_a)
+		own = frappe.get_doc({"doctype": LOG, "prayer_request": self.requests["a"]}).insert()
+		self.assertEqual(own.missionary, self.a)
+		other = frappe.get_doc({"doctype": LOG, "prayer_request": self.requests["b"]})
+		self.assertRaises(frappe.PermissionError, other.insert)
+		self.assertNotIn(self.requests["b"], frappe.get_list(LOG, pluck="prayer_request"))
+
+	def test_praise_answers_own_request_only(self):
+		frappe.set_user(self.user_a)
+		other = frappe.get_doc(
+			{
+				"doctype": PRAISE,
+				"praise_title": "Pray Praise B",
+				"story": "x",
+				"prayer_request": self.requests["b"],
+			}
+		)
+		self.assertRaises(frappe.ValidationError, other.insert)
+		frappe.get_doc(
+			{
+				"doctype": PRAISE,
+				"praise_title": "Pray Praise A",
+				"story": "<p>Answered.</p>",
+				"prayer_request": self.requests["a"],
+				"show_on_wall": 1,
+			}
+		).insert()
+		self.assertEqual(frappe.db.get_value(REQUEST, self.requests["a"], "status"), "Answered")
+		frappe.set_user("Guest")
+		shown = next(r for r in web.get_prayer_wall()["requests"] if r["name"] == self.requests["a"])
+		self.assertEqual(shown["praise"], "Answered.")
+
+	def test_alert_goes_to_the_team_and_records_who_prays(self):
+		frappe.set_user(self.user_a)
+		alert = frappe.get_doc(
+			{
+				"doctype": ALERT,
+				"alert_title": "Pray Alert A",
+				"prayer_team": self.team,
+				"prayer_request": self.requests["a"],
+				"message": "Pray now.",
+			}
+		).insert()
+		frappe.set_user(self.user_b)
+		self.assertRaises(frappe.PermissionError, mit_prayer_alert.send_alert, alert.name)
+
+		frappe.set_user(self.user_a)
+		with patch("frappe.sendmail") as sendmail:
+			self.assertEqual(mit_prayer_alert.send_alert(alert.name), 2)
+			self.assertRaises(frappe.ValidationError, mit_prayer_alert.send_alert, alert.name)
+		self.assertEqual(
+			sorted(c.kwargs["recipients"][0] for c in sendmail.call_args_list),
+			["pray-supporter-1@example.com", "pray-supporter-2@example.com"],
+		)
+
+		key = frappe.db.get_value(RECIPIENT, {"parent": alert.name, "idx": 1}, "response_key")
+		logs = frappe.db.count(LOG, {"prayer_request": self.requests["a"]})
+		frappe.set_user("Guest")
+		call(mit_prayer_alert.praying, key=key)
+		self.assertEqual(frappe.db.get_value(ALERT, alert.name, "praying_count") or 0, 0)
+		call(mit_prayer_alert.confirm_praying, key=key)
+		call(mit_prayer_alert.confirm_praying, key=key)
+		frappe.set_user("Administrator")
+		self.assertEqual(frappe.db.get_value(ALERT, alert.name, "praying_count"), 1)
+		self.assertEqual(frappe.db.count(LOG, {"prayer_request": self.requests["a"]}), logs + 1)
+
+		frappe.set_user(self.user_a)
+		mit_prayer_alert.resolve_alert(alert.name, "Released.")
+		self.assertEqual(frappe.db.get_value(ALERT, alert.name, "status"), "Resolved")
+
+	def test_alert_refuses_a_request_of_another_missionary(self):
+		frappe.set_user(self.user_a)
+		alert = frappe.get_doc(
+			{
+				"doctype": ALERT,
+				"alert_title": "Pray Alert Other",
+				"prayer_team": self.team,
+				"prayer_request": self.requests["b"],
+				"message": "Pray now.",
+			}
+		)
+		self.assertRaises(frappe.ValidationError, alert.insert)
+
+	def test_patch_fills_the_missionary_from_the_creator(self):
+		from missionsit.patches import fill_prayer_missionary
+
+		frappe.set_user(self.user_a)
+		name = frappe.get_doc({"doctype": REQUEST, "request_title": "Pray Unnamed"}).insert().name
+		frappe.set_user("Administrator")
+		frappe.db.set_value(REQUEST, name, "missionary", None)
+		web_request = make({"doctype": REQUEST, "request_title": "Pray From Web", "from_web": 1}).name
+		fill_prayer_missionary.execute()
+		self.assertEqual(frappe.db.get_value(REQUEST, name, "missionary"), self.a)
+		self.assertFalse(frappe.db.get_value(REQUEST, web_request, "missionary"))
+		fill_prayer_missionary.execute()
+		self.assertEqual(frappe.db.get_value(REQUEST, name, "missionary"), self.a)

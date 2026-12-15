@@ -3,19 +3,27 @@
 
 """Server side of the Prayer Wall home, read by the shared module home island.
 
-What is being prayed for, how long each has been prayed for, what God has answered, and the
-teams and updates that carry it to the people praying.
+What is being prayed for, how long each has been prayed for, who prays today and who prayed this week,
+what God has answered, the urgent alerts still open, and the teams, calendars and updates that carry it to
+the people praying.
 """
 
 import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment import get_praying_on
 
 REQUEST = "Mit Prayer Request"
 TEAM = "Mit Prayer Team"
 MEMBER = "Mit Prayer Team Member"
 UPDATE = "Mit Prayer Update"
+LOG = "Mit Prayer Log"
+PRAISE = "Mit Prayer Praise Report"
+ALERT = "Mit Prayer Alert"
+COMMITMENT = "Mit Prayer Commitment"
+CALENDAR = "Mit Prayer Calendar"
+WEEK_DAYS = 7
 ANSWER_API = "missionsit.mit_overview.page.overview.overview.mark_prayer_answered"
 
 ANSWERED_DAYS = 90
@@ -29,6 +37,7 @@ def get_home() -> dict:
 	praying = mh.count(REQUEST, {"status": "Active"})
 	answered = mh.count(REQUEST, {"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]})
 	teams = mh.rows(TEAM, {"is_active": 1}, ["name"])
+	this_week = {"prayed_on": [">=", mh.days_ago(WEEK_DAYS)]}
 
 	if praying:
 		headline = mh.plural(
@@ -53,14 +62,23 @@ def get_home() -> dict:
 				{"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]},
 				hint=_("in the last {0} days").format(ANSWERED_DAYS),
 			),
-			mh.stat(_("Active teams"), len(teams), TEAM, {"is_active": 1}),
+			mh.stat(
+				_("Prayed this week"),
+				mh.count(LOG, this_week),
+				LOG,
+				this_week,
+				hint=_("prayers logged in {0} days").format(WEEK_DAYS),
+			),
 			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams])),
 		],
 		actions=[
 			mh.action(_("New request"), REQUEST, "plus", primary=True),
 			mh.action(_("Post an update"), UPDATE, "bell"),
+			mh.action(_("Send an urgent alert"), ALERT, "siren"),
+			mh.action(_("Share praise"), PRAISE, "party-popper"),
 		],
 		attention_rows=[
+			mh.attention(_("Urgent alerts not resolved yet"), ALERT, {"status": "Sent"}, "siren"),
 			mh.attention(
 				_("Requests from the web app to review"),
 				REQUEST,
@@ -83,7 +101,9 @@ def get_home() -> dict:
 		],
 		sections=[
 			_praying(praying),
+			_praying_today(),
 			_answered(answered),
+			_praise(),
 			_teams(),
 			_updates(),
 		],
@@ -172,6 +192,27 @@ def _praying(total: int) -> dict:
 	)
 
 
+def _praying_today() -> dict | None:
+	"""Who has committed to pray today, and for whom; None when no one can read commitments."""
+	if not mh.can_read(COMMITMENT):
+		return None
+	found = get_praying_on()
+	mh.with_names(found, "missionary")
+	return mh.section(
+		"list",
+		"praying-today",
+		_("Praying today"),
+		area="side",
+		count=len(found),
+		rows=[
+			mh.row(r.person_name, COMMITMENT, r.name, meta=mh.join(r.missionary, r.schedule), tone="accent")
+			for r in found[:8]
+		],
+		empty=_("No one has committed to pray today. Add a prayer commitment for each team member's day."),
+		more=mh.more(_("All commitments"), COMMITMENT, {"is_active": 1}),
+	)
+
+
 def _answered(total: int) -> dict:
 	found = mh.rows(
 		REQUEST,
@@ -207,6 +248,36 @@ def _answered(total: int) -> dict:
 		],
 		empty=_("No answered prayers in the last {0} days yet.").format(ANSWERED_DAYS),
 		more=mh.more(_("All answered"), REQUEST, {"status": "Answered"}) if total > len(found) else None,
+	)
+
+
+def _praise() -> dict:
+	found = mh.rows(
+		PRAISE,
+		{},
+		["name", "praise_title", "missionary", "praise_date", "show_on_wall"],
+		order_by="praise_date desc, creation desc",
+		limit=6,
+	)
+	mh.with_names(found, "missionary")
+	return mh.section(
+		"list",
+		"praise",
+		_("Praise"),
+		area="side",
+		rows=[
+			mh.row(
+				r.praise_title,
+				PRAISE,
+				r.name,
+				meta=mh.join(r.missionary, _("On the Prayer Wall") if r.show_on_wall else None),
+				tone="green",
+				date=mh.iso(r.praise_date),
+			)
+			for r in found
+		],
+		empty=_("No praise reports yet. Tell what God has done."),
+		more=mh.more(_("All praise"), PRAISE),
 	)
 
 

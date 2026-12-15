@@ -63,16 +63,31 @@
  "links": [
   {
    "group": "Prayer",
-   "link_doctype": "Prayer Request",
+   "link_doctype": "Mit Prayer Request",
    "link_fieldname": "prayer_team"
   },
   {
    "group": "Prayer",
-   "link_doctype": "Prayer Update",
+   "link_doctype": "Mit Prayer Update",
+   "link_fieldname": "prayer_team"
+  },
+  {
+   "group": "Prayer",
+   "link_doctype": "Mit Prayer Commitment",
+   "link_fieldname": "prayer_team"
+  },
+  {
+   "group": "Prayer",
+   "link_doctype": "Mit Prayer Calendar",
+   "link_fieldname": "prayer_team"
+  },
+  {
+   "group": "Prayer",
+   "link_doctype": "Mit Prayer Alert",
    "link_fieldname": "prayer_team"
   }
  ],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-15 05:30:52.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Team",
@@ -96,7 +111,6 @@
    "delete": 1,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,
