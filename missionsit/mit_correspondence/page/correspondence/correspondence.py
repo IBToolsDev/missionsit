@@ -3,15 +3,20 @@
 
 """Server side of the Correspondence home, read by the shared module home island.
 
-Everything that goes out to supporters: the tasks to do (with a button to tick each off), the
-emails scheduled to send, the prayer letters, the log of what was sent and received, the
-interactions logged lately, and the supporters no one has heard from in a while.
+Everything that goes out to supporters: the gifts to thank and how quickly they are thanked, the tasks
+to do (with a button to tick each off), the emails scheduled to send, the prayer letters and postal
+mailings, the log of what was sent and received, the interactions logged lately, and the supporters no
+one has heard from in a while.
 """
 
 import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you import (
+	THANK_DAYS,
+	get_thanked_within,
+)
 
 TASK = "Mit Correspondence Ministry Task"
 LETTER = "Mit Correspondence Prayer Letter"
@@ -20,11 +25,14 @@ LOG = "Mit Correspondence Log"
 EMAIL = "Mit Correspondence Email"
 INTERACTION = "Mit Correspondence Interaction"
 SUPPORTER = "Mit Contacts Supporter"
+THANKS = "Mit Correspondence Gift Thank You"
+MAILING = "Mit Correspondence Postal Mailing"
 COMPLETE_API = "missionsit.mit_correspondence.page.correspondence.correspondence.complete_task"
 
 FOLLOW_UP_WINDOW_DAYS = 14
 SEND_DAYS = 60
 QUIET_DAYS = 90
+THANKED_SINCE_DAYS = 90
 
 
 @frappe.whitelist(methods=["GET"])
@@ -33,8 +41,13 @@ def get_home() -> dict:
 	open_tasks = mh.count(TASK, {"status": "Open"})
 	overdue = mh.count(TASK, {"status": "Open", "due_date": ["<", today]})
 	year_start = today.replace(month=1, day=1)
+	to_thank = mh.count(THANKS, {"status": "To Thank"})
 
-	if overdue:
+	if to_thank:
+		headline = mh.plural(
+			to_thank, _("1 gift is waiting for thanks."), _("{0} gifts are waiting for thanks.")
+		)
+	elif overdue:
 		headline = mh.plural(overdue, _("1 task is overdue."), _("{0} tasks are overdue."))
 	elif open_tasks:
 		headline = mh.plural(
@@ -48,9 +61,12 @@ def get_home() -> dict:
 		title=_("Correspondence"),
 		icon="mail",
 		sidebar="Correspondence",
-		lede=_("Follow-up tasks, prayer letters and email campaigns: everything you send to supporters."),
+		lede=_(
+			"Thank-yous, follow-up tasks, prayer letters, emails and post: everything you send to supporters."
+		),
 		headline=headline,
 		stats=[
+			_to_thank_stat(to_thank),
 			mh.stat(_("Open tasks"), open_tasks, TASK, {"status": "Open"}),
 			mh.stat(_("Overdue"), overdue, TASK, {"status": "Open", "due_date": ["<", today]}),
 			mh.stat(
@@ -70,9 +86,16 @@ def get_home() -> dict:
 			mh.action(_("New task"), TASK, "plus", primary=True),
 			mh.action(_("New prayer letter"), LETTER, "mail-open"),
 			mh.action(_("New email campaign"), CAMPAIGN, "megaphone"),
+			mh.action(_("New postal mailing"), MAILING, "mailbox"),
 			mh.action(_("Log an interaction"), INTERACTION, "message-square"),
 		],
 		attention_rows=[
+			mh.attention(
+				_("Gifts not thanked within {0} days").format(THANK_DAYS),
+				THANKS,
+				{"status": "To Thank", "due_date": ["<", today]},
+				"heart-handshake",
+			),
 			_gone_quiet(),
 			mh.attention(
 				_("Follow-ups due"),
@@ -85,6 +108,7 @@ def get_home() -> dict:
 			mh.attention(_("Emails that failed to send"), EMAIL, {"status": "Failed"}, "mail-x"),
 		],
 		sections=[
+			_gifts_to_thank(to_thank),
 			_tasks(open_tasks),
 			_by_type(),
 			_scheduled(),
@@ -92,6 +116,63 @@ def get_home() -> dict:
 			_log(),
 			_recent_interactions(),
 		],
+	)
+
+
+def _to_thank_stat(to_thank: int) -> dict:
+	"""Gifts waiting for thanks, with how many of the gifts thanked lately were thanked within a week."""
+	quick, thanked = (
+		get_thanked_within(THANK_DAYS, mh.days_ago(THANKED_SINCE_DAYS)) if mh.can_read(THANKS) else (0, 0)
+	)
+	hint = (
+		_("{0}% thanked within {1} days").format(round(100 * quick / thanked), THANK_DAYS)
+		if thanked
+		else None
+	)
+	return mh.stat(_("Gifts to thank"), to_thank, THANKS, {"status": "To Thank"}, hint=hint)
+
+
+def _gifts_to_thank(total: int) -> dict:
+	"""Gifts waiting for thanks, the longest-waiting first."""
+	found = mh.rows(
+		THANKS,
+		{"status": "To Thank"},
+		[
+			"name",
+			"supporter_name",
+			"missionary",
+			"amount",
+			"currency",
+			"donation_date",
+			"due_date",
+			"is_first_gift",
+		],
+		order_by="due_date asc, creation asc",
+		limit=8,
+	)
+	mh.with_names(found, "missionary")
+	today = mh.today()
+	return mh.section(
+		"list",
+		"to-thank",
+		_("Gifts to thank"),
+		count=total,
+		rows=[
+			mh.row(
+				r.supporter_name,
+				THANKS,
+				r.name,
+				meta=mh.join(r.missionary, _("First gift") if r.is_first_gift else ""),
+				amount=r.amount,
+				currency=r.currency,
+				badge=_("Late") if r.due_date and r.due_date < today else None,
+				tone="red" if r.due_date and r.due_date < today else "accent",
+				date=mh.iso(r.donation_date),
+			)
+			for r in found
+		],
+		empty=_("Every gift is thanked."),
+		more=mh.more(_("All gifts to thank"), THANKS, {"status": "To Thank"}) if total > len(found) else None,
 	)
 
 

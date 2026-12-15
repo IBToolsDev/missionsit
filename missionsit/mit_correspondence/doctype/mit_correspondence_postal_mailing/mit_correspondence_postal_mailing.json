@@ -1,0 +1,203 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-15 06:15:21.000000",
+ "default_print_format": "Mit Postal Mailing Address Labels",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "mailing_title",
+  "missionary",
+  "mailing_list",
+  "column_break_1",
+  "mailing_date",
+  "status",
+  "piece",
+  "prayer_letter",
+  "section_break_postage",
+  "postage_per_piece",
+  "currency",
+  "column_break_2",
+  "piece_count",
+  "total_postage",
+  "section_break_recipients",
+  "recipients",
+  "section_break_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "POST-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "POST-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "mailing_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "description": "Get recipients takes the list's members. Without a list it takes the supporters who prefer paper.",
+   "fieldname": "mailing_list",
+   "fieldtype": "Link",
+   "label": "Mailing List",
+   "options": "Mit Correspondence Mailing List"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "mailing_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Mailing Date",
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nSent",
+   "read_only": 1
+  },
+  {
+   "default": "Prayer Letter",
+   "fieldname": "piece",
+   "fieldtype": "Select",
+   "label": "What Is Sent",
+   "options": "Prayer Letter\nNewsletter\nCard\nReceipt\nOther"
+  },
+  {
+   "depends_on": "eval:doc.piece == 'Prayer Letter'",
+   "fieldname": "prayer_letter",
+   "fieldtype": "Link",
+   "label": "Prayer Letter",
+   "options": "Mit Correspondence Prayer Letter"
+  },
+  {
+   "fieldname": "section_break_postage",
+   "fieldtype": "Section Break",
+   "label": "Postage"
+  },
+  {
+   "fieldname": "postage_per_piece",
+   "fieldtype": "Currency",
+   "label": "Postage per Piece",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "piece_count",
+   "fieldtype": "Int",
+   "label": "Pieces",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_postage",
+   "fieldtype": "Currency",
+   "label": "Total Postage",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_recipients",
+   "fieldtype": "Section Break",
+   "label": "Recipients"
+  },
+  {
+   "description": "Print the Address Labels print format to get a sheet of labels.",
+   "fieldname": "recipients",
+   "fieldtype": "Table",
+   "label": "Recipients",
+   "options": "Mit Correspondence Postal Mailing Recipient"
+  },
+  {
+   "fieldname": "section_break_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 06:15:21.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Postal Mailing",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "mailing_title,missionary",
+ "show_title_field_in_link": 1,
+ "sort_field": "mailing_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "mailing_title",
+ "track_changes": 1
+}

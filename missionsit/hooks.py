@@ -65,8 +65,10 @@ doc_events = {
 			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.create_thank_you_task",
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
+			"missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you.make_for_gift",
 		],
 		"on_trash": [
+			"missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you.remove_for_gift",
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
 		],
@@ -209,6 +211,12 @@ doc_events = {
 	"Mit Correspondence Email Campaign": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	"Mit Correspondence Mailing List": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Postal Mailing": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Stewardship Fund": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -291,6 +299,10 @@ permission_query_conditions = {
 	"Mit Prayer Calendar": "missionsit.missionary_scope.own_conditions",
 	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Gift Thank You": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Mailing List": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Postal Mailing": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Log": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.fund_conditions",
 	"Mit Trips Application": "missionsit.missionary_scope.trip_conditions",
 	"Mit Trips Participant": "missionsit.missionary_scope.trip_conditions",
@@ -355,6 +367,10 @@ has_permission = {
 	"Mit Prayer Calendar": "missionsit.missionary_scope.has_own_permission",
 	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Gift Thank You": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Mailing List": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Postal Mailing": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Log": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.has_fund_permission",
 	"Mit Trips Application": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Trips Participant": "missionsit.missionary_scope.has_trip_permission",

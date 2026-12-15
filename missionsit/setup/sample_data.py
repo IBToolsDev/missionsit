@@ -213,6 +213,30 @@ _PRAYER_ALERTS = [
 	 [("Lydia of Thyatira", 1), ("Aquila ben Pontus", 1)]),
 ]
 
+# Supporters' mailing addresses and how they like to hear from you: (supporter, street, city, country,
+# media preference).
+_SUPPORTER_ADDRESSES = [
+	("Lydia of Thyatira",  "The purple cloth market",   "Thyatira",    "Türkiye", "Paper"),
+	("Aquila ben Pontus",  "The tentmakers' street",    "Corinth",     "Greece",  "Both"),
+	("Gaius of Macedonia", "By the Egnatian Way",       "Thessalonica","Greece",  "Paper"),
+	("Phoebe of Cenchrea", "The harbour church",        "Cenchreae",   "Greece",  "Email"),
+]
+
+# Mailing lists: (list, missionary, what it is for, members).
+_MAILING_LISTS = [
+	("Christmas cards", "Paul of Tarsus", "Everyone who gets a card from Corinth at Christmas.",
+	 ["Lydia of Thyatira", "Aquila ben Pontus"]),
+]
+
+# Postal mailings, still in draft: (title, missionary, mailing list, what is sent, postage per piece).
+_POSTAL_MAILINGS = [
+	("Christmas letter from Corinth", "Paul of Tarsus", "Christmas cards", "Card", 1.65),
+]
+
+# Thank-yous for the gifts of the last weeks: gifts older than this many days were thanked by card, three
+# days after the gift.
+_THANKED_AFTER_DAYS = 20
+
 # Prayer commitments: (supporter, missionary, team, frequency, weekday or day of the month).
 _PRAYER_COMMITMENTS = [
 	("Lydia of Thyatira",  "Paul of Tarsus", "Corinth prayer team", "Weekly",  "Monday"),
@@ -616,6 +640,10 @@ def load_sample_data() -> None:
 	_ensure_prayer_logs()
 	_ensure_praise_reports()
 	_ensure_prayer_alerts()
+	_ensure_supporter_addresses()
+	_ensure_gift_thanks()
+	_ensure_mailing_lists()
+	_ensure_postal_mailings()
 	_ensure_prayer_commitments()
 	_ensure_prayer_calendars()
 	_ensure_listings()
@@ -1184,6 +1212,82 @@ def _ensure_prayer_alerts() -> None:
 		)
 		alert.flags.status_change = True
 		alert.insert(ignore_permissions=True)
+
+
+def _ensure_supporter_addresses() -> None:
+	for supporter, street, city, country, preference in _SUPPORTER_ADDRESSES:
+		name = _supporter(supporter)
+		if not name or frappe.db.get_value("Mit Contacts Supporter", name, "address"):
+			continue
+		address = frappe.get_doc(
+			{
+				"doctype": "Address",
+				"address_title": supporter,
+				"address_type": "Personal",
+				"address_line1": street,
+				"city": city,
+				"country": country,
+				"links": [{"link_doctype": "Mit Contacts Supporter", "link_name": name}],
+			}
+		).insert(ignore_permissions=True)
+		frappe.db.set_value(
+			"Mit Contacts Supporter", name, {"address": address.name, "media_preference": preference}
+		)
+
+
+def _ensure_gift_thanks() -> None:
+	"""The thank-yous that recording the gifts made; the older ones thanked by card already."""
+	for row in frappe.get_all(
+		"Mit Correspondence Gift Thank You",
+		filters={"status": "To Thank", "donation_date": ["<", add_days(today(), -_THANKED_AFTER_DAYS)]},
+		fields=["name", "donation_date"],
+	):
+		doc = frappe.get_doc("Mit Correspondence Gift Thank You", row.name)
+		doc.update(
+			{
+				"status": "Thanked",
+				"thank_by": "Card",
+				"thanked_on": add_days(row.donation_date, 3),
+				"message": "Thank you for standing with us in the gospel.",
+			}
+		)
+		doc.save(ignore_permissions=True)
+
+
+def _ensure_mailing_lists() -> None:
+	for list_name, missionary, description, members in _MAILING_LISTS:
+		if frappe.db.exists("Mit Correspondence Mailing List", {"list_name": list_name}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Correspondence Mailing List",
+				"list_name": list_name,
+				"missionary": _missionary(missionary),
+				"description": description,
+				"members": [{"supporter": _supporter(m)} for m in members],
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_postal_mailings() -> None:
+	for title, missionary, list_name, piece, postage in _POSTAL_MAILINGS:
+		mailing_list = frappe.db.get_value("Mit Correspondence Mailing List", {"list_name": list_name}, "name")
+		if not mailing_list or frappe.db.exists("Mit Correspondence Postal Mailing", {"mailing_title": title}):
+			continue
+		mailing = frappe.get_doc(
+			{
+				"doctype": "Mit Correspondence Postal Mailing",
+				"mailing_title": title,
+				"missionary": _missionary(missionary),
+				"mailing_list": mailing_list,
+				"piece": piece,
+				"postage_per_piece": postage,
+				"currency": "USD",
+				"mailing_date": add_days(today(), 7),
+			}
+		).insert(ignore_permissions=True)
+		mailing.flags.ignore_permissions = True
+		mailing.get_recipients()
 
 
 def _ensure_prayer_commitments() -> None:

@@ -36,3 +36,4 @@ missionsit.patches.relink_missionary_sidebars
 missionsit.patches.link_training_institutions
 missionsit.patches.move_tentmaking_to_tentmakers
 missionsit.patches.fill_prayer_missionary
+missionsit.patches.fill_correspondence_log_missionary
