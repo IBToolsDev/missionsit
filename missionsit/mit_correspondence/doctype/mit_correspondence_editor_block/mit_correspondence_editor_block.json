@@ -1,0 +1,84 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 17:20:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "block_type",
+  "heading",
+  "content",
+  "image",
+  "image_2",
+  "caption",
+  "items",
+  "button_label",
+  "button_url"
+ ],
+ "fields": [
+  {
+   "fieldname": "block_type",
+   "fieldtype": "Select",
+   "label": "Block Type",
+   "options": "Heading\nText\nImage\nTwo Images\nPrayer Requests\nPraises\nQuote\nButton\nDivider",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "heading",
+   "fieldtype": "Data",
+   "label": "Heading",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Text Editor",
+   "label": "Content"
+  },
+  {
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "label": "Image"
+  },
+  {
+   "fieldname": "image_2",
+   "fieldtype": "Attach Image",
+   "label": "Image 2"
+  },
+  {
+   "fieldname": "caption",
+   "fieldtype": "Data",
+   "label": "Caption"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Small Text",
+   "label": "Items",
+   "description": "One item per line (Prayer Requests and Praises)."
+  },
+  {
+   "fieldname": "button_label",
+   "fieldtype": "Data",
+   "label": "Button Label"
+  },
+  {
+   "fieldname": "button_url",
+   "fieldtype": "Data",
+   "label": "Button URL",
+   "options": "URL"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 17:20:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Editor Block",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 0
+}

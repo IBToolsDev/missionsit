@@ -1,0 +1,122 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 17:20:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_look",
+  "logo",
+  "display_name",
+  "primary_color",
+  "accent_color",
+  "column_break_1",
+  "give_url",
+  "give_label",
+  "footer",
+  "section_styles",
+  "styles",
+  "section_doctypes",
+  "doctypes"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_look",
+   "fieldtype": "Section Break",
+   "label": "Default Look",
+   "description": "Used by every letter unless the missionary has a style below."
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo"
+  },
+  {
+   "fieldname": "display_name",
+   "fieldtype": "Data",
+   "label": "Display Name"
+  },
+  {
+   "fieldname": "primary_color",
+   "fieldtype": "Color",
+   "label": "Primary Color",
+   "default": "#2b6cb0"
+  },
+  {
+   "fieldname": "accent_color",
+   "fieldtype": "Color",
+   "label": "Accent Color",
+   "default": "#2f855a"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "give_url",
+   "fieldtype": "Data",
+   "label": "Give URL",
+   "options": "URL"
+  },
+  {
+   "fieldname": "give_label",
+   "fieldtype": "Data",
+   "label": "Give Button Label",
+   "default": "Support our ministry"
+  },
+  {
+   "fieldname": "footer",
+   "fieldtype": "Small Text",
+   "label": "Footer"
+  },
+  {
+   "fieldname": "section_styles",
+   "fieldtype": "Section Break",
+   "label": "Missionary Styles"
+  },
+  {
+   "fieldname": "styles",
+   "fieldtype": "Table",
+   "label": "Styles",
+   "options": "Mit Correspondence Editor Style"
+  },
+  {
+   "fieldname": "section_doctypes",
+   "fieldtype": "Section Break",
+   "label": "Doctypes With the Editor",
+   "description": "Prayer Letter and Email Campaign always have the editor. Add a row to give another doctype the editor."
+  },
+  {
+   "fieldname": "doctypes",
+   "fieldtype": "Table",
+   "label": "Doctypes",
+   "options": "Mit Correspondence Editor Doctype"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 17:20:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Editor",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "role": "System Manager",
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "read": 1,
+   "role": "Organization Admin",
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1,
+ "track_changes": 1
+}
