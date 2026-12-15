@@ -6,6 +6,8 @@ import { useRoute } from 'vue-router'
 import ChurchMap from '@/components/ChurchMap.vue'
 import ChurchSubmit from '@/components/ChurchSubmit.vue'
 import { directory, loadDirectory } from '@/data'
+import { plural } from '@/utils'
+import { __ } from '@/translation'
 
 loadDirectory()
 
@@ -62,7 +64,7 @@ const located = ref('')
 function nearMe() {
   located.value = ''
   if (!navigator.geolocation) {
-    located.value = 'This browser cannot tell where you are.'
+    located.value = __('This browser cannot tell where you are.')
     return
   }
   locating.value = true
@@ -73,7 +75,7 @@ function nearMe() {
     },
     () => {
       locating.value = false
-      located.value = 'Your location is not available. Allow it in the browser, or search by name.'
+      located.value = __('Your location is not available. Allow it in the browser, or search by name.')
     },
     { timeout: 10000, maximumAge: 600000 },
   )
@@ -82,24 +84,24 @@ function nearMe() {
 
 <template>
   <div class="page pt-12">
-    <h1 class="heading t-h1">Church Directory</h1>
+    <h1 class="heading t-h1">{{ __('Church Directory') }}</h1>
     <p class="t-lead mt-3 max-w-2xl text-ink-soft">
-      Churches that welcome missionaries, kept up to date by the people who know them. The map shows each church’s name and where it meets.
+      {{ __('Churches that welcome missionaries, kept up to date by the people who know them. The map shows each church’s name and where it meets.') }}
     </p>
     <p v-if="directory.data" class="mt-2 font-medium text-airmail">
-      {{ churches.length === 1 ? '1 church on the map' : `${churches.length.toLocaleString()} churches on the map` }}
+      {{ plural(churches.length, __('1 church on the map'), __('{0} churches on the map')) }}
     </p>
 
     <div v-if="churches.length" class="mt-8 flex flex-wrap items-start gap-3">
       <div class="relative w-full max-w-md">
-        <label for="find-church" class="sr-only">Find a church on the map</label>
+        <label for="find-church" class="sr-only">{{ __('Find a church on the map') }}</label>
         <span class="lucide-search pointer-events-none absolute left-3 top-[1.15rem] size-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
         <input
           id="find-church"
           v-model="query"
           type="search"
           class="field pl-9"
-          placeholder="Find a church by name"
+          :placeholder="__('Find a church by name')"
           autocomplete="off"
           role="combobox"
           aria-autocomplete="list"
@@ -133,11 +135,11 @@ function nearMe() {
           </li>
         </ul>
         <p v-if="query.trim().length > 1 && !matches.length" class="mt-2 text-sm text-ink-soft">
-          No church by that name on the map. <a href="#submit-title" class="font-semibold text-airmail hover:underline">Add it</a>
+          {{ __('No church by that name on the map.') }} <a href="#submit-title" class="font-semibold text-airmail hover:underline">{{ __('Add it') }}</a>
         </p>
       </div>
       <button type="button" class="chip h-[2.35rem]" :disabled="locating" @click="nearMe">
-        <span class="lucide-locate-fixed size-4" aria-hidden="true" />{{ locating ? 'Finding you…' : 'Near me' }}
+        <span class="lucide-locate-fixed size-4" aria-hidden="true" />{{ locating ? __('Finding you…') : __('Near me') }}
       </button>
       <p v-if="located" class="w-full text-sm text-ink-soft" role="status">{{ located }}</p>
     </div>

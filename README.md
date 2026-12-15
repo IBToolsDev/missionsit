@@ -23,9 +23,33 @@
 - Donations allocate to named funds (General Support, project funds), roll up to the missionary, and credit any linked pledge automatically
 - Recurring donations advance on their due date through a daily scheduler and record the gateway subscription when they renew
 - Automatic thank-you task on every donation, linked back to the supporter, so no gift goes unacknowledged
-- Supporter groups for targeted outreach (year-end appeal, prayer team, major donors), and a supporter referral trail so a missionary can thank the person who introduced each new partner
+- Referred By on each supporter names who introduced them, so a missionary can thank that person, and the referrer's Connections list everyone they introduced
 - Birthday, partnership anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar
-- Interactions timeline on each supporter — calls, emails, meetings, gifts — so anyone looking at the record sees the whole relationship
+
+### Missionary
+- A home that shows a missionary their own record, support, goals and papers, and shows admins every missionary they may see: who waits to be verified, what expires in the next 90 days, field reports to send, goals and salvations each month. Field reports can be marked sent, and missionaries verified, from the home
+- Documents: passports, visas, permits, licences and certificates, with expiry dates and a scan
+- Field reports: ministry figures and news for each month, quarter or year, for the sending church or agency
+- Ministry goals for the year, such as 40 baptisms or 2 church plants, that add up the field reports and show their progress on the home
+- Residences, with lease and landlord; vehicles, with registration, insurance and inspection dates; and ministry equipment, with its value and who cares for it on furlough. The home warns 90 days before a lease ends or vehicle papers expire
+- Deployments to the field, the missionary's household, their languages, their training, and an emergency plan with contacts, evacuation plan and insurance
+- A missionary sees only their own entries; the emergency plan is hidden from organization admins
+
+### Directory
+- Churches, with submissions, verifications and access requests
+- Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
+- Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
+- A missionary sees and changes only their own record; an organization admin sees their organization's missionaries, and a System Manager sees them all
+- Missionary Teams: missionaries who serve together on one field, with a leader, the members' roles and the dates they joined and left. An organization admin manages their organization's teams, and a missionary reads the teams they lead or belong to
+- Organizations: the mission boards, agencies and sending societies that missionaries, teams, churches and trips work under. A missionary sees and changes only the organization their record names
+- Training Institutions: Bible colleges, seminaries, language schools and missionary training centers. Missionary training and languages link to them
+- Member Care: counselors, doctors, dentists, lawyers, accountants and travel agents who serve missionaries, with their specialty, place and any missionary discount
+- Tentmakers: one record for each tentmaker, with trade, employer, field, visa and organization, which their jobs and skills name. A Tentmaker logs in with the Tentmaker role and sees only their own record. A tentmaker who is also a missionary links to their Missionary record
+- Every missionary reads Training Institutions and Member Care and may add to them, and changes only the entries they added; admins change any
+
+### Contacts
+- A record for each kind of person a missionary knows: supporters, family, friends, associates, fellow missionaries, partners, business contacts, tentmakers and the people they reach, each kept to that missionary
+- All Contacts lists every contact of every kind in one place, and New contact there creates the right kind of record
 
 ### Online giving
 - Stripe checkout donation pages with a fund picker and an optional recurring-gift toggle
@@ -46,12 +70,22 @@
 - Church visits: scheduled and completed, with the missionary, date, and outcome
 - Deputation schedule: plan a region or itinerary with a target number of churches between two dates
 - Reusable presentations (slides, videos, printed material) attached to visits
+- Church map for missionaries raising support, in the desk and the Member Portal: every church in the directory with a map location, coloured by your own visits and filterable by verification and accommodations; click a pin to open the church's profile
+- Meeting requests track each church from first contact to a booked visit: who you spoke to, when to follow up, and a button that turns a yes into a Church Visit
+- A private contact log of every conversation with a church, kept apart from the directory's shared notes
+- Route plans put a trip's churches in order with the distance between them, draw the route on a map, and show the churches near it that offer a prophet's chamber, RV space or a room
+- Missions conferences, with the date to apply by and your speaking times
+- Love offerings and honoraria recorded per visit and linked to the monthly pledge a church made afterwards
+- A travel log of miles and costs for taxes and board reports; mileage works out its own amount
+- Prayer cards, displays and other materials, with how many are left worked out from what each visit handed out
+- A support goal whose progress comes from your pledges, shown on the Deputation home
 
 ### Correspondence
-- Prayer letters written in the desk and sent to supporter groups
-- Email campaigns with a scheduled send date; the daily scheduler sends each campaign when its date is reached
+- Prayer letters written in the desk for a missionary's supporters
+- Email campaigns with a scheduled send date, to the supporters of their missionary who gave email consent; the daily scheduler sends each campaign when its date is reached
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
-- Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners
+- Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners, each for a supporter or a contact of any other kind
+- Interactions on each supporter (calls, emails, meetings, gifts), so anyone looking at the record sees the whole relationship, and a list of active supporters no one has heard from in 90 days
 
 ### Prayer
 - Prayer requests from a missionary, with a category and a status so answered prayer can be marked
@@ -60,8 +94,9 @@
 
 ### Missionary life
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home
-- Tentmaker jobs: part-time or full-time work a missionary takes abroad, with employer, country, hours, and whether the job provides a visa
-- Business contacts and skills/services for tentmaker missionaries
+- Tentmaker jobs: part-time or full-time work a tentmaker takes abroad, with employer, country, hours, and whether the job provides a visa
+- Skills and services that tentmakers offer
+- A Tentmaker sees only their own jobs and skills; admins see every tentmaker's
 - Ministry projects and activities so a missionary can report what the funds are accomplishing on the field, with linked ministry partners
 
 ### Marketplace
@@ -77,6 +112,13 @@
 - An accepted trip application promotes the applicant to a trip participant
 - A paid payment request records a donation (and a recurring donation on renewals) by itself
 - The daily scheduler advances recurring donations that are due, sends scheduled email campaigns, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
+
+### Privacy and AI
+- Each missionary sees only their own supporters, contacts, trips, funds, campaigns and other records; missionaries share only church profiles
+- AI is off until an admin turns it on in AI Settings; while it is off, Flow (Frappe's AI agents) and AI apps such as Claude or ChatGPT cannot reach the site
+- Flow is kept safe for missions data: a chat asks before each change, chats and agents are not opened to everyone or to guests, AI memories stay with their user, and no Flow knowledge source copies missionary data
+- Only System Managers, Organization Admins and people with the Missions AI User role can connect an AI app over MCP, and System Managers hear of every new connection
+- Each Flow model carries a privacy label that says what its provider may do with the data sent to it
 
 ## 📥 Installing MissionsIT
 
@@ -135,12 +177,17 @@ The web app's pages:
 - **Church Directory**: the map of churches, a search that flies to a church by name, a "Near me" button, and the form for adding churches.
 - **Marketplace**: free resources for missionaries (a place to stay, a car, care, books, supplies). Anyone can post one; it waits in *Pending Review* until it is made Active. Visitors see what is offered and where; only signed-in missionaries and admins see how to reach the person offering it.
 - **Give**: gift pages and campaigns, each linked to the missionary's profile.
+- **Member Portal**: a signed-in member's gifts, monthly giving, trip applications and upcoming trips. Under **Your work**, a read-only list for each desk module their account can open.
 
-To try the web app with sample missionaries, prayer requests, listings and gift pages, load the sample data on a test site. It only adds what is missing, so it is safe to run again after an update:
+On a phone (narrower than 768px) the web app is laid out like an app: a header bar, the page, and a tab bar at the bottom. The website's tabs are Home, Missionaries, Prayer and Give; the Member Portal's are My giving, Trips and Your work. A More sheet holds the other pages and the account. From a tablet up it is a website with a top bar and a footer. Both layouts are in `missionsit/frontend/src/layouts/`, built on frappe-ui's `MobileShell`, `MobileNav` and `BottomSheet`.
+
+To try the web app with sample missionaries, prayer requests, listings and gift pages, and the Deputation module with meeting requests, a route plan, conferences, offerings, travel, materials and a support goal, load the sample data on a test site. It only adds what is missing, so it is safe to run again after an update:
 
 ```bash
 bench --site your-site.localhost execute missionsit.setup.sample_data.load_sample_data
 ```
+
+The sample data also adds two Missionary logins, with the email as the password: `paul@example.com` for Paul of Tarsus, who is on the field, and `silas@example.com` for Silas Antiochan, who is on deputation. A Tentmaker login, `aquila@example.com`, is linked to Aquila of Pontus. Silas has an approved Directory Access Request, so he can open the church map. Sign in with them to see the desk as a missionary sees it. Load the sample data only on a test site.
 
 ## 🏠 Module homes
 

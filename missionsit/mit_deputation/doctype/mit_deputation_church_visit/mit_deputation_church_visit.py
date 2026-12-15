@@ -6,6 +6,8 @@
 import frappe
 from frappe.model.document import Document
 
+from missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material import refresh_counts
+
 
 class MitDeputationChurchVisit(Document):
 	"""A deputation or support visit from a missionary to a church."""
@@ -13,6 +15,20 @@ class MitDeputationChurchVisit(Document):
 	def validate(self):
 		if self.outcome == "Follow-up Needed" and not self.follow_up_task:
 			self._create_follow_up_task()
+
+	def on_update(self):
+		# The materials this visit hands out come off what the missionary has on hand.
+		before = self.get_doc_before_save()
+		refresh_counts(
+			[row.material for row in self.get("materials", [])]
+			+ [row.material for row in (before.get("materials", []) if before else [])]
+		)
+
+	def on_trash(self):
+		self._materials_to_refresh = [row.material for row in self.get("materials", [])]
+
+	def after_delete(self):
+		refresh_counts(getattr(self, "_materials_to_refresh", []))
 
 	def _create_follow_up_task(self):
 		"""Create a Ministry Task for follow-up and link it back."""
@@ -38,7 +54,7 @@ def get_permission_query_conditions(user: str) -> str:
 		return ""
 	if "Missionary" not in frappe.get_roles(user):
 		return ""
-	missionary = frappe.db.get_value("Mit Contacts Missionary", {"user": user}, "name")
+	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
 	if not missionary:
 		return "1=0"
 	return f"`tabMit Deputation Church Visit`.`missionary` = {frappe.db.escape(missionary)}"
@@ -48,5 +64,5 @@ def has_permission(doc, user: str, permission_type: str = "read") -> bool:
 	"""Allow Missionary role only for records linked to their missionary."""
 	if "System Manager" in frappe.get_roles(user):
 		return True
-	missionary = frappe.db.get_value("Mit Contacts Missionary", {"user": user}, "name")
+	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
 	return doc.missionary == missionary

@@ -4,7 +4,7 @@ import frappe
 
 DOCTYPE_RENAMES = {
     "Budget": "Mit Finances Budget",
-    "Business Contact": "Mit Tentmaker Business Contact",
+    "Business Contact": "Mit Contacts Business",
     "Churches": "Mit Deputation Churches",
     "Church": "Mit Directory Church",
     "Church Accommodation": "Mit Directory Church Accommodation",

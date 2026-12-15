@@ -3,24 +3,18 @@
 <script setup>
 import { watchEffect } from 'vue'
 import { FrappeUIProvider } from 'frappe-ui'
-import TopBar from '@/components/TopBar.vue'
-import SiteFooter from '@/components/SiteFooter.vue'
-import { site } from '@/data'
+import AppShell from '@/layouts/AppShell.vue'
+import { siteTitle, useCurrentTitle } from '@/layouts/pageTitle'
 
+// "Prayer Wall · Missions", or just "Missions" on the home page.
+const current = useCurrentTitle()
 watchEffect(() => {
-  if (site.data?.title) document.title = site.data.title
+  document.title = [...new Set([current.value, siteTitle.value].filter(Boolean))].join(' · ')
 })
 </script>
 
 <template>
   <FrappeUIProvider>
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:rounded focus:bg-white focus:px-3 focus:py-2">
-      Skip to content
-    </a>
-    <TopBar />
-    <main id="main" class="min-h-[60vh]">
-      <RouterView />
-    </main>
-    <SiteFooter />
+    <AppShell />
   </FrappeUIProvider>
 </template>

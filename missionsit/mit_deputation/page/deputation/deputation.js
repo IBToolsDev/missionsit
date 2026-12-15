@@ -3,6 +3,8 @@
 
 // Deputation home: the desk page that mounts the shared module home island. What it shows comes
 // from get_home in deputation.py; how it looks lives in public/js/module_home.island.js.
+// Under it, the church map for missionaries seeking support (public/js/deputation_church_map.island.js),
+// which stays hidden for everyone else.
 
 frappe.pages["deputation"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
@@ -12,6 +14,18 @@ frappe.pages["deputation"].on_page_load = function (wrapper) {
 	});
 	const version = Date.now();
 	const mountPoint = $("<div></div>").appendTo(page.body)[0];
+	const mapPoint = $(`
+		<section class="mit-deputation-map" style="margin: 24px 0 48px" hidden>
+			<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px">
+				<h4 style="margin: 0">${__("Church map")}</h4>
+				<a class="mit-deputation-map__open" href="#">${__("Open the full map")}</a>
+			</div>
+			<div class="mit-deputation-map__body"></div>
+		</section>`).appendTo(page.body);
+	mapPoint.find(".mit-deputation-map__open").on("click", (e) => {
+		e.preventDefault();
+		frappe.set_route("Form", "Mit Deputation Church Map");
+	});
 
 	import(`/assets/missionsit/js/module_home.island.js?v=${version}`)
 		.then((mod) => {
@@ -29,8 +43,21 @@ frappe.pages["deputation"].on_page_load = function (wrapper) {
 				)}</div>`,
 			);
 		});
+
+	import(`/assets/missionsit/js/deputation_church_map.island.js?v=${version}`)
+		.then((mod) => {
+			wrapper.churchMap = mod.mount(mapPoint.find(".mit-deputation-map__body")[0], {
+				height: "28rem",
+				compact: true,
+				onLoad(data) {
+					mapPoint.prop("hidden", data.access === "not_for_you");
+				},
+			});
+		})
+		.catch(() => mapPoint.prop("hidden", true));
 };
 
 frappe.pages["deputation"].on_page_show = function (wrapper) {
 	wrapper.home?.reload?.();
+	wrapper.churchMap?.reload?.();
 };

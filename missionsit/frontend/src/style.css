@@ -99,3 +99,8 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The phone's tab bar: the chosen tab's label in airmail blue, like its icon. */
+[data-slot='mobile-nav-item'][data-state='active'] > span:last-child {
+  color: theme('colors.airmail.DEFAULT');
+}

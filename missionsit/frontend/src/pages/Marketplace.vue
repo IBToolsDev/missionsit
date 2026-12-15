@@ -36,9 +36,9 @@ const shown = computed(() => {
   <div class="page pt-12">
     <div class="flex flex-wrap items-end justify-between gap-6">
       <div class="max-w-2xl">
-        <h1 class="heading t-h1">Marketplace</h1>
+        <h1 class="heading t-h1">{{ __('Marketplace') }}</h1>
         <p class="t-lead mt-3 text-ink-soft">
-          Free resources for missionaries: a place to stay on furlough, a car to borrow, care from a doctor or counselor, books and supplies for the field. Given by churches, businesses and families.
+          {{ __('Free resources for missionaries: a place to stay on furlough, a car to borrow, care from a doctor or counselor, books and supplies for the field. Given by churches, businesses and families.') }}
         </p>
       </div>
       <a
@@ -46,30 +46,30 @@ const shown = computed(() => {
         href="#post"
         class="rounded-full bg-harvest px-5 py-3 text-sm font-semibold text-white hover:bg-harvest-dark"
       >
-        Post a free resource
+        {{ __('Post a free resource') }}
       </a>
     </div>
 
     <PageState :resource="market" v-slot="{ data }">
       <p v-if="!data.can_see_contacts && listings.length" class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-5 bg-mist px-4 py-3 text-sm text-ink-soft">
         <span class="lucide-lock size-4 shrink-0" aria-hidden="true" />
-        <template v-if="data.signed_in">How to reach each one is shown to missionaries. If you are one, ask the office to give your account the Missionary role.</template>
+        <template v-if="data.signed_in">{{ __('How to reach each one is shown to missionaries. If you are one, ask the office to give your account the Missionary role.') }}</template>
         <template v-else>
-          Missionary? Sign in to see how to reach each one.
-          <a :href="links.signIn('/missions/marketplace')" class="font-semibold text-airmail hover:underline">Sign in</a>
+          {{ __('Missionary? Sign in to see how to reach each one.') }}
+          <a :href="links.signIn('/missions/marketplace')" class="font-semibold text-airmail hover:underline">{{ __('Sign in') }}</a>
         </template>
       </p>
 
       <div v-if="listings.length" class="mt-8 grid gap-4">
         <label class="relative block max-w-md">
-          <span class="sr-only">Search the Marketplace</span>
+          <span class="sr-only">{{ __('Search the Marketplace') }}</span>
           <span class="lucide-search pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
-          <input v-model="query" type="search" class="field pl-9" placeholder="Search: dental, Ohio, minivan" />
+          <input v-model="query" type="search" class="field pl-9" :placeholder="__('Search: dental, Ohio, minivan')" />
         </label>
-        <div v-if="types.length > 1" class="flex flex-wrap gap-2" role="group" aria-label="Filter by kind">
-          <button type="button" class="chip" :aria-pressed="!type" @click="type = ''">Everything <span class="tabular-nums opacity-70">{{ listings.length }}</span></button>
+        <div v-if="types.length > 1" class="flex flex-wrap gap-2" role="group" :aria-label="__('Filter by kind')">
+          <button type="button" class="chip" :aria-pressed="!type" @click="type = ''">{{ __('Everything') }} <span class="tabular-nums opacity-70">{{ listings.length }}</span></button>
           <button v-for="t in types" :key="t.type" type="button" class="chip" :aria-pressed="type === t.type" @click="type = t.type">
-            <span :class="typeIcon(t.type)" class="size-4" aria-hidden="true" />{{ t.type }} <span class="tabular-nums opacity-70">{{ t.count }}</span>
+            <span :class="typeIcon(t.type)" class="size-4" aria-hidden="true" />{{ __(t.type) }} <span class="tabular-nums opacity-70">{{ t.count }}</span>
           </button>
         </div>
       </div>
@@ -78,18 +78,18 @@ const shown = computed(() => {
         <ListingCard v-for="l in shown" :key="l.name" :listing="l" />
       </div>
       <div v-else-if="listings.length" class="mt-6 rounded-6 border border-dashed border-ink/15 px-6 py-10 text-center text-ink-soft">
-        Nothing matches.
-        <button type="button" class="font-semibold text-airmail hover:underline" @click="(query = ''), (type = '')">Show everything</button>
+        {{ __('Nothing matches.') }}
+        <button type="button" class="font-semibold text-airmail hover:underline" @click="(query = ''), (type = '')">{{ __('Show everything') }}</button>
       </div>
       <div v-else class="mt-10 rounded-6 border border-dashed border-ink/15 px-6 py-12 text-center">
         <span class="lucide-store mx-auto block size-8 text-ink-soft/60" aria-hidden="true" />
-        <p class="mt-3 font-medium text-ink">Nothing has been posted yet.</p>
+        <p class="mt-3 font-medium text-ink">{{ __('Nothing has been posted yet.') }}</p>
         <p class="mt-1 text-sm text-ink-soft">
-          <template v-if="site.data?.enable_marketplace_posts">Have something to give? <a href="#post" class="font-semibold text-airmail hover:underline">Be the first to post</a>.</template>
-          <template v-else>Free resources appear here once our team adds them.</template>
+          <template v-if="site.data?.enable_marketplace_posts">{{ __('Have something to give?') }} <a href="#post" class="font-semibold text-airmail hover:underline">{{ __('Be the first to post') }}</a></template>
+          <template v-else>{{ __('Free resources appear here once our team adds them.') }}</template>
         </p>
       </div>
-      <p v-if="shown.length && (query || type)" class="mt-4 text-sm text-ink-soft">{{ plural(shown.length, 'resource', 'resources') }} shown.</p>
+      <p v-if="shown.length && (query || type)" class="mt-4 text-sm text-ink-soft">{{ plural(shown.length, __('1 resource shown.'), __('{0} resources shown.')) }}</p>
 
       <ListingForm v-if="site.data?.enable_marketplace_posts" class="mt-16" :types="data.types" />
     </PageState>

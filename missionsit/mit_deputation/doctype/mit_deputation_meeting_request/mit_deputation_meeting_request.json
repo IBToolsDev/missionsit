@@ -1,0 +1,263 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-04 00:00:00.000000",
+ "description": "Reaching out to a church before a visit is booked: who you spoke to, when to follow up, and what they said.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "church",
+  "missionary",
+  "status",
+  "column_break_1",
+  "first_contacted",
+  "last_contacted",
+  "next_follow_up",
+  "section_break_2",
+  "contact_name",
+  "contact_role",
+  "column_break_3",
+  "contact_method",
+  "contact_email",
+  "contact_phone",
+  "section_break_4",
+  "requested_date",
+  "alternate_date",
+  "visit_type",
+  "column_break_5",
+  "schedule",
+  "church_visit",
+  "decline_reason",
+  "section_break_6",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "MREQ-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "label": "Church",
+   "options": "Mit Directory Church",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Contacted\nAwaiting Reply\nAccepted\nBooked\nDeclined\nNo Response",
+   "default": "Contacted",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "first_contacted",
+   "fieldtype": "Date",
+   "label": "First Contacted",
+   "default": "Today"
+  },
+  {
+   "fieldname": "last_contacted",
+   "fieldtype": "Date",
+   "label": "Last Contacted",
+   "default": "Today"
+  },
+  {
+   "fieldname": "next_follow_up",
+   "fieldtype": "Date",
+   "label": "Next Follow-up",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "When to try again if you have not heard back."
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Who You Spoke To"
+  },
+  {
+   "fieldname": "contact_name",
+   "fieldtype": "Data",
+   "label": "Contact Name"
+  },
+  {
+   "fieldname": "contact_role",
+   "fieldtype": "Select",
+   "label": "Role",
+   "options": "\nPastor\nAssistant Pastor\nMissions Pastor\nMissions Chairman\nChurch Secretary\nDeacon\nOther"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_method",
+   "fieldtype": "Select",
+   "label": "How",
+   "options": "\nPhone\nEmail\nText Message\nLetter\nIn Person\nSocial Media\nVideo Call\nOther"
+  },
+  {
+   "fieldname": "contact_email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "contact_phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break",
+   "label": "The Visit You Asked For"
+  },
+  {
+   "fieldname": "requested_date",
+   "fieldtype": "Date",
+   "label": "Requested Date",
+   "description": "The Sunday or date you asked for."
+  },
+  {
+   "fieldname": "alternate_date",
+   "fieldtype": "Date",
+   "label": "Alternate Date"
+  },
+  {
+   "fieldname": "visit_type",
+   "fieldtype": "Select",
+   "label": "Visit Type",
+   "options": "\nSunday Service\nMeeting with Pastor\nMission Committee\nPresentation\nFurlough Report\nOther"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Link",
+   "label": "Deputation Schedule",
+   "options": "Mit Deputation Schedule",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "church_visit",
+   "fieldtype": "Link",
+   "label": "Church Visit",
+   "options": "Mit Deputation Church Visit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decline_reason",
+   "fieldtype": "Small Text",
+   "label": "Why They Declined",
+   "depends_on": "eval:doc.status=='Declined'"
+  },
+  {
+   "fieldname": "section_break_6",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-04 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Deputation",
+ "name": "Mit Deputation Meeting Request",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Missionary"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "church,contact_name,status",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Blue",
+   "title": "Contacted"
+  },
+  {
+   "color": "Orange",
+   "title": "Awaiting Reply"
+  },
+  {
+   "color": "Cyan",
+   "title": "Accepted"
+  },
+  {
+   "color": "Green",
+   "title": "Booked"
+  },
+  {
+   "color": "Red",
+   "title": "Declined"
+  },
+  {
+   "color": "Gray",
+   "title": "No Response"
+  }
+ ],
+ "title_field": "church",
+ "track_changes": 1
+}

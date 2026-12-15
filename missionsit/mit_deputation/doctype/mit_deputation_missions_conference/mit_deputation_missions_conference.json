@@ -1,0 +1,262 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-04 00:00:00.000000",
+ "description": "A church's yearly missions conference: several days and several missionaries, with its own dates to apply by.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "conference_name",
+  "church",
+  "missionary",
+  "column_break_1",
+  "status",
+  "start_date",
+  "end_date",
+  "application_deadline",
+  "section_break_2",
+  "contact_name",
+  "contact_role",
+  "column_break_3",
+  "contact_email",
+  "contact_phone",
+  "section_break_4",
+  "theme",
+  "speaking_times",
+  "display_table",
+  "column_break_5",
+  "lodging",
+  "other_missionaries",
+  "church_visit",
+  "section_break_6",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "CONF-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "conference_name",
+   "fieldtype": "Data",
+   "label": "Conference Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "label": "Church",
+   "options": "Mit Directory Church",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Considering\nApplied\nInvited\nConfirmed\nAttended\nDeclined\nCancelled",
+   "default": "Considering",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End Date"
+  },
+  {
+   "fieldname": "application_deadline",
+   "fieldtype": "Date",
+   "label": "Apply By"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Contact"
+  },
+  {
+   "fieldname": "contact_name",
+   "fieldtype": "Data",
+   "label": "Contact Name"
+  },
+  {
+   "fieldname": "contact_role",
+   "fieldtype": "Select",
+   "label": "Role",
+   "options": "\nPastor\nAssistant Pastor\nMissions Pastor\nMissions Chairman\nChurch Secretary\nDeacon\nOther"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "contact_phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break",
+   "label": "The Conference"
+  },
+  {
+   "fieldname": "theme",
+   "fieldtype": "Data",
+   "label": "Theme"
+  },
+  {
+   "fieldname": "speaking_times",
+   "fieldtype": "Small Text",
+   "label": "When You Speak",
+   "description": "Services, classes or sessions you have."
+  },
+  {
+   "fieldname": "display_table",
+   "fieldtype": "Check",
+   "label": "Display Table Provided",
+   "default": "0"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lodging",
+   "fieldtype": "Small Text",
+   "label": "Lodging"
+  },
+  {
+   "fieldname": "other_missionaries",
+   "fieldtype": "Small Text",
+   "label": "Other Missionaries Attending"
+  },
+  {
+   "fieldname": "church_visit",
+   "fieldtype": "Link",
+   "label": "Church Visit",
+   "options": "Mit Deputation Church Visit"
+  },
+  {
+   "fieldname": "section_break_6",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-04 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Deputation",
+ "name": "Mit Deputation Missions Conference",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Missionary"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "conference_name,church,status",
+ "sort_field": "start_date",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Gray",
+   "title": "Considering"
+  },
+  {
+   "color": "Blue",
+   "title": "Applied"
+  },
+  {
+   "color": "Cyan",
+   "title": "Invited"
+  },
+  {
+   "color": "Green",
+   "title": "Confirmed"
+  },
+  {
+   "color": "Green",
+   "title": "Attended"
+  },
+  {
+   "color": "Red",
+   "title": "Declined"
+  },
+  {
+   "color": "Gray",
+   "title": "Cancelled"
+  }
+ ],
+ "title_field": "conference_name",
+ "track_changes": 1
+}

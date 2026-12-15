@@ -28,7 +28,7 @@ defineProps({ missionaries: { type: Array, default: () => [] } })
             <span v-if="m.field_country" class="inline-flex items-center gap-1 font-medium text-airmail">
               <span class="lucide-map-pin size-3.5" aria-hidden="true" />{{ m.field_country }}
             </span>
-            <span v-if="m.status" class="text-ink-soft">{{ m.status }}</span>
+            <span v-if="m.status" class="text-ink-soft">{{ __(m.status) }}</span>
           </span>
         </span>
       </RouterLink>

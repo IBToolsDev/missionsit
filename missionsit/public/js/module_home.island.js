@@ -504,7 +504,7 @@ function ChecklistSection(s) {
 						? h("span", { class: "mh-check__mark", "aria-hidden": "true", innerHTML: icon("check") })
 						: h("span", { class: "mh-check__mark", "aria-hidden": "true" }, String(i + 1)),
 					h("div", { class: "mh-check__text" }, [
-						h("p", { class: "mh-check__label" }, [r.label, h("span", { class: "sr-only" }, r.done ? __(" (done)") : __(" (to do)"))]),
+						h("p", { class: "mh-check__label" }, [r.label, h("span", { class: "sr-only" }, ` ${r.done ? __("(done)") : __("(to do)")}`)]),
 						r.hint ? h("p", { class: "mh-check__hint", innerHTML: r.hint }) : null,
 					]),
 					r.doctype

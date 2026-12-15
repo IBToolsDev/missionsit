@@ -80,14 +80,14 @@
    "fieldname": "partner_missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionary"
+   "options": "Mit Directory Missionaries"
   },
   {
    "depends_on": "eval:doc.partner_type=='Organization'",
    "fieldname": "organization",
    "fieldtype": "Link",
    "label": "Organization",
-   "options": "Mit Contacts Organization"
+   "options": "Mit Directory Organizations"
   },
   {
    "depends_on": "eval:doc.partner_type=='Supporter'",
@@ -117,7 +117,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-14 18:26:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Outreach",
  "name": "Mit Outreach Partner",

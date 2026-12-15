@@ -1,12 +1,12 @@
 {
  "actions": [],
- "allow_rename": 1,
- "autoname": "field:full_name",
+ "autoname": "naming_series:",
  "creation": "2026-11-12 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "details_tab",
+  "naming_series",
   "full_name",
   "first_name",
   "last_name",
@@ -16,6 +16,7 @@
   "partnership_stage",
   "status",
   "organization",
+  "referred_by",
   "contact_tab",
   "email",
   "phone",
@@ -23,6 +24,8 @@
   "column_break_2",
   "preferred_language",
   "media_preference",
+  "consent_email",
+  "consent_email_date",
   "spouse_section",
   "spouse_name",
   "spouse_email",
@@ -34,11 +37,6 @@
   "dates_section",
   "birthday",
   "anniversary",
-  "consent_tab",
-  "consent_email",
-  "consent_email_date",
-  "consent_mail",
-  "consent_mail_date",
   "notes_tab",
   "notes"
  ],
@@ -47,6 +45,12 @@
    "fieldname": "details_tab",
    "fieldtype": "Tab Break",
    "label": "Details"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "SUP-.#####"
   },
   {
    "fieldname": "full_name",
@@ -71,7 +75,7 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionary",
+   "options": "Mit Directory Missionaries",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
@@ -107,7 +111,14 @@
    "fieldname": "organization",
    "fieldtype": "Link",
    "label": "Organization",
-   "options": "Mit Contacts Organization"
+   "options": "Mit Directory Organizations"
+  },
+  {
+   "description": "The supporter who introduced this one, so that you can thank them.",
+   "fieldname": "referred_by",
+   "fieldtype": "Link",
+   "label": "Referred By",
+   "options": "Mit Contacts Supporter"
   },
   {
    "fieldname": "contact_tab",
@@ -145,6 +156,18 @@
    "fieldtype": "Select",
    "label": "Media Preference",
    "options": "\nEmail\nPaper\nBoth\nNone"
+  },
+  {
+   "description": "Email campaigns go only to supporters who agreed to receive them.",
+   "fieldname": "consent_email",
+   "fieldtype": "Check",
+   "label": "Email Consent"
+  },
+  {
+   "depends_on": "consent_email",
+   "fieldname": "consent_email_date",
+   "fieldtype": "Date",
+   "label": "Email Consent Date"
   },
   {
    "fieldname": "spouse_section",
@@ -204,31 +227,6 @@
    "label": "Anniversary"
   },
   {
-   "fieldname": "consent_tab",
-   "fieldtype": "Tab Break",
-   "label": "Consent"
-  },
-  {
-   "fieldname": "consent_email",
-   "fieldtype": "Check",
-   "label": "Email Consent"
-  },
-  {
-   "fieldname": "consent_email_date",
-   "fieldtype": "Date",
-   "label": "Email Consent Date"
-  },
-  {
-   "fieldname": "consent_mail",
-   "fieldtype": "Check",
-   "label": "Mail Consent"
-  },
-  {
-   "fieldname": "consent_mail_date",
-   "fieldtype": "Date",
-   "label": "Mail Consent Date"
-  },
-  {
    "fieldname": "notes_tab",
    "fieldtype": "Tab Break",
    "label": "Notes"
@@ -243,30 +241,35 @@
  "links": [
   {
    "group": "Giving",
-   "link_doctype": "Pledge",
+   "link_doctype": "Mit Stewardship Pledge",
    "link_fieldname": "supporter"
   },
   {
    "group": "Giving",
-   "link_doctype": "Donation",
+   "link_doctype": "Mit Stewardship Donation",
    "link_fieldname": "supporter"
   },
   {
    "group": "Tasks",
-   "link_doctype": "Ministry Task",
+   "link_doctype": "Mit Correspondence Ministry Task",
    "link_fieldname": "supporter"
   },
   {
    "group": "History",
-   "link_doctype": "Interaction",
+   "link_doctype": "Mit Correspondence Interaction",
    "link_fieldname": "supporter"
+  },
+  {
+   "group": "Referrals",
+   "link_doctype": "Mit Contacts Supporter",
+   "link_fieldname": "referred_by"
   }
  ],
- "modified": "2026-11-12 00:00:00.000000",
+ "modified": "2026-12-14 18:26:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Contacts",
  "name": "Mit Contacts Supporter",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -294,7 +297,8 @@
    "write": 1
   }
  ],
- "search_fields": "missionary,partnership_stage,status,email",
+ "search_fields": "full_name,missionary,partnership_stage,status,email",
+ "show_title_field_in_link": 1,
  "sort_field": "full_name",
  "sort_order": "ASC",
  "title_field": "full_name",

@@ -1,0 +1,349 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-11-23 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "naming_series",
+  "missionary_name",
+  "user",
+  "column_break_1",
+  "status",
+  "is_verified",
+  "section_break_2",
+  "sending_church",
+  "organization",
+  "column_break_2",
+  "field_country",
+  "home_country",
+  "contact_tab",
+  "email",
+  "column_break_contact",
+  "phone",
+  "support_tab",
+  "support_model",
+  "column_break_support",
+  "full_support_target",
+  "currency",
+  "notes_tab",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "MSN-.#####"
+  },
+  {
+   "fieldname": "missionary_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary Name",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Deputation",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Deputation\nOn Field\nHome Assignment\nRetired\nProspective"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_verified",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Verified Missionary",
+   "permlevel": 1,
+   "description": "Set by an administrator once the missionary's agency or sending church confirms them."
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Sending and Field"
+  },
+  {
+   "fieldname": "sending_church",
+   "fieldtype": "Link",
+   "label": "Sending Church",
+   "options": "Mit Directory Church"
+  },
+  {
+   "fieldname": "organization",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Mission Board / Organization",
+   "options": "Mit Directory Organizations"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "field_country",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Field Country",
+   "options": "Country"
+  },
+  {
+   "fieldname": "home_country",
+   "fieldtype": "Link",
+   "label": "Home Country",
+   "options": "Country"
+  },
+  {
+   "fieldname": "contact_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contact"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "support_tab",
+   "fieldtype": "Tab Break",
+   "label": "Support"
+  },
+  {
+   "default": "Undecided",
+   "fieldname": "support_model",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Support Model",
+   "options": "Undecided\nDeputation\nTentmaker\nBlended"
+  },
+  {
+   "fieldname": "column_break_support",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "full_support_target",
+   "fieldtype": "Currency",
+   "label": "Full Support Target (Monthly)"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "notes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [
+  {
+   "group": "Support",
+   "link_doctype": "Mit Stewardship Pledge",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Visits",
+   "link_doctype": "Mit Deputation Church Visit",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Document",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Field Report",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Deployment",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Household",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Language",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Training",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Emergency Plan",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Residence",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Vehicle",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Equipment",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Ministry Goal",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Teams",
+   "is_child_table": 1,
+   "link_doctype": "Mit Directory Missionary Team Member",
+   "link_fieldname": "missionary",
+   "parent_doctype": "Mit Directory Missionary Team",
+   "table_fieldname": "members"
+  },
+  {
+   "group": "Tentmaker",
+   "link_doctype": "Mit Directory Tentmakers",
+   "link_fieldname": "missionary"
+  }
+ ],
+ "modified": "2026-12-14 18:47:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Directory",
+ "name": "Mit Directory Missionaries",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  },
+  {
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "report": 0,
+   "share": 0,
+   "create": 0,
+   "delete": 0,
+   "permlevel": 1,
+   "role": "System Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "report": 0,
+   "share": 0,
+   "create": 0,
+   "delete": 0,
+   "permlevel": 1,
+   "role": "Missionary",
+   "read": 1,
+   "write": 0
+  },
+  {
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "report": 0,
+   "share": 0,
+   "create": 0,
+   "delete": 0,
+   "permlevel": 1,
+   "role": "Organization Admin",
+   "read": 1,
+   "write": 0
+  }
+ ],
+ "search_fields": "missionary_name,field_country,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "missionary_name",
+ "sort_order": "ASC",
+ "title_field": "missionary_name",
+ "track_changes": 1
+}

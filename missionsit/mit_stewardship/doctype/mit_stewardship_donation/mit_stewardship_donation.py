@@ -31,10 +31,11 @@ def create_thank_you_task(doc, method=None):
 	"""Create a Thank You Ministry Task when a first gift is recorded. Runs on after_insert."""
 	if not doc.is_first_gift:
 		return
+	who = frappe.db.get_value("Mit Contacts Supporter", doc.supporter, "full_name") or doc.supporter
 	task = frappe.get_doc(
 		{
 			"doctype": "Mit Correspondence Ministry Task",
-			"title": frappe._("Thank {0} for their first gift").format(doc.supporter),
+			"title": frappe._("Thank {0} for their first gift").format(who),
 			"task_type": "Thank You",
 			"tag": "Thank",
 			"supporter": doc.supporter,
@@ -53,7 +54,7 @@ def get_permission_query_conditions(user: str) -> str:
 		return ""
 	if "Missionary" not in frappe.get_roles(user):
 		return ""
-	missionary = frappe.db.get_value("Mit Contacts Missionary", {"user": user}, "name")
+	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
 	if not missionary:
 		return "1=0"
 	return f"`tabMit Stewardship Donation`.`missionary` = {frappe.db.escape(missionary)}"
@@ -63,5 +64,5 @@ def has_permission(doc, user: str, permission_type: str = "read") -> bool:
 	"""Allow Missionary role only for records linked to their missionary."""
 	if "System Manager" in frappe.get_roles(user):
 		return True
-	missionary = frappe.db.get_value("Mit Contacts Missionary", {"user": user}, "name")
+	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
 	return doc.missionary == missionary

@@ -211,6 +211,7 @@ def _team(team, trips) -> dict:
 		key=lambda p: (p.amount_raised or 0) / p.fundraising_goal,
 	)
 	currency = {t.name: t.currency for t in trips}
+	supporters = mh.titles(*mh.PERSON_LINKS["supporter"], [p.supporter for p in short])
 	return mh.section(
 		"progress",
 		"team",
@@ -220,7 +221,7 @@ def _team(team, trips) -> dict:
 		note=_("Team members furthest from their goal first."),
 		rows=[
 			{
-				"title": p.full_name or p.supporter or p.name,
+				"title": p.full_name or supporters.get(p.supporter, p.supporter) or p.name,
 				"doctype": PARTICIPANT,
 				"name": p.name,
 				"meta": names.get(p.trip, p.trip),

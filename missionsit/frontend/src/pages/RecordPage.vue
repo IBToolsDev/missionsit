@@ -3,11 +3,15 @@
 <script setup>
 // One record, read-only, in the sections the desk form uses. Only the fields the member may
 // read come back from the server.
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { createResource } from 'frappe-ui'
 import PageState from '@/components/PageState.vue'
 import { portalModules } from '@/data'
+import { usePageTitle } from '@/layouts/pageTitle'
 import { day } from '@/utils'
+
+// The map loads only on a record that has one.
+const ChurchMap = defineAsyncComponent(() => import('@/components/ChurchMap.vue'))
 
 const props = defineProps({
   module: { type: String, required: true },
@@ -21,23 +25,25 @@ const record = createResource({
   auto: true,
 })
 const mod = computed(() => (portalModules.data || []).find((m) => m.slug === props.module))
+usePageTitle(() => record.data?.title)
 const RICH = ['Text Editor', 'HTML Editor']
 </script>
 
 <template>
   <div>
-    <RouterLink :to="{ path: `/portal/${module}`, query: { type: doctype } }" class="inline-flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
-      <span class="lucide-chevron-left size-4" aria-hidden="true" />{{ mod?.title || 'Back' }}
+    <!-- On a phone the header has the back button. -->
+    <RouterLink :to="{ path: `/portal/${module}`, query: { type: doctype } }" class="hidden items-center md:inline-flex gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
+      <span class="lucide-chevron-left size-4" aria-hidden="true" />{{ mod?.title || __('Back') }}
     </RouterLink>
 
     <PageState :resource="record" v-slot="{ data }">
-      <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
+      <div class="flex flex-wrap items-start md:mt-4 justify-between gap-4">
         <div>
           <h1 class="heading t-h1">{{ data.title }}</h1>
-          <p class="mt-1 text-sm text-ink-soft">{{ data.name }}, updated {{ day(data.modified) }}</p>
+          <p class="mt-1 text-sm text-ink-soft">{{ __('{0}, updated {1}', [data.name, day(data.modified)]) }}</p>
         </div>
         <a v-if="data.desk_url" :href="data.desk_url" class="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2 text-sm font-medium hover:border-airmail hover:text-airmail">
-          Open in desk<span class="lucide-external-link size-4" aria-hidden="true" />
+          {{ __('Open in desk') }}<span class="lucide-external-link size-4" aria-hidden="true" />
         </a>
       </div>
 
@@ -47,13 +53,20 @@ const RICH = ['Text Editor', 'HTML Editor']
           <div
             v-for="f in section.fields"
             :key="f.fieldname"
-            :class="{ 'sm:col-span-2': f.columns || RICH.includes(f.fieldtype) || ['Text', 'Small Text', 'Long Text'].includes(f.fieldtype) }"
+            :class="{ 'sm:col-span-2': f.columns || RICH.includes(f.fieldtype) || ['Text', 'Small Text', 'Long Text', 'Geolocation'].includes(f.fieldtype) }"
           >
             <dt class="text-sm text-ink-soft">{{ f.label }}</dt>
             <dd class="mt-1 text-[15px] text-ink">
               <div v-if="RICH.includes(f.fieldtype)" class="prose-ink" v-html="f.value" />
               <img v-else-if="f.fieldtype === 'Attach Image'" :src="f.value" alt="" class="mt-1 max-h-48 rounded-6" />
-              <a v-else-if="f.fieldtype === 'Attach'" :href="f.value" class="font-medium text-airmail hover:underline">Open the file</a>
+              <ChurchMap
+                v-else-if="f.fieldtype === 'Geolocation'"
+                class="mt-1"
+                :churches="f.value.map((point) => ({ ...point, name: data.title }))"
+                :clustered="false"
+                height="16rem"
+              />
+              <a v-else-if="f.fieldtype === 'Attach'" :href="f.value" class="font-medium text-airmail hover:underline">{{ __('Open the file') }}</a>
               <table v-else-if="f.columns" class="mt-1 w-full text-left text-sm">
                 <thead class="text-ink-soft">
                   <tr><th v-for="c in f.columns" :key="c.fieldname" class="py-1.5 pr-4 font-medium">{{ c.label }}</th></tr>
@@ -64,7 +77,7 @@ const RICH = ['Text Editor', 'HTML Editor']
                   </tr>
                 </tbody>
               </table>
-              <span v-else class="whitespace-pre-line">{{ f.value }}</span>
+              <span v-else class="whitespace-pre-line">{{ f.fieldtype === 'Select' ? __(f.value) : f.value }}</span>
             </dd>
           </div>
         </dl>

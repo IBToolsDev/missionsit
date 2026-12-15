@@ -1,0 +1,108 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 00:00:00.000000",
+ "description": "The map of churches in the Church Directory, for missionaries seeking support. Each pin opens that church's profile.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "view",
+  "column_break_1",
+  "accommodation",
+  "column_break_2",
+  "visits",
+  "section_break_3",
+  "map_html"
+ ],
+ "fields": [
+  {
+   "default": "All",
+   "description": "Which churches to pin: every church with a map location, those a missionary has verified, those no one has verified yet, or only Active churches.",
+   "fieldname": "view",
+   "fieldtype": "Select",
+   "label": "Show",
+   "options": "All\nVerified\nUnverified\nActive"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Only churches that offer this to a visiting missionary.",
+   "fieldname": "accommodation",
+   "fieldtype": "Select",
+   "label": "Accommodation",
+   "options": "\nProphet's Chamber\nRV Space\nRoom\nMember Home\nOther"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "All",
+   "description": "Churches you have visited, have a visit planned with, or have not been to yet.",
+   "fieldname": "visits",
+   "fieldtype": "Select",
+   "label": "My Visits",
+   "options": "All\nNot Visited\nPlanned\nVisited"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "map_html",
+   "fieldtype": "HTML",
+   "label": "Map"
+  }
+ ],
+ "hide_toolbar": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-04 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Deputation",
+ "name": "Mit Deputation Church Map",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "System Manager",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

@@ -5,6 +5,8 @@
 // every church waits in Pending Review until someone on the team approves it.
 import { computed, reactive, ref } from 'vue'
 import { call } from 'frappe-ui'
+import { plural } from '@/utils'
+import { __ } from '@/translation'
 
 const COLUMNS = [
   'church_name',
@@ -19,16 +21,16 @@ const COLUMNS = [
   'website',
 ]
 const HEADINGS = {
-  church_name: 'Church name',
-  pastor_name: 'Pastor',
-  address_line: 'Street address',
-  city: 'City',
-  state_province: 'State or province',
-  postal_code: 'Postal code',
-  country: 'Country',
-  phone: 'Phone',
-  email: 'Email',
-  website: 'Website',
+  church_name: __('Church name'),
+  pastor_name: __('Pastor'),
+  address_line: __('Street address'),
+  city: __('City'),
+  state_province: __('State or province'),
+  postal_code: __('Postal code'),
+  country: __('Country'),
+  phone: __('Phone'),
+  email: __('Email'),
+  website: __('Website'),
 }
 
 const mode = ref('one')
@@ -92,7 +94,7 @@ async function submit() {
   error.value = ''
   const churches = mode.value === 'one' ? [{ ...church }] : parsed.value.churches
   if (!churches.length || !churches[0].church_name) {
-    error.value = mode.value === 'one' ? 'Add the church’s name.' : 'Add a list with a church_name column and at least one church.'
+    error.value = mode.value === 'one' ? __('Add the church’s name.') : __('Add a list with a church_name column and at least one church.')
     return
   }
   sending.value = true
@@ -107,33 +109,36 @@ async function submit() {
     COLUMNS.forEach((c) => (church[c] = ''))
     listText.value = ''
   } catch (err) {
-    error.value = err?.messages?.[0] || err?.message || 'The churches could not be sent. Try again.'
+    error.value = err?.messages?.[0] || err?.message || __('The churches could not be sent. Try again.')
   } finally {
     sending.value = false
   }
 }
+
+// The words either side of the one column a list must have, which is set in bold.
+const listHelp = __('Paste a spreadsheet saved as CSV, or upload the file. The first row names the columns; only {0} is required.').split('{0}')
 
 const input = 'w-full rounded-4 border border-ink/15 bg-white px-3 py-2 text-[15px] text-ink placeholder:text-ink-soft/60 focus:border-airmail focus:outline-none focus:ring-2 focus:ring-airmail/20'
 </script>
 
 <template>
   <section class="rounded-7 border border-ink/10 p-5 sm:p-7" aria-labelledby="submit-title">
-    <h2 id="submit-title" class="heading t-h2">Add a church</h2>
+    <h2 id="submit-title" class="heading t-h2">{{ __('Add a church') }}</h2>
     <p class="mt-2 max-w-xl text-ink-soft">
-      Know a church that is missing? Send it in, or send a whole list. Someone on our team checks each one before it appears on the map.
+      {{ __('Know a church that is missing? Send it in, or send a whole list. Someone on our team checks each one before it appears on the map.') }}
     </p>
 
     <div v-if="sent" class="mt-6 rounded-6 bg-sage-tint p-5" role="status">
       <p class="font-semibold text-sage">
-        {{ sent === 1 ? 'Thank you. The church is waiting for review.' : `Thank you. ${sent} churches are waiting for review.` }}
+        {{ plural(sent, __('Thank you. The church is waiting for review.'), __('Thank you. {0} churches are waiting for review.')) }}
       </p>
-      <button type="button" class="mt-3 text-sm font-semibold text-airmail hover:underline" @click="sent = 0">Add another</button>
+      <button type="button" class="mt-3 text-sm font-semibold text-airmail hover:underline" @click="sent = 0">{{ __('Add another') }}</button>
     </div>
 
     <form v-else class="mt-6 grid gap-5" @submit.prevent="submit">
-      <div class="inline-flex justify-self-start rounded-full border border-ink/10 p-1" role="radiogroup" aria-label="What to add">
+      <div class="inline-flex justify-self-start rounded-full border border-ink/10 p-1" role="radiogroup" :aria-label="__('What to add')">
         <button
-          v-for="m in [['one', 'One church'], ['list', 'A list of churches']]"
+          v-for="m in [['one', __('One church')], ['list', __('A list of churches')]]"
           :key="m[0]"
           type="button"
           role="radio"
@@ -148,38 +153,39 @@ const input = 'w-full rounded-4 border border-ink/15 bg-white px-3 py-2 text-[15
 
       <div v-if="mode === 'one'" class="grid gap-4 sm:grid-cols-2">
         <label v-for="c in COLUMNS" :key="c" class="grid gap-1.5 text-sm font-medium" :class="{ 'sm:col-span-2': c === 'church_name' || c === 'address_line' }">
-          <span>{{ HEADINGS[c] }}<span v-if="c === 'church_name'" class="text-ink-soft"> (required)</span></span>
+          <span>{{ HEADINGS[c] }}<span v-if="c === 'church_name'" class="text-ink-soft"> {{ __('(required)') }}</span></span>
           <input v-model="church[c]" :class="input" :type="c === 'email' ? 'email' : c === 'website' ? 'url' : 'text'" :required="c === 'church_name'" maxlength="140" />
         </label>
       </div>
 
       <div v-else class="grid gap-3">
         <p class="text-sm text-ink-soft">
-          Paste a spreadsheet saved as CSV, or upload the file. The first row names the columns; only <strong class="text-ink">church_name</strong> is required.
-          <button type="button" class="font-semibold text-airmail hover:underline" @click="template">Download a template</button>.
+          {{ listHelp[0] }}<strong class="text-ink">church_name</strong>{{ listHelp[1] }}
+          <button type="button" class="font-semibold text-airmail hover:underline" @click="template">{{ __('Download a template') }}</button>
         </p>
         <label class="grid gap-1.5 text-sm font-medium">
-          <span>The list</span>
+          <span>{{ __('The list') }}</span>
           <textarea v-model="listText" rows="7" :class="[input, 'font-[inherit]']" placeholder="church_name,city,country&#10;Grace Baptist Church,Springfield,United States" />
         </label>
         <label class="inline-flex cursor-pointer items-center gap-2 justify-self-start text-sm font-semibold text-airmail hover:underline">
-          <span class="lucide-upload size-4" aria-hidden="true" />Upload a CSV file
+          <span class="lucide-upload size-4" aria-hidden="true" />{{ __('Upload a CSV file') }}
           <input type="file" accept=".csv,text/csv" class="sr-only" @change="readFile" />
         </label>
         <p v-if="parsed.churches.length" class="text-sm text-ink">
-          Ready to send {{ parsed.churches.length === 1 ? '1 church' : `${parsed.churches.length} churches` }}<template v-if="parsed.churches.length > 100">. Send at most 100 at a time</template>.
-          <span v-if="parsed.unknown.length" class="text-ink-soft">These columns will be left out: {{ parsed.unknown.join(', ') }}.</span>
+          {{ plural(parsed.churches.length, __('Ready to send 1 church.'), __('Ready to send {0} churches.')) }}
+          <template v-if="parsed.churches.length > 100">{{ __('Send at most 100 at a time.') }}</template>
+          <span v-if="parsed.unknown.length" class="text-ink-soft">{{ __('These columns will be left out: {0}.', [parsed.unknown.join(', ')]) }}</span>
         </p>
       </div>
 
       <fieldset class="grid gap-4 border-t border-ink/10 pt-5 sm:grid-cols-2">
-        <legend class="mb-2 text-sm font-semibold">About you, so we can ask a question if we need to (optional)</legend>
+        <legend class="mb-2 text-sm font-semibold">{{ __('About you, so we can ask a question if we need to (optional)') }}</legend>
         <label class="grid gap-1.5 text-sm font-medium">
-          <span>Your name</span>
+          <span>{{ __('Your name') }}</span>
           <input v-model="you.name" :class="input" maxlength="140" autocomplete="name" />
         </label>
         <label class="grid gap-1.5 text-sm font-medium">
-          <span>Your email</span>
+          <span>{{ __('Your email') }}</span>
           <input v-model="you.email" :class="input" type="email" maxlength="140" autocomplete="email" />
         </label>
         <!-- Hidden from people; a bot that fills it in is ignored. -->
@@ -194,7 +200,7 @@ const input = 'w-full rounded-4 border border-ink/15 bg-white px-3 py-2 text-[15
         :disabled="sending"
         class="justify-self-start rounded-full bg-airmail px-5 py-3 text-sm font-semibold text-white hover:bg-airmail-dark disabled:opacity-60"
       >
-        {{ sending ? 'Sending…' : mode === 'one' ? 'Send the church for review' : 'Send the list for review' }}
+        {{ sending ? __('Sending…') : mode === 'one' ? __('Send the church for review') : __('Send the list for review') }}
       </button>
     </form>
   </section>

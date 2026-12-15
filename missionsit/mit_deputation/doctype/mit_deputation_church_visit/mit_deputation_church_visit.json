@@ -18,7 +18,9 @@
   "outcome",
   "section_break_2",
   "follow_up_task",
-  "notes"
+  "notes",
+  "section_break_3",
+  "materials"
  ],
  "fields": [
   {
@@ -41,7 +43,7 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionary",
+   "options": "Mit Directory Missionaries",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
@@ -116,10 +118,23 @@
    "fieldname": "notes",
    "fieldtype": "Text Editor",
    "label": "Notes"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break",
+   "label": "Materials Handed Out",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "materials",
+   "fieldtype": "Table",
+   "label": "Materials",
+   "options": "Mit Deputation Visit Material",
+   "description": "Prayer cards and other materials you left with this church; they come off what you have on hand."
   }
  ],
  "links": [],
- "modified": "2026-11-12 00:00:00.000000",
+ "modified": "2026-12-04 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Church Visit",

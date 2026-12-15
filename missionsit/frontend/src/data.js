@@ -1,7 +1,7 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-import { createResource } from 'frappe-ui'
+import { call, createResource } from 'frappe-ui'
 
 const API = '/api/method/missionsit.api.web'
 
@@ -22,4 +22,14 @@ export function loadDirectory() {
   if (!directory.data && !directory.loading) directory.fetch()
 }
 
+// The desk modules the signed-in member can open in the Member Portal. Loaded once, when first needed.
 export const portalModules = createResource({ url: '/api/method/missionsit.api.portal.get_modules' })
+
+export function loadPortalModules() {
+  if (site.data?.user && !portalModules.data && !portalModules.loading) portalModules.fetch()
+}
+
+export async function signOut() {
+  await call('logout')
+  window.location.href = '/missions'
+}

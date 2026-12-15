@@ -5,6 +5,13 @@ missionsit.patches.rename_to_mit
 missionsit.patches.rename_help_faq_doctype
 missionsit.patches.rename_refactor
 missionsit.patches.rename_peoples_to_contacts
+missionsit.patches.rename_contacts_missionary_to_missionaries
+missionsit.patches.move_business_contact_to_contacts
+missionsit.patches.move_interaction_to_correspondence
+missionsit.patches.remove_supporter_groups
+missionsit.patches.move_organization_to_deputation
+missionsit.patches.move_missionaries_to_directory
+missionsit.patches.move_organizations_to_directory
 
 
 # Patches added in this section will be executed after doctypes are migrated
@@ -16,3 +23,15 @@ missionsit.patches.rename_nav_to_unique_names
 missionsit.patches.web_app_home_page
 missionsit.patches.module_home_pages
 missionsit.patches.web_app_visitor_posts
+missionsit.patches.reattach_module_sidebars #2026-12-04 deputation church map, meeting requests, routes and more
+missionsit.patches.private_churches_in_restricted_countries
+missionsit.patches.flow_governance_defaults
+missionsit.patches.close_mcp_while_ai_off
+missionsit.patches.fill_contacts_all
+missionsit.patches.fill_supporter_referred_by
+missionsit.patches.name_contacts_by_series
+missionsit.patches.contact_notes_as_text_editor
+missionsit.patches.retire_associate_missionary_types
+missionsit.patches.relink_missionary_sidebars
+missionsit.patches.link_training_institutions
+missionsit.patches.move_tentmaking_to_tentmakers

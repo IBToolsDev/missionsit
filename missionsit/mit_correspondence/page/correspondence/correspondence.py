@@ -4,7 +4,8 @@
 """Server side of the Correspondence home, read by the shared module home island.
 
 Everything that goes out to supporters: the tasks to do (with a button to tick each off), the
-emails scheduled to send, the prayer letters, and the log of what was sent and received.
+emails scheduled to send, the prayer letters, the log of what was sent and received, the
+interactions logged lately, and the supporters no one has heard from in a while.
 """
 
 import frappe
@@ -17,10 +18,13 @@ LETTER = "Mit Correspondence Prayer Letter"
 CAMPAIGN = "Mit Correspondence Email Campaign"
 LOG = "Mit Correspondence Log"
 EMAIL = "Mit Correspondence Email"
+INTERACTION = "Mit Correspondence Interaction"
+SUPPORTER = "Mit Contacts Supporter"
 COMPLETE_API = "missionsit.mit_correspondence.page.correspondence.correspondence.complete_task"
 
 FOLLOW_UP_WINDOW_DAYS = 14
 SEND_DAYS = 60
+QUIET_DAYS = 90
 
 
 @frappe.whitelist(methods=["GET"])
@@ -66,8 +70,10 @@ def get_home() -> dict:
 			mh.action(_("New task"), TASK, "plus", primary=True),
 			mh.action(_("New prayer letter"), LETTER, "mail-open"),
 			mh.action(_("New email campaign"), CAMPAIGN, "megaphone"),
+			mh.action(_("Log an interaction"), INTERACTION, "message-square"),
 		],
 		attention_rows=[
+			_gone_quiet(),
 			mh.attention(
 				_("Follow-ups due"),
 				LOG,
@@ -84,7 +90,59 @@ def get_home() -> dict:
 			_scheduled(),
 			_letters(),
 			_log(),
+			_recent_interactions(),
 		],
+	)
+
+
+def _gone_quiet() -> dict | None:
+	"""Active supporters no one has called, written or met in the last ninety days."""
+	if not mh.can_read(SUPPORTER) or not mh.can_read(INTERACTION):
+		return None
+	active = {r.name for r in mh.rows(SUPPORTER, {"status": "Active"}, ["name"])}
+	touched = {
+		r.supporter
+		for r in mh.rows(INTERACTION, {"date": [">=", mh.days_ago(QUIET_DAYS)]}, ["name", "supporter"])
+		if r.supporter
+	}
+	quiet = sorted(active - touched)
+	return {
+		"label": _("Not heard from in {0} days").format(QUIET_DAYS),
+		"doctype": SUPPORTER,
+		"filters": {"name": ["in", quiet]} if quiet else {},
+		"icon": "message-circle-off",
+		"count": len(quiet),
+	}
+
+
+def _recent_interactions() -> dict:
+	found = mh.rows(
+		INTERACTION,
+		{},
+		["name", "supporter", "interaction_type", "date", "outcome", "summary"],
+		order_by="date desc, creation desc",
+		limit=8,
+	)
+	mh.with_names(found, "supporter")
+	return mh.section(
+		"list",
+		"interactions",
+		_("Recent interactions"),
+		rows=[
+			mh.row(
+				r.supporter or _("No supporter"),
+				INTERACTION,
+				r.name,
+				meta=mh.join(
+					_(r.interaction_type) if r.interaction_type else "",
+					mh.excerpt(r.outcome or r.summary, 90),
+				),
+				date=mh.iso(r.date),
+			)
+			for r in found
+		],
+		empty=_("No interactions logged yet. Log a call, a visit or a letter to start the timeline."),
+		more=mh.more(_("All interactions"), INTERACTION),
 	)
 
 
@@ -118,6 +176,7 @@ def _tasks(total: int) -> dict:
 			return "orange"
 		return None
 
+	mh.with_names(found, "supporter")
 	return mh.section(
 		"list",
 		"tasks",
@@ -159,10 +218,11 @@ def _scheduled() -> dict:
 	found = mh.rows(
 		CAMPAIGN,
 		{"status": "Scheduled", "scheduled_date": ["between", [mh.today(), mh.days_ahead(SEND_DAYS)]]},
-		["name", "title", "supporter_group", "scheduled_date"],
+		["name", "title", "missionary", "scheduled_date"],
 		order_by="scheduled_date asc",
 		limit=8,
 	)
+	mh.with_names(found, "missionary")
 	return mh.section(
 		"days",
 		"scheduled",
@@ -173,7 +233,9 @@ def _scheduled() -> dict:
 			{
 				"date": mh.iso(r.scheduled_date),
 				"title": r.title or r.name,
-				"meta": _("to {0}").format(r.supporter_group) if r.supporter_group else _("Email campaign"),
+				"meta": _("To the supporters of {0}").format(r.missionary)
+				if r.missionary
+				else _("Email campaign"),
 				"icon": "send",
 				"doctype": CAMPAIGN,
 				"name": r.name,
@@ -188,10 +250,11 @@ def _letters() -> dict:
 	found = mh.rows(
 		LETTER,
 		{},
-		["name", "title", "missionary", "status", "letter_date", "sent_to_group"],
+		["name", "title", "missionary", "status", "letter_date"],
 		order_by="letter_date desc, creation desc",
 		limit=5,
 	)
+	mh.with_names(found, "missionary")
 	return mh.section(
 		"list",
 		"letters",
@@ -202,7 +265,7 @@ def _letters() -> dict:
 				r.title,
 				LETTER,
 				r.name,
-				meta=mh.join(r.missionary, _("to {0}").format(r.sent_to_group) if r.sent_to_group else ""),
+				meta=r.missionary,
 				badge=r.status,
 				tone="orange" if r.status == "Draft" else "green",
 				date=mh.iso(r.letter_date),
@@ -222,6 +285,7 @@ def _log() -> dict:
 		order_by="correspondence_date desc, creation desc",
 		limit=6,
 	)
+	mh.with_names(found, "supporter")
 	return mh.section(
 		"list",
 		"log",

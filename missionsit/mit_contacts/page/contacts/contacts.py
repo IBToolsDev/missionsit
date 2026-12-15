@@ -4,7 +4,8 @@
 """Server side of the Contacts home, read by the shared module home island.
 
 It answers: how many people stand behind the work and where each is in the partnership funnel,
-who has gone quiet, who was talked to lately, and whose birthday or anniversary is coming.
+who is new, and whose birthday or anniversary is coming. What was said to them is on the
+Correspondence home.
 """
 
 import frappe
@@ -14,12 +15,10 @@ from missionsit import module_home as mh
 from missionsit.mit_overview.page.overview.overview import _next_occurrence, _planned_cards
 
 SUPPORTER = "Mit Contacts Supporter"
-INTERACTION = "Mit Contacts Interaction"
-REFERRAL = "Mit Contacts Supporter Referral"
+ALL = "Mit Contacts All"
 STAGE = "Mit Deputation Partnership Stage"
 PLAN_API = "missionsit.mit_overview.page.overview.overview.plan_action"
 
-QUIET_DAYS = 90
 NEW_DAYS = 30
 OCCASION_DAYS = 30
 
@@ -47,7 +46,7 @@ def get_home() -> dict:
 		title=_("Contacts"),
 		icon="users",
 		sidebar="Contacts",
-		lede=_("Supporters, missionaries, and the churches and agencies behind them."),
+		lede=_("The people around the work: supporters, missionaries, family, friends, partners and more."),
 		headline=headline,
 		stats=[
 			mh.stat(_("Active supporters"), active, SUPPORTER, {"status": "Active"}),
@@ -63,10 +62,9 @@ def get_home() -> dict:
 		],
 		actions=[
 			mh.action(_("New supporter"), SUPPORTER, "user-plus", primary=True),
-			mh.action(_("Log an interaction"), INTERACTION, "message-square"),
+			mh.action(_("New contact"), ALL, "user-round-plus"),
 		],
 		attention_rows=[
-			_gone_quiet(),
 			mh.attention(
 				_("Active supporters with no partnership stage"),
 				SUPPORTER,
@@ -84,11 +82,9 @@ def get_home() -> dict:
 				},
 				"phone-off",
 			),
-			mh.attention(_("Referrals to follow up"), REFERRAL, {"status": "Active"}, "user-plus"),
 		],
 		sections=[
 			_funnel(),
-			_recent_interactions(),
 			_occasions(),
 			_new_supporters(),
 		],
@@ -98,26 +94,6 @@ def get_home() -> dict:
 def _partner_stages() -> list[str]:
 	"""Stages that mean a supporter is giving or praying: the ones counted as certain."""
 	return [s.name for s in mh.rows(STAGE, {"is_active": 1, "probability": [">=", 100]}, ["name"])]
-
-
-def _gone_quiet() -> dict | None:
-	"""Active supporters no one has called, written or met in the last ninety days."""
-	if not mh.can_read(SUPPORTER) or not mh.can_read(INTERACTION):
-		return None
-	active = {r.name for r in mh.rows(SUPPORTER, {"status": "Active"}, ["name"])}
-	touched = {
-		r.supporter
-		for r in mh.rows(INTERACTION, {"date": [">=", mh.days_ago(QUIET_DAYS)]}, ["name", "supporter"])
-		if r.supporter
-	}
-	quiet = sorted(active - touched)
-	return {
-		"label": _("Not heard from in {0} days").format(QUIET_DAYS),
-		"doctype": SUPPORTER,
-		"filters": {"name": ["in", quiet]} if quiet else {},
-		"icon": "message-circle-off",
-		"count": len(quiet),
-	}
 
 
 def _funnel() -> dict:
@@ -153,36 +129,6 @@ def _funnel() -> dict:
 		total_label=_("active supporters"),
 		empty=_("No active supporters yet."),
 		card=True,
-	)
-
-
-def _recent_interactions() -> dict:
-	found = mh.rows(
-		INTERACTION,
-		{},
-		["name", "supporter", "interaction_type", "date", "outcome", "summary"],
-		order_by="date desc, creation desc",
-		limit=8,
-	)
-	return mh.section(
-		"list",
-		"interactions",
-		_("Recent interactions"),
-		rows=[
-			mh.row(
-				r.supporter or _("No supporter"),
-				INTERACTION,
-				r.name,
-				meta=mh.join(
-					_(r.interaction_type) if r.interaction_type else "",
-					mh.excerpt(r.outcome or r.summary, 90),
-				),
-				date=mh.iso(r.date),
-			)
-			for r in found
-		],
-		empty=_("No interactions logged yet. Log a call, a visit or a letter to start the timeline."),
-		more=mh.more(_("All interactions"), INTERACTION),
 	)
 
 

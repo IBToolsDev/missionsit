@@ -2,7 +2,9 @@
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
 // OpenStreetMap through Leaflet, with nearby churches gathered into clusters until you zoom in.
-// Each pin shows only the church's name.
+// Each pin shows only the church's name, unless the page gives a fuller tooltip. A church with a
+// `tone` gets a pin in that colour (the deputation map colours churches by the reader's visits),
+// and clicking a pin emits `select` with its church.
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import L from '@/leaflet'
 import 'leaflet.markercluster'
@@ -10,6 +12,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '@maplibre/maplibre-gl-leaflet'
 import { site } from '@/data'
+import { plural } from '@/utils'
 
 const props = defineProps({
   churches: { type: Array, default: () => [] },
@@ -17,7 +20,10 @@ const props = defineProps({
   interactive: { type: Boolean, default: true },
   // Plain dots instead of clusters: /missions/directory?clusters=off, for comparing the two.
   clustered: { type: Boolean, default: true },
+  // A function from a church to its tooltip's HTML; by default the church's name as text.
+  tooltip: { type: Function, default: null },
 })
+const emit = defineEmits(['select'])
 
 const el = ref(null)
 let map = null
@@ -26,7 +32,21 @@ let clusters = null
 let markers = new Map()
 
 // A small dot for one church, drawn in CSS so there are no marker images to serve.
-const pin = L.divIcon({ className: 'church-pin', iconSize: [12, 12], iconAnchor: [6, 6] })
+const pins = new Map()
+function pinFor(tone) {
+  if (!pins.has(tone)) {
+    const className = tone ? `church-pin church-pin--${tone}` : 'church-pin'
+    pins.set(tone, L.divIcon({ className, iconSize: [12, 12], iconAnchor: [6, 6] }))
+  }
+  return pins.get(tone)
+}
+const TONE_COLORS = { planned: '#A8741C', visited: '#3E7A5C' }
+
+function label(c) {
+  if (props.tooltip) return props.tooltip(c)
+  // Leaflet reads a string as HTML; a text node keeps a church's name as text.
+  return document.createTextNode(c.name)
+}
 
 function clusterIcon(cluster) {
   const count = cluster.getChildCount()
@@ -53,13 +73,16 @@ function draw() {
           radius: 4,
           weight: 1,
           color: '#FFFFFF',
-          fillColor: '#2D4E9C',
+          fillColor: TONE_COLORS[c.tone] || '#2D4E9C',
           fillOpacity: 1,
-        }).bindTooltip(c.name, { direction: 'top', offset: [0, -4] })
+        })
+          .bindTooltip(label(c), { direction: 'top', offset: [0, -4] })
+          .on('click', () => emit('select', c))
         markers.set(c, marker)
         return marker
       }),
     ).addTo(map)
+    frame(L.latLngBounds(props.churches.map((c) => [c.lat, c.lng])))
     return
   }
   clusters = L.markerClusterGroup({
@@ -84,17 +107,19 @@ function draw() {
   })
   clusters.addLayers(
     props.churches.map((c) => {
-      const marker = L.marker([c.lat, c.lng], { icon: pin, title: c.name, alt: c.name, keyboard: false }).bindTooltip(c.name, {
-        direction: 'top',
-        offset: [0, -6],
-      })
+      const marker = L.marker([c.lat, c.lng], { icon: pinFor(c.tone), title: c.name, alt: c.name, keyboard: false })
+        .bindTooltip(label(c), { direction: 'top', offset: [0, -6] })
+        .on('click', () => emit('select', c))
       markers.set(c, marker)
       return marker
     }),
   )
   map.addLayer(clusters)
-  // Churches across the world: show the whole world; otherwise frame where they are.
-  const bounds = clusters.getBounds()
+  frame(clusters.getBounds())
+}
+
+// Churches across the world: show the whole world; otherwise frame where they are.
+function frame(bounds) {
   if (!props.churches.length || !bounds.isValid()) return
   if (bounds.getEast() - bounds.getWest() > 180) map.setView([24, 10], map.getMinZoom())
   else map.fitBounds(bounds, { padding: [24, 24], maxZoom: 9 })
@@ -239,7 +264,7 @@ onBeforeUnmount(() => {
     class="isolate z-0 w-full overflow-hidden rounded-7 border border-ink/10 bg-[#F2F3F0]"
     :style="{ height }"
     role="region"
-    :aria-label="`Map of ${churches.length.toLocaleString()} churches`"
+    :aria-label="plural(churches.length, __('Map of 1 church'), __('Map of {0} churches'))"
   />
 </template>
 
@@ -249,6 +274,14 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: #2d4e9c;
   box-shadow: 0 1px 3px rgba(20, 33, 61, 0.35);
+}
+
+.church-pin--planned {
+  background: #a8741c;
+}
+
+.church-pin--visited {
+  background: #3e7a5c;
 }
 
 /* Clusters: airmail blue with a soft halo, the count in white. */

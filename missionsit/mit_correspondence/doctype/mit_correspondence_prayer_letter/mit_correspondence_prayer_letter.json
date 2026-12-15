@@ -12,7 +12,6 @@
   "status",
   "column_break_1",
   "language",
-  "sent_to_group",
   "attachment",
   "content",
   "notes"
@@ -30,7 +29,7 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionary",
+   "options": "Mit Directory Missionaries",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
@@ -61,12 +60,6 @@
    "options": "Language"
   },
   {
-   "fieldname": "sent_to_group",
-   "fieldtype": "Link",
-   "label": "Sent to Group",
-   "options": "Mit Contacts Supporter Group"
-  },
-  {
    "fieldname": "attachment",
    "fieldtype": "Attach",
    "label": "Attachment"
@@ -83,7 +76,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-12 00:00:00.000000",
+ "modified": "2026-12-12 18:40:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Prayer Letter",

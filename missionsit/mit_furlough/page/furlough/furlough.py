@@ -15,7 +15,7 @@ from missionsit import module_home as mh
 FURLOUGH = "Mit Furlough"
 VISIT = "Mit Deputation Church Visit"
 CHURCH = "Mit Directory Church"
-MISSIONARY = "Mit Contacts Missionary"
+MISSIONARY = "Mit Directory Missionaries"
 
 SOON_DAYS = 90
 ENDING_DAYS = 30

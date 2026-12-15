@@ -1,41 +1,75 @@
 Mit Correspondence,Correspondence
 Mit Correspondence Email,Email
 Mit Correspondence Email Campaign,Email Campaign
+Mit Correspondence Interaction,Interaction
 Mit Correspondence Log,Correspondence Log
 Mit Correspondence Ministry Task,Ministry Task
 Mit Correspondence Prayer Letter,Prayer Letter Mailing
 Mit Deputation,Deputation
-Mit Deputation Churches,Deputation Churches
+Mit Deputation Church Contact Log,Church Contact Log
+Mit Deputation Church Map,Church Map
 Mit Deputation Church Visit,Church Visit
+Mit Deputation Churches,Deputation Churches
+Mit Deputation Love Offering,Love Offering
+Mit Deputation Material,Material
+Mit Deputation Meeting Request,Meeting Request
+Mit Deputation Missions Conference,Missions Conference
 Mit Deputation Partnership Stage,Deputation Partnership Stage
 Mit Deputation Presentation,Presentation
+Mit Deputation Route Plan,Route Plan
+Mit Deputation Route Stop,Route Stop
 Mit Deputation Schedule,Schedule
+Mit Deputation Support Goal,Support Goal
+Mit Deputation Travel Log,Travel Log
+Mit Deputation Visit Material,Visit Material
 Mit Directory,Directory
 Mit Directory Access Request,Access Request
 Mit Directory Church,Church
 Mit Directory Church Accommodation,Church Accommodation
+Mit Directory Church Info Change,Church Info Change
 Mit Directory Church Note,Church Note
 Mit Directory Church Submission,Church Submission
 Mit Directory Church Verification,Church Verification
+Mit Directory Member Care Provider,Member Care Provider
+Mit Directory Missionaries,Missionaries
+Mit Directory Missionary Team,Missionary Team
+Mit Directory Missionary Team Member,Missionary Team Member
+Mit Directory Organizations,Organization
+Mit Directory Tentmakers,Tentmakers
+Mit Directory Training Institution,Training Institution
 Mit Furlough,Furlough
 Mit Helps,Helps
 Mit Helps Articles,Article
 Mit Helps Faq,FAQ
 Mit Marketplace,Marketplace
 Mit Marketplace Listing,Listing
+Mit Missionary,Missionary
+Mit Missionary Deployment,Deployment
+Mit Missionary Document,Document
+Mit Missionary Emergency Plan,Emergency Plan
+Mit Missionary Equipment,Equipment
+Mit Missionary Field Report,Field Report
+Mit Missionary Household,Household
+Mit Missionary Language,Language
+Mit Missionary Ministry Goal,Ministry Goal
+Mit Missionary Residence,Residence
+Mit Missionary Training,Training
+Mit Missionary Vehicle,Vehicle
 Mit Outreach,Outreach
 Mit Outreach Activity,Activity
 Mit Outreach Partner,Outreach Partner
 Mit Outreach Project,Project
 Mit Contacts,Contacts
-Mit Contacts Church,Supporter Church
-Mit Contacts Interaction,Interaction
-Mit Contacts Missionary,Missionary
-Mit Contacts Organization,Organization
-Mit Contacts Partnership Stage,Partnership Stage
+Mit Contacts All,All Contacts
+Mit Contacts Associates,Associates
+Mit Contacts Business,Business
+Mit Contacts Family,Family
+Mit Contacts Friends,Friends
+Mit Contacts Missionaries,Missionaries
+Mit Contacts Outreach,Outreach
+Mit Contacts Partners,Partners
 Mit Contacts Supporter,Supporter
-Mit Contacts Supporter Group,Supporter Group
-Mit Contacts Supporter Referral,Supporter Referral
+Mit Contacts Tentmakers,Tentmakers
 Mit Prayer Wall,Prayer Wall
 Mit Prayer Letter,Prayer Letter
 Mit Prayer Request,Prayer Request
@@ -43,6 +77,8 @@ Mit Prayer Team,Prayer Team
 Mit Prayer Team Member,Prayer Team Member
 Mit Prayer Update,Prayer Update
 Mit Configs,Configs
+Mit Configs AI Blocked DocType,Blocked DocType
+Mit Configs AI Settings,AI Settings
 Mit Overview,Overview
 Mit Stewardship,Stewardship
 Mit Stewardship Budget,Budget
@@ -55,7 +91,6 @@ Mit Stewardship General Ledger,General Ledger
 Mit Stewardship Pledge,Pledge
 Mit Stewardship Recurring Donation,Recurring Donation
 Mit Tentmaker,Tentmaker
-Mit Tentmaker Business Contact,Business Contact
 Mit Tentmaker Job,Job
 Mit Tentmaker Skills Services,Skills & Services
 Mit Trips,Trip

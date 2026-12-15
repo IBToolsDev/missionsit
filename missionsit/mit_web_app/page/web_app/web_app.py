@@ -17,7 +17,7 @@ from missionsit.api.web import _active_campaigns, _donation_pages
 PORTAL = "Mit Web App Portal"
 PROFILE = "Mit Web App Missionary Profile Page"
 CAMPAIGN = "Mit Web App Campaign"
-MISSIONARY = "Mit Contacts Missionary"
+MISSIONARY = "Mit Directory Missionaries"
 DONATION = "Mit Stewardship Donation"
 GIFT_PAGE = "Mit Stewardship Donation Page"
 TRIP = "Mit Trips"
@@ -295,6 +295,7 @@ def _gifts() -> dict:
 		order_by="donation_date desc, creation desc",
 		limit=5,
 	)
+	mh.with_names(found, "supporter")
 	return mh.section(
 		"list",
 		"gifts",

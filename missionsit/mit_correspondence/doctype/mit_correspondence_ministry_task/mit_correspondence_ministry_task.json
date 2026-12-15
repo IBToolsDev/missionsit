@@ -14,6 +14,8 @@
   "column_break_1",
   "missionary",
   "supporter",
+  "contact_doctype",
+  "contact",
   "assigned_to",
   "due_date",
   "completed_on",
@@ -73,7 +75,7 @@
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
-   "options": "Mit Contacts Missionary",
+   "options": "Mit Directory Missionaries",
    "reqd": 1,
    "in_standard_filter": 1
   },
@@ -83,6 +85,21 @@
    "label": "Supporter",
    "options": "Mit Contacts Supporter",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "contact_doctype",
+   "fieldtype": "Select",
+   "label": "Contact Type",
+   "options": "\nMit Contacts Associates\nMit Contacts Business\nMit Contacts Family\nMit Contacts Friends\nMit Contacts Missionaries\nMit Contacts Outreach\nMit Contacts Partners\nMit Contacts Tentmakers",
+   "description": "The kind of contact this task is for, when it is not a supporter."
+  },
+  {
+   "fieldname": "contact",
+   "fieldtype": "Dynamic Link",
+   "label": "Contact",
+   "options": "contact_doctype",
+   "depends_on": "contact_doctype",
+   "mandatory_depends_on": "contact_doctype"
   },
   {
    "fieldname": "assigned_to",
@@ -108,7 +125,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-12 00:00:00.000000",
+ "modified": "2026-12-14 17:30:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Ministry Task",

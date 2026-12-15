@@ -90,10 +90,13 @@ def get_public_map_pins():
 	"""Public map, grouped by layer: name and pin location only.
 
 	Only listings confirmed Active are shown; an unverified listing
-	never appears on the public map.
+	never appears on the public map. A Private church never does,
+	and a church in a Tier 1 country is always Private.
 	"""
 	return {
-		"churches": _pins("Mit Directory Church", "church_name", {"status": "Active"}),
+		"churches": _pins(
+			"Mit Directory Church", "church_name", {"status": "Active", "visibility": "Public"}
+		),
 		"resources": _resource_pins({"status": "Active"}),
 	}
 

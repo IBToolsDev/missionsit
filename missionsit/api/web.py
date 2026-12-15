@@ -435,7 +435,7 @@ def _missionary_names(names: list[str]) -> dict[str, str]:
 		return {}
 	return dict(
 		frappe.get_all(
-			"Mit Contacts Missionary",
+			"Mit Directory Missionaries",
 			filters={"name": ["in", names]},
 			fields=["name", "missionary_name"],
 			as_list=True,
@@ -584,7 +584,8 @@ def _listings(limit: int | None = None, with_contact: bool = False) -> list[dict
 		churches = dict(
 			frappe.get_all(
 				"Mit Directory Church",
-				filters={"name": ["in", church_names]},
+				# A Private church is not named on the public site.
+				filters={"name": ["in", church_names], "visibility": "Public"},
 				fields=["name", "church_name"],
 				as_list=True,
 			)
@@ -627,7 +628,7 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 	people = {
 		m.name: m
 		for m in frappe.get_all(
-			"Mit Contacts Missionary",
+			"Mit Directory Missionaries",
 			filters={"name": ["in", [r.missionary for r in rows if r.missionary]]},
 			fields=["name", "missionary_name", "status", "field_country"],
 		)

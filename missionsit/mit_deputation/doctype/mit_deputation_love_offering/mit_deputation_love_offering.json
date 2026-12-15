@@ -1,0 +1,199 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-04 00:00:00.000000",
+ "description": "Love offerings and honoraria a church gives at a visit, kept apart from monthly support.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "church",
+  "missionary",
+  "church_visit",
+  "column_break_1",
+  "received_date",
+  "offering_type",
+  "amount",
+  "currency",
+  "section_break_2",
+  "payment_method",
+  "reference",
+  "column_break_3",
+  "received_by",
+  "thank_you_sent",
+  "section_break_4",
+  "pledge",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "OFFER-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "label": "Church",
+   "options": "Mit Directory Church",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "church_visit",
+   "fieldtype": "Link",
+   "label": "Church Visit",
+   "options": "Mit Deputation Church Visit",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_date",
+   "fieldtype": "Date",
+   "label": "Received",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "offering_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Love Offering\nHonorarium\nTravel Reimbursement\nConference Offering\nOther",
+   "default": "Love Offering",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Payment"
+  },
+  {
+   "fieldname": "payment_method",
+   "fieldtype": "Select",
+   "label": "Payment Method",
+   "options": "\nCash\nCheck\nBank Transfer\nOnline\nOther"
+  },
+  {
+   "fieldname": "reference",
+   "fieldtype": "Data",
+   "label": "Check or Reference No."
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_by",
+   "fieldtype": "Select",
+   "label": "Received By",
+   "options": "Missionary\nSending Board",
+   "default": "Missionary",
+   "description": "Many churches send the offering to the sending board instead."
+  },
+  {
+   "fieldname": "thank_you_sent",
+   "fieldtype": "Check",
+   "label": "Thank-you Sent",
+   "default": "0"
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break",
+   "label": "Ongoing Support"
+  },
+  {
+   "fieldname": "pledge",
+   "fieldtype": "Link",
+   "label": "Monthly Support Pledge",
+   "options": "Mit Stewardship Pledge",
+   "description": "The pledge this church made after the visit, if any, so you can see which visits led to monthly support."
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-04 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Deputation",
+ "name": "Mit Deputation Love Offering",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Missionary"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "church,offering_type",
+ "sort_field": "received_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "church",
+ "track_changes": 1
+}

@@ -4,7 +4,8 @@
 """Server side of the Deputation home, read by the shared module home island.
 
 The road ahead (visits by day, each with its follow-up to plan), how far each itinerary has
-come against its target, how the visits went, and the presentations to take along.
+come against its target, how far support has come against its goal, the churches still to hear
+back from, how the visits went, and the presentations to take along.
 """
 
 import frappe
@@ -15,6 +16,12 @@ from missionsit import module_home as mh
 VISIT = "Mit Deputation Church Visit"
 SCHEDULE = "Mit Deputation Schedule"
 PRESENTATION = "Mit Deputation Presentation"
+REQUEST = "Mit Deputation Meeting Request"
+GOAL = "Mit Deputation Support Goal"
+OFFERING = "Mit Deputation Love Offering"
+CONFERENCE = "Mit Deputation Missions Conference"
+MATERIAL = "Mit Deputation Material"
+WAITING = ["Contacted", "Awaiting Reply"]
 CHURCH = "Mit Directory Church"
 PLAN_API = "missionsit.mit_overview.page.overview.overview.plan_action"
 
@@ -77,6 +84,14 @@ def get_home() -> dict:
 				if completed
 				else None,
 			),
+			_support_stat(),
+			mh.stat(
+				_("Waiting to hear back"),
+				mh.count(REQUEST, {"status": ["in", WAITING]}),
+				REQUEST,
+				{"status": ["in", WAITING]},
+				hint=_("meeting requests"),
+			),
 			mh.stat(
 				_("Active itineraries"),
 				mh.count(SCHEDULE, {"status": ["in", ["Planning", "Active"]]}),
@@ -86,10 +101,42 @@ def get_home() -> dict:
 		],
 		actions=[
 			mh.action(_("Book a visit"), VISIT, "calendar-plus", primary=True),
+			mh.action(_("Ask a church"), REQUEST, "phone-outgoing"),
+			mh.action(_("Log travel"), "Mit Deputation Travel Log", "car"),
 			mh.action(_("New itinerary"), SCHEDULE, "route"),
 			mh.action(_("New presentation"), PRESENTATION, "presentation"),
 		],
 		attention_rows=[
+			mh.attention(
+				_("Churches to follow up with today"),
+				REQUEST,
+				{"status": ["in", WAITING], "next_follow_up": ["<=", today]},
+				"phone-forwarded",
+			),
+			mh.attention(
+				_("Churches that said yes, with no visit booked"),
+				REQUEST,
+				{"status": "Accepted", "church_visit": ["is", "not set"]},
+				"calendar-plus",
+			),
+			mh.attention(
+				_("Conference applications due in the next two weeks"),
+				CONFERENCE,
+				{"status": "Considering", "application_deadline": ["between", [today, mh.days_ahead(14)]]},
+				"megaphone",
+			),
+			mh.attention(
+				_("Love offerings with no thank-you sent"),
+				OFFERING,
+				{"thank_you_sent": 0},
+				"mail",
+			),
+			mh.attention(
+				_("Materials run out"),
+				MATERIAL,
+				{"status": "Active", "on_hand": ["<=", 0]},
+				"package-x",
+			),
 			mh.attention(
 				_("Past visits still marked planned"),
 				VISIT,
@@ -111,6 +158,7 @@ def get_home() -> dict:
 		],
 		sections=[
 			_road_ahead(),
+			_support_goals(),
 			_itineraries(),
 			_outcomes(year_ago),
 			_presentations(),
@@ -161,6 +209,74 @@ def _road_ahead() -> dict:
 		],
 		empty=_("Nothing booked in the next {0} days.").format(AHEAD_DAYS),
 		more=mh.more(_("All planned visits"), VISIT, {"status": "Planned"}),
+	)
+
+
+def _active_goals():
+	return mh.rows(
+		GOAL,
+		{"status": ["in", ["Active", "Reached"]]},
+		[
+			"name",
+			"goal_name",
+			"missionary",
+			"monthly_goal",
+			"pledged_monthly",
+			"currency",
+			"target_date",
+			"status",
+		],
+		order_by="modified desc",
+		limit=4,
+	)
+
+
+def _support_stat() -> dict | None:
+	"""How far the reader's support has come, when they have a goal."""
+	goals = _active_goals() if mh.can_read(GOAL) else []
+	if len(goals) != 1 or not goals[0].monthly_goal:
+		return None
+	goal = goals[0]
+	return mh.stat(
+		_("Support raised"),
+		f"{min(100, round((goal.pledged_monthly or 0) / goal.monthly_goal * 100))}%",
+		GOAL,
+		{"name": goal.name},
+		hint=_("of the monthly goal"),
+	)
+
+
+def _support_goals() -> dict | None:
+	"""Monthly support pledged against each goal."""
+	if not mh.can_read(GOAL):
+		return None
+	goals = _active_goals()
+	return mh.section(
+		"progress",
+		"support",
+		_("Support raised"),
+		area="side",
+		money=True,
+		rows=[
+			{
+				"title": g.goal_name or g.name,
+				"doctype": GOAL,
+				"name": g.name,
+				"meta": mh.join(
+					_("a month"),
+					_("by {0}").format(frappe.format(g.target_date, {"fieldtype": "Date"}))
+					if g.target_date
+					else None,
+					_(g.status) if g.status != "Active" else None,
+				),
+				"value": g.pledged_monthly or 0,
+				"target": g.monthly_goal or 0,
+				"currency": g.currency,
+			}
+			for g in goals
+		],
+		empty=_("No support goal yet. Set the monthly support you need to reach the field."),
+		more=mh.more(_("All support goals"), GOAL),
 	)
 
 
