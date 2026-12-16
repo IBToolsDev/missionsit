@@ -152,7 +152,7 @@ _LETTER_BODIES = {
 		 ("Callout", {"heading": "One urgent need", "content": "<p>Our visa interview is on March 3. Please pray that the papers are approved the same day.</p>"}),
 		 ("Goal", {"heading": "Monthly support", "percent": 72, "caption": "$3,600 of $5,000 a month pledged", "button_label": "Become a partner", "button_url": "/missions/give"}),
 		 ("Schedule", {"heading": "Where we will be", "items": "Jan 12 | First Baptist Church, Dallas TX\nJan 19 | Grace Bible Church, Waco TX\nFeb 2 | Calvary Baptist, Tulsa OK"}),
-		 ("Video", {"button_url": "https://example.org/our-year", "image": "road", "button_label": "Watch our year in two minutes", "caption": "Filmed on the road"}),
+		 ("Video", {"button_url": "https://www.youtube.com/watch?v=9gQD0Vlp5pc", "button_label": "Watch our year in two minutes", "caption": "Filmed on the road"}),
 		 ("Spacer", {}),
 		 ("HTML", {"html": "<p style=\"text-align:center;font-size:14px;color:#52525b;\">Write to us at <b>PO Box 12, Antioch</b></p>"}),
 		 ("Sign-off", {"content": "<p>With grateful hearts,</p>", "heading": "Silas and family", "image": "class"})]),
