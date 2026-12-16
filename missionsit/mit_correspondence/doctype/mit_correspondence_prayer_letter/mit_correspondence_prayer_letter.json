@@ -6,17 +6,34 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "tab_letter",
   "title",
+  "column_break_title",
   "missionary",
+  "section_letter",
+  "blocks",
+  "content",
+  "tab_cover",
+  "cover_image",
+  "column_break_cover",
+  "intro",
+  "tab_settings",
   "letter_date",
   "status",
-  "column_break_1",
   "language",
+  "column_break_1",
+  "publish_on_web",
+  "web_id",
   "attachment",
-  "content",
+  "section_notes",
   "notes"
  ],
  "fields": [
+  {
+   "fieldname": "tab_letter",
+   "fieldtype": "Tab Break",
+   "label": "Letter"
+  },
   {
    "fieldname": "title",
    "fieldtype": "Data",
@@ -26,6 +43,10 @@
    "search_index": 1
   },
   {
+   "fieldname": "column_break_title",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
@@ -33,6 +54,47 @@
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_letter",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "blocks",
+   "fieldtype": "Table",
+   "label": "Letter",
+   "options": "Mit Correspondence Editor Block"
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Text Editor",
+   "label": "Old Content",
+   "description": "Letters written before the editor. Shown only while the letter has no blocks."
+  },
+  {
+   "fieldname": "tab_cover",
+   "fieldtype": "Tab Break",
+   "label": "Cover & Intro"
+  },
+  {
+   "fieldname": "cover_image",
+   "fieldtype": "Attach Image",
+   "label": "Cover Photo"
+  },
+  {
+   "fieldname": "column_break_cover",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "One or two sentences. Shown as the email's inbox preview and on the web.",
+   "fieldname": "intro",
+   "fieldtype": "Small Text",
+   "label": "Intro"
+  },
+  {
+   "fieldname": "tab_settings",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
   },
   {
    "fieldname": "letter_date",
@@ -50,14 +112,31 @@
    "in_standard_filter": 1
   },
   {
-   "fieldname": "column_break_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "language",
    "fieldtype": "Link",
    "label": "Language",
    "options": "Language"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Anyone can read it at its own link, /letter/ and its Web ID, if the missionary's profile is published.",
+   "fieldname": "publish_on_web",
+   "fieldtype": "Check",
+   "label": "Publish on Web"
+  },
+  {
+   "fieldname": "web_id",
+   "fieldtype": "Data",
+   "label": "Web ID",
+   "read_only": 1,
+   "unique": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.web_id",
+   "description": "The letter's own link is /letter/ and this ID. Made the first time the letter is published, and kept, so shared links and QR codes keep working."
   },
   {
    "fieldname": "attachment",
@@ -65,9 +144,8 @@
    "label": "Attachment"
   },
   {
-   "fieldname": "content",
-   "fieldtype": "Text Editor",
-   "label": "Content"
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "notes",
@@ -76,7 +154,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-12 18:40:00.000000",
+ "modified": "2026-12-16 08:40:07.000000",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Prayer Letter",

@@ -1,0 +1,94 @@
+{#- This source code is freely given for the sake of the gospel (Matthew 10:8) and is licensed under MIT No Attribution (MIT-0). -#}
+{#- One letter, four ways. mode: email | pdf | print | web. fragment: leave out <html> and <body>.
+    pdf and print are paper: a white page, the give link as text. print is printed by the browser. -#}
+{%- from "mit_correspondence/doctype/mit_correspondence_editor/templates/blocks.html" import render_block -%}
+{%- set sans = "font-family:Arial,Helvetica,sans-serif;" -%}
+{%- set serif = "font-family:Georgia,'Times New Roman',serif;" -%}
+{%- set whole = mode != "web" and not fragment -%}
+{%- set paper = mode in ("pdf", "print") -%}
+
+{% if whole %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title|e }}</title>
+{% if paper %}
+<style>
+	@page { size: Letter; margin: 12mm; }
+	body { margin: 0; background: #ffffff; }
+	img { max-width: 100% !important; }
+	img, table, tr { page-break-inside: avoid; }
+</style>
+{% endif %}
+</head>
+<body style="margin:0;padding:0;background:{{ '#f4f4f5' if mode == 'email' else '#ffffff' }};">
+{% endif %}
+{% if mode == "email" and intro %}
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{{ intro|e }}</div>
+{% endif %}
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{{ '#f4f4f5' if mode == 'email' else 'transparent' }};">
+<tr><td align="center" style="padding:{{ '24px 12px' if mode == 'email' else '0' }};">
+
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:{{ '100%' if paper else '600px' }};background:#ffffff;{{ 'border-radius:8px;' if mode == 'email' else '' }}">
+
+	{% if logo or style.display_name %}
+	<tr><td style="padding:24px 32px 8px;" align="center">
+		{% if logo %}<img src="{{ logo|e }}" alt="" height="56" style="height:56px;width:auto;display:block;margin:0 auto 8px;border:0;">{% endif %}
+		{% if style.display_name %}<p style="{{ sans }}font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#71717a;margin:0;">{{ style.display_name|e }}</p>{% endif %}
+	</td></tr>
+	{% endif %}
+
+	{% if cover_image %}
+	<tr><td style="padding:16px 32px 0;">
+		<img src="{{ cover_image|e }}" alt="" width="536" style="width:100%;max-width:536px;height:auto;display:block;border:0;border-radius:6px;">
+	</td></tr>
+	{% endif %}
+
+	{% if title %}
+	<tr><td style="padding:24px 32px 4px;">
+		<h1 style="{{ sans }}font-size:28px;line-height:1.25;color:#18181b;margin:0;">{{ title|e }}</h1>
+		{% if letter_date %}<p style="{{ sans }}font-size:14px;color:#71717a;margin:6px 0 0;">{{ letter_date }}</p>{% endif %}
+	</td></tr>
+	{% endif %}
+
+	<tr><td style="padding:8px 32px 8px;">
+		{% for b in blocks %}{{ render_block(b, primary, accent) }}{% endfor %}
+	</td></tr>
+
+	{% if style.signature %}
+	<tr><td style="padding:8px 32px 0;">
+		<div style="{{ serif }}font-size:17px;line-height:1.6;color:#27272a;">{{ style.signature }}</div>
+	</td></tr>
+	{% endif %}
+
+	{% if style.give_url and not paper %}
+	<tr><td style="padding:24px 32px 0;" align="center">
+		<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+			<td bgcolor="{{ primary }}" style="border-radius:6px;background:{{ primary }};">
+				<a href="{{ style.give_url|e }}" style="{{ sans }}display:inline-block;padding:12px 28px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;">{{ style.give_label|e }}</a>
+			</td>
+		</tr></table>
+	</td></tr>
+	{% elif style.give_url %}
+	<tr><td style="padding:16px 32px 0;{{ sans }}font-size:14px;color:#3f3f46;" align="center">{{ style.give_label|e }}: {{ style.give_url|e }}</td></tr>
+	{% endif %}
+
+	<tr><td style="padding:28px 32px 28px;" align="center">
+		{% if style.footer %}<p style="{{ sans }}font-size:12px;line-height:1.5;color:#a1a1aa;margin:0;white-space:pre-line;">{{ style.footer|e }}</p>{% endif %}
+	</td></tr>
+</table>
+
+{% if mode == "email" and web_url %}
+<p style="{{ sans }}font-size:12px;color:#71717a;margin:16px 0 0;">{{ _("Trouble viewing this email?") }} <a href="{{ web_url }}" style="color:#71717a;">{{ _("Read it online") }}</a></p>
+{% endif %}
+
+</td></tr>
+</table>
+
+{% if whole %}
+</body>
+</html>
+{% endif %}

@@ -6,21 +6,33 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "tab_email",
   "title",
-  "status",
-  "missionary",
-  "column_break_1",
   "subject",
+  "column_break_1",
   "prayer_letter",
-  "mailing_list",
-  "scheduled_date",
-  "sent_date",
-  "recipients_count",
   "section_break_2",
+  "blocks",
   "content",
+  "tab_sending",
+  "missionary",
+  "mailing_list",
+  "column_break_sending",
+  "status",
+  "scheduled_date",
+  "section_sent",
+  "sent_date",
+  "column_break_sent",
+  "recipients_count",
+  "section_notes",
   "notes"
  ],
  "fields": [
+  {
+   "fieldname": "tab_email",
+   "fieldtype": "Tab Break",
+   "label": "Email"
+  },
   {
    "fieldname": "title",
    "fieldtype": "Data",
@@ -29,6 +41,64 @@
    "unique": 1,
    "in_list_view": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Subject",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "prayer_letter",
+   "fieldtype": "Link",
+   "label": "Prayer Letter",
+   "options": "Mit Correspondence Prayer Letter",
+   "description": "Send this prayer letter as the email. Leave blank to write the email below."
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Leave empty when the campaign sends a Prayer Letter.",
+   "fieldname": "blocks",
+   "fieldtype": "Table",
+   "label": "Letter",
+   "options": "Mit Correspondence Editor Block",
+   "depends_on": "eval:!doc.prayer_letter"
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Text Editor",
+   "label": "Old Content",
+   "description": "Sent only when the campaign has no Prayer Letter and no blocks."
+  },
+  {
+   "fieldname": "tab_sending",
+   "fieldtype": "Tab Break",
+   "label": "Sending"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "in_standard_filter": 1
+  },
+  {
+   "description": "Send only to this list's members who gave email consent. Leave blank to send to every supporter of the missionary who gave it.",
+   "fieldname": "mailing_list",
+   "fieldtype": "Link",
+   "label": "Mailing List",
+   "options": "Mit Correspondence Mailing List"
+  },
+  {
+   "fieldname": "column_break_sending",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "status",
@@ -40,39 +110,15 @@
    "in_standard_filter": 1
   },
   {
-   "fieldname": "missionary",
-   "fieldtype": "Link",
-   "label": "Missionary",
-   "options": "Mit Directory Missionaries",
-   "in_standard_filter": 1
-  },
-  {
-   "fieldname": "column_break_1",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "subject",
-   "fieldtype": "Data",
-   "label": "Subject",
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "prayer_letter",
-   "fieldtype": "Link",
-   "label": "Prayer Letter",
-   "options": "Mit Correspondence Prayer Letter"
-  },
-  {
-   "description": "Send only to this list's members who gave email consent. Leave blank to send to every supporter of the missionary who gave it.",
-   "fieldname": "mailing_list",
-   "fieldtype": "Link",
-   "label": "Mailing List",
-   "options": "Mit Correspondence Mailing List"
-  },
-  {
    "fieldname": "scheduled_date",
    "fieldtype": "Datetime",
    "label": "Scheduled Date"
+  },
+  {
+   "fieldname": "section_sent",
+   "fieldtype": "Section Break",
+   "label": "Sent",
+   "depends_on": "eval:doc.status == 'Sent'"
   },
   {
    "fieldname": "sent_date",
@@ -81,19 +127,18 @@
    "read_only": 1
   },
   {
+   "fieldname": "column_break_sent",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "recipients_count",
    "fieldtype": "Int",
    "label": "Recipients",
    "read_only": 1
   },
   {
-   "fieldname": "section_break_2",
+   "fieldname": "section_notes",
    "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "content",
-   "fieldtype": "Text Editor",
-   "label": "Content"
   },
   {
    "fieldname": "notes",
@@ -102,7 +147,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 06:16:33.000000",
+ "modified": "2026-12-15 18:42:33.000000",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Email Campaign",

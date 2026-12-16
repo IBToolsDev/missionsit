@@ -1,0 +1,114 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 17:20:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "block_type",
+  "heading",
+  "content",
+  "html",
+  "image",
+  "image_2",
+  "image_3",
+  "align",
+  "caption",
+  "items",
+  "percent",
+  "button_label",
+  "button_url"
+ ],
+ "fields": [
+  {
+   "fieldname": "block_type",
+   "fieldtype": "Select",
+   "label": "Block Type",
+   "options": "Heading\nText\nImage\nTwo Images\nThree Photos\nPhoto & Text\nPrayer Requests\nPraises\nQuote\nScripture\nCallout\nBy the Numbers\nSchedule\nGoal\nVideo\nButton\nSign-off\nDivider\nSpacer\nHTML",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "heading",
+   "fieldtype": "Data",
+   "label": "Heading",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Text Editor",
+   "label": "Content"
+  },
+  {
+   "fieldname": "html",
+   "fieldtype": "Code",
+   "label": "HTML",
+   "options": "HTML",
+   "description": "For HTML blocks. Scripts and event handlers are removed before the letter is sent or shown."
+  },
+  {
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "label": "Image"
+  },
+  {
+   "fieldname": "image_2",
+   "fieldtype": "Attach Image",
+   "label": "Image 2"
+  },
+  {
+   "fieldname": "image_3",
+   "fieldtype": "Attach Image",
+   "label": "Image 3"
+  },
+  {
+   "fieldname": "align",
+   "fieldtype": "Select",
+   "label": "Photo Side",
+   "options": "Left\nRight",
+   "default": "Left",
+   "description": "For Photo & Text blocks."
+  },
+  {
+   "fieldname": "caption",
+   "fieldtype": "Data",
+   "label": "Caption"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Small Text",
+   "label": "Items",
+   "description": "One item per line. Prayer Requests and Praises: the item. By the Numbers: number | label. Schedule: date | place."
+  },
+  {
+   "fieldname": "percent",
+   "fieldtype": "Percent",
+   "label": "Percent",
+   "description": "For Goal blocks: how far along, 0 to 100."
+  },
+  {
+   "fieldname": "button_label",
+   "fieldtype": "Data",
+   "label": "Button Label"
+  },
+  {
+   "fieldname": "button_url",
+   "fieldtype": "Data",
+   "label": "Button URL",
+   "options": "URL"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-16 07:58:09.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Editor Block",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 0
+}
