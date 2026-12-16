@@ -73,6 +73,104 @@ _PRAYER_LETTERS = [
 	("Cyprus in Our Hearts",        "Barnabas Levi",     -10, "Sent"),
 	("Deputation Doors Opening",    "Silas Antiochan",   -45, "Sent"),
 	("From Ethiopia with Joy",      "Philip Evangelist", -18, "Sent"),
+	("A Year of Grace",             "Silas Antiochan",    -1, "Draft"),
+]
+
+# Letter editor sample images: real public-domain and CC0 photos shipped with the app (see CREDITS.md).
+_LETTER_IMAGE = "/assets/missionsit/images/sample_letters/{}.jpg"
+
+# What each sample prayer letter says, block by block: title -> (cover image, publish on web, intro,
+# blocks as (block type, fields)). Together they use every block type of the letter editor, and the
+# {first_name} and {full_name} placeholders that are filled in for each supporter.
+_LETTER_BODIES = {
+	"Greetings from Greece": ("harbour", 1,
+		"Dear {first_name}, grace be unto you, and peace. We have come safely to Greece, and the Lord has gone before us.",
+		[("Heading", {"heading": "Landing at Cenchreae"}),
+		 ("Text", {"content": "<p>We came into the harbour at Cenchreae at sunset. Phoebe met us at the water and took us to the church that meets in her house. The next morning we walked the road up to Corinth.</p>"}),
+		 ("Image", {"image": "harbour", "caption": "The harbour at Cenchreae, the evening we landed"}),
+		 ("Text", {"content": "<p>Aquila and Priscilla have taken us in. By day we make tents together in the market; on the sabbath we reason in the synagogue. <b>Crispus, the chief ruler of the synagogue, has believed with all his house.</b></p>"}),
+		 ("Two Images", {"image": "market", "image_2": "village", "caption": "The tentmakers' street, and the house next to the synagogue where we now meet"}),
+		 ("Praises", {"items": "Safe travel from Athens\nA home and work with Aquila and Priscilla\nCrispus and his household have believed"}),
+		 ("Prayer Requests", {"heading": "Please pray with us", "items": "Boldness to speak and not hold our peace\nThe new believers, as opposition grows\nTimothy and Silas, on their way from Macedonia"}),
+		 ("Quote", {"content": "<p>Be not afraid, but speak, and hold not thy peace: for I am with thee, and no man shall set on thee to hurt thee: for I have much people in this city.</p>", "caption": "Acts 18:9-10"}),
+		 ("Button", {"button_label": "Give to the work in Greece", "button_url": "/donate/paul-in-greece"}),
+		 ("Divider", {}),
+		 ("Text", {"content": "<p>Thank you, {first_name}, for every prayer and every gift. You are partners with us in the gospel.</p>"})]),
+	"Sailing for Macedonia": ("road", 0,
+		"Dear {first_name}, a man of Macedonia stood in a vision and said, Come over and help us. We are getting ready.",
+		[("Heading", {"heading": "The road north"}),
+		 ("Text", {"content": "<p>We plan to sail from Troas to Samothracia and on to Neapolis, then walk the Egnatian Way to Philippi.</p>"}),
+		 ("Two Images", {"image": "road", "image_2": "harbour", "caption": "The way we will go"}),
+		 ("Prayer Requests", {"items": "A ship and fair winds\nA place of prayer in Philippi\nFunds for the journey"}),
+		 ("Text", {"content": "<p>More soon, when we land.</p>"})]),
+	"Timothy's Autumn Update": ("hills", 0,
+		"Dear {full_name}, greetings from the church in Ephesus.",
+		[("Text", {"content": "<p>The church keeps growing. We now meet in three houses, and two brothers are learning to teach.</p>"}),
+		 ("Image", {"image": "hills", "caption": "Morning over the hills of Ephesus"}),
+		 ("Praises", {"heading": "We thank God for", "items": "Two new elders appointed\nHealing after a long illness"}),
+		 ("Prayer Requests", {"items": "Faithful men who shall be able to teach others also\nSound doctrine in a city full of other voices"}),
+		 ("Quote", {"content": "<p>And the things that thou hast heard of me among many witnesses, the same commit thou to faithful men.</p>", "caption": "2 Timothy 2:2"})]),
+	"From the Hills of Ephesus": ("hills", 0,
+		"Dear {first_name}, a short note before winter.",
+		[("Heading", {"heading": "A quiet season"}),
+		 ("Text", {"content": "<p>This draft is short on purpose, to test a letter with only a few blocks.</p>"}),
+		 ("Divider", {}),
+		 ("Text", {"content": "<p>With love in Christ.</p>"})]),
+	"Furlough Progress": ("village", 0,
+		"Dear {first_name}, greetings from home.",
+		[("Text", {"content": "<p>The surgery went well, and I am walking further each day. I have visited eleven of our supporting churches so far.</p>"}),
+		 ("Image", {"image": "village", "caption": "Sunday at one of our supporting churches"}),
+		 ("Prayer Requests", {"items": "Full recovery before the spring\nThe churches still to visit"}),
+		 ("Button", {"button_label": "Help send Barnabas back to Cyprus", "button_url": "/donate/barnabas-cyprus"})]),
+	"Cyprus in Our Hearts": ("harbour", 0,
+		"Dear {first_name}, our hearts are still in Salamis.",
+		[("Two Images", {"image": "harbour", "image_2": "village", "caption": "Salamis harbour, and the church in the hills"}),
+		 ("Quote", {"content": "<p>And when he was come, and had seen the grace of God, was glad, and exhorted them all.</p>", "caption": "Acts 11:23"})]),
+	"Deputation Doors Opening": ("road", 0,
+		"Dear {first_name}, the doors keep opening.",
+		[("Text", {"content": "<p>This quarter I have presented the work in Macedonia at nine churches.</p>"}),
+		 ("Praises", {"items": "Nine churches visited\nFour new monthly partners"}),
+		 ("Prayer Requests", {"items": "The support still needed\nThe last churches on the route"}),
+		 ("Button", {"button_label": "Partner with Silas", "button_url": "/donate/send-silas"})]),
+	"From Ethiopia with Joy": ("class", 1,
+		"Dear {first_name}, the Bible classes in Addis Ababa are full.",
+		[("Heading", {"heading": "A class under the tree"}),
+		 ("Text", {"content": "<p>Thirty-one new believers now meet twice a week under the big tree behind the house. A translator has joined us, an answer to your prayers.</p>"}),
+		 ("Image", {"image": "class", "caption": "The Tuesday class"}),
+		 ("Two Images", {"image": "market", "image_2": "village", "caption": "The market where we meet people, and a village church to the south"}),
+		 ("Praises", {"items": "A translator for the Amharic class\nThirty-one new believers"}),
+		 ("Prayer Requests", {"items": "Bibles for every new believer\nSafety on the roads south"}),
+		 ("Quote", {"content": "<p>Then Philip opened his mouth, and began at the same scripture, and preached unto him Jesus.</p>", "caption": "Acts 8:35"}),
+		 ("Button", {"button_label": "Give for the Bible classes", "button_url": "/donate/addis-classes"})]),
+	# Every newer block type, to try them in the editor.
+	"A Year of Grace": ("road", 0,
+		"Dear {first_name}, look what the Lord has done this year.",
+		[("Scripture", {"content": "<p>The LORD hath done great things for us; whereof we are glad.</p>", "caption": "Psalm 126:3"}),
+		 ("By the Numbers", {"heading": "This year, by God's grace", "items": "42 | Churches visited\n9 | Baptisms\n310 | Bibles given\n18,000 | Miles driven"}),
+		 ("Photo & Text", {"image": "road", "heading": "On the road again", "content": "<p>The old car carried us through nine states. Every church gave us a meal and a bed, and many gave a pledge.</p>", "align": "Left"}),
+		 ("Three Photos", {"image": "harbour", "image_2": "hills", "image_3": "village", "caption": "Places the gospel went this year"}),
+		 ("Callout", {"heading": "One urgent need", "content": "<p>Our visa interview is on March 3. Please pray that the papers are approved the same day.</p>"}),
+		 ("Goal", {"heading": "Monthly support", "percent": 72, "caption": "$3,600 of $5,000 a month pledged", "button_label": "Become a partner", "button_url": "/missions/give"}),
+		 ("Schedule", {"heading": "Where we will be", "items": "Jan 12 | First Baptist Church, Dallas TX\nJan 19 | Grace Bible Church, Waco TX\nFeb 2 | Calvary Baptist, Tulsa OK"}),
+		 ("Video", {"button_url": "https://example.org/our-year", "image": "road", "button_label": "Watch our year in two minutes", "caption": "Filmed on the road"}),
+		 ("Spacer", {}),
+		 ("HTML", {"html": "<p style=\"text-align:center;font-size:14px;color:#52525b;\">Write to us at <b>PO Box 12, Antioch</b></p>"}),
+		 ("Sign-off", {"content": "<p>With grateful hearts,</p>", "heading": "Silas and family", "image": "class"})]),
+}
+
+# The letter editor's look: the organization's default, and the missionaries with a style of their own.
+_LETTER_LOOK = {
+	"display_name": "Antioch Sending Society",
+	"primary_color": "#1f4e79",
+	"accent_color": "#2f855a",
+	"give_url": "/missions/give",
+	"give_label": "Give to the work",
+	"footer": "You receive this letter because you pray for our missionaries. Reply to stop receiving it.",
+}
+_LETTER_STYLES = [
+	# (missionary, primary color, accent color, give link, signature)
+	("Paul of Tarsus",    "#7c2d12", "#b45309", "/donate/paul-in-greece", "<p>Grace be with you all.<br><b>Paul</b></p>"),
+	("Philip Evangelist", "#065f46", "#0e7490", "/donate/addis-classes",  "<p>Rejoicing with you,<br><b>Philip</b></p>"),
 ]
 
 _TASKS = [
@@ -824,18 +922,107 @@ def _ensure_trip_applications() -> None:
 
 def _ensure_prayer_letters() -> None:
 	for title, missionary, offset, status in _PRAYER_LETTERS:
-		if frappe.db.exists("Mit Correspondence Prayer Letter", title):
-			continue
-		frappe.get_doc(
+		if not frappe.db.exists("Mit Correspondence Prayer Letter", title):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Correspondence Prayer Letter",
+					"title": title,
+					"missionary": _missionary(missionary),
+					"letter_date": add_days(today(), offset),
+					"status": status,
+					"content": f"<p>{title}: a brief update for our prayer partners.</p>",
+				}
+			).insert(ignore_permissions=True)
+		_fill_letter(title)
+	_ensure_letter_look()
+	_ensure_letter_blocks()
+
+
+def _fill_letter(title: str) -> None:
+	"""Write the letter's blocks with the letter editor, unless it has blocks already."""
+	if title not in _LETTER_BODIES:
+		return
+	letter = frappe.get_doc("Mit Correspondence Prayer Letter", title)
+	if letter.get("blocks"):
+		return
+	cover, publish, intro, blocks = _LETTER_BODIES[title]
+	letter.cover_image = _LETTER_IMAGE.format(cover)
+	letter.publish_on_web = publish
+	letter.intro = intro
+	for block_type, fields in blocks:
+		row = {"block_type": block_type, **fields}
+		for key in ("image", "image_2", "image_3"):
+			if row.get(key):
+				row[key] = _LETTER_IMAGE.format(row[key])
+		letter.append("blocks", row)
+	letter.save(ignore_permissions=True)
+
+
+def _ensure_letter_look() -> None:
+	"""The organization's letter look and the missionaries' own styles, unless a look is set already."""
+	settings = frappe.get_single("Mit Correspondence Editor")
+	if settings.display_name:
+		return
+	settings.update(_LETTER_LOOK)
+	for missionary, primary, accent, give_url, signature in _LETTER_STYLES:
+		settings.append(
+			"styles",
 			{
-				"doctype": "Mit Correspondence Prayer Letter",
-				"title": title,
 				"missionary": _missionary(missionary),
-				"letter_date": add_days(today(), offset),
-				"status": status,
-				"content": f"<p>{title} — a brief update for our prayer partners.</p>",
-			}
-		).insert(ignore_permissions=True)
+				"primary_color": primary,
+				"accent_color": accent,
+				"give_url": give_url,
+				"signature": signature,
+			},
+		)
+	settings.save(ignore_permissions=True)
+
+
+# Saved blocks on the Blocks tab: (label, block type, active, starting content)
+_LETTER_BLOCKS = [
+	("Give monthly", "Button", 1, {"button_label": "Give monthly", "button_url": "/missions/give"}),
+	("Closing blessing", "Quote", 1, {
+		"content": "<p>The Lord bless you, and keep you: the Lord make his face shine upon you.</p>",
+		"caption": "Numbers 6:24-25",
+	}),
+	("Monthly prayer list", "Prayer Requests", 0, {
+		"heading": "Pray with us this month",
+		"items": "Open doors for the gospel\nHealth for the team\nNew believers to grow strong",
+	}),
+]
+
+
+# A saved group on the Blocks tab: (label, active, [(block type, starting content), ...])
+_LETTER_GROUPS = [
+	("Monthly update starter", 1, [
+		("Heading", {"heading": "News from the field"}),
+		("Text", {"content": "<p>Write what the Lord has done this month.</p>"}),
+		("Prayer Requests", {"heading": "Please pray for", "items": "One request\nAnother request"}),
+		("Sign-off", {"content": "<p>With grateful hearts,</p>", "heading": "Your names"}),
+	]),
+]
+
+
+def _ensure_letter_blocks() -> None:
+	"""A few saved blocks on the Blocks tab, unless some are there already."""
+	settings = frappe.get_single("Mit Correspondence Editor")
+	if any(not row.is_standard for row in settings.palette):
+		return
+	settings.add_standard_blocks()  # the standard blocks first, then these
+	for label, block_type, active, content in _LETTER_BLOCKS:
+		settings.append("palette", {"label": label, "block_type": block_type, "is_active": active, **content})
+	_append_letter_groups(settings)
+	settings.save(ignore_permissions=True)
+
+
+def _append_letter_groups(settings) -> None:
+	for label, active, blocks in _LETTER_GROUPS:
+		key = frappe.generate_hash(length=10)
+		settings.append("palette", {"label": label, "is_group": 1, "group_key": key, "is_active": active})
+		for block_type, content in blocks:
+			settings.append(
+				"palette", {"label": block_type, "block_type": block_type, "in_group": key, **content}
+			)
 
 
 def _ensure_tasks() -> None:

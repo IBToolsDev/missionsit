@@ -1,9 +1,11 @@
 {#- This source code is freely given for the sake of the gospel (Matthew 10:8) and is licensed under MIT No Attribution (MIT-0). -#}
-{#- One letter, three ways. mode: email | pdf | web. fragment: leave out <html> and <body>. -#}
+{#- One letter, four ways. mode: email | pdf | print | web. fragment: leave out <html> and <body>.
+    pdf and print are paper: a white page, the give link as text. print is printed by the browser. -#}
 {%- from "mit_correspondence/doctype/mit_correspondence_editor/templates/blocks.html" import render_block -%}
 {%- set sans = "font-family:Arial,Helvetica,sans-serif;" -%}
 {%- set serif = "font-family:Georgia,'Times New Roman',serif;" -%}
 {%- set whole = mode != "web" and not fragment -%}
+{%- set paper = mode in ("pdf", "print") -%}
 
 {% if whole %}
 <!DOCTYPE html>
@@ -12,8 +14,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title|e }}</title>
-{% if mode == "pdf" %}
+{% if paper %}
 <style>
+	@page { size: Letter; margin: 12mm; }
 	body { margin: 0; background: #ffffff; }
 	img { max-width: 100% !important; }
 	img, table, tr { page-break-inside: avoid; }
@@ -29,18 +32,18 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{{ '#f4f4f5' if mode == 'email' else 'transparent' }};">
 <tr><td align="center" style="padding:{{ '24px 12px' if mode == 'email' else '0' }};">
 
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:{{ '600px' if mode != 'pdf' else '100%' }};background:#ffffff;{{ 'border-radius:8px;' if mode == 'email' else '' }}">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:{{ '100%' if paper else '600px' }};background:#ffffff;{{ 'border-radius:8px;' if mode == 'email' else '' }}">
 
 	{% if logo or style.display_name %}
 	<tr><td style="padding:24px 32px 8px;" align="center">
-		{% if logo %}<img src="{{ logo }}" alt="" height="56" style="height:56px;width:auto;display:block;margin:0 auto 8px;border:0;">{% endif %}
+		{% if logo %}<img src="{{ logo|e }}" alt="" height="56" style="height:56px;width:auto;display:block;margin:0 auto 8px;border:0;">{% endif %}
 		{% if style.display_name %}<p style="{{ sans }}font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#71717a;margin:0;">{{ style.display_name|e }}</p>{% endif %}
 	</td></tr>
 	{% endif %}
 
 	{% if cover_image %}
 	<tr><td style="padding:16px 32px 0;">
-		<img src="{{ cover_image }}" alt="" width="536" style="width:100%;max-width:536px;height:auto;display:block;border:0;border-radius:6px;">
+		<img src="{{ cover_image|e }}" alt="" width="536" style="width:100%;max-width:536px;height:auto;display:block;border:0;border-radius:6px;">
 	</td></tr>
 	{% endif %}
 
@@ -61,7 +64,7 @@
 	</td></tr>
 	{% endif %}
 
-	{% if style.give_url and mode != "pdf" %}
+	{% if style.give_url and not paper %}
 	<tr><td style="padding:24px 32px 0;" align="center">
 		<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
 			<td bgcolor="{{ primary }}" style="border-radius:6px;background:{{ primary }};">

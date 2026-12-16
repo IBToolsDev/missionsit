@@ -41,9 +41,7 @@ fixtures = [
 # The letter editor (Correspondence Editor): a loader on every desk page mounts it on each doctype that has it,
 # and the boot tells the loader which doctypes those are.
 app_include_js = ["/assets/missionsit/js/letter_editor.js"]
-extend_bootinfo = (
-	"missionsit.mit_correspondence.doctype.mit_correspondence_editor.mit_correspondence_editor.extend_bootinfo"
-)
+extend_bootinfo = "missionsit.mit_correspondence.doctype.mit_correspondence_editor.mit_correspondence_editor.extend_bootinfo"
 
 # Other apps can give their doctypes the letter editor, e.g.
 # mit_letter_editor = [{"doctype": "My Letter", "blocks_field": "blocks", "title_field": "title", "outputs": ["email", "pdf"]}]

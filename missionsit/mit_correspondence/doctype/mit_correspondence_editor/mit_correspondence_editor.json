@@ -4,6 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "tab_look",
   "section_look",
   "logo",
   "display_name",
@@ -13,16 +14,26 @@
   "give_url",
   "give_label",
   "footer",
+  "tab_styles",
   "section_styles",
   "styles",
+  "tab_blocks",
+  "section_blocks",
+  "blocks_board",
+  "palette",
+  "tab_doctypes",
   "section_doctypes",
   "doctypes"
  ],
  "fields": [
   {
+   "fieldname": "tab_look",
+   "fieldtype": "Tab Break",
+   "label": "Look"
+  },
+  {
    "fieldname": "section_look",
    "fieldtype": "Section Break",
-   "label": "Default Look",
    "description": "Used by every letter unless the missionary has a style below."
   },
   {
@@ -69,9 +80,13 @@
    "label": "Footer"
   },
   {
+   "fieldname": "tab_styles",
+   "fieldtype": "Tab Break",
+   "label": "Styles"
+  },
+  {
    "fieldname": "section_styles",
-   "fieldtype": "Section Break",
-   "label": "Missionary Styles"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "styles",
@@ -80,9 +95,35 @@
    "options": "Mit Correspondence Editor Style"
   },
   {
+   "fieldname": "tab_blocks",
+   "fieldtype": "Tab Break",
+   "label": "Blocks"
+  },
+  {
+   "fieldname": "section_blocks",
+   "fieldtype": "Section Break",
+   "description": "Active blocks are offered in the editor, in this order. New blocks start inactive: drag one into Active to offer it."
+  },
+  {
+   "fieldname": "blocks_board",
+   "fieldtype": "HTML",
+   "label": "Blocks Board"
+  },
+  {
+   "fieldname": "palette",
+   "fieldtype": "Table",
+   "label": "Blocks",
+   "options": "Mit Correspondence Editor Palette Block",
+   "hidden": 1
+  },
+  {
+   "fieldname": "tab_doctypes",
+   "fieldtype": "Tab Break",
+   "label": "Doctypes"
+  },
+  {
    "fieldname": "section_doctypes",
    "fieldtype": "Section Break",
-   "label": "Doctypes With the Editor",
    "description": "Prayer Letter and Email Campaign always have the editor. Add a row to give another doctype the editor."
   },
   {
@@ -93,7 +134,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 17:20:00.000000",
+ "modified": "2026-12-16 12:55:03.000000",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Editor",

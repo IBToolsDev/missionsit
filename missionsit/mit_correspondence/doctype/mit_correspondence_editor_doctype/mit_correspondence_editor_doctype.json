@@ -16,7 +16,9 @@
   "section_outputs",
   "output_email",
   "output_pdf",
+  "output_print",
   "output_web",
+  "output_sms",
   "column_break_2",
   "block_types",
   "merge_fields"
@@ -99,9 +101,22 @@
    "default": "1"
   },
   {
+   "fieldname": "output_print",
+   "fieldtype": "Check",
+   "label": "Print",
+   "default": "1",
+   "description": "Print the letter from the browser, on the writer's own printer."
+  },
+  {
    "fieldname": "output_web",
    "fieldtype": "Check",
    "label": "Web"
+  },
+  {
+   "fieldname": "output_sms",
+   "fieldtype": "Check",
+   "label": "SMS",
+   "description": "A short text message: the title, the intro and the letter's link."
   },
   {
    "fieldname": "column_break_2",
@@ -121,7 +136,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 17:20:00.000000",
+ "modified": "2026-12-16 09:27:39.000000",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Editor Doctype",
