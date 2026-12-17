@@ -51,6 +51,7 @@ A church or the board paid this back.,Una iglesia o la junta reembolsó esto.
 "A church's yearly missions conference: several days and several missionaries, with its own dates to apply by.","La conferencia misionera anual de una iglesia: varios días y varios misioneros, con sus propias fechas para postularse."
 A furnished room for furlough,Un cuarto amueblado para la licencia
 A group adds all its blocks at once. Its blocks are the rows whose In Group is this row's Group Key.,Un grupo añade todos sus bloques a la vez. Sus bloques son las filas cuyo En el grupo es la Clave del grupo de esta fila.
+A letter needs 1 to {0} blocks.,Una carta necesita de 1 a {0} bloques.
 A list of churches,Una lista de iglesias
 "A public agent lets people who are not signed in chat with it, and its tools run without asking. Leave this off unless an agent has only tools and knowledge that are safe for anyone.","Un agente público permite chatear con él a personas que no han iniciado sesión, y sus herramientas se ejecutan sin preguntar. Déjelo desactivado a menos que el agente tenga solo herramientas y conocimientos seguros para cualquiera."
 "A short text message: the title, the intro and the letter's link.","Un mensaje de texto corto: el título, la introducción y el enlace de la carta."
@@ -292,8 +293,11 @@ Birthdays and anniversaries,Cumpleaños y aniversarios
 Blank when a visitor to the Prayer Wall prayed without signing in.,En blanco cuando un visitante del muro de oración oró sin iniciar sesión.
 Blended,Mixto
 Block Type,Tipo de bloque
+Block {0} ({1}) has no field {2}. Its fields: {3}.,El bloque {0} ({1}) no tiene el campo {2}. Sus campos: {3}.
 Block {0}: choose a block type.,Bloque {0}: elija un tipo de bloque.
 Block {0}: give the block a name.,Bloque {0}: dé un nombre al bloque.
+Block {0}: the link must start with https://.,Bloque {0}: el enlace debe empezar con https://.
+Block {0}: {1} is not a block type. Use one of: {2}.,Bloque {0}: {1} no es un tipo de bloque. Use uno de estos: {2}.
 Blocked from Flow Knowledge,Bloqueados del conocimiento de Flow
 Blocks,Bloques
 Body,Cuerpo
@@ -1239,6 +1243,7 @@ My Visits,Mis visitas
 My visits,Mis visitas
 Name,Nombre
 name,nombre
+Name the missionary this letter is from.,Indique el misionero que envía esta carta.
 Names,Nombres
 "Names in braces, such as {first_name}, are filled in for each recipient.","Los nombres entre llaves, como {first_name}, se completan para cada destinatario."
 National Partner,Socio nacional
@@ -1351,6 +1356,7 @@ No listings yet.,Aún no hay anuncios.
 "No ministry goals for this year yet. Add one, and the field reports count toward it.",Aún no hay metas ministeriales este año. Agregue una y los informes de campo contarán para ella.
 No missionaries yet.,Aún no hay misioneros.
 No missionaries yet. Add them under Missionaries in the Directory.,"Aún no hay misioneros. Agréguelos en Misioneros, dentro del Directorio."
+No Missionary,Sin misionero
 No newsletters yet.,Aún no hay boletines.
 No one has committed to pray today. Add a prayer commitment for each team member's day.,Nadie se ha comprometido a orar hoy. Añada un compromiso de oración para el día de cada miembro del equipo.
 No one is on furlough right now.,Nadie está de licencia en este momento.
@@ -1394,6 +1400,7 @@ No trips on the calendar. Plan the next one.,No hay viajes en el calendario. Pla
 No upcoming trips.,No hay viajes próximos.
 No visits booked for the next {0} days. Time to call a pastor.,No hay visitas reservadas para los próximos {0} días. Es hora de llamar a un pastor.
 None,Ninguno
+none,ninguno
 None of these churches has a map location yet.,Ninguna de estas iglesias tiene todavía ubicación en el mapa.
 Not heard from in {0} days,Sin noticias en {0} días
 Not set,No definido
@@ -1846,6 +1853,7 @@ Salvations,Salvaciones
 salvations in field reports over the last 12 months,salvaciones en los informes de campo de los últimos 12 meses
 Salvations reported each month,Salvaciones reportadas cada mes
 Salvations this year,Salvaciones este año
+"Save a Draft prayer letter ""{0}"" with {1} blocks? It is not sent.","¿Guardar un borrador de carta de oración ""{0}"" con {1} bloques? No se envía."
 Save the route to see it on the map.,Guarde la ruta para verla en el mapa.
 Say in a line what we can pray for.,Diga en una línea por qué podemos orar.
 Say what we can pray for.,Diga por qué podemos orar.
@@ -2414,6 +2422,8 @@ You can view names and locations for other churches.,Puede ver los nombres y ubi
 You do not have access to {0}.,No tiene acceso a {0}.
 You have given {0} this year. Thank you.,Ha ofrendado {0} este año. Gracias.
 You have no monthly gifts or pledges.,No tiene ofrendas mensuales ni promesas.
+You may not create prayer letters.,No puede crear cartas de oración.
+You may not write letters for {0}.,No puede escribir cartas para {0}.
 You prayed,Oró
 You prayed for this. {0} prayed in all.,Oró por esto. {0} oraron en total.
 Your Missionary record must keep your own user.,Su registro de misionero debe conservar su propio usuario.
@@ -2465,6 +2475,7 @@ delete its tokens,elimine sus tokens
 {0} has no email address.,{0} no tiene correo electrónico.
 {0} home,Inicio de {0}
 {0} is marked Do Not Contact.,{0} está marcado como No contactar.
+{0} is not a photo on this site. Leave photos out: the person adds them in the Editor.,{0} no es una foto de este sitio. Deje fuera las fotos: la persona las agrega en el Editor.
 {0} is not a supporter of this missionary.,{0} no es sostenedor de este misionero.
 {0} is not a web app switch.,{0} no es un interruptor de la aplicación web.
 {0} is not an email address.,{0} no es una dirección de correo.
