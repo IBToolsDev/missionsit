@@ -78,3 +78,14 @@ def stamp_privacy_label(doc, method=None) -> None:
 		doc.update({BY_FIELD: frappe.session.user, ON_FIELD: now_datetime()})
 	else:
 		doc.update({field: before.get(field) if before else None for field in (BY_FIELD, ON_FIELD)})
+
+
+def sync_agents_on_model(doc, method=None) -> None:
+	"""Flow Model on_update: write missionsit's agents when a chat model is saved, so they need no migrate.
+
+	Flow writes them after each migrate too. An embedding model runs no agent.
+	"""
+	if doc.enabled and not doc.embedding and has_flow():
+		from missionsit.ai import flow
+
+		flow.sync_agents()

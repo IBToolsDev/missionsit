@@ -250,6 +250,7 @@ doc_events = {
 	},
 	"Flow Model": {
 		"validate": "missionsit.ai.flow_models.stamp_privacy_label",
+		"on_update": "missionsit.ai.flow_models.sync_agents_on_model",
 	},
 }
 
@@ -403,3 +404,7 @@ scheduler_events = {
 # Only System Managers, Organization Admins and Missions AI Users may use Frappe's MCP server
 # (missionsit.ai.switch).
 auth_hooks = ["missionsit.ai.switch.refuse_mcp_to_other_users"]
+
+# Flow's agents from missionsit, written after each migrate and when a chat model is saved
+# (missionsit.ai.flow). A Frappe without Flow never reads this hook.
+flow_agents = ["missionsit.ai.flow.agents"]
