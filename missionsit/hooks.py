@@ -62,8 +62,9 @@ after_app_uninstall = "missionsit.ai.flow_switch.forget_missing_blocked_doctypes
 website_route_rules = [
 	{"from_route": "/donate/<slug>", "to_route": "donate"},
 	{"from_route": "/apply/<trip>", "to_route": "apply"},
-	# A published prayer letter (Correspondence Editor).
+	# A published prayer letter or newsletter (Correspondence Editor).
 	{"from_route": "/letter/<name>", "to_route": "letter"},
+	{"from_route": "/newsletter/<name>", "to_route": "letter"},
 	# The public web app is a single page app; every path under /missions serves it.
 	{"from_route": "/missions/<path:app_path>", "to_route": "missions"},
 ]
@@ -105,6 +106,15 @@ doc_events = {
 	},
 	# A Missionary's new record is under their own name (missionsit.missionary_scope).
 	"Mit Trips": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Newsletter": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Bulletin Insert": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Prayer Card": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Web App Campaign": {
@@ -278,6 +288,9 @@ permission_query_conditions = {
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.get_permission_query_conditions",
 	# A Missionary reads only their own records of these; only church profiles stay shared (missionsit.missionary_scope).
 	"Mit Trips": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Newsletter": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Bulletin Insert": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Prayer Card": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Campaign": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Business": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Family": "missionsit.missionary_scope.own_conditions",
@@ -346,6 +359,9 @@ has_permission = {
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.has_permission",
 	# A Missionary reads only their own records of these (missionsit.missionary_scope).
 	"Mit Trips": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Newsletter": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Bulletin Insert": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Prayer Card": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Campaign": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Business": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Family": "missionsit.missionary_scope.has_own_permission",

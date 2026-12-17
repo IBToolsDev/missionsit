@@ -4,9 +4,9 @@
 """Server side of the Correspondence home, read by the shared module home island.
 
 Everything that goes out to supporters: the gifts to thank and how quickly they are thanked, the tasks
-to do (with a button to tick each off), the emails scheduled to send, the prayer letters and postal
-mailings, the log of what was sent and received, the interactions logged lately, and the supporters no
-one has heard from in a while.
+to do (with a button to tick each off), the emails scheduled to send, the prayer letters, newsletters,
+print pieces and postal mailings, the log of what was sent and received, the interactions logged
+lately, and the supporters no one has heard from in a while.
 """
 
 import frappe
@@ -20,6 +20,9 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit
 
 TASK = "Mit Correspondence Ministry Task"
 LETTER = "Mit Correspondence Prayer Letter"
+NEWSLETTER = "Mit Correspondence Newsletter"
+INSERT = "Mit Correspondence Bulletin Insert"
+CARD = "Mit Correspondence Prayer Card"
 CAMPAIGN = "Mit Correspondence Email Campaign"
 LOG = "Mit Correspondence Log"
 EMAIL = "Mit Correspondence Email"
@@ -62,7 +65,8 @@ def get_home() -> dict:
 		icon="mail",
 		sidebar="Correspondence",
 		lede=_(
-			"Thank-yous, follow-up tasks, prayer letters, emails and post: everything you send to supporters."
+			"Thank-yous, follow-up tasks, letters, newsletters, print pieces, emails and post: "
+			"everything you send to supporters."
 		),
 		headline=headline,
 		stats=[
@@ -85,6 +89,7 @@ def get_home() -> dict:
 		actions=[
 			mh.action(_("New task"), TASK, "plus", primary=True),
 			mh.action(_("New prayer letter"), LETTER, "mail-open"),
+			mh.action(_("New newsletter"), NEWSLETTER, "newspaper"),
 			mh.action(_("New email campaign"), CAMPAIGN, "megaphone"),
 			mh.action(_("New postal mailing"), MAILING, "mailbox"),
 			mh.action(_("Log an interaction"), INTERACTION, "message-square"),
@@ -104,6 +109,9 @@ def get_home() -> dict:
 				"message-circle-reply",
 			),
 			mh.attention(_("Prayer letters in draft"), LETTER, {"status": "Draft"}, "mail"),
+			mh.attention(_("Newsletters in draft"), NEWSLETTER, {"status": "Draft"}, "newspaper"),
+			mh.attention(_("Bulletin inserts in draft"), INSERT, {"status": "Draft"}, "file-text"),
+			mh.attention(_("Postal mailings in draft"), MAILING, {"status": "Draft"}, "mailbox"),
 			mh.attention(_("Email campaigns in draft"), CAMPAIGN, {"status": "Draft"}, "megaphone"),
 			mh.attention(_("Emails that failed to send"), EMAIL, {"status": "Failed"}, "mail-x"),
 		],
@@ -113,6 +121,9 @@ def get_home() -> dict:
 			_by_type(),
 			_scheduled(),
 			_letters(),
+			_newsletters(),
+			_print_pieces(),
+			_mailings(),
 			_log(),
 			_recent_interactions(),
 		],
@@ -355,6 +366,113 @@ def _letters() -> dict:
 		],
 		empty=_("No prayer letters yet."),
 		more=mh.more(_("All prayer letters"), LETTER),
+	)
+
+
+def _newsletters() -> dict:
+	found = mh.rows(
+		NEWSLETTER,
+		{},
+		["name", "title", "missionary", "status", "issue_number", "issue_date"],
+		order_by="issue_date desc, creation desc",
+		limit=5,
+	)
+	mh.with_names(found, "missionary")
+	return mh.section(
+		"list",
+		"newsletters",
+		_("Newsletters"),
+		area="side",
+		rows=[
+			mh.row(
+				r.title,
+				NEWSLETTER,
+				r.name,
+				meta=mh.join(_("Issue {0}").format(r.issue_number) if r.issue_number else "", r.missionary),
+				badge=_(r.status) if r.status else None,
+				tone="orange" if r.status == "Draft" else "green",
+				date=mh.iso(r.issue_date),
+			)
+			for r in found
+		],
+		empty=_("No newsletters yet."),
+		more=mh.more(_("All newsletters"), NEWSLETTER),
+	)
+
+
+def _print_pieces() -> dict:
+	"""The latest bulletin inserts and prayer cards, together because both are printed to hand out."""
+	inserts = mh.rows(
+		INSERT,
+		{},
+		["name", "title", "missionary", "status", "insert_date"],
+		order_by="insert_date desc, creation desc",
+		limit=4,
+	)
+	cards = mh.rows(CARD, {}, ["name", "title", "missionary", "card_size"], limit=4)
+	mh.with_names(inserts + cards, "missionary")
+	return mh.section(
+		"list",
+		"print",
+		_("For print"),
+		area="side",
+		note=_("Bulletin inserts and prayer cards."),
+		rows=[
+			mh.row(
+				r.title,
+				INSERT,
+				r.name,
+				meta=mh.join(_("Bulletin Insert"), r.missionary),
+				badge=_(r.status) if r.status else None,
+				tone="orange" if r.status == "Draft" else "green",
+				date=mh.iso(r.insert_date),
+			)
+			for r in inserts
+		]
+		+ [
+			mh.row(
+				r.title,
+				CARD,
+				r.name,
+				meta=mh.join(_("Prayer Card"), _(r.card_size) if r.card_size else "", r.missionary),
+			)
+			for r in cards
+		],
+		empty=_("No bulletin inserts or prayer cards yet."),
+	)
+
+
+def _mailings() -> dict:
+	found = mh.rows(
+		MAILING,
+		{},
+		["name", "mailing_title", "missionary", "piece", "piece_count", "status", "mailing_date"],
+		order_by="mailing_date desc, creation desc",
+		limit=5,
+	)
+	mh.with_names(found, "missionary")
+	return mh.section(
+		"list",
+		"mailings",
+		_("Postal mailings"),
+		rows=[
+			mh.row(
+				r.mailing_title,
+				MAILING,
+				r.name,
+				meta=mh.join(
+					_(r.piece) if r.piece else "",
+					mh.plural(r.piece_count, _("1 piece"), _("{0} pieces")) if r.piece_count else "",
+					r.missionary,
+				),
+				badge=_(r.status) if r.status else None,
+				tone="orange" if r.status == "Draft" else "green",
+				date=mh.iso(r.mailing_date),
+			)
+			for r in found
+		],
+		empty=_("No postal mailings yet."),
+		more=mh.more(_("All postal mailings"), MAILING),
 	)
 
 

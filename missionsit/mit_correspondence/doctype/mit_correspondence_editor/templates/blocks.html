@@ -1,6 +1,18 @@
 {#- This source code is freely given for the sake of the gospel (Matthew 10:8) and is licensed under MIT No Attribution (MIT-0). -#}
 {#- Inline-styled, table-based blocks: safe for email, PDF and web. -#}
-{% macro render_block(b, primary, accent) %}
+{#- A link on paper: its QR code, its label and its address, since paper cannot be clicked. -#}
+{% macro qr_line(qr, label, url, primary) %}
+{%- set sans = "font-family:Arial,Helvetica,sans-serif;" -%}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;"><tr>
+	{% if qr %}<td valign="middle" style="padding-right:12px;"><img src="{{ qr|e }}" alt="" width="88" height="88" style="width:88px;height:88px;display:block;border:0;"></td>{% endif %}
+	<td valign="middle" style="{{ sans }}text-align:left;">
+		{% if label %}<p style="font-size:15px;font-weight:bold;color:{{ primary }};margin:0 0 4px;">{{ label|e }}</p>{% endif %}
+		<p style="font-size:12px;color:#52525b;margin:0;word-break:break-all;">{{ url|e }}</p>
+	</td>
+</tr></table>
+{% endmacro %}
+
+{% macro render_block(b, primary, accent, paper=False) %}
 {%- set serif = "font-family:Georgia,'Times New Roman',serif;" -%}
 {%- set sans = "font-family:Arial,Helvetica,sans-serif;" -%}
 
@@ -52,6 +64,9 @@
 		{% if b.caption %}<p style="{{ sans }}font-size:13px;color:#71717a;margin:8px 0 0;">{{ b.caption|e }}</p>{% endif %}
 	</td></tr>
 </table>
+
+{% elif b.type == "Button" and b.button_url and paper %}
+<div style="margin:20px 0;">{{ qr_line(b.qr, b.button_label or _("Learn more"), b.button_url, primary) }}</div>
 
 {% elif b.type == "Button" and b.button_url %}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:24px auto;">
@@ -149,7 +164,9 @@
 	<tr><td style="{{ sans }}font-size:13px;color:#52525b;padding-top:6px;">
 		<b style="color:{{ accent }};">{{ b.percent }}%</b>{% if b.caption %}&nbsp; {{ b.caption|e }}{% endif %}
 	</td></tr>
-	{% if b.button_url %}
+	{% if b.button_url and paper %}
+	<tr><td style="padding-top:12px;">{{ qr_line(b.qr, b.button_label or _("Help reach the goal"), b.button_url, primary) }}</td></tr>
+	{% elif b.button_url %}
 	<tr><td style="padding-top:12px;">
 		<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="{{ primary }}" style="border-radius:6px;background:{{ primary }};">
 			<a href="{{ b.button_url|e }}" style="{{ sans }}display:inline-block;padding:10px 22px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">{{ (b.button_label or _("Help reach the goal"))|e }}</a>
@@ -157,6 +174,13 @@
 	</td></tr>
 	{% endif %}
 </table>
+
+{% elif b.type == "Video" and b.button_url and paper %}
+<div style="margin:18px 0;text-align:center;">
+	{% if b.thumbnail %}<img src="{{ b.thumbnail|e }}" alt="" width="536" style="width:100%;max-width:536px;height:auto;display:block;border:0;border-radius:6px;margin:0 0 10px;">{% endif %}
+	{{ qr_line(b.qr, b.button_label or _("Watch the video"), b.button_url, primary) }}
+	{% if b.caption %}<p style="{{ sans }}font-size:13px;color:#71717a;margin:8px 0 0;">{{ b.caption|e }}</p>{% endif %}
+</div>
 
 {% elif b.type == "Video" and b.button_url %}
 <div style="margin:18px 0;text-align:center;">

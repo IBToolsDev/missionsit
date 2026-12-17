@@ -84,6 +84,10 @@
 - Prayer letters written in the desk for a missionary's supporters, in one shared Editor: Layout, Edit (type on the page itself) and Preview, with 20 block types (photos, prayer and praise lists, quotes, buttons, progress bars, video, HTML and more)
 - Saved blocks and block groups on the Editor's Blocks tab, offered when you add a block; each missionary can have their own style (name, logo, colors, signature, give link)
 - One letter goes out as email, PDF, print, SMS or a web page. Publish on Web gives the letter a lasting link of its own (/letter/<id>), with a QR code and a share link for printed cards and social media
+- Newsletters: numbered issues of a missionary's news, sent by an Email Campaign and published on the web at their own link (/newsletter/<id>)
+- Bulletin inserts: a half page for a supporting church's Sunday bulletin, printed two to a letter sheet to cut in half
+- Prayer cards in three sizes (postcard, wallet and bookmark), with a photo, name and tagline on the front and prayer points on the back, printed several to a letter sheet with crop marks for double-sided printing
+- On paper, buttons, videos and the give link print as QR codes, so readers can still follow them
 - Email campaigns with a scheduled send date, to the supporters of their missionary (or of one mailing list) who gave email consent; the daily scheduler sends each campaign when its date is reached
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
 - Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week

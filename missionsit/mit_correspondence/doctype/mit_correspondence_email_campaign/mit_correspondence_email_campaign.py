@@ -14,6 +14,7 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_c
 
 LIST = "Mit Correspondence Mailing List"
 LETTER = "Mit Correspondence Prayer Letter"
+NEWSLETTER = "Mit Correspondence Newsletter"
 
 
 class MitCorrespondenceEmailCampaign(Document):
@@ -32,6 +33,13 @@ class MitCorrespondenceEmailCampaign(Document):
 			and frappe.db.get_value(LETTER, self.prayer_letter, "missionary") != self.missionary
 		):
 			frappe.throw(frappe._("Choose a prayer letter of the same missionary."))
+		if self.prayer_letter and self.newsletter:
+			frappe.throw(frappe._("Send either a prayer letter or a newsletter, not both."))
+		if (
+			self.newsletter
+			and frappe.db.get_value(NEWSLETTER, self.newsletter, "missionary") != self.missionary
+		):
+			frappe.throw(frappe._("Choose a newsletter of the same missionary."))
 
 	@frappe.whitelist(methods=["POST"])
 	def send_now(self) -> dict:
@@ -62,16 +70,25 @@ class MitCorrespondenceEmailCampaign(Document):
 		return {"count": len(recipients)}
 
 	def get_message(self) -> str:
-		"""The email body: the linked Prayer Letter, else this campaign's own blocks, else its old content.
-		Merge fields such as {first_name} are left in; send_now fills them in for each recipient."""
-		if self.prayer_letter:
-			return renderer.render(frappe.get_doc(LETTER, self.prayer_letter), "email", fragment=True)
+		"""The email body: the linked Prayer Letter or Newsletter, else this campaign's own blocks, else its old
+		content. Merge fields such as {first_name} are left in; send_now fills them in for each recipient."""
+		if self._linked():
+			doctype, name = self._linked()
+			return renderer.render(frappe.get_doc(doctype, name), "email", fragment=True)
 		if self.blocks:
 			return renderer.render(self, "email", fragment=True)
 		return self.content or ""
 
+	def _linked(self) -> tuple[str, str] | None:
+		"""The letter this campaign sends, as (doctype, name), or None when it sends its own blocks."""
+		if self.prayer_letter:
+			return LETTER, self.prayer_letter
+		if self.newsletter:
+			return NEWSLETTER, self.newsletter
+		return None
+
 	def _merge_fields(self) -> list[str]:
-		doctype = LETTER if self.prayer_letter else self.doctype
+		doctype = (self._linked() or (self.doctype,))[0]
 		return renderer.get_registry().get(doctype, {}).get("merge_fields") or []
 
 	def _collect_recipients(self) -> list[str]:

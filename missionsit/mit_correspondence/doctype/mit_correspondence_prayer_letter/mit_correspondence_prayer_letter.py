@@ -16,11 +16,10 @@ class MitCorrespondencePrayerLetter(Document):
 
 
 def new_web_id() -> str:
-	"""A letter's own public ID: random, so links cannot be guessed from titles, and unique."""
-	while True:
-		web_id = frappe.generate_hash(length=12)
-		if not frappe.db.exists("Mit Correspondence Prayer Letter", {"web_id": web_id}):
-			return web_id
+	"""A letter's own public ID: random and unique (see renderer.new_web_id)."""
+	from missionsit.mit_correspondence.doctype.mit_correspondence_editor import renderer
+
+	return renderer.new_web_id()
 
 
 def get_permission_query_conditions(user: str) -> str:

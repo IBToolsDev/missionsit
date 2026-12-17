@@ -936,6 +936,61 @@ def _ensure_prayer_letters() -> None:
 		_fill_letter(title)
 	_ensure_letter_look()
 	_ensure_letter_blocks()
+	_ensure_print_pieces()
+
+
+# Newsletters, bulletin inserts and prayer cards, written in the editor like the letters above:
+# (doctype, title, missionary, fields, blocks). A photo field names a sample image.
+_PRINT_PIECES = [
+	("Mit Correspondence Newsletter", "The Corinth Report", "Paul of Tarsus",
+	 {"issue_number": 1, "issue_date": -40, "status": "Sent", "publish_on_web": 1, "cover_image": "market",
+	  "intro": "News from the tentmakers' street, and what God is doing in Corinth."},
+	 [("Heading", {"heading": "A church in the marketplace"}),
+	  ("Text", {"content": "<p>Aquila and Priscilla opened their workshop to us, and the church now meets there on the first day of the week. Crispus, the ruler of the synagogue, believed with all his house.</p>"}),
+	  ("By the Numbers", {"items": "18 | months in Corinth\n42 | baptized\n3 | house churches"}),
+	  ("Prayer Requests", {"items": "Boldness when we are opposed\nWisdom for the new elders"}),
+	  ("Button", {"button_label": "Read the whole story", "button_url": "/missions"})]),
+	("Mit Correspondence Newsletter", "The Corinth Report: Spring", "Paul of Tarsus",
+	 {"issue_number": 2, "issue_date": -5, "status": "Draft", "cover_image": "harbour",
+	  "intro": "Spring in Corinth, and a ship to Ephesus."},
+	 [("Text", {"content": "<p>The harbour at Cenchreae is busy again, and we are planning the voyage to Ephesus.</p>"}),
+	  ("Schedule", {"items": "April | Leave Cenchreae\nMay | Arrive in Ephesus"}),
+	  ("Praises", {"items": "Phoebe's house church is growing"})]),
+	("Mit Correspondence Bulletin Insert", "Pray for Corinth this Sunday", "Paul of Tarsus",
+	 {"insert_date": 3, "status": "Ready", "cover_image": "village"},
+	 [("Text", {"content": "<p>Thank you, church family, for standing with us in prayer. Here is how you can pray this week.</p>"}),
+	  ("Prayer Requests", {"items": "Open doors in the synagogue\nHealth for Aquila and Priscilla\nSafe travel to Ephesus"})]),
+	("Mit Correspondence Prayer Card", "2027 prayer card", "Paul of Tarsus",
+	 {"card_size": "Postcard", "sides": "Front and back", "tagline": "Serving in Corinth, Greece", "front_photo": "harbour"},
+	 [("Prayer Requests", {"items": "Boldness to preach\nStrength for the church in Corinth\nOpen doors in Ephesus"}),
+	  ("Scripture", {"content": "<p>Brethren, pray for us.</p>", "caption": "1 Thessalonians 5:25"})]),
+	("Mit Correspondence Prayer Card", "Wallet card", "Silas Antiochan",
+	 {"card_size": "Wallet", "sides": "Front and back", "tagline": "Church planting in Macedonia", "front_photo": "road"},
+	 [("Prayer Requests", {"items": "Courage in Philippi\nA home for the new church"})]),
+	("Mit Correspondence Prayer Card", "Bookmark", "Timothy Judean",
+	 {"card_size": "Bookmark", "sides": "Front only", "tagline": "Teaching in Ephesus", "front_photo": "hills"},
+	 []),
+]
+_PIECE_PHOTOS = ("cover_image", "front_photo")
+_PIECE_DATES = ("issue_date", "insert_date")
+
+
+def _ensure_print_pieces() -> None:
+	"""One of each kind of print piece from the editor, unless one with that title is there already."""
+	for doctype, title, missionary, fields, blocks in _PRINT_PIECES:
+		owner = _missionary(missionary)
+		if not owner or frappe.db.exists(doctype, {"title": title, "missionary": owner}):
+			continue
+		doc = frappe.get_doc({"doctype": doctype, "title": title, "missionary": owner, **fields})
+		for key in _PIECE_PHOTOS:
+			if doc.get(key):
+				doc.set(key, _LETTER_IMAGE.format(doc.get(key)))
+		for key in _PIECE_DATES:
+			if key in fields:
+				doc.set(key, add_days(today(), fields[key]))
+		for block_type, values in blocks:
+			doc.append("blocks", {"block_type": block_type, **values})
+		doc.insert(ignore_permissions=True)
 
 
 def _fill_letter(title: str) -> None:
