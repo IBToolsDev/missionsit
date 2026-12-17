@@ -62,7 +62,8 @@
 			});
 			// The editor draws these on the page, so redraw when they change on the form.
 			const touch = (frm) => frm.__mit_letter_editor?.touch();
-			["missionary", config.title_field, config.cover_field, config.date_field]
+			["missionary", config.title_field, config.cover_field, config.date_field, config.issue_field,
+				config.page_field, config.sides_field]
 				.filter(Boolean)
 				.forEach((fieldname) => frappe.ui.form.on(doctype, fieldname, touch));
 		});

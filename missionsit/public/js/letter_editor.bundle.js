@@ -113,7 +113,25 @@ const CSS = `
 .mle-qr svg { width: 240px; height: 240px; }
 .mle-frame { width: 100%; height: 760px; border: 0; background: #f4f4f5; display: block; }
 
-.mle-canvas { background: #f4f4f5; border-radius: var(--border-radius-lg); padding: 20px 12px; }
+.mle-canvas { background: #f4f4f5; border-radius: var(--border-radius-lg); padding: 20px 12px; overflow-x: auto; }
+/* A page smaller than a letter (bulletin insert, prayer card) is drawn at its print shape, in design pixels. */
+.mle-page.mle-sized { position: relative; max-width: none; border-radius: 0; }
+.mle-page-end { position: absolute; left: -10px; right: -10px; border-top: 2px dashed #f87171; padding-top: 2px;
+	font: 11px ${SANS}; color: #dc2626; text-align: right; pointer-events: none; }
+.mle-side-label { font: 600 11px ${SANS}; letter-spacing: 1px; text-transform: uppercase; color: #71717a; text-align: center; margin: 0 0 6px; }
+.mle-side-label + .mle-page { margin-bottom: 20px; }
+.mle-front { display: flex; flex-direction: column; overflow: hidden; }
+.mle-front.mle-front-wide { flex-direction: row; }
+.mle-front-photo { flex: 0 0 55%; min-height: 0; overflow: hidden; }
+.mle-front-wide .mle-front-photo { flex-basis: 48%; }
+.mle-front-photo .mle-shot, .mle-front-photo .mle-shot img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.mle-front-photo .mle-shot-empty { height: 100%; border-radius: 0; }
+.mle-front-words { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+	text-align: center; padding: 0 8%; font-family: ${SANS}; }
+.mle-front-words img { height: 40px; width: auto; margin: 0 auto 10px; }
+.mle-front-name { font-weight: bold; line-height: 1.15; margin: 0; }
+.mle-front-rule { width: 48px; height: 3px; margin: 12px auto; }
+.mle-page .mle-front-tag { font: 18px/1.35 ${SANS}; color: #3f3f46; text-align: center; }
 .mle-page { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; color: #27272a;
 	font-family: ${SERIF}; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 .mle-page .mle-sans { font-family: ${SANS}; }
@@ -981,6 +999,16 @@ const Editor = {
 		const selected = ref(null);
 		// The selected key of the letter's heading group, which shows the letter's own settings.
 		const HEAD = "__head__";
+
+		// The page's print shape: a letter grows as it needs; a smaller page (a bulletin insert, a card) has a
+		// fixed size in design pixels, the same size the server lays it out at.
+		const pageKey = () => {
+			const key = config.page_field && String(frm.doc[config.page_field] || "").toLowerCase();
+			return key && config.pages?.[key] ? key : config.page || "letter";
+		};
+		const pageSize = () => (pageKey() === "letter" ? null : config.pages?.[pageKey()] || null);
+		const parts = config.parts || ["head", "signature", "give", "footer"];
+		const hasBack = () => !config.sides_field || frm.doc[config.sides_field] !== "Front only";
 		const current = () => state.blocks.find((block) => block._key === selected.value) || null;
 		const blockEls = {};
 		const select = (block) => (selected.value = block ? block._key : null);
@@ -1069,10 +1097,19 @@ const Editor = {
 			paletteSortable?.destroy();
 		});
 
-		// A required Missionary is set in the editor, at the top of Layout and in Edit's Letter panel, and its
-		// copy on the form is hidden. An optional one stays on the form, beside the fields it filters.
-		const moved = ["missionary"].filter((name) => frm.fields_dict[name]?.df.reqd && !readonly);
-		const moveFields = () => moved.forEach((name) => frm.toggle_display(name, false));
+		// Nothing sits above the editor on a saved letter. A required Missionary, and a required title that the page
+		// does not draw (a card's name), are set in the editor: at the top of Layout and in Edit's Letter panel. An
+		// optional Missionary stays on the form, beside the fields it filters.
+		const title = frm.meta.title_field;
+		const isNamedByTitle = frm.meta.autoname === `field:${title}`;
+		const moved = [title !== config.title_field && !isNamedByTitle ? title : null, "missionary"].filter(
+			(name) => frm.fields_dict[name]?.df.reqd && !frm.fields_dict[name].df.read_only && !readonly);
+		const moveFields = () => {
+			moved.forEach((name) => frm.toggle_display(name, false));
+			// A title the page draws is typed there, or changed from the form's heading, so once saved its row goes
+			// too. Desk does this itself only for a doctype named by its title.
+			if (title && title === config.title_field && !frm.is_new()) frm.toggle_display(title, false);
+		};
 		onMounted(moveFields);
 		const movedFields = () =>
 			moved.map((name) => h(FormField, { key: `${name}-${frm.doc.name}`, frm, fieldname: name, readonly }));
@@ -1288,6 +1325,9 @@ const Editor = {
 		const pageHead = () => {
 			const doc = frm.doc;
 			const date = config.date_field && doc[config.date_field];
+			const issue = config.issue_field && doc[config.issue_field];
+			const when = [issue ? __("Issue {0}", [issue]) : "", date ? moment(date).format("MMMM D, YYYY") : ""]
+				.filter(Boolean).join(" \u00b7 ");
 			const fixed = __("Set in Editor settings");
 			return [
 				look.logo || look.display_name
@@ -1305,7 +1345,7 @@ const Editor = {
 					? h("div", { class: "mle-titlebox" }, [
 							line(doc[config.title_field], (value) => frm.set_value(config.title_field, value),
 								__("Letter title"), readonly, "mle-title"),
-							date ? h("p", { class: "mle-date" }, moment(date).format("MMMM D, YYYY")) : null,
+							when ? h("p", { class: "mle-date" }, when) : null,
 						])
 					: null,
 			];
@@ -1315,12 +1355,14 @@ const Editor = {
 		const pageFoot = () => {
 			const fixed = __("Set in Editor settings");
 			return [
-				look.signature ? h("div", { class: "mle-sign mle-fixed", title: fixed, innerHTML: look.signature }) : null,
-				look.give_url
+				look.signature && parts.includes("signature")
+					? h("div", { class: "mle-sign mle-fixed", title: fixed, innerHTML: look.signature })
+					: null,
+				look.give_url && parts.includes("give")
 					? h("div", { class: "mle-give mle-fixed", title: fixed },
 							h("span", { class: "mle-btn", style: { background: look.primary } }, look.give_label))
 					: null,
-				h("div", { class: "mle-foot mle-fixed", title: fixed }, look.footer || ""),
+				parts.includes("footer") ? h("div", { class: "mle-foot mle-fixed", title: fixed }, look.footer || "") : null,
 			];
 		};
 
@@ -1434,16 +1476,20 @@ const Editor = {
 		};
 
 		// Right, with nothing selected: the letter's own fields and look.
+		const label = (fieldname, fallback) => __(frm.fields_dict[fieldname]?.df.label || fallback);
 		const letterPanel = () => {
 			const doc = frm.doc;
 			return [
-				h("div", { class: "mle-side-title" }, __("Letter")),
+				h("div", { class: "mle-side-title" }, __(frm.doctype)),
 				...movedFields(),
+				...[config.page_field, config.sides_field].filter((name) => name && frm.fields_dict[name]).map((name) =>
+					h(FormField, { key: `${name}-${frm.doc.name}`, frm, fieldname: name, readonly })),
 				config.title_field
-					? prop(__("Title"), box(doc[config.title_field], (value) => frm.set_value(config.title_field, value)))
+					? prop(label(config.title_field, __("Title")),
+						box(doc[config.title_field], (value) => frm.set_value(config.title_field, value)))
 					: null,
 				config.cover_field
-					? prop(__("Cover photo"), h(Photo, { modelValue: doc[config.cover_field], readonly, frm,
+					? prop(label(config.cover_field, __("Cover photo")), h(Photo, { modelValue: doc[config.cover_field], readonly, frm,
 							"onUpdate:modelValue": (url) => frm.set_value(config.cover_field, url) }))
 					: null,
 				config.merge_fields.length
@@ -1470,22 +1516,58 @@ const Editor = {
 		};
 
 		// Middle: the letter itself, typed on in place.
-		const pageView = () =>
-			h("div", { class: "mle-canvas" },
-				h("div", {
-					class: `mle-page ${readonly ? "" : "mle-edit"}`,
+		const sized = (size) => (size ? { width: `${size[0]}px`, minHeight: `${size[1]}px` } : null);
+		const headGroup = (label, children, extra = {}) =>
+			h("div", {
+				...extra,
+				class: `mle-headgroup ${extra.class || ""} ${selected.value === HEAD ? "mle-selected" : ""}`,
+				onFocusin: () => (selected.value = HEAD),
+				onMousedown: () => (selected.value = HEAD),
+			}, [readonly ? null : h("div", { class: "mle-bar" }, h("span", { class: "mle-kind" }, label)), ...children]);
+
+		// A card's front, drawn like card_front.html: the photo, the name and the tagline.
+		const frontView = (size) => {
+			const [width, height] = size;
+			const wide = width > height;
+			const doc = frm.doc;
+			const words = wide && doc[config.cover_field] ? width * 0.52 : width;
+			return headGroup(__("Card front"), [
+				config.cover_field
+					? h("div", { class: "mle-front-photo" }, h(Photo, { modelValue: doc[config.cover_field], readonly, frm,
+							empty: __("Click to add a photo"),
+							"onUpdate:modelValue": (url) => frm.set_value(config.cover_field, url) }))
+					: null,
+				h("div", { class: "mle-front-words" }, [
+					look.logo ? h("img", { src: look.logo, alt: "" }) : null,
+					h("p", { class: "mle-front-name", style: { color: look.primary,
+						fontSize: `${Math.min(30, Math.max(16, Math.floor(words / 9)))}px` } }, look.display_name || ""),
+					h("div", { class: "mle-front-rule", style: { background: look.accent } }),
+					config.title_field
+						? line(doc[config.title_field], (value) => frm.set_value(config.title_field, value),
+							__("Tagline"), readonly, "mle-front-tag")
+						: null,
+				]),
+			], {
+				class: `mle-page mle-sized mle-front ${wide ? "mle-front-wide" : ""} ${readonly ? "" : "mle-edit"}`,
+				style: { width: `${width}px`, height: `${height}px` },
+			});
+		};
+
+		const pageView = () => {
+			const size = pageSize();
+			const card = !!config.sides_field && size;
+			return h("div", { class: "mle-canvas" }, [
+				card ? h("div", { class: "mle-side-label" }, __("Front")) : null,
+				card ? frontView(size) : null,
+				card && hasBack() ? h("div", { class: "mle-side-label" }, __("Back")) : null,
+				card && !hasBack() ? null : h("div", {
+					class: `mle-page ${size ? "mle-sized" : ""} ${readonly ? "" : "mle-edit"}`,
+					style: sized(size),
 					// A click on the page outside every block shows the letter's own settings.
 					onMousedown: (e) => !e.target.closest(".mle-block, .mle-headgroup") && select(null),
 				}, [
 					// The heading is one group: a click on the masthead, cover photo, title or date shows its settings.
-					h("div", {
-						class: `mle-headgroup ${selected.value === HEAD ? "mle-selected" : ""}`,
-						onFocusin: () => (selected.value = HEAD),
-						onMousedown: () => (selected.value = HEAD),
-					}, [
-						readonly ? null : h("div", { class: "mle-bar" }, h("span", { class: "mle-kind" }, __("Letter heading"))),
-						...pageHead(),
-					]),
+					parts.includes("head") ? headGroup(__("Letter heading"), pageHead()) : null,
 					h("div", { class: "mle-body" }, [
 						h("div", { class: "mle-list", ref: sortableList }, state.blocks.map((block, i) =>
 							h("div", {
@@ -1504,8 +1586,13 @@ const Editor = {
 							: h("div", { class: "mle-empty" }, __("Click a block on the left, or drag it here.")),
 					]),
 					...pageFoot(),
+					size
+						? h("div", { class: "mle-page-end", style: { top: `${size[1]}px` } },
+							__("End of the page: what is below this line does not print"))
+						: null,
 				]),
-			);
+			]);
+		};
 
 		// Edit: blocks to add, the letter, and the selected block's settings.
 		const editView = () => {

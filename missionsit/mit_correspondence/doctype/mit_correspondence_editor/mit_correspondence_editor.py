@@ -19,16 +19,9 @@ from frappe.utils import get_url
 from frappe.utils.pdf import get_pdf
 from frappe.utils.print_utils import resolve_pdf_generator
 
-from missionsit.mit_correspondence.doctype.mit_correspondence_editor import renderer
+from missionsit.mit_correspondence.doctype.mit_correspondence_editor import paper, renderer
 
-LETTER = "Mit Correspondence Prayer Letter"
-PDF_OPTIONS = {
-	"page-size": "Letter",
-	"margin-top": "12mm",
-	"margin-bottom": "12mm",
-	"margin-left": "12mm",
-	"margin-right": "12mm",
-}
+PDF_OPTIONS = paper.LETTER_PDF_OPTIONS
 
 
 class MitCorrespondenceEditor(Document):
@@ -163,6 +156,12 @@ def extend_bootinfo(bootinfo):
 			"title_field": config.get("title_field"),
 			"date_field": config.get("date_field"),
 			"cover_field": config.get("cover_field"),
+			"issue_field": config.get("issue_field"),
+			"page": config.get("page"),
+			"page_field": config.get("page_field"),
+			"sides_field": config.get("sides_field"),
+			"parts": config.get("parts"),
+			"pages": {key: paper.get_face_size(key) for key in paper.PAGES},
 			"outputs": config["outputs"],
 			"block_types": config["block_types"],
 			"merge_fields": config["merge_fields"],
@@ -264,7 +263,7 @@ def download_pdf(doctype: str, name: str | None = None, web_id: str | None = Non
 	if "pdf" not in config["outputs"]:
 		frappe.throw(_("{0} letters have no PDF.").format(doctype))
 	if web_id:
-		letter = get_published_letter(web_id)
+		letter = get_published_letter(web_id, doctype)
 		if not letter:
 			raise frappe.DoesNotExistError(_("Letter not found."))
 	else:
@@ -273,7 +272,9 @@ def download_pdf(doctype: str, name: str | None = None, web_id: str | None = Non
 	frappe.local.response.filename = (
 		f"{frappe.scrub(letter.get(config['title_field'] or 'name') or letter.name)}.pdf"
 	)
-	frappe.local.response.filecontent = make_pdf(renderer.render(letter, "pdf"), PDF_OPTIONS)
+	frappe.local.response.filecontent = make_pdf(
+		renderer.render(letter, "pdf"), paper.get_pdf_options(letter, config)
+	)
 	frappe.local.response.type = "pdf"
 
 
@@ -309,12 +310,16 @@ def _profile_published(missionary: str | None) -> bool:
 	return any(profile["missionary"] == missionary for profile in _published_profiles())
 
 
-def get_published_letter(web_id: str):
-	"""The Prayer Letter with this Web ID, if anyone may read it, or None."""
-	name = frappe.db.get_value(LETTER, {"web_id": web_id}, "name") if web_id else None
-	if not name:
+def get_published_letter(web_id: str, doctype: str | None = None):
+	"""The letter with this Web ID (a Prayer Letter or Newsletter, or only *doctype*), if anyone may read it,
+	or None."""
+	if not web_id:
 		return None
-	letter = frappe.get_doc(LETTER, name)
-	if not (renderer.is_published(letter) and _profile_published(letter.missionary)):
-		return None
-	return letter
+	for each in [doctype] if doctype else renderer.get_web_doctypes():
+		name = frappe.db.get_value(each, {"web_id": web_id}, "name")
+		if name:
+			letter = frappe.get_doc(each, name)
+			if renderer.is_published(letter) and _profile_published(letter.missionary):
+				return letter
+			return None
+	return None

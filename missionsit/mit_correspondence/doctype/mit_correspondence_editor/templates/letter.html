@@ -1,7 +1,8 @@
 {#- This source code is freely given for the sake of the gospel (Matthew 10:8) and is licensed under MIT No Attribution (MIT-0). -#}
 {#- One letter, four ways. mode: email | pdf | print | web. fragment: leave out <html> and <body>.
-    pdf and print are paper: a white page, the give link as text. print is printed by the browser. -#}
-{%- from "mit_correspondence/doctype/mit_correspondence_editor/templates/blocks.html" import render_block -%}
+    pdf and print are paper: a white page, links as QR codes. print is printed by the browser.
+    parts: what shows besides the blocks (head, signature, give, footer); a card's back shows fewer. -#}
+{%- from "mit_correspondence/doctype/mit_correspondence_editor/templates/blocks.html" import render_block, qr_line -%}
 {%- set sans = "font-family:Arial,Helvetica,sans-serif;" -%}
 {%- set serif = "font-family:Georgia,'Times New Roman',serif;" -%}
 {%- set whole = mode != "web" and not fragment -%}
@@ -34,6 +35,7 @@
 
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:{{ '100%' if paper else '600px' }};background:#ffffff;{{ 'border-radius:8px;' if mode == 'email' else '' }}">
 
+	{% if "head" in parts %}
 	{% if logo or style.display_name %}
 	<tr><td style="padding:24px 32px 8px;" align="center">
 		{% if logo %}<img src="{{ logo|e }}" alt="" height="56" style="height:56px;width:auto;display:block;margin:0 auto 8px;border:0;">{% endif %}
@@ -50,21 +52,23 @@
 	{% if title %}
 	<tr><td style="padding:24px 32px 4px;">
 		<h1 style="{{ sans }}font-size:28px;line-height:1.25;color:#18181b;margin:0;">{{ title|e }}</h1>
-		{% if letter_date %}<p style="{{ sans }}font-size:14px;color:#71717a;margin:6px 0 0;">{{ letter_date }}</p>{% endif %}
+		{% if letter_date %}<p style="{{ sans }}font-size:14px;color:#71717a;margin:6px 0 0;">{{ letter_date|e }}</p>{% endif %}
 	</td></tr>
+	{% endif %}
 	{% endif %}
 
 	<tr><td style="padding:8px 32px 8px;">
-		{% for b in blocks %}{{ render_block(b, primary, accent) }}{% endfor %}
+		{% for b in blocks %}{{ render_block(b, primary, accent, paper) }}{% endfor %}
 	</td></tr>
 
-	{% if style.signature %}
+	{% if style.signature and "signature" in parts %}
 	<tr><td style="padding:8px 32px 0;">
 		<div style="{{ serif }}font-size:17px;line-height:1.6;color:#27272a;">{{ style.signature }}</div>
 	</td></tr>
 	{% endif %}
 
-	{% if style.give_url and not paper %}
+	{% if "give" not in parts or not style.give_url %}
+	{% elif not paper %}
 	<tr><td style="padding:24px 32px 0;" align="center">
 		<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
 			<td bgcolor="{{ primary }}" style="border-radius:6px;background:{{ primary }};">
@@ -72,12 +76,12 @@
 			</td>
 		</tr></table>
 	</td></tr>
-	{% elif style.give_url %}
-	<tr><td style="padding:16px 32px 0;{{ sans }}font-size:14px;color:#3f3f46;" align="center">{{ style.give_label|e }}: {{ style.give_url|e }}</td></tr>
+	{% else %}
+	<tr><td style="padding:16px 32px 0;" align="center">{{ qr_line(style.give_qr, style.give_label, style.give_url, primary) }}</td></tr>
 	{% endif %}
 
 	<tr><td style="padding:28px 32px 28px;" align="center">
-		{% if style.footer %}<p style="{{ sans }}font-size:12px;line-height:1.5;color:#a1a1aa;margin:0;white-space:pre-line;">{{ style.footer|e }}</p>{% endif %}
+		{% if style.footer and "footer" in parts %}<p style="{{ sans }}font-size:12px;line-height:1.5;color:#a1a1aa;margin:0;white-space:pre-line;">{{ style.footer|e }}</p>{% endif %}
 	</td></tr>
 </table>
 
