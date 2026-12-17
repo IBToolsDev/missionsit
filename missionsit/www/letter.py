@@ -1,8 +1,8 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""/letter/<web id>: one published prayer letter, as a web page. The Web ID is random, so a letter cannot be
-found from its title."""
+"""/letter/<web id> and /newsletter/<web id>: one published prayer letter or newsletter, as a web page. The Web
+ID is random, so a letter cannot be found from its title."""
 
 from urllib.parse import quote, unquote
 
@@ -18,7 +18,7 @@ no_cache = 1
 
 def get_context(context):
 	web_id = frappe.form_dict.get("name") or (
-		frappe.request.path.split("/letter/", 1)[-1] if frappe.request else ""
+		frappe.request.path.rsplit("/", 1)[-1] if frappe.request else ""
 	)
 	letter = get_published_letter(unquote(web_id)) if web_id else None
 	if not letter:

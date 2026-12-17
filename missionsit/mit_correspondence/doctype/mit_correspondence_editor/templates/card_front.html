@@ -1,0 +1,32 @@
+{#- This source code is freely given for the sake of the gospel (Matthew 10:8) and is licensed under MIT No Attribution (MIT-0). -#}
+{#- A prayer card's front: the photo, the missionary's name and the tagline. A wide card puts the photo on the
+    left; a tall one (a bookmark) puts it on top. Sizes are in design pixels, the same as the editor draws. -#}
+{%- set sans = "font-family:Arial,Helvetica,sans-serif;" -%}
+{%- set wide = face_width > face_height -%}
+{%- set photo_w = (face_width * 0.48)|int if (wide and cover_image) else face_width -%}
+{%- set photo_h = face_height if wide else (face_height * 0.55)|int -%}
+{%- set text_w = face_width - photo_w if (wide and cover_image) else face_width -%}
+{%- set text_h = face_height if (wide or not cover_image) else face_height - photo_h -%}
+{%- set name_px = [30, [16, (text_w / 9)|int]|max]|min -%}
+{%- set tag_px = [18, [11, (text_w / 15)|int]|max]|min -%}
+{%- macro words() -%}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="{{ text_w }}" height="{{ text_h }}" style="width:{{ text_w }}px;height:{{ text_h }}px;">
+	<tr><td align="center" valign="middle" style="padding:0 {{ (text_w * 0.08)|int }}px;{{ sans }}">
+		{% if logo %}<img src="{{ logo|e }}" alt="" style="height:{{ (name_px * 1.3)|int }}px;width:auto;display:block;margin:0 auto 10px;border:0;">{% endif %}
+		{% if style.display_name %}<p style="font-size:{{ name_px }}px;line-height:1.15;font-weight:bold;color:{{ primary }};margin:0;">{{ style.display_name|e }}</p>{% endif %}
+		<div style="width:48px;height:3px;background:{{ accent }};margin:12px auto;font-size:0;line-height:0;">&nbsp;</div>
+		{% if title %}<p style="font-size:{{ tag_px }}px;line-height:1.35;color:#3f3f46;margin:0;">{{ title|e }}</p>{% endif %}
+	</td></tr>
+</table>
+{%- endmacro -%}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="{{ face_width }}" height="{{ face_height }}" style="width:{{ face_width }}px;height:{{ face_height }}px;background:#ffffff;table-layout:fixed;">
+{% if wide %}
+	<tr>
+		{% if cover_image %}<td width="{{ photo_w }}" style="width:{{ photo_w }}px;padding:0;"><img src="{{ cover_image|e }}" alt="" style="width:{{ photo_w }}px;height:{{ photo_h }}px;object-fit:cover;display:block;border:0;"></td>{% endif %}
+		<td style="padding:0;">{{ words() }}</td>
+	</tr>
+{% else %}
+	{% if cover_image %}<tr><td style="padding:0;height:{{ photo_h }}px;"><img src="{{ cover_image|e }}" alt="" style="width:{{ photo_w }}px;height:{{ photo_h }}px;object-fit:cover;display:block;border:0;"></td></tr>{% endif %}
+	<tr><td style="padding:0;">{{ words() }}</td></tr>
+{% endif %}
+</table>

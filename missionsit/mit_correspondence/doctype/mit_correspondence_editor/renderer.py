@@ -7,8 +7,10 @@ Any doctype can have letters: it keeps its blocks in a Table field of Mit Corres
 named in the registry. The registry is the built-in doctypes below, then every app's `mit_letter_editor` hook,
 then the rows of the Mit Correspondence Editor single, each later one overriding the earlier.
 
-One set of blocks renders three ways: email, PDF and web. Every block is inline-styled and table-based, so the
-same markup works in email clients, the PDF renderer and the browser; the mode only changes the wrapper.
+One set of blocks renders as email, PDF, print, web or a text message. Every block is inline-styled and
+table-based, so the same markup works in email clients, the PDF renderer and the browser; the mode only changes
+the wrapper. On paper, links print as QR codes. Pages smaller than a letter (bulletin inserts, prayer cards) are
+laid out several to a sheet by paper.py.
 """
 
 import re
@@ -19,6 +21,8 @@ import frappe
 from frappe.utils import escape_html, flt, formatdate, get_url, strip_html_tags
 from frappe.utils.html_utils import sanitize_html
 
+from missionsit.mit_correspondence.doctype.mit_correspondence_editor import paper
+
 EDITOR = "Mit Correspondence Editor"
 BLOCK = "Mit Correspondence Editor Block"
 MISSIONARY = "Mit Directory Missionaries"
@@ -26,6 +30,9 @@ TEMPLATE = "mit_correspondence/doctype/mit_correspondence_editor/templates/lette
 
 HTML_MODES = ("email", "pdf", "print", "web")
 MODES = (*HTML_MODES, "sms")  # sms is plain text, short enough to text
+PAPER_MODES = ("pdf", "print")
+# What a letter shows besides its blocks; a card's back has room for only the give link.
+PARTS = ("head", "signature", "give", "footer")
 SMS_ROOM = 306  # two text messages of plain characters
 BLOCK_TYPES = (
 	"Heading",
@@ -87,6 +94,51 @@ BUILTIN = {
 		"outputs": ["email"],
 		"merge_fields": ["first_name", "full_name"],
 	},
+	"Mit Correspondence Newsletter": {
+		"blocks_field": "blocks",
+		"title_field": "title",
+		"date_field": "issue_date",
+		"cover_field": "cover_image",
+		"intro_field": "intro",
+		"issue_field": "issue_number",
+		"outputs": ["email", "pdf", "print", "web"],
+		"merge_fields": ["first_name", "full_name"],
+		"web_route": "newsletter",
+	},
+	"Mit Correspondence Bulletin Insert": {
+		"blocks_field": "blocks",
+		"title_field": "title",
+		"date_field": "insert_date",
+		"cover_field": "cover_image",
+		"outputs": ["pdf", "print"],
+		"page": "half-letter",
+		# the footer is written for email (why you got it, how to stop), so paper pieces leave it off
+		"parts": ["head", "signature", "give"],
+	},
+	"Mit Correspondence Prayer Card": {
+		"blocks_field": "blocks",
+		"title_field": "tagline",
+		"cover_field": "front_photo",
+		"outputs": ["pdf", "print"],
+		"page_field": "card_size",
+		"sides_field": "sides",
+		"parts": ["give"],
+		"block_types": [
+			"Heading",
+			"Text",
+			"Image",
+			"Prayer Requests",
+			"Praises",
+			"Quote",
+			"Scripture",
+			"Callout",
+			"By the Numbers",
+			"Button",
+			"Sign-off",
+			"Divider",
+			"Spacer",
+		],
+	},
 }
 
 DEFAULTS = {
@@ -96,9 +148,15 @@ DEFAULTS = {
 	"date_field": None,
 	"cover_field": None,
 	"intro_field": None,
+	"issue_field": None,
 	"outputs": ["email", "pdf"],
 	"block_types": list(BLOCK_TYPES),
 	"merge_fields": [],
+	"page": "letter",
+	"page_field": None,
+	"sides_field": None,
+	"parts": list(PARTS),
+	"web_route": "letter",
 }
 
 
@@ -311,22 +369,41 @@ def get_context(doc, mode: str, config: dict | None = None) -> dict:
 	config = config or get_config(doc.doctype)
 	style = get_style(doc.get("missionary"))
 	date = doc.get(config["date_field"]) if config.get("date_field") else None
+	blocks = get_blocks(doc, config)
+	if mode in PAPER_MODES:
+		# paper cannot be clicked: each link prints as a QR code beside its address
+		for block in blocks:
+			if block.button_url:
+				block.qr = paper.qr_data_uri(block.button_url)
+		style.give_qr = paper.qr_data_uri(style.give_url) if style.give_url else None
 	return {
 		"mode": mode,
+		"config": config,
+		"parts": config.get("parts") or PARTS,
 		"title": (doc.get(config["title_field"]) if config.get("title_field") else None)
 		or doc.get("title")
 		or doc.get("subject")
 		or "",
 		"intro": doc.get(config["intro_field"]) if config.get("intro_field") else None,
-		"letter_date": formatdate(date, "MMMM d, yyyy") if date else "",
+		"letter_date": _date_line(doc, config, date),
 		"cover_image": _abs(doc.get(config["cover_field"])) if config.get("cover_field") else "",
-		"blocks": get_blocks(doc, config),
+		"blocks": blocks,
 		"style": style,
 		"logo": _abs(style.logo),
 		"primary": style.primary_color,
 		"accent": style.accent_color,
 		"web_url": get_url(web_path(doc)) if is_published(doc) else None,
 	}
+
+
+def _date_line(doc, config: dict, date) -> str:
+	"""The line under the title: the date, after the issue number when the doctype has issues."""
+	when = formatdate(date, "MMMM d, yyyy") if date else ""
+	issue = doc.get(config["issue_field"]) if config.get("issue_field") else None
+	if not issue:
+		return when
+	number = frappe._("Issue {0}").format(issue)
+	return f"{number} \u00b7 {when}" if when else number
 
 
 def render(doc, mode: str = "email", fragment: bool = False, merge: dict | None = None) -> str:
@@ -341,11 +418,28 @@ def render(doc, mode: str = "email", fragment: bool = False, merge: dict | None 
 			text = apply_text_merge(text, merge, config.get("merge_fields") or [])
 		return text
 	context = get_context(doc, mode, config)
+	if mode in PAPER_MODES and paper.is_sheet(doc, config):
+		return _render_sheet(doc, context)
 	context["fragment"] = fragment
 	html = frappe.render_template(TEMPLATE, context)
 	if merge is not None:
 		html = apply_merge(html, merge, config.get("merge_fields") or [])
 	return html
+
+
+def _render_sheet(doc, context: dict) -> str:
+	"""A page smaller than a letter, several to a sheet: a card's front and back, or one whole page."""
+	config = context["config"]
+	page = {**context, "fragment": True}
+	if config.get("sides_field"):
+		width, height = paper.get_face_size(paper.get_page(doc, config))
+		front = {**context, "face_width": width, "face_height": height}
+		faces = [frappe.render_template(paper.FRONT_TEMPLATE, front)]
+		if paper.has_back(doc, config):
+			faces.append(frappe.render_template(TEMPLATE, {**page, "parts": config.get("parts") or PARTS}))
+	else:
+		faces = [frappe.render_template(TEMPLATE, page)]
+	return paper.render_sheet(doc, context, faces)
 
 
 def _plain(html: str | None) -> str:
@@ -406,13 +500,33 @@ def apply_merge(html: str, values: dict, allowed: list[str]) -> str:
 	return MERGE_FIELD.sub(fill, html)
 
 
+def get_web_doctypes() -> list[str]:
+	"""The doctypes whose letters can be published on the web: a web output and a Web ID field."""
+	return [
+		doctype
+		for doctype, config in get_registry().items()
+		if "web" in config["outputs"]
+		and frappe.db.exists("DocType", doctype)
+		and frappe.get_meta(doctype).has_field("web_id")
+	]
+
+
 def is_published(doc) -> bool:
-	"""A letter that anyone may read on the web: a Prayer Letter marked Publish on Web, with its Web ID."""
-	return bool(
-		doc.doctype == "Mit Correspondence Prayer Letter" and doc.get("publish_on_web") and doc.get("web_id")
-	)
+	"""A letter that anyone may read on the web: marked Publish on Web, with its Web ID."""
+	return bool(doc.doctype in get_web_doctypes() and doc.get("publish_on_web") and doc.get("web_id"))
 
 
 def web_path(doc) -> str:
 	"""Where a published letter lives on the site: its Web ID, never its title."""
-	return f"/letter/{quote(doc.web_id)}"
+	route = get_registry().get(doc.doctype, {}).get("web_route") or "letter"
+	return f"/{route}/{quote(doc.web_id)}"
+
+
+def new_web_id() -> str:
+	"""A letter's own public ID: random, so links cannot be guessed from titles, and unique across every
+	doctype that publishes, since one page finds them all."""
+	doctypes = get_web_doctypes()
+	while True:
+		web_id = frappe.generate_hash(length=12)
+		if not any(frappe.db.exists(doctype, {"web_id": web_id}) for doctype in doctypes):
+			return web_id

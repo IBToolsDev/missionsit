@@ -1,0 +1,158 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-16 18:54:50.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_card",
+  "title",
+  "column_break_title",
+  "missionary",
+  "section_card",
+  "blocks",
+  "tab_front",
+  "front_photo",
+  "column_break_front",
+  "tagline",
+  "tab_settings",
+  "card_size",
+  "column_break_settings",
+  "sides",
+  "section_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_card",
+   "fieldtype": "Tab Break",
+   "label": "Card"
+  },
+  {
+   "description": "For your own list, for example 2027 prayer card.",
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Card Name",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_title",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_card",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "blocks",
+   "fieldtype": "Table",
+   "label": "Back",
+   "options": "Mit Correspondence Editor Block"
+  },
+  {
+   "fieldname": "tab_front",
+   "fieldtype": "Tab Break",
+   "label": "Front"
+  },
+  {
+   "fieldname": "front_photo",
+   "fieldtype": "Attach Image",
+   "label": "Front Photo"
+  },
+  {
+   "fieldname": "column_break_front",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Under your name on the front, for example Serving in Greece.",
+   "fieldname": "tagline",
+   "fieldtype": "Data",
+   "label": "Tagline"
+  },
+  {
+   "fieldname": "tab_settings",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
+  },
+  {
+   "default": "Postcard",
+   "description": "Postcard is 6 by 4 inches, two to a sheet. Wallet is 3.5 by 2 inches, ten to a sheet. Bookmark is 2 by 6 inches, five to a sheet.",
+   "fieldname": "card_size",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Card Size",
+   "options": "Postcard\nWallet\nBookmark",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_settings",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Front and back",
+   "fieldname": "sides",
+   "fieldtype": "Select",
+   "label": "Sides",
+   "options": "Front and back\nFront only"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 14:54:48.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Prayer Card",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "missionary,card_size",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "title",
+ "track_changes": 1
+}
