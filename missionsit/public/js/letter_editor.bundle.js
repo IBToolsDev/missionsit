@@ -1097,12 +1097,13 @@ const Editor = {
 			paletteSortable?.destroy();
 		});
 
-		// Nothing sits above the editor on a saved letter. A required Missionary, and a required title that the page
-		// does not draw (a card's name), are set in the editor: at the top of Layout and in Edit's Letter panel. An
-		// optional Missionary stays on the form, beside the fields it filters.
+		// Nothing sits above the editor on a saved letter. A required Missionary (or the doctype's other editor_fields,
+		// such as a Trip Update's trip), and a required title that the page does not draw (a card's name), are set in
+		// the editor: at the top of Layout and in Edit's Letter panel. An optional one stays on the form.
 		const title = frm.meta.title_field;
 		const isNamedByTitle = frm.meta.autoname === `field:${title}`;
-		const moved = [title !== config.title_field && !isNamedByTitle ? title : null, "missionary"].filter(
+		const editorFields = config.editor_fields || ["missionary"];
+		const moved = [title !== config.title_field && !isNamedByTitle ? title : null, ...editorFields].filter(
 			(name) => frm.fields_dict[name]?.df.reqd && !frm.fields_dict[name].df.read_only && !readonly);
 		const moveFields = () => {
 			moved.forEach((name) => frm.toggle_display(name, false));

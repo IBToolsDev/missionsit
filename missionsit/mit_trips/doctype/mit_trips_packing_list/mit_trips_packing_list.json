@@ -1,0 +1,89 @@
+{
+ "actions": [],
+ "autoname": "field:list_name",
+ "creation": "2026-12-18 09:09:58.408757",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "list_name",
+  "description",
+  "section_items",
+  "items"
+ ],
+ "fields": [
+  {
+   "fieldname": "list_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "List Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "description": "For example: a tropical construction trip, or a winter city trip.",
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "When to Use It"
+  },
+  {
+   "fieldname": "section_items",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Mit Trips Packing Item"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 09:09:58.408757",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Packing List",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trip Leader",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "list_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "list_name",
+ "track_changes": 1
+}

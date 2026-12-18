@@ -1,0 +1,198 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-18 09:38:14.974957",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "trip",
+  "activity_type",
+  "status",
+  "column_break_1",
+  "activity_date",
+  "starts_at",
+  "place",
+  "leader",
+  "section_notes",
+  "notes",
+  "tab_plan",
+  "section_plan",
+  "scripture",
+  "plan",
+  "section_materials",
+  "materials"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trip",
+   "options": "Mit Trips",
+   "reqd": 1
+  },
+  {
+   "default": "Children's Lesson",
+   "fieldname": "activity_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kind",
+   "options": "Children's Lesson\nWork Project\nService\nEvangelism\nMedical\nTeaching\nOther"
+  },
+  {
+   "default": "Planned",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Planned\nReady\nDone\nCancelled"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "activity_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date"
+  },
+  {
+   "fieldname": "starts_at",
+   "fieldtype": "Time",
+   "label": "Starts At"
+  },
+  {
+   "fieldname": "place",
+   "fieldtype": "Data",
+   "label": "Where"
+  },
+  {
+   "fieldname": "leader",
+   "fieldtype": "Link",
+   "label": "Led By",
+   "options": "Mit Trips Participant"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "tab_plan",
+   "fieldtype": "Tab Break",
+   "label": "Plan"
+  },
+  {
+   "fieldname": "section_plan",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "The passage the lesson or the devotion is from.",
+   "fieldname": "scripture",
+   "fieldtype": "Data",
+   "label": "Scripture"
+  },
+  {
+   "description": "The lesson, the work to do or the order of the day.",
+   "fieldname": "plan",
+   "fieldtype": "Text Editor",
+   "label": "Plan"
+  },
+  {
+   "fieldname": "section_materials",
+   "fieldtype": "Section Break",
+   "label": "Materials"
+  },
+  {
+   "fieldname": "materials",
+   "fieldtype": "Table",
+   "label": "Materials",
+   "options": "Mit Trips Activity Material"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 11:04:15.371013",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Activity",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trip Leader",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "trip,activity_type",
+ "show_title_field_in_link": 1,
+ "sort_field": "activity_date",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Blue",
+   "title": "Planned"
+  },
+  {
+   "color": "Orange",
+   "title": "Ready"
+  },
+  {
+   "color": "Green",
+   "title": "Done"
+  },
+  {
+   "color": "Gray",
+   "title": "Cancelled"
+  }
+ ],
+ "title_field": "title",
+ "track_changes": 1
+}

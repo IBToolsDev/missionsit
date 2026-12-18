@@ -115,7 +115,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-18 09:03:06.265131",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Expense",
@@ -158,6 +158,18 @@
    "role": "Organization Admin",
    "share": 0,
    "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trip Leader",
+   "share": 0,
+   "write": 1
   }
  ],
  "search_fields": "missionary,category,description",

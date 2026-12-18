@@ -1,0 +1,201 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-18 09:09:58.408757",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "trip",
+  "meeting_type",
+  "status",
+  "column_break_1",
+  "starts_on",
+  "ends_on",
+  "place",
+  "meeting_link",
+  "requirement",
+  "section_notes",
+  "notes",
+  "tab_agenda",
+  "section_agenda",
+  "agenda",
+  "tab_attendance",
+  "section_attendance",
+  "attendance"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trip",
+   "options": "Mit Trips",
+   "reqd": 1
+  },
+  {
+   "default": "Training",
+   "fieldname": "meeting_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kind",
+   "options": "Orientation\nTraining\nPrayer\nLogistics\nDebrief\nOther"
+  },
+  {
+   "default": "Planned",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Planned\nHeld\nCancelled"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "starts_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Starts",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ends_on",
+   "fieldtype": "Datetime",
+   "label": "Ends"
+  },
+  {
+   "fieldname": "place",
+   "fieldtype": "Data",
+   "label": "Where"
+  },
+  {
+   "fieldname": "meeting_link",
+   "fieldtype": "Data",
+   "label": "Video Link",
+   "options": "URL"
+  },
+  {
+   "description": "A training requirement that coming to this meeting helps meet. The requirement says how many meetings it takes.",
+   "fieldname": "requirement",
+   "fieldtype": "Link",
+   "label": "Counts Toward",
+   "options": "Mit Trips Requirement"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "tab_agenda",
+   "fieldtype": "Tab Break",
+   "label": "Agenda"
+  },
+  {
+   "fieldname": "section_agenda",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "agenda",
+   "fieldtype": "Text Editor",
+   "label": "Agenda"
+  },
+  {
+   "fieldname": "tab_attendance",
+   "fieldtype": "Tab Break",
+   "label": "Attendance"
+  },
+  {
+   "description": "Filled with the team when the meeting is made. Tick who came.",
+   "fieldname": "section_attendance",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "attendance",
+   "fieldtype": "Table",
+   "label": "Attendance",
+   "options": "Mit Trips Meeting Attendance"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 11:04:15.371013",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Meeting",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trip Leader",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "trip,meeting_type",
+ "show_title_field_in_link": 1,
+ "sort_field": "starts_on",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Blue",
+   "title": "Planned"
+  },
+  {
+   "color": "Green",
+   "title": "Held"
+  },
+  {
+   "color": "Gray",
+   "title": "Cancelled"
+  }
+ ],
+ "title_field": "title",
+ "track_changes": 1
+}

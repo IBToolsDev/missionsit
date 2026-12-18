@@ -157,6 +157,8 @@ DEFAULTS = {
 	"sides_field": None,
 	"parts": list(PARTS),
 	"web_route": "letter",
+	# Required fields set in the editor's own panel, so nothing sits above the letter on its form.
+	"editor_fields": ["missionary"],
 }
 
 

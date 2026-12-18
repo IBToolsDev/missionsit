@@ -1,7 +1,7 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 //
-// Deputation church map — the Church Directory on a map, for missionaries seeking support.
+// Deputation church map: the Church Directory on a map, for missionaries seeking support.
 // Shared by the Mit Deputation Church Map form and the Deputation desk home. The pins come from
 // get_church_map in mit_deputation_church_map.py; clicking one opens that church's profile.
 // mountRoute, further down, draws one Route Plan the same way.
@@ -30,7 +30,7 @@ const WORLD = [
 
 let leaflet = null;
 
-async function loadLeaflet() {
+export async function loadLeaflet() {
 	if (!leaflet) leaflet = loadLeafletOnce();
 	return leaflet;
 }

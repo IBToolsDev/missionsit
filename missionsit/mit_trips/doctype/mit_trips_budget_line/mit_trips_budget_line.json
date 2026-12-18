@@ -1,0 +1,60 @@
+{
+ "actions": [],
+ "creation": "2026-12-18 08:51:14.270180",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "category",
+  "planned",
+  "per_person",
+  "notes"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Category",
+   "options": "Flights\nGround Travel\nLodging\nFood\nInsurance\nVisas and Fees\nMinistry Supplies\nGifts for Hosts\nOther",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "planned",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Planned",
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "description": "The amount is for each person, such as a flight. It is multiplied by the team size.",
+   "fieldname": "per_person",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Per Person"
+  },
+  {
+   "columns": 4,
+   "fieldname": "notes",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Notes"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-18 08:51:14.270180",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Budget Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

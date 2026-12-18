@@ -1,0 +1,66 @@
+{
+ "actions": [],
+ "creation": "2026-12-18 09:38:14.974957",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "flight_number",
+  "from_airport",
+  "to_airport",
+  "departs",
+  "arrives"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "flight_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Flight",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "from_airport",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "From",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "to_airport",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "To",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "fieldname": "departs",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Departs",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "fieldname": "arrives",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Arrives"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-18 09:38:14.974957",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Flight Leg",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

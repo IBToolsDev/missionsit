@@ -14,12 +14,13 @@
   "phone",
   "date_of_birth",
   "application_date",
-  "section_break_2",
-  "motivation",
-  "experience",
   "section_break_3",
   "emergency_contact",
-  "notes"
+  "notes",
+  "tab_answers",
+  "section_break_2",
+  "motivation",
+  "experience"
  ],
  "fields": [
   {
@@ -85,6 +86,25 @@
    "default": "Today"
   },
   {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "emergency_contact",
+   "fieldtype": "Data",
+   "label": "Emergency Contact"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "tab_answers",
+   "fieldtype": "Tab Break",
+   "label": "Answers"
+  },
+  {
    "fieldname": "section_break_2",
    "fieldtype": "Section Break",
    "label": "About the applicant"
@@ -98,24 +118,10 @@
    "fieldname": "experience",
    "fieldtype": "Text Editor",
    "label": "Experience"
-  },
-  {
-   "fieldname": "section_break_3",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "emergency_contact",
-   "fieldtype": "Data",
-   "label": "Emergency Contact"
-  },
-  {
-   "fieldname": "notes",
-   "fieldtype": "Text Editor",
-   "label": "Notes"
   }
  ],
  "links": [],
- "modified": "2026-11-12 00:00:00.000000",
+ "modified": "2026-12-18 11:04:05.819939",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Application",

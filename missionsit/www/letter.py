@@ -1,8 +1,8 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""/letter/<web id> and /newsletter/<web id>: one published prayer letter or newsletter, as a web page. The Web
-ID is random, so a letter cannot be found from its title."""
+"""/letter/, /newsletter/ or /trip-update/ and a Web ID: one published letter, newsletter or trip update, as a
+web page. The Web ID is random, so a letter cannot be found from its title."""
 
 from urllib.parse import quote, unquote
 

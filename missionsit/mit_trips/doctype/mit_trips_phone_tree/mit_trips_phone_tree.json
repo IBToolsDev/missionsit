@@ -1,0 +1,42 @@
+{
+ "actions": [],
+ "creation": "2026-12-18 09:38:14.974957",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "caller",
+  "calls"
+ ],
+ "fields": [
+  {
+   "columns": 4,
+   "fieldname": "caller",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Caller",
+   "options": "Mit Trips Participant",
+   "reqd": 1
+  },
+  {
+   "columns": 4,
+   "fieldname": "calls",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Calls",
+   "options": "Mit Trips Participant",
+   "reqd": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-18 09:38:14.974957",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Phone Tree",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
