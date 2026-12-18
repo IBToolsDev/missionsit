@@ -43,7 +43,7 @@ def get_home() -> dict:
 		),
 		headline=headline,
 		stats=[
-			mh.stat(_("Active churches"), active, CHURCH, {"status": "Active"}),
+			mh.stat(_("Active churches"), active, CHURCH, {"status": "Active"}, hint=_("in the directory")),
 			mh.stat(
 				_("Checked this year"),
 				fresh,
@@ -56,6 +56,7 @@ def get_home() -> dict:
 				mh.count(CHURCH, {"status": "Active", "has_location": 1}),
 				CHURCH,
 				{"status": "Active", "has_location": 1},
+				hint=_("with a pin to find them"),
 			),
 			mh.stat(
 				_("Countries"),
@@ -66,6 +67,14 @@ def get_home() -> dict:
 						if r.country
 					}
 				),
+				hint=_("with an active church"),
+			),
+			mh.stat(
+				_("Waiting for review"),
+				mh.count(SUBMISSION, {"status": "Pending Review"}),
+				SUBMISSION,
+				{"status": "Pending Review"},
+				hint=_("churches sent in"),
 			),
 		],
 		actions=[

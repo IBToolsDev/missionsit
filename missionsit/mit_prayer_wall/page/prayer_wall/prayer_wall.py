@@ -54,7 +54,7 @@ def get_home() -> dict:
 		lede=VERSE,
 		headline=headline,
 		stats=[
-			mh.stat(_("Praying"), praying, REQUEST, {"status": "Active"}),
+			mh.stat(_("Praying"), praying, REQUEST, {"status": "Active"}, hint=_("requests still open")),
 			mh.stat(
 				_("Answered"),
 				answered,
@@ -69,13 +69,19 @@ def get_home() -> dict:
 				this_week,
 				hint=_("prayers logged in {0} days").format(WEEK_DAYS),
 			),
-			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams])),
+			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams]), hint=_("on the prayer teams")),
+			mh.stat(
+				_("Praise reports"),
+				mh.count(PRAISE, {"praise_date": [">=", mh.days_ago(ANSWERED_DAYS)]}),
+				PRAISE,
+				{"praise_date": [">=", mh.days_ago(ANSWERED_DAYS)]},
+				hint=_("in the last {0} days").format(ANSWERED_DAYS),
+			),
 		],
 		actions=[
 			mh.action(_("New request"), REQUEST, "plus", primary=True),
 			mh.action(_("Post an update"), UPDATE, "bell"),
 			mh.action(_("Send an urgent alert"), ALERT, "siren"),
-			mh.action(_("Share praise"), PRAISE, "party-popper"),
 		],
 		attention_rows=[
 			mh.attention(_("Urgent alerts not resolved yet"), ALERT, {"status": "Sent"}, "siren"),

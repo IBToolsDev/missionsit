@@ -42,14 +42,28 @@ def get_home() -> dict:
 		lede=_("The settings every module shares, and a checklist that ticks itself off as you set up."),
 		headline=headline,
 		stats=[
-			mh.stat(_("Setup steps done"), f"{done}/{len(steps)}"),
-			mh.stat(_("Partnership stages"), mh.count(STAGE, {"is_active": 1}), STAGE, {"is_active": 1}),
-			mh.stat(_("Active funds"), mh.count(FUND, {"status": "Active"}), FUND, {"status": "Active"}),
+			mh.stat(_("Setup steps done"), f"{done}/{len(steps)}", hint=_("to get started")),
+			mh.stat(_("Missionaries"), mh.count(MISSIONARY), MISSIONARY, hint=_("in the directory")),
+			mh.stat(
+				_("Partnership stages"),
+				mh.count(STAGE, {"is_active": 1}),
+				STAGE,
+				{"is_active": 1},
+				hint=_("for following up supporters"),
+			),
+			mh.stat(
+				_("Active funds"),
+				mh.count(FUND, {"status": "Active"}),
+				FUND,
+				{"status": "Active"},
+				hint=_("that gifts can go to"),
+			),
 			mh.stat(
 				_("Live gift pages"),
 				mh.count(PAGE, {"is_active": 1, "slug": ["is", "set"]}),
 				PAGE,
 				{"is_active": 1},
+				hint=_("taking gifts online"),
 			),
 		],
 		actions=[

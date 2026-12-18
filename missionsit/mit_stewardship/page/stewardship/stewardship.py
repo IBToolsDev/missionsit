@@ -64,6 +64,7 @@ def get_home() -> dict:
 				{"donation_date": [">=", months[-1]]},
 				money=True,
 				currency=mh.one_currency(this_month) or currency,
+				hint=_("since the 1st"),
 			),
 			mh.stat(
 				_("Last 12 months"),
@@ -72,6 +73,7 @@ def get_home() -> dict:
 				{"donation_date": [">=", months[0]]},
 				money=True,
 				currency=currency,
+				hint=_("all gifts"),
 			),
 			mh.stat(
 				_("Committed a month"),
@@ -87,7 +89,9 @@ def get_home() -> dict:
 				mh.count(RECURRING, {"status": "Active"}),
 				RECURRING,
 				{"status": "Active"},
+				hint=_("given on their own each month"),
 			),
+			_spent_this_month(months[-1]),
 		],
 		actions=[
 			mh.action(_("Record a donation"), DONATION, "plus", primary=True),
@@ -119,6 +123,20 @@ def get_home() -> dict:
 			_budget(),
 			_renewals(),
 		],
+	)
+
+
+def _spent_this_month(since) -> dict:
+	"""What the expenses recorded since *since* add up to."""
+	expenses = mh.rows(EXPENSE, {"expense_date": [">=", since]}, ["name", "amount", "currency"])
+	return mh.stat(
+		_("Spent this month"),
+		sum(e.amount or 0 for e in expenses),
+		EXPENSE,
+		{"expense_date": [">=", since]},
+		money=True,
+		currency=mh.one_currency(expenses),
+		hint=mh.plural(len(expenses), _("1 expense"), _("{0} expenses")),
 	)
 
 

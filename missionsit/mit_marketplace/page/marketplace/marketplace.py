@@ -62,7 +62,13 @@ def get_home() -> dict:
 		),
 		headline=headline,
 		stats=[
-			mh.stat(_("Active listings"), len(active), LISTING, {"status": "Active"}),
+			mh.stat(
+				_("Active listings"),
+				len(active),
+				LISTING,
+				{"status": "Active"},
+				hint=_("open to missionaries"),
+			),
 			mh.stat(_("Places"), len(places), hint=_("states and countries")),
 			mh.stat(
 				_("On the map"),
@@ -76,6 +82,14 @@ def get_home() -> dict:
 				mh.count(LISTING, {"creation": [">=", mh.days_ago(30)]}),
 				LISTING,
 				{"creation": [">=", mh.days_ago(30)]},
+				hint=_("added in the last 30 days"),
+			),
+			mh.stat(
+				_("Waiting for review"),
+				mh.count(LISTING, {"status": "Pending Review"}),
+				LISTING,
+				{"status": "Pending Review"},
+				hint=_("sent in from the web app"),
 			),
 		],
 		actions=[

@@ -53,8 +53,10 @@ def get_home() -> dict:
 		),
 		headline=headline,
 		stats=[
-			mh.stat(_("Active jobs"), len(active), JOB, {"status": "Active"}),
-			mh.stat(_("Seeking work"), seeking, JOB, {"status": "Seeking"}),
+			mh.stat(
+				_("Active jobs"), len(active), JOB, {"status": "Active"}, hint=_("held by tentmakers now")
+			),
+			mh.stat(_("Seeking work"), seeking, JOB, {"status": "Seeking"}, hint=_("looking for a job")),
 			mh.stat(
 				_("Carry a visa"),
 				visas,
@@ -63,6 +65,13 @@ def get_home() -> dict:
 				hint=_("of the active jobs") if active else None,
 			),
 			mh.stat(_("Hours a week"), hours, JOB, {"status": "Active"}, hint=_("across active jobs")),
+			mh.stat(
+				_("Skills offered"),
+				mh.count(SKILL, {"offered_as_service": 1}),
+				SKILL,
+				{"offered_as_service": 1},
+				hint=_("as a service to others"),
+			),
 		],
 		actions=[
 			mh.action(_("New job"), JOB, "plus", primary=True),
