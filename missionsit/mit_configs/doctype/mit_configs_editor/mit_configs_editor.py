@@ -165,6 +165,7 @@ def extend_bootinfo(bootinfo):
 			"outputs": config["outputs"],
 			"block_types": config["block_types"],
 			"merge_fields": config["merge_fields"],
+			"editor_fields": config.get("editor_fields") or [],
 		}
 		for doctype, config in renderer.get_registry().items()
 	}

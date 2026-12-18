@@ -1,11 +1,21 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Trip Participant: a person going on a Trip, with a personal fundraising goal."""
+"""Trip Participant: a person going on a Trip, with a personal fundraising goal and the trip's requirements
+to meet.
+
+Each participant gets the requirements their trip asks for, such as a passport or a signed waiver, and marks
+each one as it comes in. A requirement that is still missing, or a document that expires before the trip
+ends, keeps the participant on the Trips home's list of team members who are not ready yet.
+
+Their prayer partners are a table on the participant (see mit_trips_prayer_partner.py).
+"""
 
 import frappe
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
+
+from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import fill_partner_rows
 
 
 class MitTripsParticipant(Document):
@@ -15,8 +25,13 @@ class MitTripsParticipant(Document):
 		if not self.supporter and not self.full_name:
 			frappe.throw(frappe._("Provide a Supporter or a Full Name."))
 		self._sync_from_supporter()
+		if self.trip and self.is_new():
+			self.add_trip_requirements(get_trip_requirements(self.trip))
+			if not self.fundraising_goal:
+				self.fundraising_goal = frappe.db.get_value("Mit Trips", self.trip, "cost_per_person") or 0
 		if self.email:
 			frappe.utils.validate_email_address(self.email, throw=True)
+		fill_partner_rows(self)
 
 	def _sync_from_supporter(self):
 		"""Copy name, email and phone from the linked Supporter when empty."""
@@ -25,17 +40,31 @@ class MitTripsParticipant(Document):
 		supporter = frappe.db.get_value(
 			"Mit Contacts Supporter",
 			self.supporter,
-			["supporter_name", "email", "phone"],
+			["full_name", "email", "phone"],
 			as_dict=True,
 		)
 		if not supporter:
 			return
 		if not self.full_name:
-			self.full_name = supporter.supporter_name
+			self.full_name = supporter.full_name
 		if not self.email:
 			self.email = supporter.email
 		if not self.phone:
 			self.phone = supporter.phone
+
+	def onload(self):
+		if self.trip:
+			payment = get_payment_progress(self, get_payment_schedule(self.trip))
+			payment["currency"] = frappe.db.get_value("Mit Trips", self.trip, "currency")
+			self.set_onload("payment", payment)
+
+	def add_trip_requirements(self, required: list[str]) -> bool:
+		"""Add each of *required* that this participant does not have yet, as Missing. True when any was added."""
+		have = {row.requirement for row in self.get("requirements") or []}
+		missing = [name for name in required if name not in have]
+		for name in missing:
+			self.append("requirements", {"requirement": name, "status": "Missing"})
+		return bool(missing)
 
 	def recalculate_amount_raised(self):
 		"""Sum linked Donations and store on *amount_raised*."""
@@ -57,3 +86,75 @@ def refresh_amount_raised(doc, method=None):
 		return
 	participant = frappe.get_doc("Mit Trips Participant", doc.trip_participant)
 	participant.recalculate_amount_raised()
+
+
+def get_trip_requirements(trip: str) -> list[str]:
+	"""The requirements *trip* asks of every participant, in order."""
+	return frappe.get_all(
+		"Mit Trips Requirement Link",
+		filters={"parent": trip, "parenttype": "Mit Trips", "parentfield": "requirements"},
+		pluck="requirement",
+		order_by="idx asc",
+	)
+
+
+def get_trip_end(trip: str | None):
+	"""The last day of *trip*, or its first when it has no end date yet."""
+	if not trip:
+		return None
+	start, end = frappe.db.get_value("Mit Trips", trip, ["start_date", "end_date"]) or (None, None)
+	return end or start
+
+
+def get_open_requirements(participant, trip_end=None) -> list[str]:
+	"""The requirements *participant* has not met: still Missing, or a copy that expires before *trip_end*."""
+	open_rows = []
+	for row in participant.get("requirements") or []:
+		if row.status == "Missing":
+			open_rows.append(row.requirement)
+		elif row.status != "Not Needed" and row.expiry_date and trip_end:
+			if frappe.utils.getdate(row.expiry_date) < frappe.utils.getdate(trip_end):
+				open_rows.append(row.requirement)
+	return open_rows
+
+
+def get_payment_schedule(trip: str) -> list:
+	"""*trip*'s payments due from each participant, in date order."""
+	return frappe.get_all(
+		"Mit Trips Payment Due",
+		filters={"parent": trip, "parenttype": "Mit Trips", "parentfield": "payment_schedule"},
+		fields=["label", "due_date", "amount"],
+		order_by="due_date asc, idx asc",
+	)
+
+
+def get_payment_progress(participant, schedule: list, on=None) -> dict:
+	"""Where *participant* stands with *schedule* on the day *on* (today by default).
+
+	The gifts toward their goal count against the payments in date order. "status" is Paid when every payment
+	is covered, Behind when a payment due by *on* is not, On Track otherwise, and None with no schedule.
+	"""
+	if not schedule:
+		return {"status": None}
+	on = frappe.utils.getdate(on or frappe.utils.today())
+	raised = participant.get("amount_raised") or 0
+	total = sum(row.amount or 0 for row in schedule)
+	due = sum(row.amount or 0 for row in schedule if frappe.utils.getdate(row.due_date) <= on)
+	covered = 0
+	upcoming = None
+	for row in schedule:
+		covered += row.amount or 0
+		if covered > raised:
+			upcoming = row
+			break
+	status = "Paid" if raised >= total else "Behind" if raised < due else "On Track"
+	return {
+		"status": status,
+		"raised": raised,
+		"due": due,
+		"total": total,
+		"short": max(due - raised, 0),
+		"next_label": upcoming.label if upcoming else None,
+		"next_date": str(upcoming.due_date) if upcoming else None,
+		"next_amount": (covered - raised) if upcoming else 0,
+	}

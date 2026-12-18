@@ -1,0 +1,239 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-18 07:57:43.231642",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_update",
+  "title",
+  "column_break_title",
+  "trip",
+  "section_update",
+  "blocks",
+  "tab_cover",
+  "cover_image",
+  "column_break_cover",
+  "intro",
+  "tab_settings",
+  "update_date",
+  "status",
+  "participant",
+  "column_break_1",
+  "missionary",
+  "publish_on_web",
+  "web_id",
+  "partners_emailed_on",
+  "section_notes",
+  "notes",
+  "section_editor",
+  "editor_link"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_update",
+   "fieldtype": "Tab Break",
+   "label": "Update"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_title",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trip",
+   "options": "Mit Trips",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_update",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "blocks",
+   "fieldtype": "Table",
+   "label": "Update",
+   "options": "Mit Configs Editor Block"
+  },
+  {
+   "fieldname": "tab_cover",
+   "fieldtype": "Tab Break",
+   "label": "Cover & Intro"
+  },
+  {
+   "fieldname": "cover_image",
+   "fieldtype": "Attach Image",
+   "label": "Cover Photo"
+  },
+  {
+   "fieldname": "column_break_cover",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "One or two sentences. Shown as the email's inbox preview and on the web.",
+   "fieldname": "intro",
+   "fieldtype": "Small Text",
+   "label": "Intro"
+  },
+  {
+   "fieldname": "tab_settings",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
+  },
+  {
+   "default": "Today",
+   "fieldname": "update_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nSent"
+  },
+  {
+   "description": "The team member who wrote it, when it is not the trip's missionary.",
+   "fieldname": "participant",
+   "fieldtype": "Link",
+   "label": "Written By",
+   "options": "Mit Trips Participant"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "trip.missionary",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Anyone can read it at its own link, /trip-update/ and its Web ID, if the missionary's profile is published.",
+   "fieldname": "publish_on_web",
+   "fieldtype": "Check",
+   "label": "Publish on Web"
+  },
+  {
+   "depends_on": "eval:doc.web_id",
+   "description": "The update's own link is /trip-update/ and this ID. Made the first time it is published, and kept.",
+   "fieldname": "web_id",
+   "fieldtype": "Data",
+   "label": "Web ID",
+   "no_copy": 1,
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "depends_on": "eval:doc.partners_emailed_on",
+   "description": "When the trip's prayer partners got it by email. It goes to them once, when it is first marked Sent.",
+   "fieldname": "partners_emailed_on",
+   "fieldtype": "Datetime",
+   "label": "Sent to Prayer Partners",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "depends_on": "eval:frappe.model.can_read(\"Mit Configs Editor\")",
+   "fieldname": "section_editor",
+   "fieldtype": "Section Break",
+   "label": "Configs"
+  },
+  {
+   "fieldname": "editor_link",
+   "fieldtype": "HTML",
+   "label": "Editor",
+   "options": "<a class=\"btn btn-default btn-sm\" href=\"/desk/mit-configs-editor\">Editor</a>"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 09:40:26.536508",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Update",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trip Leader",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "trip,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "update_date",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Orange",
+   "title": "Draft"
+  },
+  {
+   "color": "Green",
+   "title": "Sent"
+  }
+ ],
+ "title_field": "title",
+ "track_changes": 1
+}

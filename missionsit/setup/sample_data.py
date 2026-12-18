@@ -64,6 +64,232 @@ _APPLICANTS = [
 	("Epaphras of Colossae",  "epaphras@example.com",   "Ephesus Outreach",     "Accepted"),
 ]
 
+# What every participant must have or do: (name, category, has an expiry date, needs a copy, what to do)
+_TRIP_REQUIREMENTS = [
+	("Passport",         "Document", 1, 1, "Valid for six months after the trip ends."),
+	("Visa",             "Document", 1, 1, "Apply at least eight weeks before the trip."),
+	("Vaccinations",     "Health",   0, 1, "Ask your doctor which ones the destination needs."),
+	("Signed Waiver",    "Form",     0, 1, "Sign and return the trip waiver."),
+	("Background Check", "Form",     0, 0, "Needed to work with children."),
+	("Team Training",    "Training", 0, 0, "Come to the three team meetings before the trip."),
+	("Trip Payment",     "Payment",  0, 0, "The trip cost, paid by gifts or by you."),
+]
+
+# Each trip's map pin, requirements and stops: trip -> ((lat, lng), [requirements],
+# [(day from the start, place, what happens, lodging, travel, lat, lng)])
+_TRIP_PLANS = {
+	"Macedonia Call 2026": ((40.6401, 22.9444), ["Passport", "Visa", "Vaccinations", "Signed Waiver", "Trip Payment"], [
+		(0, "Troas", "Sail for Macedonia", "Harbour inn", "Ship", 39.7533, 26.1597),
+		(2, "Neapolis", "Land and walk to Philippi", "", "Ship", 40.9369, 24.4128),
+		(3, "Philippi", "Prayer by the river; Lydia's household", "Lydia's house", "On foot", 41.0130, 24.2864),
+		(9, "Amphipolis", "Pass through", "", "Egnatian Way", 40.8217, 23.8461),
+		(10, "Thessalonica", "Three sabbaths in the synagogue", "Jason's house", "Egnatian Way", 40.6401, 22.9444),
+		(13, "Berea", "Search the scriptures daily", "Guest house", "By night", 40.5236, 22.2019),
+	]),
+	"Ephesus Outreach": ((37.9411, 27.3419), ["Passport", "Signed Waiver", "Team Training"], [
+		(0, "Ephesus", "Teach daily in the school of Tyrannus", "Aquila's house", "Flight", 37.9411, 27.3419),
+		(4, "Smyrna", "Visit the church", "Guest house", "Bus", 38.4237, 27.1428),
+		(6, "Miletus", "Meet the Ephesian elders", "Harbour inn", "Bus", 37.5306, 27.2783),
+	]),
+	"Cyprus Return Journey": ((35.1850, 33.9000), ["Passport", "Signed Waiver"], [
+		(0, "Seleucia", "Sail for Cyprus", "", "Ship", 36.1236, 35.9236),
+		(1, "Salamis", "Preach in the synagogues", "Mnason's house", "Ship", 35.1850, 33.9000),
+		(7, "Paphos", "Meet the proconsul", "Guest house", "Road across the island", 34.7720, 32.4297),
+	]),
+}
+
+# Who is on each team: (trip, name, status, goal, {requirement: (status, days from the trip's start to expiry)})
+_TRIP_TEAM = [
+	("Macedonia Call 2026", "Luke the Physician", "Confirmed", 2500, {
+		"Passport": ("Approved", 5), "Visa": ("Approved", 400), "Vaccinations": ("Approved", None),
+		"Signed Waiver": ("Approved", None), "Trip Payment": ("Approved", None)}),
+	("Macedonia Call 2026", "Mark Johanan", "Confirmed", 2500, {
+		"Passport": ("Approved", 900), "Visa": ("Submitted", None), "Signed Waiver": ("Approved", None)}),
+	("Macedonia Call 2026", "Aquila ben Pontus", "Accepted", 2000, {"Passport": ("Approved", 1200)}),
+	("Ephesus Outreach", "Epaphras of Colossae", "Accepted", 1800, {"Passport": ("Approved", 700)}),
+	("Ephesus Outreach", "Phoebe of Cenchrea", "Confirmed", 1800, {
+		"Passport": ("Approved", 1500), "Signed Waiver": ("Approved", None), "Team Training": ("Submitted", None)}),
+	("Cyprus Return Journey", "Gaius of Macedonia", "Completed", 1500, {
+		"Passport": ("Approved", 800), "Signed Waiver": ("Approved", None)}),
+	("Cyprus Return Journey", "Mnason of Cyprus", "Completed", 1500, {
+		"Passport": ("Approved", 600), "Signed Waiver": ("Approved", None)}),
+]
+
+# Each trip's budget and payment schedule: trip -> (planned team size,
+# [(category, planned, per person, notes)], [(payment, days from today, or "start-N" for N days before the trip, amount)])
+_TRIP_BUDGETS = {
+	"Macedonia Call 2026": (6, [
+		("Flights", 850, 1, "Return to Thessalonica"), ("Lodging", 1800, 0, "Two weeks of guest houses"),
+		("Food", 280, 1, "Twenty a day"), ("Ground Travel", 600, 0, "A van along the Egnatian Way"),
+		("Insurance", 60, 1, ""), ("Ministry Supplies", 400, 0, "Bibles and tracts"), ("Gifts for Hosts", 200, 0, ""),
+	], [("Deposit", -20, 300), ("Second payment", 20, 900), ("Balance", "start-14", 490)]),
+	"Ephesus Outreach": (5, [
+		("Flights", 700, 1, ""), ("Lodging", 1200, 0, "Aquila's house and a guest house"), ("Food", 150, 1, ""),
+		("Ground Travel", 300, 0, "Buses to Smyrna and Miletus"), ("Ministry Supplies", 250, 0, "Lesson books"),
+	], [("Deposit", 10, 200), ("Balance", "start-14", 1000)]),
+	"Cyprus Return Journey": (2, [
+		("Flights", 300, 1, "The ship from Seleucia"), ("Lodging", 500, 0, ""), ("Food", 120, 1, ""),
+	], [("Deposit", -70, 200), ("Balance", -54, 470)]),
+}
+
+# Gifts toward a team member's trip, from the trip missionary's supporters: (trip, team member, supporter, amount)
+_TRIP_GIFTS = [
+	("Macedonia Call 2026", "Luke the Physician", "Crispus of Corinth", 1000),
+	("Macedonia Call 2026", "Luke the Physician", "Stephanas of Achaia", 690),
+	("Macedonia Call 2026", "Mark Johanan", "Crispus of Corinth", 300),
+	("Cyprus Return Journey", "Gaius of Macedonia", "Gaius of Macedonia", 670),
+	("Cyprus Return Journey", "Mnason of Cyprus", "Jason of Thessalonica", 670),
+]
+
+# What a trip cost, kept in Stewardship: (trip, category, amount, days from today, what for)
+_TRIP_SPENDING = [
+	("Macedonia Call 2026", "Travel", 1200, -10, "Ship deposit, Troas to Neapolis"),
+	("Cyprus Return Journey", "Travel", 600, -45, "The ship from Seleucia"),
+	("Cyprus Return Journey", "Housing", 500, -40, "Guest houses in Salamis and Paphos"),
+	("Cyprus Return Journey", "Ministry", 240, -38, "Bibles in Greek"),
+]
+
+# Travel and leaders-only details: team member -> {field: value}; a time is (day from the trip's start, "HH:MM")
+_TRIP_TRAVEL = {
+	"Luke the Physician": {"arrival_flight": "Aegean A3 612", "arrival_time": (0, "10:30"), "departure_flight": "Aegean A3 613",
+		"departure_time": (14, "18:05"), "date_of_birth": "1990-04-12", "passport_number": "X1234567",
+		"emergency_contact_name": "Theophilus", "emergency_contact_phone": "+30 555 0101",
+		"emergency_contact_relationship": "Friend", "allergies": "Penicillin"},
+	"Mark Johanan": {"arrival_flight": "Aegean A3 612", "arrival_time": (0, "10:30"), "dietary_needs": "Vegetarian",
+		"date_of_birth": "1998-09-03", "passport_number": "X7654321", "emergency_contact_name": "Mary of Jerusalem",
+		"emergency_contact_phone": "+972 555 0102", "emergency_contact_relationship": "Mother"},
+	"Aquila ben Pontus": {"emergency_contact_name": "Priscilla", "emergency_contact_phone": "+30 555 0103",
+		"emergency_contact_relationship": "Wife", "medications": "Blood pressure tablets, morning"},
+}
+
+# News from the trips, written in the editor: (title, trip, written by, days from today, status,
+# published on the web, cover, intro, blocks)
+_TRIP_UPDATES = [
+	("Packing for Macedonia", "Macedonia Call 2026", "Luke the Physician", -4, "Sent", 1, "road",
+	 "Two months until we sail from Troas. Here is the plan, and how to pray.",
+	 [("Heading", {"heading": "Come over into Macedonia, and help us"}),
+	  ("Text", {"content": "<p>Dear {first_name}, thank you for sending us. Six of us sail from Troas in eight weeks, "
+	  "and we will walk the Egnatian Way from Philippi to Berea.</p>"}),
+	  ("Schedule", {"items": "Day 1 | Sail from Troas\nDay 4 | Philippi\nDay 11 | Thessalonica\nDay 14 | Berea"}),
+	  ("Prayer Requests", {"items": "Visas for the whole team\nOpen hearts by the river in Philippi\nSafe travel"}),
+	  ("Sign-off", {"content": "<p>In His service,</p>", "heading": "Luke, for the team"})]),
+	("Pray for Ephesus", "Ephesus Outreach", None, -1, "Draft", 0, "hills",
+	 "Our team is training for three weeks of teaching in Ephesus.",
+	 [("Text", {"content": "<p>We meet three times before we go, to pray and to prepare our lessons.</p>"}),
+	  ("Prayer Requests", {"items": "A great door and effectual\nPeace where there is opposition"})]),
+	("Home from Cyprus", "Cyprus Return Journey", None, -25, "Sent", 1, "harbour",
+	 "We are home, and the churches of Cyprus send their greetings.",
+	 [("Text", {"content": "<p>From Salamis to Paphos we preached in the synagogues, and the proconsul believed.</p>"}),
+	  ("By the Numbers", {"items": "12 | came to faith\n5 | baptized\n9 | services held"}),
+	  ("Praises", {"items": "The proconsul at Paphos believed\nEvery team member came home well"})]),
+]
+
+# The debrief after a trip: trip -> (status, photo, figures, what the team did, testimonies, lessons)
+_TRIP_REPORTS = {
+	"Cyprus Return Journey": ("Final", "harbour",
+		[("Salvations", 12, ""), ("Baptisms", 5, "In the sea at Salamis"), ("Services Held", 9, ""),
+		 ("Bibles Given", 40, "In Greek"), ("People Served", 300, "Meals and medical visits")],
+		"<p>The team preached in the synagogues of Salamis, then crossed the island to Paphos.</p>",
+		"<p>Sergius Paulus, the proconsul, asked to hear the word of God, and believed.</p>",
+		"<p>Plan the crossing to Paphos with more time, and bring more Bibles in Greek.</p>"),
+}
+
+# Team meetings: (trip, title, kind, days from today, status, counts toward, who came)
+_TRIP_MEETINGS = [
+	("Macedonia Call 2026", "Team orientation", "Orientation", -12, "Held", None,
+	 ["Luke the Physician", "Mark Johanan", "Aquila ben Pontus"]),
+	("Macedonia Call 2026", "Visas and travel night", "Logistics", 10, "Planned", None, []),
+	("Ephesus Outreach", "Meet the team", "Training", -20, "Held", "Team Training",
+	 ["Epaphras of Colossae", "Phoebe of Cenchrea"]),
+	("Ephesus Outreach", "Teaching practice", "Training", -6, "Held", "Team Training", ["Phoebe of Cenchrea"]),
+	("Ephesus Outreach", "Prayer and packing", "Training", 14, "Planned", "Team Training", []),
+	("Cyprus Return Journey", "Debrief", "Debrief", -25, "Held", None, ["Gaius of Macedonia", "Mnason of Cyprus"]),
+]
+
+# Incidents: (trip, team member, type, severity, status, days after the trip's start, where, what happened,
+# what was done)
+_TRIP_INCIDENTS = [
+	("Cyprus Return Journey", "Gaius of Macedonia", "Illness", "Low", "Closed", 0, "On the ship",
+	 "Seasick on the crossing from Seleucia.", "Rest and water; well by Salamis."),
+	("Cyprus Return Journey", None, "Security", "Medium", "Following Up", 7, "Paphos",
+	 "Elymas the sorcerer opposed the team before the proconsul.",
+	 "The team stayed together and met only in the proconsul's house."),
+]
+
+# A packing list to start trips from: (item, quantity, category, carried for the team)
+_PACKING_LIST = ("Mediterranean Summer", "A summer trip around the Mediterranean, by ship and on foot.", [
+	("Passport and a copy", 1, "Documents", 0), ("Light clothes for a week", 1, "Clothing", 0),
+	("Walking shoes", 1, "Clothing", 0), ("Sun hat", 1, "Clothing", 0), ("Bible", 1, "Ministry", 0),
+	("Medicines you take", 1, "Health", 0), ("First aid kit", 1, "Health", 1), ("Water filter", 2, "Gear", 1),
+	("Greek tracts", 200, "Ministry", 1),
+])
+
+# Host, packing, team gear carriers, duties and rooms of a trip: trip -> (host, gear carriers, duties, rooms)
+_TRIP_LOGISTICS = {
+	"Macedonia Call 2026": (
+		{"host_organization": "The church at Philippi", "host_contact_name": "Lydia of Thyatira",
+		 "host_contact_phone": "+30 555 0200", "lodging_address": "Lydia's house, by the river at Philippi",
+		 "host_requests": "Bring purple dye samples for the market, and lead a children's hour each evening."},
+		{"First aid kit": "Luke the Physician", "Water filter": "Aquila ben Pontus", "Greek tracts": "Mark Johanan"},
+		[(3, "Cooking", "Mark Johanan"), (3, "Morning devotions", "Luke the Physician"),
+		 (10, "Driving the van", "Aquila ben Pontus"), (10, "Morning devotions", "Mark Johanan")],
+		{"Luke the Physician": "Room 1", "Mark Johanan": "Room 1", "Aquila ben Pontus": "Room 2"},
+	),
+}
+
+# Feedback after a trip: team member -> answers; a team member asked but not answered yet is None
+_TRIP_FEEDBACK = {
+	"Gaius of Macedonia": {"would_go_again": "Yes", "overall_rating": 5, "preparation_rating": 3,
+		"leadership_rating": 5, "host_rating": 5, "highlights": "Seeing the proconsul believe.",
+		"improvements": "More time for the crossing to Paphos, and more Bibles in Greek."},
+	"Mnason of Cyprus": None,
+}
+
+# Who prays for each team member: (team member, supporter, or name and email, how they pray, thanked already)
+_TRIP_PRAYER_PARTNERS = [
+	("Luke the Physician", "Crispus of Corinth", None, None, "Every Day", 0),
+	("Luke the Physician", None, "Theophilus", "theophilus@example.com", "Every Day", 0),
+	("Mark Johanan", None, "Mary of Jerusalem", "mary.jerusalem@example.com", "Some Days", 0),
+	("Gaius of Macedonia", "Jason of Thessalonica", None, None, "Every Day", 1),
+]
+
+# Each trip's emergency plan: trip -> {field: value}, with its phone tree as (caller, calls)
+_TRIP_EMERGENCY_PLANS = {
+	"Macedonia Call 2026": ({
+		"emergency_status": "Ready", "hospital_name": "Hospital of Thessalonica", "hospital_phone": "+30 555 0300",
+		"hospital_address": "Near the Egnatian Way, Thessalonica", "embassy_name": "Consulate in Thessalonica",
+		"embassy_phone": "+30 555 0301", "police_number": "100", "ambulance_number": "166",
+		"insurer": "Pilgrim Travel Cover", "policy_number": "PTC-2026-0612", "insurer_phone": "+1 555 0302",
+		"meeting_point": "Jason's house, by the agora", "evacuation_route": "The van to the airport at Thessalonica; Aquila drives.",
+	}, [("Luke the Physician", "Mark Johanan"), ("Luke the Physician", "Aquila ben Pontus")]),
+	"Ephesus Outreach": ({"emergency_status": "Draft", "hospital_name": "Hospital of Ephesus", "ambulance_number": "112"}, []),
+}
+
+# Group bookings: (trip, direction, status, airline, booking reference, ticket by in days from today, fare,
+# [(flight, from, to, departs, arrives) with times as (day from the trip's start, "HH:MM")], passengers)
+_TRIP_FLIGHTS = [
+	("Macedonia Call 2026", "Outbound", "Ticketed", "Aegean", "K7Q2XM", None, 850,
+	 [("A3 611", "JFK", "ATH", (-1, "17:40"), (0, "08:50")), ("A3 612", "ATH", "SKG", (0, "09:40"), (0, "10:30"))],
+	 ["Luke the Physician", "Mark Johanan"]),
+	("Macedonia Call 2026", "Return", "Held", "Aegean", "K7Q3RN", 5, 850,
+	 [("A3 613", "SKG", "ATH", (14, "18:05"), (14, "19:00")), ("A3 610", "ATH", "JFK", (14, "21:15"), (15, "02:10"))],
+	 ["Luke the Physician", "Mark Johanan"]),
+]
+
+# Ministry activities: (trip, title, kind, status, day from the trip's start, where, led by, scripture, plan,
+# [(material, quantity, ready)])
+_TRIP_ACTIVITIES = [
+	("Ephesus Outreach", "Children's hour: the Good Shepherd", "Children's Lesson", "Planned", 1, "Aquila's house",
+	 "Phoebe of Cenchrea", "John 10:11", "<p>Sing, tell the story with felt sheep, then colour a shepherd.</p>",
+	 [("Felt sheep", 12, 1), ("Crayons", 3, 0)]),
+	("Ephesus Outreach", "Mend the meeting room roof", "Work Project", "Ready", 3, "The school of Tyrannus",
+	 "Epaphras of Colossae", "", "<p>Replace the broken tiles over the east wall before the rains.</p>",
+	 [("Roof tiles", 40, 1), ("Ladder", 1, 1)]),
+	("Macedonia Call 2026", "Prayer by the river", "Evangelism", "Ready", 3, "The river outside Philippi",
+	 "Luke the Physician", "Acts 16:13", "<p>Meet the women who gather to pray, and speak of Jesus.</p>",
+	 [("Gospels of Luke in Greek", 30, 1)]),
+]
+
 _PRAYER_LETTERS = [
 	("Greetings from Greece",       "Paul of Tarsus",    -14, "Sent"),
 	("Sailing for Macedonia",       "Paul of Tarsus",     -3, "Draft"),
@@ -718,6 +944,23 @@ def load_sample_data() -> None:
 	_ensure_donations()
 	_ensure_trips()
 	_ensure_trip_applications()
+	_ensure_trip_requirements()
+	_plan_trips()
+	_ensure_trip_team()
+	_budget_trips()
+	_ensure_trip_gifts()
+	_ensure_trip_spending()
+	_ensure_trip_travel()
+	_ensure_trip_updates()
+	_ensure_trip_reports()
+	_ensure_trip_meetings()
+	_ensure_trip_incidents()
+	_ensure_trip_logistics()
+	_ensure_trip_feedback()
+	_ensure_trip_prayer_partners()
+	_ensure_trip_emergency_plans()
+	_ensure_trip_flights()
+	_ensure_trip_activities()
 	_ensure_prayer_letters()
 	_ensure_tasks()
 	_ensure_occasions()
@@ -916,6 +1159,428 @@ def _ensure_trip_applications() -> None:
 				"email": email,
 				"status": status,
 				"application_date": today(),
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_requirements() -> None:
+	for name, category, needs_expiry, needs_attachment, description in _TRIP_REQUIREMENTS:
+		if not frappe.db.exists("Mit Trips Requirement", name):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Trips Requirement",
+					"requirement_name": name,
+					"category": category,
+					"needs_expiry": needs_expiry,
+					"needs_attachment": needs_attachment,
+					"description": description,
+				}
+			).insert(ignore_permissions=True)
+
+
+def _plan_trips() -> None:
+	"""Give each sample trip its map pin, requirements and itinerary, unless it has an itinerary already."""
+	for trip_name, ((lat, lng), required, stops) in _TRIP_PLANS.items():
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		trip = frappe.get_doc("Mit Trips", trip_name)
+		if trip.get("itinerary"):
+			continue
+		trip.location = trip.location or _geojson(lat, lng)
+		for requirement in required:
+			trip.append("requirements", {"requirement": requirement})
+		for offset, place, activity, lodging, travel, stop_lat, stop_lng in stops:
+			trip.append(
+				"itinerary",
+				{
+					"stop_date": add_days(trip.start_date, offset) if trip.start_date else None,
+					"place": place,
+					"activity": activity,
+					"lodging": lodging,
+					"travel": travel,
+					"location": _geojson(stop_lat, stop_lng),
+				},
+			)
+		trip.save(ignore_permissions=True)
+
+
+def _ensure_trip_team() -> None:
+	"""The sample teams, each person with their trip's requirements at a different stage."""
+	for trip_name, name, status, goal, met in _TRIP_TEAM:
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		if frappe.db.exists("Mit Trips Participant", {"trip": trip_name, "full_name": name}):
+			continue
+		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Participant",
+				"trip": trip_name,
+				"full_name": name,
+				"status": status,
+				"fundraising_goal": goal,
+				"requirements": [
+					{
+						"requirement": requirement,
+						"status": row_status,
+						"expiry_date": add_days(start, days) if days is not None and start else None,
+					}
+					for requirement, (row_status, days) in met.items()
+				],
+			}
+		).insert(ignore_permissions=True)
+
+
+def _budget_trips() -> None:
+	"""Give each sample trip its budget and payment schedule, unless it has a budget already."""
+	for trip_name, (size, lines, payments) in _TRIP_BUDGETS.items():
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		trip = frappe.get_doc("Mit Trips", trip_name)
+		if trip.get("budget"):
+			continue
+		trip.team_size = size
+		for category, planned, per_person, notes in lines:
+			trip.append("budget", {"category": category, "planned": planned, "per_person": per_person, "notes": notes})
+		for label, due, amount in payments:
+			when = add_days(trip.start_date, -int(due[6:])) if isinstance(due, str) else add_days(today(), due)
+			trip.append("payment_schedule", {"label": label, "due_date": when, "amount": amount})
+		trip.save(ignore_permissions=True)
+
+
+def _ensure_trip_gifts() -> None:
+	for trip_name, member, giver, amount in _TRIP_GIFTS:
+		participant = frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": member})
+		ref = f"trip-{participant}-{giver}"
+		if not participant or frappe.db.exists("Mit Stewardship Donation", {"reference": ref}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship Donation",
+				"supporter": _supporter(giver),
+				"missionary": frappe.db.get_value("Mit Trips", trip_name, "missionary"),
+				"fund": "General Support",
+				"amount": amount,
+				"donation_date": add_days(today(), -15),
+				"payment_method": "Online",
+				"trip": trip_name,
+				"trip_participant": participant,
+				"reference": ref,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_spending() -> None:
+	for trip_name, category, amount, offset, what in _TRIP_SPENDING:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Stewardship Expense", {"trip": trip_name, "description": what}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship Expense",
+				"missionary": frappe.db.get_value("Mit Trips", trip_name, "missionary"),
+				"trip": trip_name,
+				"category": category,
+				"amount": amount,
+				"expense_date": add_days(today(), offset),
+				"description": what,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_travel() -> None:
+	"""Travel and leaders-only details for the sample team, unless they have an emergency contact already."""
+	for member, values in _TRIP_TRAVEL.items():
+		name = frappe.db.get_value("Mit Trips Participant", {"full_name": member}, ["name", "trip"], as_dict=True)
+		if not name or frappe.db.get_value("Mit Trips Participant", name.name, "emergency_contact_name"):
+			continue
+		start = frappe.db.get_value("Mit Trips", name.trip, "start_date")
+		doc = frappe.get_doc("Mit Trips Participant", name.name)
+		for field, value in values.items():
+			if isinstance(value, tuple):
+				value = f"{add_days(start, value[0])} {value[1]}:00" if start else None
+			doc.set(field, value)
+		doc.save(ignore_permissions=True)
+
+
+def _ensure_trip_updates() -> None:
+	for title, trip_name, writer, offset, status, publish, cover, intro, blocks in _TRIP_UPDATES:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Update", {"title": title, "trip": trip_name}
+		):
+			continue
+		doc = frappe.get_doc(
+			{
+				"doctype": "Mit Trips Update",
+				"title": title,
+				"trip": trip_name,
+				"participant": writer
+				and frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": writer}),
+				"update_date": add_days(today(), offset),
+				"status": status,
+				"publish_on_web": publish,
+				"cover_image": _LETTER_IMAGE.format(cover),
+				"intro": intro,
+			}
+		)
+		for block_type, values in blocks:
+			doc.append("blocks", {"block_type": block_type, **values})
+		doc.insert(ignore_permissions=True)
+
+
+def _ensure_trip_reports() -> None:
+	for trip_name, (status, photo, figures, summary, testimonies, lessons) in _TRIP_REPORTS.items():
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Report", {"trip": trip_name}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Report",
+				"trip": trip_name,
+				"status": status,
+				"report_date": add_days(frappe.db.get_value("Mit Trips", trip_name, "end_date"), 3),
+				"cover_photo": _LETTER_IMAGE.format(photo),
+				"figures": [{"measure": m, "value": v, "notes": n} for m, v, n in figures],
+				"summary": summary,
+				"testimonies": testimonies,
+				"lessons": lessons,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_meetings() -> None:
+	"""The sample team meetings; Team Training takes three, so no one has met it yet."""
+	frappe.db.set_value("Mit Trips Requirement", "Team Training", "meetings_needed", 3)
+	for trip_name, title, kind, offset, status, requirement, came in _TRIP_MEETINGS:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Meeting", {"trip": trip_name, "title": title}
+		):
+			continue
+		doc = frappe.get_doc(
+			{
+				"doctype": "Mit Trips Meeting",
+				"trip": trip_name,
+				"title": title,
+				"meeting_type": kind,
+				"status": status,
+				"starts_on": f"{add_days(today(), offset)} 19:00:00",
+				"ends_on": f"{add_days(today(), offset)} 20:30:00",
+				"place": "The church hall",
+				"requirement": requirement,
+			}
+		)
+		for person in frappe.get_all(
+			"Mit Trips Participant",
+			filters={"trip": trip_name},
+			fields=["name", "full_name"],
+			order_by="full_name",
+		):
+			doc.append("attendance", {"participant": person.name, "attended": int(person.full_name in came)})
+		doc.insert(ignore_permissions=True)
+
+
+def _ensure_trip_incidents() -> None:
+	for trip_name, member, kind, severity, status, day, where, what, done in _TRIP_INCIDENTS:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Incident", {"trip": trip_name, "description": what}
+		):
+			continue
+		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Incident",
+				"trip": trip_name,
+				"participant": member
+				and frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": member}),
+				"incident_type": kind,
+				"severity": severity,
+				"status": status,
+				"incident_datetime": f"{add_days(start, day)} 15:00:00",
+				"place": where,
+				"description": what,
+				"action_taken": done,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_logistics() -> None:
+	"""The sample packing list, and each trip's host, team gear, duties and rooms, unless it has duties."""
+	list_name, description, items = _PACKING_LIST
+	if not frappe.db.exists("Mit Trips Packing List", list_name):
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Packing List",
+				"list_name": list_name,
+				"description": description,
+				"items": [
+					{"item": i, "quantity": q, "category": c, "for_team": team} for i, q, c, team in items
+				],
+			}
+		).insert(ignore_permissions=True)
+	for trip_name, (host, carriers, duties, rooms) in _TRIP_LOGISTICS.items():
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		trip = frappe.get_doc("Mit Trips", trip_name)
+		if trip.get("duties"):
+			continue
+		team = dict(
+			frappe.get_all(
+				"Mit Trips Participant",
+				filters={"trip": trip_name},
+				fields=["full_name", "name"],
+				as_list=True,
+			)
+		)
+		trip.update(host)
+		trip.packing_list = list_name
+		trip.fill_gear()
+		for row in trip.gear:
+			row.assigned_to = team.get(carriers.get(row.item))
+		for day, duty, member in duties:
+			trip.append(
+				"duties",
+				{"duty_date": add_days(trip.start_date, day), "duty": duty, "participant": team.get(member)},
+			)
+		trip.save(ignore_permissions=True)
+		for member, room in rooms.items():
+			if team.get(member):
+				frappe.db.set_value("Mit Trips Participant", team[member], "room", room)
+
+
+def _ensure_trip_feedback() -> None:
+	from missionsit.mit_trips.doctype.mit_trips_feedback.mit_trips_feedback import (
+		get_feedback_link,
+		save_feedback,
+	)
+
+	for member, answers in _TRIP_FEEDBACK.items():
+		participant = frappe.db.get_value(
+			"Mit Trips Participant",
+			{"full_name": member},
+			["name", "trip", "feedback_requested_on"],
+			as_dict=True,
+		)
+		if not participant or participant.feedback_requested_on:
+			continue
+		get_feedback_link(participant.name)
+		end = frappe.db.get_value("Mit Trips", participant.trip, "end_date")
+		frappe.db.set_value(
+			"Mit Trips Participant", participant.name, "feedback_requested_on", add_days(end, 1)
+		)
+		if answers:
+			save_feedback(participant, answers)
+
+
+def _team_member(trip_name: str | None, full_name: str) -> str | None:
+	filters = {"full_name": full_name, **({"trip": trip_name} if trip_name else {})}
+	return frappe.db.get_value("Mit Trips Participant", filters)
+
+
+def _trip_time(trip_name: str, when: tuple) -> str | None:
+	start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+	return f"{add_days(start, when[0])} {when[1]}:00" if start else None
+
+
+def _ensure_trip_prayer_partners() -> None:
+	"""The sample prayer partners. The sample updates already went out, so they are not sent again."""
+	for member, supporter, name, email, prays, thanked in _TRIP_PRAYER_PARTNERS:
+		participant = _team_member(None, member)
+		supporter = supporter and _supporter(supporter)
+		if not participant:
+			continue
+		doc = frappe.get_doc("Mit Trips Participant", participant)
+		if any(
+			(row.supporter == supporter) if supporter else (row.partner_name == name)
+			for row in doc.prayer_partners
+		):
+			continue
+		doc.append(
+			"prayer_partners",
+			{
+				"supporter": supporter,
+				"partner_name": name,
+				"email": email,
+				"prays": prays,
+				"thanked_on": add_days(today(), -20) if thanked else None,
+			},
+		)
+		doc.save(ignore_permissions=True)
+	for name in frappe.get_all(
+		"Mit Trips Update", filters={"status": "Sent", "partners_emailed_on": ["is", "not set"]}, pluck="name"
+	):
+		frappe.db.set_value("Mit Trips Update", name, "partners_emailed_on", frappe.utils.now_datetime())
+
+
+def _ensure_trip_emergency_plans() -> None:
+	"""Fill the emergency plan on the sample trips that have none yet."""
+	for trip_name, (values, tree) in _TRIP_EMERGENCY_PLANS.items():
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		trip = frappe.get_doc("Mit Trips", trip_name)
+		if trip.hospital_name:
+			continue
+		trip.update(values)
+		for caller, calls in tree:
+			trip.append(
+				"phone_tree",
+				{"caller": _team_member(trip_name, caller), "calls": _team_member(trip_name, calls)},
+			)
+		trip.save(ignore_permissions=True)
+
+
+def _ensure_trip_flights() -> None:
+	for trip_name, direction, status, airline, ref, ticket_by, fare, legs, people in _TRIP_FLIGHTS:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Flight", {"booking_reference": ref}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Flight",
+				"trip": trip_name,
+				"direction": direction,
+				"status": status,
+				"airline": airline,
+				"booking_reference": ref,
+				"ticketing_deadline": add_days(today(), ticket_by) if ticket_by is not None else None,
+				"fare_per_person": fare,
+				"legs": [
+					{
+						"flight_number": number,
+						"from_airport": origin,
+						"to_airport": destination,
+						"departs": _trip_time(trip_name, departs),
+						"arrives": _trip_time(trip_name, arrives),
+					}
+					for number, origin, destination, departs, arrives in legs
+				],
+				"passengers": [{"participant": _team_member(trip_name, person)} for person in people],
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_activities() -> None:
+	for trip_name, title, kind, status, day, place, leader, scripture, plan, materials in _TRIP_ACTIVITIES:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Activity", {"trip": trip_name, "title": title}
+		):
+			continue
+		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Activity",
+				"trip": trip_name,
+				"title": title,
+				"activity_type": kind,
+				"status": status,
+				"activity_date": add_days(start, day) if start else None,
+				"place": place,
+				"leader": _team_member(trip_name, leader),
+				"scripture": scripture,
+				"plan": plan,
+				"materials": [{"item": i, "quantity": q, "ready": r} for i, q, r in materials],
 			}
 		).insert(ignore_permissions=True)
 

@@ -1,0 +1,116 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% macro stars(field, label) %}
+	<div class="col-md-6">
+		<label class="form-label d-block">{{ label }}</label>
+		<div class="btn-group" role="group" aria-label="{{ label }}">
+			{% for n in range(1, 6) %}
+				<input type="radio" class="btn-check" name="{{ field }}" id="{{ field }}-{{ n }}" value="{{ n }}">
+				<label class="btn btn-outline-secondary" for="{{ field }}-{{ n }}">{{ n }}</label>
+			{% endfor %}
+		</div>
+	</div>
+{% endmacro %}
+
+{% block page_content %}
+<div class="container py-5" style="max-width: 720px">
+	<h1 class="mb-1">{{ trip.trip_name }}</h1>
+	<p class="text-muted">
+		{{ participant.full_name }}{% if trip.destination %}, {{ trip.destination }}{% endif %}
+		{% if trip.start_date %}, {{ frappe.utils.format_date(trip.start_date) }}{% endif %}
+	</p>
+
+	{% if answered %}
+		<div class="card p-4"><p class="mb-0">{{ _("Thank you. Your feedback on this trip is already in.") }}</p></div>
+	{% else %}
+	<p>{{ _("Thank you for going. Tell us how the trip went, so the next team is better prepared. Rate each from 1, poor, to 5, excellent.") }}</p>
+	<form id="trip-feedback-form" class="card p-4">
+		<div class="row g-3">
+			{{ stars("overall_rating", _("The trip")) }}
+			{{ stars("preparation_rating", _("Preparation")) }}
+			{{ stars("leadership_rating", _("Leadership")) }}
+			{{ stars("host_rating", _("The hosts")) }}
+			<div class="col-12">
+				<label for="would-go-again" class="form-label">{{ _("Would you go again?") }}</label>
+				<select id="would-go-again" class="form-select">
+					<option value=""></option>
+					<option value="Yes">{{ _("Yes") }}</option>
+					<option value="Maybe">{{ _("Maybe") }}</option>
+					<option value="No">{{ _("No") }}</option>
+				</select>
+			</div>
+			<div class="col-12">
+				<label for="highlights" class="form-label">{{ _("What went well?") }}</label>
+				<textarea id="highlights" class="form-control" rows="3" maxlength="2000"></textarea>
+			</div>
+			<div class="col-12">
+				<label for="improvements" class="form-label">{{ _("What should we change next time?") }}</label>
+				<textarea id="improvements" class="form-control" rows="3" maxlength="2000"></textarea>
+			</div>
+			<div class="col-12">
+				<label for="comments" class="form-label">{{ _("Anything else?") }}</label>
+				<textarea id="comments" class="form-control" rows="2" maxlength="2000"></textarea>
+			</div>
+		</div>
+		<button type="submit" class="btn btn-primary w-100 mt-4">{{ _("Send feedback") }}</button>
+		<p id="feedback-error" class="text-danger mt-3" style="display:none"></p>
+	</form>
+	<div id="feedback-thanks" class="card p-4" style="display:none">
+		<p class="mb-0">{{ _("Thank you. Your feedback is in.") }}</p>
+	</div>
+	{% endif %}
+</div>
+
+{% if not answered %}
+<script>
+(function () {
+	var form = document.getElementById("trip-feedback-form");
+	function picked(name) {
+		var checked = form.querySelector('input[name="' + name + '"]:checked');
+		return checked ? checked.value : "0";
+	}
+	form.addEventListener("submit", async function (e) {
+		e.preventDefault();
+		var err = document.getElementById("feedback-error");
+		err.style.display = "none";
+		var payload = {
+			key: {{ key|tojson }},
+			overall_rating: picked("overall_rating"),
+			preparation_rating: picked("preparation_rating"),
+			leadership_rating: picked("leadership_rating"),
+			host_rating: picked("host_rating"),
+			would_go_again: document.getElementById("would-go-again").value,
+			highlights: document.getElementById("highlights").value,
+			improvements: document.getElementById("improvements").value,
+			comments: document.getElementById("comments").value,
+		};
+		try {
+			var response = await fetch("/api/method/missionsit.www.trip_feedback.submit_feedback", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/x-www-form-urlencoded",
+					"X-Frappe-CSRF-Token": window.csrf_token || "",
+				},
+				body: new URLSearchParams(payload).toString(),
+			});
+			var data = await response.json();
+			if (data.message && data.message.name) {
+				form.style.display = "none";
+				document.getElementById("feedback-thanks").style.display = "block";
+			} else {
+				err.textContent = data._server_messages
+					? JSON.parse(data._server_messages).map(function (m) { return JSON.parse(m).message; }).join(" ")
+					: {{ _("Could not send your feedback.")|tojson }};
+				err.style.display = "block";
+			}
+		} catch (ex) {
+			err.textContent = ex.message;
+			err.style.display = "block";
+		}
+	});
+})();
+</script>
+{% endif %}
+{% endblock %}

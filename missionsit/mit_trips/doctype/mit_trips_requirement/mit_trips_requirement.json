@@ -1,0 +1,124 @@
+{
+ "actions": [],
+ "autoname": "field:requirement_name",
+ "creation": "2026-12-18 07:57:43.231642",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "requirement_name",
+  "category",
+  "column_break_1",
+  "needs_expiry",
+  "needs_attachment",
+  "meetings_needed",
+  "section_break_2",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "requirement_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Requirement",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Document",
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Category",
+   "options": "Document\nHealth\nForm\nTraining\nPayment"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Passports and visas run out. The trip warns when one expires before the trip ends.",
+   "fieldname": "needs_expiry",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Has an Expiry Date"
+  },
+  {
+   "default": "0",
+   "description": "The participant attaches a scan or photo of it.",
+   "fieldname": "needs_attachment",
+   "fieldtype": "Check",
+   "label": "Needs a Copy"
+  },
+  {
+   "depends_on": "eval:doc.category=='Training'",
+   "description": "How many team meetings that count toward this requirement a team member attends to meet it. Their requirement is approved when they do.",
+   "fieldname": "meetings_needed",
+   "fieldtype": "Int",
+   "label": "Meetings to Attend"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Shown to each participant beside the requirement.",
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "What to Bring or Do"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 09:10:23.796318",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Requirement",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trip Leader",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 1,
+ "search_fields": "category",
+ "sort_field": "requirement_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "requirement_name",
+ "track_changes": 1
+}

@@ -43,8 +43,21 @@ fixtures = [
 app_include_js = ["/assets/missionsit/js/letter_editor.js"]
 extend_bootinfo = "missionsit.mit_configs.doctype.mit_configs_editor.mit_configs_editor.extend_bootinfo"
 
-# Other apps can give their doctypes the letter editor, e.g.
+# Any doctype can have the letter editor, from this app or another, e.g.
 # mit_letter_editor = [{"doctype": "My Letter", "blocks_field": "blocks", "title_field": "title", "outputs": ["email", "pdf"]}]
+mit_letter_editor = [
+	{
+		"doctype": "Mit Trips Update",
+		"title_field": "title",
+		"date_field": "update_date",
+		"cover_field": "cover_image",
+		"intro_field": "intro",
+		"outputs": ["email", "pdf", "print", "web", "sms"],
+		"merge_fields": ["first_name", "full_name"],
+		"web_route": "trip-update",
+		"editor_fields": ["trip"],
+	},
+]
 
 after_install = "missionsit.setup.after_install"
 
@@ -62,14 +75,24 @@ after_app_uninstall = "missionsit.ai.flow_switch.forget_missing_blocked_doctypes
 website_route_rules = [
 	{"from_route": "/donate/<slug>", "to_route": "donate"},
 	{"from_route": "/apply/<trip>", "to_route": "apply"},
+	# A team member's feedback after a trip; the key is their own (mit_trips_feedback.py).
+	{"from_route": "/trip-feedback/<key>", "to_route": "trip_feedback"},
 	# A published prayer letter or newsletter (Configs Editor).
 	{"from_route": "/letter/<name>", "to_route": "letter"},
 	{"from_route": "/newsletter/<name>", "to_route": "letter"},
+	{"from_route": "/trip-update/<name>", "to_route": "letter"},
 	# The public web app is a single page app; every path under /missions serves it.
 	{"from_route": "/missions/<path:app_path>", "to_route": "missions"},
 ]
 
 doc_events = {
+	# Trip money is kept in Stewardship; each trip shows what was spent on it, and a Trip Leader records only
+	# trip expenses (mit_trips.py).
+	"Mit Stewardship Expense": {
+		"validate": "missionsit.mit_trips.doctype.mit_trips.mit_trips.require_trip_for_trip_leader",
+		"on_update": "missionsit.mit_trips.doctype.mit_trips.mit_trips.refresh_trip_spent",
+		"after_delete": "missionsit.mit_trips.doctype.mit_trips.mit_trips.refresh_trip_spent",
+	},
 	"Mit Stewardship Donation": {
 		"before_insert": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.mark_first_gift",
 		"after_insert": [
@@ -291,6 +314,12 @@ permission_query_conditions = {
 	"Mit Correspondence Newsletter": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Bulletin Insert": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Prayer Card": "missionsit.missionary_scope.own_conditions",
+	"Mit Trips Update": "missionsit.missionary_scope.own_conditions",
+	# A Trip Leader reaches only the expenses that name a trip (mit_trips.py).
+	"Mit Stewardship Expense": "missionsit.mit_trips.doctype.mit_trips.mit_trips.trip_expense_conditions",
+	"Mit Trips Report": "missionsit.missionary_scope.own_conditions",
+	"Mit Trips Incident": "missionsit.missionary_scope.own_conditions",
+	"Mit Trips Feedback": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Campaign": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Business": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Family": "missionsit.missionary_scope.own_conditions",
@@ -330,6 +359,9 @@ permission_query_conditions = {
 	"Mit Stewardship Fund": "missionsit.missionary_scope.fund_conditions",
 	"Mit Trips Application": "missionsit.missionary_scope.trip_conditions",
 	"Mit Trips Participant": "missionsit.missionary_scope.trip_conditions",
+	"Mit Trips Meeting": "missionsit.missionary_scope.trip_conditions",
+	"Mit Trips Flight": "missionsit.missionary_scope.trip_conditions",
+	"Mit Trips Activity": "missionsit.missionary_scope.trip_conditions",
 	"Mit Directory Organizations": "missionsit.missionary_scope.organization_conditions",
 	# While AI is off, no list shows a Flow agent (missionsit.ai.flow_switch).
 	"Flow Agent": "missionsit.ai.flow_switch.agent_query_conditions",
@@ -362,6 +394,11 @@ has_permission = {
 	"Mit Correspondence Newsletter": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Bulletin Insert": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Prayer Card": "missionsit.missionary_scope.has_own_permission",
+	"Mit Trips Update": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Expense": "missionsit.mit_trips.doctype.mit_trips.mit_trips.has_trip_expense_permission",
+	"Mit Trips Report": "missionsit.missionary_scope.has_own_permission",
+	"Mit Trips Incident": "missionsit.missionary_scope.has_own_permission",
+	"Mit Trips Feedback": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Campaign": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Business": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Family": "missionsit.missionary_scope.has_own_permission",
@@ -401,6 +438,9 @@ has_permission = {
 	"Mit Stewardship Fund": "missionsit.missionary_scope.has_fund_permission",
 	"Mit Trips Application": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Trips Participant": "missionsit.missionary_scope.has_trip_permission",
+	"Mit Trips Meeting": "missionsit.missionary_scope.has_trip_permission",
+	"Mit Trips Flight": "missionsit.missionary_scope.has_trip_permission",
+	"Mit Trips Activity": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Directory Organizations": "missionsit.missionary_scope.has_organization_permission",
 	# The AI switch, public agents and chats open to Everyone (missionsit.ai.flow_switch). Frappe asks
 	# Flow's own hooks too, and refuses when any says no.
@@ -414,6 +454,7 @@ scheduler_events = {
 		"missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.advance_due_recurring_donations",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
 		"missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment.send_reminders",
+		"missionsit.mit_trips.reminders.send_reminders",
 	],
 }
 
