@@ -1,0 +1,162 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-16 18:54:50.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_insert",
+  "title",
+  "column_break_title",
+  "missionary",
+  "section_insert",
+  "blocks",
+  "tab_settings",
+  "cover_image",
+  "insert_date",
+  "column_break_1",
+  "status",
+  "section_notes",
+  "notes",
+  "section_editor",
+  "editor_link"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_insert",
+   "fieldtype": "Tab Break",
+   "label": "Insert"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_title",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_insert",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Fits a half page (5.5 by 8.5 inches). Prints two to a letter sheet.",
+   "fieldname": "blocks",
+   "fieldtype": "Table",
+   "label": "Insert",
+   "options": "Mit Configs Editor Block"
+  },
+  {
+   "fieldname": "tab_settings",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
+  },
+  {
+   "fieldname": "cover_image",
+   "fieldtype": "Attach Image",
+   "label": "Cover Photo"
+  },
+  {
+   "fieldname": "insert_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Insert Date"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nReady"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "depends_on": "eval:frappe.model.can_read(\"Mit Configs Editor\")",
+   "fieldname": "section_editor",
+   "fieldtype": "Section Break",
+   "label": "Configs"
+  },
+  {
+   "fieldname": "editor_link",
+   "fieldtype": "HTML",
+   "label": "Editor",
+   "options": "<a class=\"btn btn-default btn-sm\" href=\"/desk/mit-configs-editor\">Editor</a>"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 07:14:19.123555",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Bulletin Insert",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "missionary,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Orange",
+   "title": "Draft"
+  },
+  {
+   "color": "Green",
+   "title": "Ready"
+  }
+ ],
+ "title_field": "title",
+ "track_changes": 1
+}

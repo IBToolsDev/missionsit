@@ -2,7 +2,8 @@
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
 // One request on the Prayer Wall: what to pray for, who asked, and an "I prayed" button that
-// counts each visitor once. An answered request shows how many prayed instead of the button.
+// counts each visitor once, with how many prayed this week. An answered request shows how many
+// prayed instead of the button, and the story of the answer when the missionary shared one.
 import { computed, ref } from 'vue'
 import { Avatar } from 'frappe-ui'
 import { prayed, prayFor } from '@/prayed'
@@ -53,6 +54,10 @@ async function pray() {
     <button v-if="long" type="button" class="mt-1 self-start text-sm font-semibold text-airmail hover:underline" :aria-expanded="open" @click="open = !open">
       {{ open ? __('Show less') : __('Read more') }}
     </button>
+    <div v-if="request.answered && request.praise" class="mt-3 rounded-4 bg-white/70 p-3">
+      <p class="text-xs font-semibold uppercase tracking-[0.08em] text-sage">{{ __('How God answered') }}</p>
+      <p class="mt-1 whitespace-pre-line text-[15px] leading-7 text-ink">{{ request.praise }}</p>
+    </div>
 
     <div class="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-5">
       <div class="flex min-w-0 items-center gap-2.5 text-sm">
@@ -102,6 +107,9 @@ async function pray() {
         <span class="tabular-nums" :class="done ? 'text-white/80' : 'text-ink-soft'" aria-hidden="true">{{ request.prayed }}</span>
       </button>
     </div>
+    <p v-if="!request.answered && request.prayed_week" class="mt-2 text-xs text-ink-soft">
+      {{ plural(request.prayed_week, __('1 prayer this week'), __('{0} prayers this week')) }}
+    </p>
     <p v-if="error" class="mt-2 text-sm text-[#C33A3A]" role="alert">{{ error }}</p>
   </article>
 </template>

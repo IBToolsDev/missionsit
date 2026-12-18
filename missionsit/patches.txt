@@ -12,6 +12,8 @@ missionsit.patches.remove_supporter_groups
 missionsit.patches.move_organization_to_deputation
 missionsit.patches.move_missionaries_to_directory
 missionsit.patches.move_organizations_to_directory
+missionsit.patches.move_editor_to_configs
+missionsit.patches.move_trip_expenses_to_stewardship
 
 
 # Patches added in this section will be executed after doctypes are migrated
@@ -35,3 +37,8 @@ missionsit.patches.retire_associate_missionary_types
 missionsit.patches.relink_missionary_sidebars
 missionsit.patches.link_training_institutions
 missionsit.patches.move_tentmaking_to_tentmakers
+missionsit.patches.fill_prayer_missionary
+missionsit.patches.fill_correspondence_log_missionary
+missionsit.patches.fix_church_map_pin_flags
+missionsit.patches.merge_deputation_logs
+missionsit.patches.drop_unused_doctypes

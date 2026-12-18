@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 17:20:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "missionary",
+  "display_name",
+  "logo",
+  "primary_color",
+  "accent_color",
+  "column_break_1",
+  "give_url",
+  "signature",
+  "footer"
+ ],
+ "fields": [
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "display_name",
+   "fieldtype": "Data",
+   "label": "Display Name",
+   "in_list_view": 1,
+   "columns": 3,
+   "description": "e.g. The Smith Family · Serving in Kenya"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo"
+  },
+  {
+   "fieldname": "primary_color",
+   "fieldtype": "Color",
+   "label": "Primary Color",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "accent_color",
+   "fieldtype": "Color",
+   "label": "Accent Color"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "give_url",
+   "fieldtype": "Data",
+   "label": "Give URL",
+   "options": "URL"
+  },
+  {
+   "fieldname": "signature",
+   "fieldtype": "Text Editor",
+   "label": "Signature"
+  },
+  {
+   "fieldname": "footer",
+   "fieldtype": "Small Text",
+   "label": "Footer",
+   "description": "Mailing address and contact details."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 21:58:21.800519",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Editor Style",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 0
+}

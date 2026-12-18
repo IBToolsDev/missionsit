@@ -1,10 +1,20 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Email Campaign: a bulk email from a missionary to their supporters who gave email consent."""
+"""Email Campaign: a bulk email from a missionary to their supporters who gave email consent, or to the
+members of one of their mailing lists who gave it."""
 
 import frappe
 from frappe.model.document import Document
+
+from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_correspondence_mailing_list import (
+	get_member_supporters,
+)
+
+LIST = "Mit Correspondence Mailing List"
+LETTER = "Mit Correspondence Prayer Letter"
+NEWSLETTER = "Mit Correspondence Newsletter"
 
 
 class MitCorrespondenceEmailCampaign(Document):
@@ -13,6 +23,23 @@ class MitCorrespondenceEmailCampaign(Document):
 	def validate(self):
 		if self.status == "Scheduled" and not self.scheduled_date:
 			frappe.throw(frappe._("Set a Scheduled Date before marking the campaign Scheduled."))
+		if (
+			self.mailing_list
+			and frappe.db.get_value(LIST, self.mailing_list, "missionary") != self.missionary
+		):
+			frappe.throw(frappe._("Choose a mailing list of the same missionary."))
+		if (
+			self.prayer_letter
+			and frappe.db.get_value(LETTER, self.prayer_letter, "missionary") != self.missionary
+		):
+			frappe.throw(frappe._("Choose a prayer letter of the same missionary."))
+		if self.prayer_letter and self.newsletter:
+			frappe.throw(frappe._("Send either a prayer letter or a newsletter, not both."))
+		if (
+			self.newsletter
+			and frappe.db.get_value(NEWSLETTER, self.newsletter, "missionary") != self.missionary
+		):
+			frappe.throw(frappe._("Choose a newsletter of the same missionary."))
 
 	@frappe.whitelist(methods=["POST"])
 	def send_now(self) -> dict:
@@ -23,14 +50,17 @@ class MitCorrespondenceEmailCampaign(Document):
 			frappe.throw(frappe._("This campaign has already been sent."))
 		if not self.missionary:
 			frappe.throw(frappe._("Set the Missionary before you send the campaign."))
-		recipients = self._collect_recipients()
+		recipients = self._collect_recipient_rows()
 		if not recipients:
 			frappe.throw(frappe._("No supporters of {0} have email consent.").format(self.missionary))
-		for email in recipients:
+		message = self.get_message()
+		for row in recipients:
 			frappe.sendmail(
-				recipients=[email],
+				recipients=[row.email],
 				subject=self.subject or self.title,
-				message=self.content or "",
+				message=renderer.apply_merge(
+					message, {"first_name": row.first_name, "full_name": row.full_name}, self._merge_fields()
+				),
 				reference_doctype=self.doctype,
 				reference_name=self.name,
 			)
@@ -39,13 +69,41 @@ class MitCorrespondenceEmailCampaign(Document):
 		self.db_set("recipients_count", len(recipients), update_modified=False)
 		return {"count": len(recipients)}
 
+	def get_message(self) -> str:
+		"""The email body: the linked Prayer Letter or Newsletter, else this campaign's own blocks, else its old
+		content. Merge fields such as {first_name} are left in; send_now fills them in for each recipient."""
+		if self._linked():
+			doctype, name = self._linked()
+			return renderer.render(frappe.get_doc(doctype, name), "email", fragment=True)
+		if self.blocks:
+			return renderer.render(self, "email", fragment=True)
+		return self.content or ""
+
+	def _linked(self) -> tuple[str, str] | None:
+		"""The letter this campaign sends, as (doctype, name), or None when it sends its own blocks."""
+		if self.prayer_letter:
+			return LETTER, self.prayer_letter
+		if self.newsletter:
+			return NEWSLETTER, self.newsletter
+		return None
+
+	def _merge_fields(self) -> list[str]:
+		doctype = (self._linked() or (self.doctype,))[0]
+		return renderer.get_registry().get(doctype, {}).get("merge_fields") or []
+
 	def _collect_recipients(self) -> list[str]:
-		"""Emails of this campaign's missionary's supporters who gave email consent."""
+		"""Emails of this campaign's missionary's supporters who gave email consent and are not marked Do Not
+		Contact, only the mailing list's members when it names one."""
+		return [row.email for row in self._collect_recipient_rows()]
+
+	def _collect_recipient_rows(self) -> list[frappe._dict]:
+		"""The same supporters as _collect_recipients, with the names that merge fields fill in."""
 		if not self.missionary:
 			return []
+		filters = {"missionary": self.missionary, "consent_email": 1, "status": ["!=", "Do Not Contact"]}
+		if self.mailing_list:
+			filters["name"] = ["in", get_member_supporters(self.mailing_list) or [""]]
 		rows = frappe.get_all(
-			"Mit Contacts Supporter",
-			filters={"missionary": self.missionary, "consent_email": 1},
-			pluck="email",
+			"Mit Contacts Supporter", filters=filters, fields=["email", "first_name", "full_name"]
 		)
-		return [row for row in rows if row]
+		return [row for row in rows if row.email]

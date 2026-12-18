@@ -69,21 +69,29 @@
 - Access requests when a missionary wants to use the directory
 - Church visits: scheduled and completed, with the missionary, date, and outcome
 - Deputation schedule: plan a region or itinerary with a target number of churches between two dates
-- Reusable presentations (slides, videos, printed material) attached to visits
+- Reusable presentations (slides, videos, printed material) attached to visits, with the talk or handout written in the letter editor and printed or saved as a PDF
 - Church map for missionaries raising support, in the desk and the Member Portal: every church in the directory with a map location, coloured by your own visits and filterable by verification and accommodations; click a pin to open the church's profile
 - Meeting requests track each church from first contact to a booked visit: who you spoke to, when to follow up, and a button that turns a yes into a Church Visit
-- A private contact log of every conversation with a church, kept apart from the directory's shared notes
+- Private logs, one list with a tab for each type: a Contact log of every conversation with a church, kept apart from the directory's shared notes, and a Travel log of miles and costs for taxes and board reports, where mileage works out its own amount
 - Route plans put a trip's churches in order with the distance between them, draw the route on a map, and show the churches near it that offer a prophet's chamber, RV space or a room
 - Missions conferences, with the date to apply by and your speaking times
 - Love offerings and honoraria recorded per visit and linked to the monthly pledge a church made afterwards
-- A travel log of miles and costs for taxes and board reports; mileage works out its own amount
 - Prayer cards, displays and other materials, with how many are left worked out from what each visit handed out
 - A support goal whose progress comes from your pledges, shown on the Deputation home
 
 ### Correspondence
-- Prayer letters written in the desk for a missionary's supporters
-- Email campaigns with a scheduled send date, to the supporters of their missionary who gave email consent; the daily scheduler sends each campaign when its date is reached
+- Prayer letters written in the desk for a missionary's supporters, in one shared Editor: Layout, Edit (type on the page itself) and Preview, with 20 block types (photos, prayer and praise lists, quotes, buttons, progress bars, video, HTML and more)
+- Saved blocks and block groups on the Editor's Blocks tab, offered when you add a block; each missionary can have their own style (name, logo, colors, signature, give link)
+- One letter goes out as email, PDF, print, SMS or a web page. Publish on Web gives the letter a lasting link of its own (/letter/<id>), with a QR code and a share link for printed cards and social media
+- Newsletters: numbered issues of a missionary's news, sent by an Email Campaign and published on the web at their own link (/newsletter/<id>)
+- Bulletin inserts: a half page for a supporting church's Sunday bulletin, printed two to a letter sheet to cut in half
+- Prayer cards in three sizes (postcard, wallet and bookmark), with a photo, name and tagline on the front and prayer points on the back, printed several to a letter sheet with crop marks for double-sided printing
+- On paper, buttons, videos and the give link print as QR codes, so readers can still follow them
+- Email campaigns with a scheduled send date, to the supporters of their missionary (or of one mailing list) who gave email consent; the daily scheduler sends each campaign when its date is reached
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
+- Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week
+- Mailing lists: named groups of a missionary's supporters, filled by how each likes to hear from you. An email campaign can send to one list instead of to every supporter
+- Postal mailings: a batch of paper letters or cards to a list, or to the supporters who prefer paper, with postage, a sheet of address labels to print, and a log entry for each supporter when it is sent
 - Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners, each for a supporter or a contact of any other kind
 - Interactions on each supporter (calls, emails, meetings, gifts), so anyone looking at the record sees the whole relationship, and a list of active supporters no one has heard from in 90 days
 
@@ -91,6 +99,11 @@
 - Prayer requests from a missionary, with a category and a status so answered prayer can be marked
 - Prayer teams built from supporters; a request can be shared with the team or kept private
 - Prayer updates post progress and answers to the people praying
+- Prayer log records who prayed for which request and when; the wall shows how many prayed this week
+- Praise reports tell how God answered, with an optional link to the request they answer, and can be shown on the wall
+- Prayer commitments: a supporter or user prays for a missionary every day, on one day each week, or on one day each month. The Prayer Wall home shows who prays today, and each person gets an email reminder on their day
+- Prayer calendars give a month of daily focus (a request, a person, a city or a ministry), print as a month grid, and can be emailed to the prayer team
+- Urgent prayer alerts go at once to a prayer team by email, or email and SMS, and record who answered "I am praying". Email needs an outgoing Email Account; SMS needs a gateway in SMS Settings
 
 ### Missionary life
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home
@@ -173,7 +186,7 @@ bench --site your-site.localhost set-config missions_map_style "https://tiles.ex
 The web app's pages:
 
 - **Missionaries**: every missionary whose Missionary Profile Page is published, with a search and a country filter. Each profile shows the missionary's gift pages, trips and prayer requests.
-- **Prayer Wall**: prayer requests set to *Shown* in the desk's **On the Prayer Wall** field, with an "I prayed" count on each. Visitors can send a request; it waits as *Waiting for review* until someone shows it.
+- **Prayer Wall**: prayer requests set to *Shown* in the desk's **On the Prayer Wall** field, with an "I prayed" count and the prayers of the last week on each. The Answered view also shows the praise reports set to show on the wall. Visitors can send a request; it waits as *Waiting for review* until someone shows it.
 - **Church Directory**: the map of churches, a search that flies to a church by name, a "Near me" button, and the form for adding churches.
 - **Marketplace**: free resources for missionaries (a place to stay, a car, care, books, supplies). Anyone can post one; it waits in *Pending Review* until it is made Active. Visitors see what is offered and where; only signed-in missionaries and admins see how to reach the person offering it.
 - **Give**: gift pages and campaigns, each linked to the missionary's profile.

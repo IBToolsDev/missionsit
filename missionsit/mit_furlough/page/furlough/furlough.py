@@ -79,6 +79,7 @@ def get_home() -> dict:
 	else:
 		headline = _("No furlough planned. Plan the time home well before it comes.")
 
+	coming = {"status": "Planned", "start_date": ["between", [mh.today(), mh.days_ahead(SOON_DAYS)]]}
 	return mh.home(
 		module="furlough",
 		title=_("Furlough"),
@@ -87,8 +88,17 @@ def get_home() -> dict:
 		lede=_("Plan your time home: start and end dates, home base, additional support target and goals."),
 		headline=headline,
 		stats=[
-			mh.stat(_("Home now"), len(current), FURLOUGH, {"status": "On Furlough"}),
-			mh.stat(_("Planned"), len(planned), FURLOUGH, {"status": "Planned"}),
+			mh.stat(
+				_("Home now"), len(current), FURLOUGH, {"status": "On Furlough"}, hint=_("on furlough today")
+			),
+			mh.stat(_("Planned"), len(planned), FURLOUGH, {"status": "Planned"}, hint=_("furloughs ahead")),
+			mh.stat(
+				_("Coming home soon"),
+				mh.count(FURLOUGH, coming),
+				FURLOUGH,
+				coming,
+				hint=_("in the next {0} days").format(SOON_DAYS),
+			),
 			mh.stat(
 				_("Extra support needed"),
 				target_total,
@@ -105,6 +115,7 @@ def get_home() -> dict:
 				else 0,
 				VISIT,
 				{"furlough": ["in", [f.name for f in targets]], "status": "Planned"} if targets else {},
+				hint=_("booked for the time home"),
 			),
 		],
 		actions=[

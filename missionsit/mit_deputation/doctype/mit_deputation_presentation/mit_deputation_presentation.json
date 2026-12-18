@@ -5,22 +5,28 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
+  "tab_presentation",
   "presentation_name",
+  "column_break_title",
   "missionary",
-  "column_break_1",
+  "section_blocks",
+  "blocks",
+  "tab_settings",
+  "naming_series",
   "presentation_type",
   "status",
-  "section_break_2",
+  "column_break_1",
   "file",
-  "description"
+  "section_break_2",
+  "description",
+  "section_editor",
+  "editor_link"
  ],
  "fields": [
   {
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "label": "Series",
-   "options": "PRES-.#####"
+   "fieldname": "tab_presentation",
+   "fieldtype": "Tab Break",
+   "label": "Presentation"
   },
   {
    "fieldname": "presentation_name",
@@ -29,6 +35,10 @@
    "label": "Presentation Name",
    "reqd": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "column_break_title",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "missionary",
@@ -40,8 +50,26 @@
    "reqd": 1
   },
   {
-   "fieldname": "column_break_1",
-   "fieldtype": "Column Break"
+   "fieldname": "section_blocks",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "The talk or handout, written in blocks. Print it or save it as a PDF.",
+   "fieldname": "blocks",
+   "fieldtype": "Table",
+   "label": "Presentation",
+   "options": "Mit Configs Editor Block"
+  },
+  {
+   "fieldname": "tab_settings",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "PRES-.#####"
   },
   {
    "fieldname": "presentation_type",
@@ -61,8 +89,8 @@
    "options": "Draft\nActive\nArchived"
   },
   {
-   "fieldname": "section_break_2",
-   "fieldtype": "Section Break"
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "file",
@@ -70,13 +98,29 @@
    "label": "File"
   },
   {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "depends_on": "eval:frappe.model.can_read(\"Mit Configs Editor\")",
+   "fieldname": "section_editor",
+   "fieldtype": "Section Break",
+   "label": "Configs"
+  },
+  {
+   "fieldname": "editor_link",
+   "fieldtype": "HTML",
+   "label": "Editor",
+   "options": "<a class=\"btn btn-default btn-sm\" href=\"/desk/mit-configs-editor\">Editor</a>"
   }
  ],
  "links": [],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-18 14:44:48.842591",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Presentation",

@@ -1,0 +1,225 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-18 09:09:58.408757",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "trip",
+  "participant",
+  "incident_type",
+  "severity",
+  "column_break_1",
+  "status",
+  "incident_datetime",
+  "place",
+  "missionary",
+  "section_what",
+  "description",
+  "action_taken",
+  "tab_follow_up",
+  "section_follow_up",
+  "reported_to",
+  "follow_up",
+  "column_break_2",
+  "resolution_date",
+  "resolution"
+ ],
+ "fields": [
+  {
+   "default": "INC-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "INC-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trip",
+   "options": "Mit Trips",
+   "reqd": 1
+  },
+  {
+   "description": "Who it happened to, when it happened to one person.",
+   "fieldname": "participant",
+   "fieldtype": "Link",
+   "label": "Team Member",
+   "options": "Mit Trips Participant"
+  },
+  {
+   "fieldname": "incident_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "Injury\nIllness\nLost or Stolen\nSecurity\nTravel Disruption\nBehaviour\nOther",
+   "reqd": 1
+  },
+  {
+   "default": "Low",
+   "description": "High and Critical tell the trip's missionary by email at once.",
+   "fieldname": "severity",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Severity",
+   "options": "Low\nMedium\nHigh\nCritical"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Open",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Open\nFollowing Up\nClosed"
+  },
+  {
+   "default": "Now",
+   "fieldname": "incident_datetime",
+   "fieldtype": "Datetime",
+   "label": "When",
+   "reqd": 1
+  },
+  {
+   "fieldname": "place",
+   "fieldtype": "Data",
+   "label": "Where"
+  },
+  {
+   "fetch_from": "trip.missionary",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_what",
+   "fieldtype": "Section Break",
+   "label": "What Happened"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "What Happened",
+   "reqd": 1
+  },
+  {
+   "description": "First aid, a doctor, the police, a call home.",
+   "fieldname": "action_taken",
+   "fieldtype": "Small Text",
+   "label": "What Was Done"
+  },
+  {
+   "fieldname": "tab_follow_up",
+   "fieldtype": "Tab Break",
+   "label": "Follow Up"
+  },
+  {
+   "fieldname": "section_follow_up",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Family, the sending church, the insurer or the embassy.",
+   "fieldname": "reported_to",
+   "fieldtype": "Data",
+   "label": "Reported To"
+  },
+  {
+   "fieldname": "follow_up",
+   "fieldtype": "Small Text",
+   "label": "Follow Up Needed"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.status=='Closed'",
+   "fieldname": "resolution_date",
+   "fieldtype": "Date",
+   "label": "Closed On"
+  },
+  {
+   "depends_on": "eval:doc.status=='Closed'",
+   "fieldname": "resolution",
+   "fieldtype": "Small Text",
+   "label": "How It Ended"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 11:04:15.371013",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Incident",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trip Leader",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "trip,severity,status",
+ "sort_field": "incident_datetime",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Red",
+   "title": "Open"
+  },
+  {
+   "color": "Orange",
+   "title": "Following Up"
+  },
+  {
+   "color": "Green",
+   "title": "Closed"
+  }
+ ],
+ "title_field": "incident_type",
+ "track_changes": 1
+}

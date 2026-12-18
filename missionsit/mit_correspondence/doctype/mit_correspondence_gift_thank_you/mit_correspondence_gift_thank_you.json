@@ -1,0 +1,223 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-15 06:15:21.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "donation",
+  "supporter",
+  "supporter_name",
+  "missionary",
+  "column_break_1",
+  "amount",
+  "currency",
+  "donation_date",
+  "is_first_gift",
+  "section_break_thanks",
+  "status",
+  "due_date",
+  "thank_by",
+  "column_break_2",
+  "thanked_on",
+  "thanked_by_user",
+  "section_break_message",
+  "message",
+  "correspondence_log"
+ ],
+ "fields": [
+  {
+   "default": "THANK-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "THANK-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "donation",
+   "fieldtype": "Link",
+   "label": "Gift",
+   "options": "Mit Stewardship Donation",
+   "reqd": 1,
+   "set_only_once": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Supporter",
+   "options": "Mit Contacts Supporter",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "supporter.full_name",
+   "fieldname": "supporter_name",
+   "fieldtype": "Data",
+   "label": "Supporter Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "donation_date",
+   "fieldtype": "Date",
+   "label": "Gift Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_first_gift",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "First Gift",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_thanks",
+   "fieldtype": "Section Break",
+   "label": "Thanks"
+  },
+  {
+   "default": "To Thank",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "To Thank\nThanked\nSkipped"
+  },
+  {
+   "description": "A week after the gift, set when the thank-you is made.",
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Thank By"
+  },
+  {
+   "depends_on": "eval:doc.status == 'Thanked'",
+   "fieldname": "thank_by",
+   "fieldtype": "Select",
+   "label": "Thanked By",
+   "mandatory_depends_on": "eval:doc.status == 'Thanked'",
+   "options": "Email\nCard\nLetter\nPhone Call\nVisit\nText Message"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "thanked_on",
+   "fieldtype": "Date",
+   "label": "Thanked On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "thanked_by_user",
+   "fieldtype": "Link",
+   "label": "Thanked By User",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_message",
+   "fieldtype": "Section Break",
+   "label": "Message"
+  },
+  {
+   "description": "What you said or wrote. Email thanks sends it to the supporter.",
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Message"
+  },
+  {
+   "fieldname": "correspondence_log",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Correspondence Log",
+   "no_copy": 1,
+   "options": "Mit Correspondence Log",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-15 16:54:06.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Gift Thank You",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "supporter_name,donation",
+ "show_title_field_in_link": 1,
+ "sort_field": "due_date",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "supporter_name",
+ "track_changes": 1
+}

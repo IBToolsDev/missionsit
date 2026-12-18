@@ -17,7 +17,8 @@ frappe.ui.form.on("Mit Deputation Meeting Request", {
 			if (frm.doc.status === "Accepted") button.removeClass("btn-default").addClass("btn-primary");
 		}
 		frm.add_custom_button(__("Log a conversation"), () =>
-			frappe.new_doc("Mit Deputation Church Contact Log", {
+			frappe.new_doc("Mit Deputation Log", {
+				log_type: "Contact",
 				church: frm.doc.church,
 				meeting_request: frm.doc.name,
 				contact_name: frm.doc.contact_name,

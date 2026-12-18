@@ -61,6 +61,20 @@ def fill_own_missionary(doc, method=None) -> None:
 		doc.missionary = missionary
 
 
+def check_contact_in_reach(
+	missionary: str | None, supporter: str | None = None, user: str | None = None
+) -> None:
+	"""Refuse a supporter of another missionary, and, for a Missionary, a user other than themselves. A link
+	field checks only that the record exists, and these records copy the person's email and mobile."""
+	if supporter and frappe.db.get_value("Mit Contacts Supporter", supporter, "missionary") != missionary:
+		frappe.throw(frappe._("{0} is not a supporter of this missionary.").format(supporter))
+	if user and user != frappe.session.user and missionary_for(frappe.session.user) is not None:
+		if not frappe.has_permission("User", "read", doc=user):
+			frappe.throw(
+				frappe._("You can choose only yourself as the user. Add other people as supporters.")
+			)
+
+
 def is_new(doc, ptype) -> bool:
 	"""True for a create check, or for a record that is not saved yet."""
 	return ptype == "create" or bool(getattr(doc, "is_new", lambda: False)())

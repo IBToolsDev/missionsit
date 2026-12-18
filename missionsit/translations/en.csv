@@ -1,15 +1,22 @@
 Mit Correspondence,Correspondence
+Mit Correspondence Bulletin Insert,Bulletin Insert
 Mit Correspondence Email,Email
 Mit Correspondence Email Campaign,Email Campaign
+Mit Correspondence Gift Thank You,Gift Thank You
 Mit Correspondence Interaction,Interaction
 Mit Correspondence Log,Correspondence Log
+Mit Correspondence Mailing List,Mailing List
+Mit Correspondence Mailing List Member,Mailing List Member
 Mit Correspondence Ministry Task,Ministry Task
+Mit Correspondence Newsletter,Newsletter
+Mit Correspondence Postal Mailing,Postal Mailing
+Mit Correspondence Postal Mailing Recipient,Postal Mailing Recipient
+Mit Correspondence Prayer Card,Prayer Card
 Mit Correspondence Prayer Letter,Prayer Letter Mailing
 Mit Deputation,Deputation
-Mit Deputation Church Contact Log,Church Contact Log
 Mit Deputation Church Map,Church Map
 Mit Deputation Church Visit,Church Visit
-Mit Deputation Churches,Deputation Churches
+Mit Deputation Log,Log
 Mit Deputation Love Offering,Love Offering
 Mit Deputation Material,Material
 Mit Deputation Meeting Request,Meeting Request
@@ -20,7 +27,6 @@ Mit Deputation Route Plan,Route Plan
 Mit Deputation Route Stop,Route Stop
 Mit Deputation Schedule,Schedule
 Mit Deputation Support Goal,Support Goal
-Mit Deputation Travel Log,Travel Log
 Mit Deputation Visit Material,Visit Material
 Mit Directory,Directory
 Mit Directory Access Request,Access Request
@@ -39,7 +45,6 @@ Mit Directory Tentmakers,Tentmakers
 Mit Directory Training Institution,Training Institution
 Mit Furlough,Furlough
 Mit Helps,Helps
-Mit Helps Articles,Article
 Mit Helps Faq,FAQ
 Mit Marketplace,Marketplace
 Mit Marketplace Listing,Listing
@@ -70,8 +75,14 @@ Mit Contacts Outreach,Outreach
 Mit Contacts Partners,Partners
 Mit Contacts Supporter,Supporter
 Mit Contacts Tentmakers,Tentmakers
+Mit Prayer Alert,Urgent Prayer Alert
+Mit Prayer Alert Recipient,Prayer Alert Recipient
+Mit Prayer Calendar,Prayer Calendar
+Mit Prayer Calendar Day,Prayer Calendar Day
+Mit Prayer Commitment,Prayer Commitment
+Mit Prayer Log,Prayer Log
+Mit Prayer Praise Report,Praise Report
 Mit Prayer Wall,Prayer Wall
-Mit Prayer Letter,Prayer Letter
 Mit Prayer Request,Prayer Request
 Mit Prayer Team,Prayer Team
 Mit Prayer Team Member,Prayer Team Member
@@ -79,6 +90,11 @@ Mit Prayer Update,Prayer Update
 Mit Configs,Configs
 Mit Configs AI Blocked DocType,Blocked DocType
 Mit Configs AI Settings,AI Settings
+Mit Configs Editor,Editor
+Mit Configs Editor Block,Editor Block
+Mit Configs Editor Doctype,Editor Doctype
+Mit Configs Editor Palette Block,Editor Palette Block
+Mit Configs Editor Style,Editor Style
 Mit Overview,Overview
 Mit Stewardship,Stewardship
 Mit Stewardship Budget,Budget
@@ -94,9 +110,33 @@ Mit Tentmaker,Tentmaker
 Mit Tentmaker Job,Job
 Mit Tentmaker Skills Services,Skills & Services
 Mit Trips,Trip
+Mit Trips Activity,Trip Activity
+Mit Trips Activity Material,Activity Material
 Mit Trips Application,Trip Application
-Mit Trips Expense,Trip Expense
+Mit Trips Budget Line,Budget Line
+Mit Trips Duty,Trip Duty
+Mit Trips Feedback,Trip Feedback
+Mit Trips Flight,Group Flight
+Mit Trips Flight Leg,Flight Leg
+Mit Trips Flight Passenger,Flight Passenger
+Mit Trips Gear,Team Gear
+Mit Trips Incident,Trip Incident
+Mit Trips Itinerary Stop,Itinerary Stop
+Mit Trips Map,Trips Map
+Mit Trips Meeting,Team Meeting
+Mit Trips Meeting Attendance,Meeting Attendance
+Mit Trips Packing Item,Packing Item
+Mit Trips Packing List,Packing List
 Mit Trips Participant,Trip Participant
+Mit Trips Participant Requirement,Participant Requirement
+Mit Trips Payment Due,Payment Due
+Mit Trips Phone Tree,Phone Tree
+Mit Trips Prayer Partner,Prayer Partner
+Mit Trips Report,Trip Report
+Mit Trips Report Figure,Report Figure
+Mit Trips Requirement,Requirement
+Mit Trips Requirement Link,Requirement Link
+Mit Trips Update,Trip Update
 Mit Web App,Web App
 Mit Web App Campaign,Campaign
 Mit Web App Missionary Profile Page,Missionary Profile Page

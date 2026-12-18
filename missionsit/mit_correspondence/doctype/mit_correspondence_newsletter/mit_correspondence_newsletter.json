@@ -1,0 +1,208 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-16 18:54:50.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_newsletter",
+  "title",
+  "column_break_title",
+  "missionary",
+  "section_newsletter",
+  "blocks",
+  "tab_cover",
+  "cover_image",
+  "column_break_cover",
+  "intro",
+  "tab_settings",
+  "issue_number",
+  "issue_date",
+  "status",
+  "column_break_1",
+  "publish_on_web",
+  "web_id",
+  "section_notes",
+  "notes",
+  "section_editor",
+  "editor_link"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_newsletter",
+   "fieldtype": "Tab Break",
+   "label": "Newsletter"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_title",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_newsletter",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "blocks",
+   "fieldtype": "Table",
+   "label": "Newsletter",
+   "options": "Mit Configs Editor Block"
+  },
+  {
+   "fieldname": "tab_cover",
+   "fieldtype": "Tab Break",
+   "label": "Cover & Intro"
+  },
+  {
+   "fieldname": "cover_image",
+   "fieldtype": "Attach Image",
+   "label": "Cover Photo"
+  },
+  {
+   "fieldname": "column_break_cover",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "One or two sentences. Shown as the email's inbox preview and on the web.",
+   "fieldname": "intro",
+   "fieldtype": "Small Text",
+   "label": "Intro"
+  },
+  {
+   "fieldname": "tab_settings",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
+  },
+  {
+   "description": "Filled in with the missionary's next number when left empty.",
+   "fieldname": "issue_number",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Issue Number",
+   "no_copy": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "issue_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Issue Date"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nSent"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Anyone can read it at its own link, /newsletter/ and its Web ID, if the missionary's profile is published.",
+   "fieldname": "publish_on_web",
+   "fieldtype": "Check",
+   "label": "Publish on Web"
+  },
+  {
+   "depends_on": "eval:doc.web_id",
+   "description": "The newsletter's own link is /newsletter/ and this ID. Made the first time it is published, and kept, so shared links and QR codes keep working.",
+   "fieldname": "web_id",
+   "fieldtype": "Data",
+   "label": "Web ID",
+   "no_copy": 1,
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "depends_on": "eval:frappe.model.can_read(\"Mit Configs Editor\")",
+   "fieldname": "section_editor",
+   "fieldtype": "Section Break",
+   "label": "Configs"
+  },
+  {
+   "fieldname": "editor_link",
+   "fieldtype": "HTML",
+   "label": "Editor",
+   "options": "<a class=\"btn btn-default btn-sm\" href=\"/desk/mit-configs-editor\">Editor</a>"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 07:14:19.123555",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Newsletter",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "missionary,issue_number,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "issue_date",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Orange",
+   "title": "Draft"
+  },
+  {
+   "color": "Green",
+   "title": "Sent"
+  }
+ ],
+ "title_field": "title",
+ "track_changes": 1
+}

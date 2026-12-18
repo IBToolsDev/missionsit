@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 05:29:06.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "day",
+  "focus_type",
+  "focus",
+  "prayer_request",
+  "scripture",
+  "details"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "fieldname": "day",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "default": "Other",
+   "fieldname": "focus_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Focus",
+   "options": "Request\nPerson\nCity\nMinistry\nOther"
+  },
+  {
+   "columns": 3,
+   "description": "Left blank on a request day, it becomes the request's title.",
+   "fieldname": "focus",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Pray For"
+  },
+  {
+   "columns": 2,
+   "depends_on": "eval:doc.focus_type == 'Request'",
+   "fieldname": "prayer_request",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Prayer Request",
+   "options": "Mit Prayer Request"
+  },
+  {
+   "columns": 2,
+   "fieldname": "scripture",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Scripture"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Small Text",
+   "label": "Details"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-15 05:29:06.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Prayer Wall",
+ "name": "Mit Prayer Calendar Day",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,89 @@
+{
+ "actions": [],
+ "creation": "2026-12-18 09:38:14.974957",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "supporter",
+  "partner_name",
+  "email",
+  "prays",
+  "column_break_1",
+  "send_updates",
+  "thanked_on",
+  "notes"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "description": "Choose a supporter, or type a name and email below for someone who is not one yet.",
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Supporter",
+   "options": "Mit Contacts Supporter"
+  },
+  {
+   "columns": 2,
+   "fieldname": "partner_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name"
+  },
+  {
+   "columns": 3,
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "columns": 2,
+   "default": "Every Day",
+   "fieldname": "prays",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Prays",
+   "options": "Every Day\nSome Days\nWhen Reminded"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "columns": 1,
+   "default": "1",
+   "description": "Email them each Trip Update when it is marked Sent, and a thank-you with the report after the trip.",
+   "fieldname": "send_updates",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Send Trip Updates"
+  },
+  {
+   "depends_on": "eval:doc.thanked_on",
+   "fieldname": "thanked_on",
+   "fieldtype": "Date",
+   "label": "Thanked On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-18 11:02:02.974988",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Prayer Partner",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

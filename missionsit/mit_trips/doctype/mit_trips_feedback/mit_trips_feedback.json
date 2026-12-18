@@ -1,0 +1,174 @@
+{
+ "actions": [],
+ "autoname": "format:FDB-{participant}",
+ "creation": "2026-12-18 09:09:58.408757",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "trip",
+  "participant",
+  "submitted_on",
+  "column_break_1",
+  "missionary",
+  "would_go_again",
+  "section_ratings",
+  "overall_rating",
+  "preparation_rating",
+  "column_break_2",
+  "leadership_rating",
+  "host_rating",
+  "section_words",
+  "highlights",
+  "improvements",
+  "comments"
+ ],
+ "fields": [
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trip",
+   "options": "Mit Trips",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "participant",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Team Member",
+   "options": "Mit Trips Participant",
+   "read_only": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "submitted_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Sent On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "trip.missionary",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
+  },
+  {
+   "fieldname": "would_go_again",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Would Go Again",
+   "options": "\nYes\nMaybe\nNo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_ratings",
+   "fieldtype": "Section Break",
+   "label": "Ratings"
+  },
+  {
+   "fieldname": "overall_rating",
+   "fieldtype": "Rating",
+   "label": "The Trip",
+   "read_only": 1
+  },
+  {
+   "fieldname": "preparation_rating",
+   "fieldtype": "Rating",
+   "label": "Preparation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "leadership_rating",
+   "fieldtype": "Rating",
+   "label": "Leadership",
+   "read_only": 1
+  },
+  {
+   "fieldname": "host_rating",
+   "fieldtype": "Rating",
+   "label": "The Hosts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_words",
+   "fieldtype": "Section Break",
+   "label": "In Their Words"
+  },
+  {
+   "fieldname": "highlights",
+   "fieldtype": "Small Text",
+   "label": "What Went Well",
+   "read_only": 1
+  },
+  {
+   "fieldname": "improvements",
+   "fieldtype": "Small Text",
+   "label": "What to Change",
+   "read_only": 1
+  },
+  {
+   "fieldname": "comments",
+   "fieldtype": "Small Text",
+   "label": "Anything Else",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "links": [],
+ "modified": "2026-12-18 09:09:58.408757",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Feedback",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 0,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trip Leader"
+  }
+ ],
+ "search_fields": "trip,would_go_again",
+ "sort_field": "submitted_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "participant"
+}

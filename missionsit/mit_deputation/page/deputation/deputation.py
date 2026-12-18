@@ -16,6 +16,7 @@ from missionsit import module_home as mh
 VISIT = "Mit Deputation Church Visit"
 SCHEDULE = "Mit Deputation Schedule"
 PRESENTATION = "Mit Deputation Presentation"
+LOG = "Mit Deputation Log"
 REQUEST = "Mit Deputation Meeting Request"
 GOAL = "Mit Deputation Support Goal"
 OFFERING = "Mit Deputation Love Offering"
@@ -92,19 +93,11 @@ def get_home() -> dict:
 				{"status": ["in", WAITING]},
 				hint=_("meeting requests"),
 			),
-			mh.stat(
-				_("Active itineraries"),
-				mh.count(SCHEDULE, {"status": ["in", ["Planning", "Active"]]}),
-				SCHEDULE,
-				{"status": ["in", ["Planning", "Active"]]},
-			),
 		],
 		actions=[
 			mh.action(_("Book a visit"), VISIT, "calendar-plus", primary=True),
 			mh.action(_("Ask a church"), REQUEST, "phone-outgoing"),
-			mh.action(_("Log travel"), "Mit Deputation Travel Log", "car"),
-			mh.action(_("New itinerary"), SCHEDULE, "route"),
-			mh.action(_("New presentation"), PRESENTATION, "presentation"),
+			mh.action(_("Add a log"), LOG, "notebook-pen"),
 		],
 		attention_rows=[
 			mh.attention(

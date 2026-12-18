@@ -1,0 +1,60 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 06:15:21.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "supporter",
+  "recipient_name",
+  "address",
+  "address_display"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Supporter",
+   "options": "Mit Contacts Supporter",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "recipient_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name"
+  },
+  {
+   "columns": 2,
+   "description": "The supporter's address, filled in on save.",
+   "fieldname": "address",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Address",
+   "options": "Address",
+   "read_only": 1
+  },
+  {
+   "columns": 4,
+   "fieldname": "address_display",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Mailing Address",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-15 16:54:21.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Postal Mailing Recipient",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

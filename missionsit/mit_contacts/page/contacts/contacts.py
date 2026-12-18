@@ -49,7 +49,13 @@ def get_home() -> dict:
 		lede=_("The people around the work: supporters, missionaries, family, friends, partners and more."),
 		headline=headline,
 		stats=[
-			mh.stat(_("Active supporters"), active, SUPPORTER, {"status": "Active"}),
+			mh.stat(
+				_("Active supporters"),
+				active,
+				SUPPORTER,
+				{"status": "Active"},
+				hint=_("of {0} supporters").format(mh.count(SUPPORTER)),
+			),
 			mh.stat(
 				_("Partners"),
 				partners,
@@ -57,8 +63,21 @@ def get_home() -> dict:
 				{"status": "Active", "partnership_stage": ["in", partner_stages]} if partner_stages else {},
 				hint=_("{0}% of active").format(round(partners / active * 100)) if active else None,
 			),
-			mh.stat(_("New this month"), new, SUPPORTER, {"creation": [">=", mh.days_ago(NEW_DAYS)]}),
-			mh.stat(_("Lapsed"), mh.count(SUPPORTER, {"status": "Lapsed"}), SUPPORTER, {"status": "Lapsed"}),
+			mh.stat(
+				_("New this month"),
+				new,
+				SUPPORTER,
+				{"creation": [">=", mh.days_ago(NEW_DAYS)]},
+				hint=_("added in the last {0} days").format(NEW_DAYS),
+			),
+			mh.stat(
+				_("Lapsed"),
+				mh.count(SUPPORTER, {"status": "Lapsed"}),
+				SUPPORTER,
+				{"status": "Lapsed"},
+				hint=_("worth a call or a letter"),
+			),
+			mh.stat(_("All contacts"), mh.count(ALL), ALL, hint=_("family, friends, businesses and more")),
 		],
 		actions=[
 			mh.action(_("New supporter"), SUPPORTER, "user-plus", primary=True),

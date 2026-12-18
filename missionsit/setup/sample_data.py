@@ -13,7 +13,7 @@ the new sample records and leaves the rest as they are.
 import json
 
 import frappe
-from frappe.utils import add_days, add_months, today
+from frappe.utils import add_days, add_months, getdate, today
 from frappe.utils.password import update_password
 
 _ORG = {"organization_name": "Antioch Sending Society", "organization_type": "Mission Board"}
@@ -64,6 +64,232 @@ _APPLICANTS = [
 	("Epaphras of Colossae",  "epaphras@example.com",   "Ephesus Outreach",     "Accepted"),
 ]
 
+# What every participant must have or do: (name, category, has an expiry date, needs a copy, what to do)
+_TRIP_REQUIREMENTS = [
+	("Passport",         "Document", 1, 1, "Valid for six months after the trip ends."),
+	("Visa",             "Document", 1, 1, "Apply at least eight weeks before the trip."),
+	("Vaccinations",     "Health",   0, 1, "Ask your doctor which ones the destination needs."),
+	("Signed Waiver",    "Form",     0, 1, "Sign and return the trip waiver."),
+	("Background Check", "Form",     0, 0, "Needed to work with children."),
+	("Team Training",    "Training", 0, 0, "Come to the three team meetings before the trip."),
+	("Trip Payment",     "Payment",  0, 0, "The trip cost, paid by gifts or by you."),
+]
+
+# Each trip's map pin, requirements and stops: trip -> ((lat, lng), [requirements],
+# [(day from the start, place, what happens, lodging, travel, lat, lng)])
+_TRIP_PLANS = {
+	"Macedonia Call 2026": ((40.6401, 22.9444), ["Passport", "Visa", "Vaccinations", "Signed Waiver", "Trip Payment"], [
+		(0, "Troas", "Sail for Macedonia", "Harbour inn", "Ship", 39.7533, 26.1597),
+		(2, "Neapolis", "Land and walk to Philippi", "", "Ship", 40.9369, 24.4128),
+		(3, "Philippi", "Prayer by the river; Lydia's household", "Lydia's house", "On foot", 41.0130, 24.2864),
+		(9, "Amphipolis", "Pass through", "", "Egnatian Way", 40.8217, 23.8461),
+		(10, "Thessalonica", "Three sabbaths in the synagogue", "Jason's house", "Egnatian Way", 40.6401, 22.9444),
+		(13, "Berea", "Search the scriptures daily", "Guest house", "By night", 40.5236, 22.2019),
+	]),
+	"Ephesus Outreach": ((37.9411, 27.3419), ["Passport", "Signed Waiver", "Team Training"], [
+		(0, "Ephesus", "Teach daily in the school of Tyrannus", "Aquila's house", "Flight", 37.9411, 27.3419),
+		(4, "Smyrna", "Visit the church", "Guest house", "Bus", 38.4237, 27.1428),
+		(6, "Miletus", "Meet the Ephesian elders", "Harbour inn", "Bus", 37.5306, 27.2783),
+	]),
+	"Cyprus Return Journey": ((35.1850, 33.9000), ["Passport", "Signed Waiver"], [
+		(0, "Seleucia", "Sail for Cyprus", "", "Ship", 36.1236, 35.9236),
+		(1, "Salamis", "Preach in the synagogues", "Mnason's house", "Ship", 35.1850, 33.9000),
+		(7, "Paphos", "Meet the proconsul", "Guest house", "Road across the island", 34.7720, 32.4297),
+	]),
+}
+
+# Who is on each team: (trip, name, status, goal, {requirement: (status, days from the trip's start to expiry)})
+_TRIP_TEAM = [
+	("Macedonia Call 2026", "Luke the Physician", "Confirmed", 2500, {
+		"Passport": ("Approved", 5), "Visa": ("Approved", 400), "Vaccinations": ("Approved", None),
+		"Signed Waiver": ("Approved", None), "Trip Payment": ("Approved", None)}),
+	("Macedonia Call 2026", "Mark Johanan", "Confirmed", 2500, {
+		"Passport": ("Approved", 900), "Visa": ("Submitted", None), "Signed Waiver": ("Approved", None)}),
+	("Macedonia Call 2026", "Aquila ben Pontus", "Accepted", 2000, {"Passport": ("Approved", 1200)}),
+	("Ephesus Outreach", "Epaphras of Colossae", "Accepted", 1800, {"Passport": ("Approved", 700)}),
+	("Ephesus Outreach", "Phoebe of Cenchrea", "Confirmed", 1800, {
+		"Passport": ("Approved", 1500), "Signed Waiver": ("Approved", None), "Team Training": ("Submitted", None)}),
+	("Cyprus Return Journey", "Gaius of Macedonia", "Completed", 1500, {
+		"Passport": ("Approved", 800), "Signed Waiver": ("Approved", None)}),
+	("Cyprus Return Journey", "Mnason of Cyprus", "Completed", 1500, {
+		"Passport": ("Approved", 600), "Signed Waiver": ("Approved", None)}),
+]
+
+# Each trip's budget and payment schedule: trip -> (planned team size,
+# [(category, planned, per person, notes)], [(payment, days from today, or "start-N" for N days before the trip, amount)])
+_TRIP_BUDGETS = {
+	"Macedonia Call 2026": (6, [
+		("Flights", 850, 1, "Return to Thessalonica"), ("Lodging", 1800, 0, "Two weeks of guest houses"),
+		("Food", 280, 1, "Twenty a day"), ("Ground Travel", 600, 0, "A van along the Egnatian Way"),
+		("Insurance", 60, 1, ""), ("Ministry Supplies", 400, 0, "Bibles and tracts"), ("Gifts for Hosts", 200, 0, ""),
+	], [("Deposit", -20, 300), ("Second payment", 20, 900), ("Balance", "start-14", 490)]),
+	"Ephesus Outreach": (5, [
+		("Flights", 700, 1, ""), ("Lodging", 1200, 0, "Aquila's house and a guest house"), ("Food", 150, 1, ""),
+		("Ground Travel", 300, 0, "Buses to Smyrna and Miletus"), ("Ministry Supplies", 250, 0, "Lesson books"),
+	], [("Deposit", 10, 200), ("Balance", "start-14", 1000)]),
+	"Cyprus Return Journey": (2, [
+		("Flights", 300, 1, "The ship from Seleucia"), ("Lodging", 500, 0, ""), ("Food", 120, 1, ""),
+	], [("Deposit", -70, 200), ("Balance", -54, 470)]),
+}
+
+# Gifts toward a team member's trip, from the trip missionary's supporters: (trip, team member, supporter, amount)
+_TRIP_GIFTS = [
+	("Macedonia Call 2026", "Luke the Physician", "Crispus of Corinth", 1000),
+	("Macedonia Call 2026", "Luke the Physician", "Stephanas of Achaia", 690),
+	("Macedonia Call 2026", "Mark Johanan", "Crispus of Corinth", 300),
+	("Cyprus Return Journey", "Gaius of Macedonia", "Gaius of Macedonia", 670),
+	("Cyprus Return Journey", "Mnason of Cyprus", "Jason of Thessalonica", 670),
+]
+
+# What a trip cost, kept in Stewardship: (trip, category, amount, days from today, what for)
+_TRIP_SPENDING = [
+	("Macedonia Call 2026", "Travel", 1200, -10, "Ship deposit, Troas to Neapolis"),
+	("Cyprus Return Journey", "Travel", 600, -45, "The ship from Seleucia"),
+	("Cyprus Return Journey", "Housing", 500, -40, "Guest houses in Salamis and Paphos"),
+	("Cyprus Return Journey", "Ministry", 240, -38, "Bibles in Greek"),
+]
+
+# Travel and leaders-only details: team member -> {field: value}; a time is (day from the trip's start, "HH:MM")
+_TRIP_TRAVEL = {
+	"Luke the Physician": {"arrival_flight": "Aegean A3 612", "arrival_time": (0, "10:30"), "departure_flight": "Aegean A3 613",
+		"departure_time": (14, "18:05"), "date_of_birth": "1990-04-12", "passport_number": "X1234567",
+		"emergency_contact_name": "Theophilus", "emergency_contact_phone": "+30 555 0101",
+		"emergency_contact_relationship": "Friend", "allergies": "Penicillin"},
+	"Mark Johanan": {"arrival_flight": "Aegean A3 612", "arrival_time": (0, "10:30"), "dietary_needs": "Vegetarian",
+		"date_of_birth": "1998-09-03", "passport_number": "X7654321", "emergency_contact_name": "Mary of Jerusalem",
+		"emergency_contact_phone": "+972 555 0102", "emergency_contact_relationship": "Mother"},
+	"Aquila ben Pontus": {"emergency_contact_name": "Priscilla", "emergency_contact_phone": "+30 555 0103",
+		"emergency_contact_relationship": "Wife", "medications": "Blood pressure tablets, morning"},
+}
+
+# News from the trips, written in the editor: (title, trip, written by, days from today, status,
+# published on the web, cover, intro, blocks)
+_TRIP_UPDATES = [
+	("Packing for Macedonia", "Macedonia Call 2026", "Luke the Physician", -4, "Sent", 1, "road",
+	 "Two months until we sail from Troas. Here is the plan, and how to pray.",
+	 [("Heading", {"heading": "Come over into Macedonia, and help us"}),
+	  ("Text", {"content": "<p>Dear {first_name}, thank you for sending us. Six of us sail from Troas in eight weeks, "
+	  "and we will walk the Egnatian Way from Philippi to Berea.</p>"}),
+	  ("Schedule", {"items": "Day 1 | Sail from Troas\nDay 4 | Philippi\nDay 11 | Thessalonica\nDay 14 | Berea"}),
+	  ("Prayer Requests", {"items": "Visas for the whole team\nOpen hearts by the river in Philippi\nSafe travel"}),
+	  ("Sign-off", {"content": "<p>In His service,</p>", "heading": "Luke, for the team"})]),
+	("Pray for Ephesus", "Ephesus Outreach", None, -1, "Draft", 0, "hills",
+	 "Our team is training for three weeks of teaching in Ephesus.",
+	 [("Text", {"content": "<p>We meet three times before we go, to pray and to prepare our lessons.</p>"}),
+	  ("Prayer Requests", {"items": "A great door and effectual\nPeace where there is opposition"})]),
+	("Home from Cyprus", "Cyprus Return Journey", None, -25, "Sent", 1, "harbour",
+	 "We are home, and the churches of Cyprus send their greetings.",
+	 [("Text", {"content": "<p>From Salamis to Paphos we preached in the synagogues, and the proconsul believed.</p>"}),
+	  ("By the Numbers", {"items": "12 | came to faith\n5 | baptized\n9 | services held"}),
+	  ("Praises", {"items": "The proconsul at Paphos believed\nEvery team member came home well"})]),
+]
+
+# The debrief after a trip: trip -> (status, photo, figures, what the team did, testimonies, lessons)
+_TRIP_REPORTS = {
+	"Cyprus Return Journey": ("Final", "harbour",
+		[("Salvations", 12, ""), ("Baptisms", 5, "In the sea at Salamis"), ("Services Held", 9, ""),
+		 ("Bibles Given", 40, "In Greek"), ("People Served", 300, "Meals and medical visits")],
+		"<p>The team preached in the synagogues of Salamis, then crossed the island to Paphos.</p>",
+		"<p>Sergius Paulus, the proconsul, asked to hear the word of God, and believed.</p>",
+		"<p>Plan the crossing to Paphos with more time, and bring more Bibles in Greek.</p>"),
+}
+
+# Team meetings: (trip, title, kind, days from today, status, counts toward, who came)
+_TRIP_MEETINGS = [
+	("Macedonia Call 2026", "Team orientation", "Orientation", -12, "Held", None,
+	 ["Luke the Physician", "Mark Johanan", "Aquila ben Pontus"]),
+	("Macedonia Call 2026", "Visas and travel night", "Logistics", 10, "Planned", None, []),
+	("Ephesus Outreach", "Meet the team", "Training", -20, "Held", "Team Training",
+	 ["Epaphras of Colossae", "Phoebe of Cenchrea"]),
+	("Ephesus Outreach", "Teaching practice", "Training", -6, "Held", "Team Training", ["Phoebe of Cenchrea"]),
+	("Ephesus Outreach", "Prayer and packing", "Training", 14, "Planned", "Team Training", []),
+	("Cyprus Return Journey", "Debrief", "Debrief", -25, "Held", None, ["Gaius of Macedonia", "Mnason of Cyprus"]),
+]
+
+# Incidents: (trip, team member, type, severity, status, days after the trip's start, where, what happened,
+# what was done)
+_TRIP_INCIDENTS = [
+	("Cyprus Return Journey", "Gaius of Macedonia", "Illness", "Low", "Closed", 0, "On the ship",
+	 "Seasick on the crossing from Seleucia.", "Rest and water; well by Salamis."),
+	("Cyprus Return Journey", None, "Security", "Medium", "Following Up", 7, "Paphos",
+	 "Elymas the sorcerer opposed the team before the proconsul.",
+	 "The team stayed together and met only in the proconsul's house."),
+]
+
+# A packing list to start trips from: (item, quantity, category, carried for the team)
+_PACKING_LIST = ("Mediterranean Summer", "A summer trip around the Mediterranean, by ship and on foot.", [
+	("Passport and a copy", 1, "Documents", 0), ("Light clothes for a week", 1, "Clothing", 0),
+	("Walking shoes", 1, "Clothing", 0), ("Sun hat", 1, "Clothing", 0), ("Bible", 1, "Ministry", 0),
+	("Medicines you take", 1, "Health", 0), ("First aid kit", 1, "Health", 1), ("Water filter", 2, "Gear", 1),
+	("Greek tracts", 200, "Ministry", 1),
+])
+
+# Host, packing, team gear carriers, duties and rooms of a trip: trip -> (host, gear carriers, duties, rooms)
+_TRIP_LOGISTICS = {
+	"Macedonia Call 2026": (
+		{"host_organization": "The church at Philippi", "host_contact_name": "Lydia of Thyatira",
+		 "host_contact_phone": "+30 555 0200", "lodging_address": "Lydia's house, by the river at Philippi",
+		 "host_requests": "Bring purple dye samples for the market, and lead a children's hour each evening."},
+		{"First aid kit": "Luke the Physician", "Water filter": "Aquila ben Pontus", "Greek tracts": "Mark Johanan"},
+		[(3, "Cooking", "Mark Johanan"), (3, "Morning devotions", "Luke the Physician"),
+		 (10, "Driving the van", "Aquila ben Pontus"), (10, "Morning devotions", "Mark Johanan")],
+		{"Luke the Physician": "Room 1", "Mark Johanan": "Room 1", "Aquila ben Pontus": "Room 2"},
+	),
+}
+
+# Feedback after a trip: team member -> answers; a team member asked but not answered yet is None
+_TRIP_FEEDBACK = {
+	"Gaius of Macedonia": {"would_go_again": "Yes", "overall_rating": 5, "preparation_rating": 3,
+		"leadership_rating": 5, "host_rating": 5, "highlights": "Seeing the proconsul believe.",
+		"improvements": "More time for the crossing to Paphos, and more Bibles in Greek."},
+	"Mnason of Cyprus": None,
+}
+
+# Who prays for each team member: (team member, supporter, or name and email, how they pray, thanked already)
+_TRIP_PRAYER_PARTNERS = [
+	("Luke the Physician", "Crispus of Corinth", None, None, "Every Day", 0),
+	("Luke the Physician", None, "Theophilus", "theophilus@example.com", "Every Day", 0),
+	("Mark Johanan", None, "Mary of Jerusalem", "mary.jerusalem@example.com", "Some Days", 0),
+	("Gaius of Macedonia", "Jason of Thessalonica", None, None, "Every Day", 1),
+]
+
+# Each trip's emergency plan: trip -> {field: value}, with its phone tree as (caller, calls)
+_TRIP_EMERGENCY_PLANS = {
+	"Macedonia Call 2026": ({
+		"emergency_status": "Ready", "hospital_name": "Hospital of Thessalonica", "hospital_phone": "+30 555 0300",
+		"hospital_address": "Near the Egnatian Way, Thessalonica", "embassy_name": "Consulate in Thessalonica",
+		"embassy_phone": "+30 555 0301", "police_number": "100", "ambulance_number": "166",
+		"insurer": "Pilgrim Travel Cover", "policy_number": "PTC-2026-0612", "insurer_phone": "+1 555 0302",
+		"meeting_point": "Jason's house, by the agora", "evacuation_route": "The van to the airport at Thessalonica; Aquila drives.",
+	}, [("Luke the Physician", "Mark Johanan"), ("Luke the Physician", "Aquila ben Pontus")]),
+	"Ephesus Outreach": ({"emergency_status": "Draft", "hospital_name": "Hospital of Ephesus", "ambulance_number": "112"}, []),
+}
+
+# Group bookings: (trip, direction, status, airline, booking reference, ticket by in days from today, fare,
+# [(flight, from, to, departs, arrives) with times as (day from the trip's start, "HH:MM")], passengers)
+_TRIP_FLIGHTS = [
+	("Macedonia Call 2026", "Outbound", "Ticketed", "Aegean", "K7Q2XM", None, 850,
+	 [("A3 611", "JFK", "ATH", (-1, "17:40"), (0, "08:50")), ("A3 612", "ATH", "SKG", (0, "09:40"), (0, "10:30"))],
+	 ["Luke the Physician", "Mark Johanan"]),
+	("Macedonia Call 2026", "Return", "Held", "Aegean", "K7Q3RN", 5, 850,
+	 [("A3 613", "SKG", "ATH", (14, "18:05"), (14, "19:00")), ("A3 610", "ATH", "JFK", (14, "21:15"), (15, "02:10"))],
+	 ["Luke the Physician", "Mark Johanan"]),
+]
+
+# Ministry activities: (trip, title, kind, status, day from the trip's start, where, led by, scripture, plan,
+# [(material, quantity, ready)])
+_TRIP_ACTIVITIES = [
+	("Ephesus Outreach", "Children's hour: the Good Shepherd", "Children's Lesson", "Planned", 1, "Aquila's house",
+	 "Phoebe of Cenchrea", "John 10:11", "<p>Sing, tell the story with felt sheep, then colour a shepherd.</p>",
+	 [("Felt sheep", 12, 1), ("Crayons", 3, 0)]),
+	("Ephesus Outreach", "Mend the meeting room roof", "Work Project", "Ready", 3, "The school of Tyrannus",
+	 "Epaphras of Colossae", "", "<p>Replace the broken tiles over the east wall before the rains.</p>",
+	 [("Roof tiles", 40, 1), ("Ladder", 1, 1)]),
+	("Macedonia Call 2026", "Prayer by the river", "Evangelism", "Ready", 3, "The river outside Philippi",
+	 "Luke the Physician", "Acts 16:13", "<p>Meet the women who gather to pray, and speak of Jesus.</p>",
+	 [("Gospels of Luke in Greek", 30, 1)]),
+]
+
 _PRAYER_LETTERS = [
 	("Greetings from Greece",       "Paul of Tarsus",    -14, "Sent"),
 	("Sailing for Macedonia",       "Paul of Tarsus",     -3, "Draft"),
@@ -73,6 +299,104 @@ _PRAYER_LETTERS = [
 	("Cyprus in Our Hearts",        "Barnabas Levi",     -10, "Sent"),
 	("Deputation Doors Opening",    "Silas Antiochan",   -45, "Sent"),
 	("From Ethiopia with Joy",      "Philip Evangelist", -18, "Sent"),
+	("A Year of Grace",             "Silas Antiochan",    -1, "Draft"),
+]
+
+# Letter editor sample images: real public-domain and CC0 photos shipped with the app (see CREDITS.md).
+_LETTER_IMAGE = "/assets/missionsit/images/sample_letters/{}.jpg"
+
+# What each sample prayer letter says, block by block: title -> (cover image, publish on web, intro,
+# blocks as (block type, fields)). Together they use every block type of the letter editor, and the
+# {first_name} and {full_name} placeholders that are filled in for each supporter.
+_LETTER_BODIES = {
+	"Greetings from Greece": ("harbour", 1,
+		"Dear {first_name}, grace be unto you, and peace. We have come safely to Greece, and the Lord has gone before us.",
+		[("Heading", {"heading": "Landing at Cenchreae"}),
+		 ("Text", {"content": "<p>We came into the harbour at Cenchreae at sunset. Phoebe met us at the water and took us to the church that meets in her house. The next morning we walked the road up to Corinth.</p>"}),
+		 ("Image", {"image": "harbour", "caption": "The harbour at Cenchreae, the evening we landed"}),
+		 ("Text", {"content": "<p>Aquila and Priscilla have taken us in. By day we make tents together in the market; on the sabbath we reason in the synagogue. <b>Crispus, the chief ruler of the synagogue, has believed with all his house.</b></p>"}),
+		 ("Two Images", {"image": "market", "image_2": "village", "caption": "The tentmakers' street, and the house next to the synagogue where we now meet"}),
+		 ("Praises", {"items": "Safe travel from Athens\nA home and work with Aquila and Priscilla\nCrispus and his household have believed"}),
+		 ("Prayer Requests", {"heading": "Please pray with us", "items": "Boldness to speak and not hold our peace\nThe new believers, as opposition grows\nTimothy and Silas, on their way from Macedonia"}),
+		 ("Quote", {"content": "<p>Be not afraid, but speak, and hold not thy peace: for I am with thee, and no man shall set on thee to hurt thee: for I have much people in this city.</p>", "caption": "Acts 18:9-10"}),
+		 ("Button", {"button_label": "Give to the work in Greece", "button_url": "/donate/paul-in-greece"}),
+		 ("Divider", {}),
+		 ("Text", {"content": "<p>Thank you, {first_name}, for every prayer and every gift. You are partners with us in the gospel.</p>"})]),
+	"Sailing for Macedonia": ("road", 0,
+		"Dear {first_name}, a man of Macedonia stood in a vision and said, Come over and help us. We are getting ready.",
+		[("Heading", {"heading": "The road north"}),
+		 ("Text", {"content": "<p>We plan to sail from Troas to Samothracia and on to Neapolis, then walk the Egnatian Way to Philippi.</p>"}),
+		 ("Two Images", {"image": "road", "image_2": "harbour", "caption": "The way we will go"}),
+		 ("Prayer Requests", {"items": "A ship and fair winds\nA place of prayer in Philippi\nFunds for the journey"}),
+		 ("Text", {"content": "<p>More soon, when we land.</p>"})]),
+	"Timothy's Autumn Update": ("hills", 0,
+		"Dear {full_name}, greetings from the church in Ephesus.",
+		[("Text", {"content": "<p>The church keeps growing. We now meet in three houses, and two brothers are learning to teach.</p>"}),
+		 ("Image", {"image": "hills", "caption": "Morning over the hills of Ephesus"}),
+		 ("Praises", {"heading": "We thank God for", "items": "Two new elders appointed\nHealing after a long illness"}),
+		 ("Prayer Requests", {"items": "Faithful men who shall be able to teach others also\nSound doctrine in a city full of other voices"}),
+		 ("Quote", {"content": "<p>And the things that thou hast heard of me among many witnesses, the same commit thou to faithful men.</p>", "caption": "2 Timothy 2:2"})]),
+	"From the Hills of Ephesus": ("hills", 0,
+		"Dear {first_name}, a short note before winter.",
+		[("Heading", {"heading": "A quiet season"}),
+		 ("Text", {"content": "<p>This draft is short on purpose, to test a letter with only a few blocks.</p>"}),
+		 ("Divider", {}),
+		 ("Text", {"content": "<p>With love in Christ.</p>"})]),
+	"Furlough Progress": ("village", 0,
+		"Dear {first_name}, greetings from home.",
+		[("Text", {"content": "<p>The surgery went well, and I am walking further each day. I have visited eleven of our supporting churches so far.</p>"}),
+		 ("Image", {"image": "village", "caption": "Sunday at one of our supporting churches"}),
+		 ("Prayer Requests", {"items": "Full recovery before the spring\nThe churches still to visit"}),
+		 ("Button", {"button_label": "Help send Barnabas back to Cyprus", "button_url": "/donate/barnabas-cyprus"})]),
+	"Cyprus in Our Hearts": ("harbour", 0,
+		"Dear {first_name}, our hearts are still in Salamis.",
+		[("Two Images", {"image": "harbour", "image_2": "village", "caption": "Salamis harbour, and the church in the hills"}),
+		 ("Quote", {"content": "<p>And when he was come, and had seen the grace of God, was glad, and exhorted them all.</p>", "caption": "Acts 11:23"})]),
+	"Deputation Doors Opening": ("road", 0,
+		"Dear {first_name}, the doors keep opening.",
+		[("Text", {"content": "<p>This quarter I have presented the work in Macedonia at nine churches.</p>"}),
+		 ("Praises", {"items": "Nine churches visited\nFour new monthly partners"}),
+		 ("Prayer Requests", {"items": "The support still needed\nThe last churches on the route"}),
+		 ("Button", {"button_label": "Partner with Silas", "button_url": "/donate/send-silas"})]),
+	"From Ethiopia with Joy": ("class", 1,
+		"Dear {first_name}, the Bible classes in Addis Ababa are full.",
+		[("Heading", {"heading": "A class under the tree"}),
+		 ("Text", {"content": "<p>Thirty-one new believers now meet twice a week under the big tree behind the house. A translator has joined us, an answer to your prayers.</p>"}),
+		 ("Image", {"image": "class", "caption": "The Tuesday class"}),
+		 ("Two Images", {"image": "market", "image_2": "village", "caption": "The market where we meet people, and a village church to the south"}),
+		 ("Praises", {"items": "A translator for the Amharic class\nThirty-one new believers"}),
+		 ("Prayer Requests", {"items": "Bibles for every new believer\nSafety on the roads south"}),
+		 ("Quote", {"content": "<p>Then Philip opened his mouth, and began at the same scripture, and preached unto him Jesus.</p>", "caption": "Acts 8:35"}),
+		 ("Button", {"button_label": "Give for the Bible classes", "button_url": "/donate/addis-classes"})]),
+	# Every newer block type, to try them in the editor.
+	"A Year of Grace": ("road", 0,
+		"Dear {first_name}, look what the Lord has done this year.",
+		[("Scripture", {"content": "<p>The LORD hath done great things for us; whereof we are glad.</p>", "caption": "Psalm 126:3"}),
+		 ("By the Numbers", {"heading": "This year, by God's grace", "items": "42 | Churches visited\n9 | Baptisms\n310 | Bibles given\n18,000 | Miles driven"}),
+		 ("Photo & Text", {"image": "road", "heading": "On the road again", "content": "<p>The old car carried us through nine states. Every church gave us a meal and a bed, and many gave a pledge.</p>", "align": "Left"}),
+		 ("Three Photos", {"image": "harbour", "image_2": "hills", "image_3": "village", "caption": "Places the gospel went this year"}),
+		 ("Callout", {"heading": "One urgent need", "content": "<p>Our visa interview is on March 3. Please pray that the papers are approved the same day.</p>"}),
+		 ("Goal", {"heading": "Monthly support", "percent": 72, "caption": "$3,600 of $5,000 a month pledged", "button_label": "Become a partner", "button_url": "/missions/give"}),
+		 ("Schedule", {"heading": "Where we will be", "items": "Jan 12 | First Baptist Church, Dallas TX\nJan 19 | Grace Bible Church, Waco TX\nFeb 2 | Calvary Baptist, Tulsa OK"}),
+		 ("Video", {"button_url": "https://example.org/our-year", "image": "road", "button_label": "Watch our year in two minutes", "caption": "Filmed on the road"}),
+		 ("Spacer", {}),
+		 ("HTML", {"html": "<p style=\"text-align:center;font-size:14px;color:#52525b;\">Write to us at <b>PO Box 12, Antioch</b></p>"}),
+		 ("Sign-off", {"content": "<p>With grateful hearts,</p>", "heading": "Silas and family", "image": "class"})]),
+}
+
+# The letter editor's look: the organization's default, and the missionaries with a style of their own.
+_LETTER_LOOK = {
+	"display_name": "Antioch Sending Society",
+	"primary_color": "#1f4e79",
+	"accent_color": "#2f855a",
+	"give_url": "/missions/give",
+	"give_label": "Give to the work",
+	"footer": "You receive this letter because you pray for our missionaries. Reply to stop receiving it.",
+}
+_LETTER_STYLES = [
+	# (missionary, primary color, accent color, give link, signature)
+	("Paul of Tarsus",    "#7c2d12", "#b45309", "/donate/paul-in-greece", "<p>Grace be with you all.<br><b>Paul</b></p>"),
+	("Philip Evangelist", "#065f46", "#0e7490", "/donate/addis-classes",  "<p>Rejoicing with you,<br><b>Philip</b></p>"),
 ]
 
 _TASKS = [
@@ -176,6 +500,85 @@ _PRAYER_REQUESTS = [
 	 "Pray for safe travel and that every bag arrives."),
 	("A translator in Addis Ababa",      "Philip Evangelist", "Field Work", "Answered", -60, -12,
 	 "Pray for a believer fluent in Amharic to help with the new class."),
+]
+
+
+# Prayer teams: (team, missionary, members who are supporters).
+_PRAYER_TEAMS = [
+	("Corinth prayer team", "Paul of Tarsus", ["Lydia of Thyatira", "Aquila ben Pontus"]),
+]
+
+# Prayers logged this week on the wall: (request, hours ago, who prayed or None for a visitor).
+_PRAYER_LOGS = [
+	("Open doors in Berea",          3,  None),
+	("Open doors in Berea",          20, "Lydia of Thyatira"),
+	("Open doors in Berea",          50, None),
+	("Recovery after knee surgery",  6,  "Gaius of Macedonia"),
+	("Recovery after knee surgery",  30, None),
+	("Funds for the Macedonia trip", 12, "Aquila ben Pontus"),
+]
+
+# Praise reports: (title, missionary, request it answers or None, days ago, shown on the wall, story).
+_PRAISE_REPORTS = [
+	("Every bag arrived in Salamis", "Barnabas Levi", "Safe arrival in Cyprus", -31, 1,
+	 "We landed at Salamis with every bag and the boxes of Bibles. The brothers met us at the harbour."),
+	("A translator for the Amharic class", "Philip Evangelist", "A translator in Addis Ababa", -12, 1,
+	 "A believer from the treasury of the queen offered to translate. The class starts next week."),
+	("A house church in Corinth", "Paul of Tarsus", None, -20, 1,
+	 "Justus opened his house next to the synagogue. Crispus and all his house believed, and many of the Corinthians with them."),
+]
+
+# A resolved urgent alert: (title, missionary, team, request or None, days ago, message, resolution,
+# recipients as (supporter, praying)).
+_PRAYER_ALERTS = [
+	("Paul and Silas in prison at Philippi", "Paul of Tarsus", "Corinth prayer team", None, -45,
+	 "Paul and Silas were beaten and put in the inner prison at Philippi. Pray for their release.",
+	 "At midnight an earthquake opened the doors. The jailer and all his house believed and were baptized.",
+	 [("Lydia of Thyatira", 1), ("Aquila ben Pontus", 1)]),
+]
+
+# Supporters' mailing addresses and how they like to hear from you: (supporter, street, city, country,
+# media preference).
+_SUPPORTER_ADDRESSES = [
+	("Lydia of Thyatira",  "The purple cloth market",   "Thyatira",    "Türkiye", "Paper"),
+	("Aquila ben Pontus",  "The tentmakers' street",    "Corinth",     "Greece",  "Both"),
+	("Gaius of Macedonia", "By the Egnatian Way",       "Thessalonica","Greece",  "Paper"),
+	("Phoebe of Cenchrea", "The harbour church",        "Cenchreae",   "Greece",  "Email"),
+]
+
+# Mailing lists: (list, missionary, what it is for, members).
+_MAILING_LISTS = [
+	("Christmas cards", "Paul of Tarsus", "Everyone who gets a card from Corinth at Christmas.",
+	 ["Lydia of Thyatira", "Aquila ben Pontus"]),
+]
+
+# Postal mailings, still in draft: (title, missionary, mailing list, what is sent, postage per piece).
+_POSTAL_MAILINGS = [
+	("Christmas letter from Corinth", "Paul of Tarsus", "Christmas cards", "Card", 1.65),
+]
+
+# Thank-yous for the gifts of the last weeks: gifts older than this many days were thanked by card, three
+# days after the gift.
+_THANKED_AFTER_DAYS = 20
+
+# Prayer commitments: (supporter, missionary, team, frequency, weekday or day of the month).
+_PRAYER_COMMITMENTS = [
+	("Lydia of Thyatira",  "Paul of Tarsus", "Corinth prayer team", "Weekly",  "Monday"),
+	("Aquila ben Pontus",  "Paul of Tarsus", "Corinth prayer team", "Daily",   None),
+	("Gaius of Macedonia", "Barnabas Levi",  None,                  "Monthly", 5),
+]
+
+# This month's prayer calendar: (missionary, team, intro, days as (day of the month, focus type, focus,
+# scripture, details)). Fill from requests then adds the requests shared with the team.
+_PRAYER_CALENDARS = [
+	("Paul of Tarsus", "Corinth prayer team",
+	 "Thank you for praying with us this month. Each day has one thing to bring before the Lord.",
+	 [(1,  "City",     "Corinth",                              "Acts 18:9-10", "Many people in this city belong to the Lord."),
+	  (2,  "Person",   "Timothy, teaching the church in Ephesus", "1 Timothy 4:12", None),
+	  (3,  "Ministry", "Tentmaking with Aquila and Priscilla", "Acts 18:3",    "Work that pays the rent and opens doors."),
+	  (4,  "City",     "Ephesus",                              "Acts 19:20",   None),
+	  (15, "Person",   "Crispus and his household",            "Acts 18:8",    None),
+	  (25, "Other",    "The letters to the churches",          "2 Thessalonians 3:1", None)]),
 ]
 
 
@@ -530,6 +933,107 @@ _MISSIONARY_RECORDS = [
 ]
 
 
+# Lists that need only their links looked up by name: (doctype, the field that tells a record apart, rows).
+# A whole number in a date field is days from today. Links name a sample missionary, supporter, church,
+# outreach project, prayer team or deputation schedule, as written elsewhere in this file.
+_LIST_RECORDS = [
+	("Mit Deputation Schedule", "schedule_name", [
+		{"missionary": "Silas Antiochan", "schedule_name": "Ohio churches, winter", "status": "Active", "region": "Ohio", "start_date": -10, "end_date": 60, "target_churches": 12, "notes": "Two churches a week, with Wednesdays kept for travel."},
+		{"missionary": "Barnabas Levi",   "schedule_name": "Home assignment visits", "status": "Planning", "region": "Cyprus and Syria", "start_date": 30, "end_date": 120, "target_churches": 8},
+	]),
+	("Mit Deputation Presentation", "presentation_name", [
+		{"missionary": "Silas Antiochan", "presentation_name": "Macedonia: the call", "presentation_type": "Slideshow", "status": "Active", "description": "Twenty minutes for a Sunday evening, with time for questions.", "blocks": [
+			{"block_type": "Heading", "heading": "Come over into Macedonia, and help us"},
+			{"block_type": "Scripture", "content": "<p>And a vision appeared to Paul in the night; There stood a man of Macedonia, and prayed him, saying, Come over into Macedonia, and help us. (Acts 16:9)</p>"},
+			{"block_type": "Text", "content": "<p>Thessalonica has one small church for a city of thousands. We go to preach, teach and train its leaders.</p>"},
+			{"block_type": "Prayer Requests", "items": "Churches to join our support team\nA place to live near the agora\nLanguage study in the first year"},
+		]},
+		{"missionary": "Paul of Tarsus", "presentation_name": "Corinth church plant display", "presentation_type": "Display Board", "status": "Active", "description": "The table display: photos, a map of Achaia and prayer cards.", "blocks": [
+			{"block_type": "Heading", "heading": "The church in Corinth"},
+			{"block_type": "Text", "content": "<p>Meeting in the house of Justus, next to the synagogue. Pray for the new believers.</p>"},
+		]},
+	]),
+	("Mit Correspondence Email", "subject", [
+		{"missionary": "Paul of Tarsus",  "subject": "Thank you for your gift", "email_date": -5, "direction": "Sent", "status": "Sent", "sender": "paul@example.com", "recipient": "lydia@example.com", "supporter": "Lydia of Thyatira", "body": "<p>Your gift came at the right time. Thank you for your fellowship in the gospel.</p>"},
+		{"missionary": "Silas Antiochan", "subject": "A Sunday in February", "email_date": -3, "direction": "Received", "status": "Received", "sender": "pastor@berea.example.com", "recipient": "silas@example.com", "church": "Berea Baptist Church", "body": "<p>We would be glad to have you on the second Sunday of February.</p>"},
+	]),
+	("Mit Correspondence Interaction", "outcome", [
+		{"missionary": "Paul of Tarsus",  "supporter": "Lydia of Thyatira",  "interaction_type": "Call",    "date": -7,  "outcome": "She will pray for the Corinth church plant each week.", "next_action": "Send the December letter", "summary": "<p>Called to thank her for her faithful giving.</p>"},
+		{"missionary": "Silas Antiochan", "supporter": "Crispus of Corinth", "interaction_type": "Meeting", "date": -14, "outcome": "He will raise his support when the trip is booked.",  "next_action": "Send the trip dates", "summary": "<p>Coffee after church; asked about the Macedonia trip.</p>"},
+	]),
+	("Mit Directory Church Submission", "church_name", [
+		{"church_name": "Thessalonica Baptist Church", "status": "Pending Review", "pastor_name": "Jason", "country": "Greece", "city": "Thessalonica", "service_times": "Sunday 10:00 and 18:00", "submitter_name": "Aristarchus", "submitter_email": "aristarchus@example.com", "source": "Single Submission"},
+		{"church_name": "Troas Bible Church", "status": "Rejected", "country": "Türkiye", "city": "Troas", "submitter_name": "Carpus", "submitter_email": "carpus@example.com", "source": "Single Submission", "review_notes": "Not a Baptist church."},
+	]),
+	("Mit Directory Church Verification", "church", [
+		{"church": "Corinth Baptist Church", "verified_on": -20, "verified_by": "Administrator", "verification_method": "Visit", "outcome": "Confirmed Active", "notes": "Met Pastor Apollos after the morning service."},
+		{"church": "Berea Baptist Church",   "verified_on": -45, "verified_by": "Administrator", "verification_method": "Phone", "outcome": "Details Changed",  "notes": "The morning service is now at 11:00."},
+	]),
+	("Mit Helps Faq", "question", [
+		{"question": "How do I add my supporters?", "category": "Getting Started", "is_published": 1, "sort_order": 1, "answer": "<p>Open Contacts and choose New supporter. Their gifts, letters and prayer partners all link to them.</p>"},
+		{"question": "Where do I keep notes of my calls to churches?", "category": "Deputation", "is_published": 1, "sort_order": 2, "answer": "<p>Open Logs in Deputation and add a Contact log. A Travel log keeps your miles and costs.</p>"},
+		{"question": "Who can see my logs?", "category": "Account", "is_published": 1, "sort_order": 3, "answer": "<p>Only you and your admins. The directory's public notes are shared; your logs are not.</p>"},
+		{"question": "How do I plan a furlough?", "category": "Furlough", "is_published": 1, "sort_order": 4, "answer": "<p>Open Furlough and choose Plan a furlough, with the dates, your home base and the extra support you need.</p>"},
+		{"question": "Can I sell my handcrafts through the app?", "category": "Tentmaking", "is_published": 0, "sort_order": 5, "answer": "<p>Not yet. This answer is still a draft.</p>"},
+	]),
+	("Mit Outreach Project", "project_name", [
+		{"missionary": "Paul of Tarsus",    "project_name": "Corinth church plant",  "project_type": "Church Plant",    "status": "Active",   "church": "Corinth Baptist Church", "country": "Greece",   "city": "Corinth", "start_date": -700, "target_date": 365, "description": "<p>A church meeting in the house of Justus, growing toward its own building and pastor.</p>"},
+		{"missionary": "Philip Evangelist", "project_name": "Meroe Bible institute", "project_type": "Bible Institute", "status": "Planning", "country": "Ethiopia", "city": "Meroe", "start_date": 60, "description": "<p>Evening classes to train the men who lead the house churches.</p>"},
+	]),
+	("Mit Outreach Partner", "role_in_project", [
+		{"project": "Corinth church plant", "partner_type": "Church",    "status": "Active", "church": "First Baptist Church of Antioch", "role_in_project": "Sending church",     "start_date": -700},
+		{"project": "Corinth church plant", "partner_type": "Supporter", "status": "Active", "supporter": "Aquila ben Pontus",            "role_in_project": "Hosts the meetings", "start_date": -650},
+	]),
+	("Mit Outreach Activity", "activity_name", [
+		{"missionary": "Paul of Tarsus",    "project": "Corinth church plant", "activity_name": "Sunday worship at the house of Justus", "activity_type": "Service",     "frequency": "Weekly",   "activity_date": -3,  "location": "House of Justus", "attendance": 40},
+		{"missionary": "Paul of Tarsus",    "project": "Corinth church plant", "activity_name": "Bible study with new believers",       "activity_type": "Bible Study", "frequency": "Weekly",   "activity_date": -1,  "location": "House of Aquila", "attendance": 12},
+		{"missionary": "Paul of Tarsus",    "project": "Corinth church plant", "activity_name": "Training for church leaders",          "activity_type": "Training",    "frequency": "Monthly",  "activity_date": -40, "location": "House of Justus", "attendance": 6},
+		{"missionary": "Philip Evangelist", "activity_name": "Preaching by the desert road", "activity_type": "Outreach", "frequency": "One-time", "activity_date": -20, "location": "The road to Gaza", "attendance": 25},
+	]),
+	("Mit Prayer Update", "update_title", [
+		{"missionary": "Paul of Tarsus", "update_title": "Corinth: a door opened", "update_date": -6, "status": "Sent",  "prayer_team": "Corinth prayer team", "body": "<p>Crispus, the chief ruler of the synagogue, believed with all his house. Pray for the new believers.</p>"},
+		{"missionary": "Paul of Tarsus", "update_title": "Pray for the new believers", "update_date": 0, "status": "Draft", "prayer_team": "Corinth prayer team", "body": "<p>A draft for next week.</p>"},
+	]),
+]
+
+# This year's financial periods, a budget for each missionary line, and ledger entries: (category, amount)
+_BUDGETS = [
+	("Paul of Tarsus",    "General Support", "Housing",  3600),
+	("Paul of Tarsus",    "Field Fund",      "Ministry", 2400),
+	("Silas Antiochan",   "General Support", "Travel",   4800),
+	("Philip Evangelist", "Vehicle Fund",    "Travel",   1500),
+]
+# (days ago, missionary, Income or Expense, fund, amount, description)
+_LEDGER = [
+	(20, "Paul of Tarsus",    "Income",  "General Support", 1250, "Gifts for the month"),
+	(18, "Paul of Tarsus",    "Expense", "General Support", 300,  "Rent in Corinth"),
+	(12, "Silas Antiochan",   "Income",  "General Support", 900,  "Gifts for the month"),
+	(10, "Silas Antiochan",   "Expense", "General Support", 210,  "Fuel and lodging on deputation"),
+	(5,  "Philip Evangelist", "Expense", "Vehicle Fund",    450,  "New tyres for the Land Cruiser"),
+]
+
+# What missionaries share about the sample churches: the original listing (Info & Sources), the updates
+# added since as (what was found, where from, days ago, by whom), and notes as (note, days ago, by whom).
+_CHURCH_SHARED = {
+	"Berea Baptist Church": (
+		"Pastor: Sopater | Phone: +30 555 0400 | Email: office@berea.example.com | Service times: Sun 10:00 AM | Website: http://www.berea.example.com/",
+		[
+			("Service times: Sun 11:00 AM", "Called the church office", 45, "silas@example.com"),
+			("Website: https://berea.example.com/ | Email: pastor@berea.example.com", "The church website", 12, "paul@example.com"),
+		],
+		[
+			("They search the scriptures daily, and welcome a missionary report on a Wednesday evening.", 30, "silas@example.com"),
+			("Ask for Sopater after the service; he books the missions conference. https://berea.example.com/missions", 8, "paul@example.com"),
+		],
+	),
+	"Corinth Baptist Church": (
+		"Pastor: Apollos | Phone: +30 555 0600 | Website: www.corinth.example.com",
+		[("Phone: +30 555 0611", "A visit after the morning service", 20, "paul@example.com")],
+		[],
+	),
+}
+
+
 def load_sample_data() -> None:
 	"""Create the KJV-themed demo dataset. Safe to re-run."""
 	org = _ensure_organization()
@@ -541,6 +1045,23 @@ def load_sample_data() -> None:
 	_ensure_donations()
 	_ensure_trips()
 	_ensure_trip_applications()
+	_ensure_trip_requirements()
+	_plan_trips()
+	_ensure_trip_team()
+	_budget_trips()
+	_ensure_trip_gifts()
+	_ensure_trip_spending()
+	_ensure_trip_travel()
+	_ensure_trip_updates()
+	_ensure_trip_reports()
+	_ensure_trip_meetings()
+	_ensure_trip_incidents()
+	_ensure_trip_logistics()
+	_ensure_trip_feedback()
+	_ensure_trip_prayer_partners()
+	_ensure_trip_emergency_plans()
+	_ensure_trip_flights()
+	_ensure_trip_activities()
 	_ensure_prayer_letters()
 	_ensure_tasks()
 	_ensure_occasions()
@@ -557,6 +1078,16 @@ def load_sample_data() -> None:
 	_ensure_church_pins()
 	_ensure_prayer_wall()
 	_ensure_visitor_prayers()
+	_ensure_prayer_teams()
+	_ensure_prayer_logs()
+	_ensure_praise_reports()
+	_ensure_prayer_alerts()
+	_ensure_supporter_addresses()
+	_ensure_gift_thanks()
+	_ensure_mailing_lists()
+	_ensure_postal_mailings()
+	_ensure_prayer_commitments()
+	_ensure_prayer_calendars()
 	_ensure_listings()
 	_ensure_accommodations()
 	_ensure_meeting_requests()
@@ -571,9 +1102,12 @@ def load_sample_data() -> None:
 	_ensure_support_goals()
 	_ensure_directory_lists()
 	_ensure_missionary_records()
+	_ensure_list_records()
+	_ensure_stewardship_plans()
 	_ensure_teams(org)
 	_ensure_tentmakers(org)
 	_ensure_missionary_logins()
+	_ensure_church_shared()
 	frappe.db.commit()
 
 
@@ -733,20 +1267,586 @@ def _ensure_trip_applications() -> None:
 		).insert(ignore_permissions=True)
 
 
-def _ensure_prayer_letters() -> None:
-	for title, missionary, offset, status in _PRAYER_LETTERS:
-		if frappe.db.exists("Mit Correspondence Prayer Letter", title):
+def _ensure_trip_requirements() -> None:
+	for name, category, needs_expiry, needs_attachment, description in _TRIP_REQUIREMENTS:
+		if not frappe.db.exists("Mit Trips Requirement", name):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Trips Requirement",
+					"requirement_name": name,
+					"category": category,
+					"needs_expiry": needs_expiry,
+					"needs_attachment": needs_attachment,
+					"description": description,
+				}
+			).insert(ignore_permissions=True)
+
+
+def _plan_trips() -> None:
+	"""Give each sample trip its map pin, requirements and itinerary, unless it has an itinerary already."""
+	for trip_name, ((lat, lng), required, stops) in _TRIP_PLANS.items():
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		trip = frappe.get_doc("Mit Trips", trip_name)
+		if trip.get("itinerary"):
+			continue
+		trip.location = trip.location or _geojson(lat, lng)
+		for requirement in required:
+			trip.append("requirements", {"requirement": requirement})
+		for offset, place, activity, lodging, travel, stop_lat, stop_lng in stops:
+			trip.append(
+				"itinerary",
+				{
+					"stop_date": add_days(trip.start_date, offset) if trip.start_date else None,
+					"place": place,
+					"activity": activity,
+					"lodging": lodging,
+					"travel": travel,
+					"location": _geojson(stop_lat, stop_lng),
+				},
+			)
+		trip.save(ignore_permissions=True)
+
+
+def _ensure_trip_team() -> None:
+	"""The sample teams, each person with their trip's requirements at a different stage."""
+	for trip_name, name, status, goal, met in _TRIP_TEAM:
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		if frappe.db.exists("Mit Trips Participant", {"trip": trip_name, "full_name": name}):
+			continue
+		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Participant",
+				"trip": trip_name,
+				"full_name": name,
+				"status": status,
+				"fundraising_goal": goal,
+				"requirements": [
+					{
+						"requirement": requirement,
+						"status": row_status,
+						"expiry_date": add_days(start, days) if days is not None and start else None,
+					}
+					for requirement, (row_status, days) in met.items()
+				],
+			}
+		).insert(ignore_permissions=True)
+
+
+def _budget_trips() -> None:
+	"""Give each sample trip its budget and payment schedule, unless it has a budget already."""
+	for trip_name, (size, lines, payments) in _TRIP_BUDGETS.items():
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		trip = frappe.get_doc("Mit Trips", trip_name)
+		if trip.get("budget"):
+			continue
+		trip.team_size = size
+		for category, planned, per_person, notes in lines:
+			trip.append("budget", {"category": category, "planned": planned, "per_person": per_person, "notes": notes})
+		for label, due, amount in payments:
+			when = add_days(trip.start_date, -int(due[6:])) if isinstance(due, str) else add_days(today(), due)
+			trip.append("payment_schedule", {"label": label, "due_date": when, "amount": amount})
+		trip.save(ignore_permissions=True)
+
+
+def _ensure_trip_gifts() -> None:
+	for trip_name, member, giver, amount in _TRIP_GIFTS:
+		participant = frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": member})
+		ref = f"trip-{participant}-{giver}"
+		if not participant or frappe.db.exists("Mit Stewardship Donation", {"reference": ref}):
 			continue
 		frappe.get_doc(
 			{
-				"doctype": "Mit Correspondence Prayer Letter",
-				"title": title,
-				"missionary": _missionary(missionary),
-				"letter_date": add_days(today(), offset),
-				"status": status,
-				"content": f"<p>{title} — a brief update for our prayer partners.</p>",
+				"doctype": "Mit Stewardship Donation",
+				"supporter": _supporter(giver),
+				"missionary": frappe.db.get_value("Mit Trips", trip_name, "missionary"),
+				"fund": "General Support",
+				"amount": amount,
+				"donation_date": add_days(today(), -15),
+				"payment_method": "Online",
+				"trip": trip_name,
+				"trip_participant": participant,
+				"reference": ref,
 			}
 		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_spending() -> None:
+	for trip_name, category, amount, offset, what in _TRIP_SPENDING:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Stewardship Expense", {"trip": trip_name, "description": what}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship Expense",
+				"missionary": frappe.db.get_value("Mit Trips", trip_name, "missionary"),
+				"trip": trip_name,
+				"category": category,
+				"amount": amount,
+				"expense_date": add_days(today(), offset),
+				"description": what,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_travel() -> None:
+	"""Travel and leaders-only details for the sample team, unless they have an emergency contact already."""
+	for member, values in _TRIP_TRAVEL.items():
+		name = frappe.db.get_value("Mit Trips Participant", {"full_name": member}, ["name", "trip"], as_dict=True)
+		if not name or frappe.db.get_value("Mit Trips Participant", name.name, "emergency_contact_name"):
+			continue
+		start = frappe.db.get_value("Mit Trips", name.trip, "start_date")
+		doc = frappe.get_doc("Mit Trips Participant", name.name)
+		for field, value in values.items():
+			if isinstance(value, tuple):
+				value = f"{add_days(start, value[0])} {value[1]}:00" if start else None
+			doc.set(field, value)
+		doc.save(ignore_permissions=True)
+
+
+def _ensure_trip_updates() -> None:
+	for title, trip_name, writer, offset, status, publish, cover, intro, blocks in _TRIP_UPDATES:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Update", {"title": title, "trip": trip_name}
+		):
+			continue
+		doc = frappe.get_doc(
+			{
+				"doctype": "Mit Trips Update",
+				"title": title,
+				"trip": trip_name,
+				"participant": writer
+				and frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": writer}),
+				"update_date": add_days(today(), offset),
+				"status": status,
+				"publish_on_web": publish,
+				"cover_image": _LETTER_IMAGE.format(cover),
+				"intro": intro,
+			}
+		)
+		for block_type, values in blocks:
+			doc.append("blocks", {"block_type": block_type, **values})
+		doc.insert(ignore_permissions=True)
+
+
+def _ensure_trip_reports() -> None:
+	for trip_name, (status, photo, figures, summary, testimonies, lessons) in _TRIP_REPORTS.items():
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Report", {"trip": trip_name}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Report",
+				"trip": trip_name,
+				"status": status,
+				"report_date": add_days(frappe.db.get_value("Mit Trips", trip_name, "end_date"), 3),
+				"cover_photo": _LETTER_IMAGE.format(photo),
+				"figures": [{"measure": m, "value": v, "notes": n} for m, v, n in figures],
+				"summary": summary,
+				"testimonies": testimonies,
+				"lessons": lessons,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_meetings() -> None:
+	"""The sample team meetings; Team Training takes three, so no one has met it yet."""
+	frappe.db.set_value("Mit Trips Requirement", "Team Training", "meetings_needed", 3)
+	for trip_name, title, kind, offset, status, requirement, came in _TRIP_MEETINGS:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Meeting", {"trip": trip_name, "title": title}
+		):
+			continue
+		doc = frappe.get_doc(
+			{
+				"doctype": "Mit Trips Meeting",
+				"trip": trip_name,
+				"title": title,
+				"meeting_type": kind,
+				"status": status,
+				"starts_on": f"{add_days(today(), offset)} 19:00:00",
+				"ends_on": f"{add_days(today(), offset)} 20:30:00",
+				"place": "The church hall",
+				"requirement": requirement,
+			}
+		)
+		for person in frappe.get_all(
+			"Mit Trips Participant",
+			filters={"trip": trip_name},
+			fields=["name", "full_name"],
+			order_by="full_name",
+		):
+			doc.append("attendance", {"participant": person.name, "attended": int(person.full_name in came)})
+		doc.insert(ignore_permissions=True)
+
+
+def _ensure_trip_incidents() -> None:
+	for trip_name, member, kind, severity, status, day, where, what, done in _TRIP_INCIDENTS:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Incident", {"trip": trip_name, "description": what}
+		):
+			continue
+		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Incident",
+				"trip": trip_name,
+				"participant": member
+				and frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": member}),
+				"incident_type": kind,
+				"severity": severity,
+				"status": status,
+				"incident_datetime": f"{add_days(start, day)} 15:00:00",
+				"place": where,
+				"description": what,
+				"action_taken": done,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_logistics() -> None:
+	"""The sample packing list, and each trip's host, team gear, duties and rooms, unless it has duties."""
+	list_name, description, items = _PACKING_LIST
+	if not frappe.db.exists("Mit Trips Packing List", list_name):
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Packing List",
+				"list_name": list_name,
+				"description": description,
+				"items": [
+					{"item": i, "quantity": q, "category": c, "for_team": team} for i, q, c, team in items
+				],
+			}
+		).insert(ignore_permissions=True)
+	for trip_name, (host, carriers, duties, rooms) in _TRIP_LOGISTICS.items():
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		trip = frappe.get_doc("Mit Trips", trip_name)
+		if trip.get("duties"):
+			continue
+		team = dict(
+			frappe.get_all(
+				"Mit Trips Participant",
+				filters={"trip": trip_name},
+				fields=["full_name", "name"],
+				as_list=True,
+			)
+		)
+		trip.update(host)
+		trip.packing_list = list_name
+		trip.fill_gear()
+		for row in trip.gear:
+			row.assigned_to = team.get(carriers.get(row.item))
+		for day, duty, member in duties:
+			trip.append(
+				"duties",
+				{"duty_date": add_days(trip.start_date, day), "duty": duty, "participant": team.get(member)},
+			)
+		trip.save(ignore_permissions=True)
+		for member, room in rooms.items():
+			if team.get(member):
+				frappe.db.set_value("Mit Trips Participant", team[member], "room", room)
+
+
+def _ensure_trip_feedback() -> None:
+	from missionsit.mit_trips.doctype.mit_trips_feedback.mit_trips_feedback import (
+		get_feedback_link,
+		save_feedback,
+	)
+
+	for member, answers in _TRIP_FEEDBACK.items():
+		participant = frappe.db.get_value(
+			"Mit Trips Participant",
+			{"full_name": member},
+			["name", "trip", "feedback_requested_on"],
+			as_dict=True,
+		)
+		if not participant or participant.feedback_requested_on:
+			continue
+		get_feedback_link(participant.name)
+		end = frappe.db.get_value("Mit Trips", participant.trip, "end_date")
+		frappe.db.set_value(
+			"Mit Trips Participant", participant.name, "feedback_requested_on", add_days(end, 1)
+		)
+		if answers:
+			save_feedback(participant, answers)
+
+
+def _team_member(trip_name: str | None, full_name: str) -> str | None:
+	filters = {"full_name": full_name, **({"trip": trip_name} if trip_name else {})}
+	return frappe.db.get_value("Mit Trips Participant", filters)
+
+
+def _trip_time(trip_name: str, when: tuple) -> str | None:
+	start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+	return f"{add_days(start, when[0])} {when[1]}:00" if start else None
+
+
+def _ensure_trip_prayer_partners() -> None:
+	"""The sample prayer partners. The sample updates already went out, so they are not sent again."""
+	for member, supporter, name, email, prays, thanked in _TRIP_PRAYER_PARTNERS:
+		participant = _team_member(None, member)
+		supporter = supporter and _supporter(supporter)
+		if not participant:
+			continue
+		doc = frappe.get_doc("Mit Trips Participant", participant)
+		if any(
+			(row.supporter == supporter) if supporter else (row.partner_name == name)
+			for row in doc.prayer_partners
+		):
+			continue
+		doc.append(
+			"prayer_partners",
+			{
+				"supporter": supporter,
+				"partner_name": name,
+				"email": email,
+				"prays": prays,
+				"thanked_on": add_days(today(), -20) if thanked else None,
+			},
+		)
+		doc.save(ignore_permissions=True)
+	for name in frappe.get_all(
+		"Mit Trips Update", filters={"status": "Sent", "partners_emailed_on": ["is", "not set"]}, pluck="name"
+	):
+		frappe.db.set_value("Mit Trips Update", name, "partners_emailed_on", frappe.utils.now_datetime())
+
+
+def _ensure_trip_emergency_plans() -> None:
+	"""Fill the emergency plan on the sample trips that have none yet."""
+	for trip_name, (values, tree) in _TRIP_EMERGENCY_PLANS.items():
+		if not frappe.db.exists("Mit Trips", trip_name):
+			continue
+		trip = frappe.get_doc("Mit Trips", trip_name)
+		if trip.hospital_name:
+			continue
+		trip.update(values)
+		for caller, calls in tree:
+			trip.append(
+				"phone_tree",
+				{"caller": _team_member(trip_name, caller), "calls": _team_member(trip_name, calls)},
+			)
+		trip.save(ignore_permissions=True)
+
+
+def _ensure_trip_flights() -> None:
+	for trip_name, direction, status, airline, ref, ticket_by, fare, legs, people in _TRIP_FLIGHTS:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Flight", {"booking_reference": ref}
+		):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Flight",
+				"trip": trip_name,
+				"direction": direction,
+				"status": status,
+				"airline": airline,
+				"booking_reference": ref,
+				"ticketing_deadline": add_days(today(), ticket_by) if ticket_by is not None else None,
+				"fare_per_person": fare,
+				"legs": [
+					{
+						"flight_number": number,
+						"from_airport": origin,
+						"to_airport": destination,
+						"departs": _trip_time(trip_name, departs),
+						"arrives": _trip_time(trip_name, arrives),
+					}
+					for number, origin, destination, departs, arrives in legs
+				],
+				"passengers": [{"participant": _team_member(trip_name, person)} for person in people],
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_trip_activities() -> None:
+	for trip_name, title, kind, status, day, place, leader, scripture, plan, materials in _TRIP_ACTIVITIES:
+		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+			"Mit Trips Activity", {"trip": trip_name, "title": title}
+		):
+			continue
+		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		frappe.get_doc(
+			{
+				"doctype": "Mit Trips Activity",
+				"trip": trip_name,
+				"title": title,
+				"activity_type": kind,
+				"status": status,
+				"activity_date": add_days(start, day) if start else None,
+				"place": place,
+				"leader": _team_member(trip_name, leader),
+				"scripture": scripture,
+				"plan": plan,
+				"materials": [{"item": i, "quantity": q, "ready": r} for i, q, r in materials],
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_prayer_letters() -> None:
+	for title, missionary, offset, status in _PRAYER_LETTERS:
+		if not frappe.db.exists("Mit Correspondence Prayer Letter", title):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Correspondence Prayer Letter",
+					"title": title,
+					"missionary": _missionary(missionary),
+					"letter_date": add_days(today(), offset),
+					"status": status,
+					"content": f"<p>{title}: a brief update for our prayer partners.</p>",
+				}
+			).insert(ignore_permissions=True)
+		_fill_letter(title)
+	_ensure_letter_look()
+	_ensure_letter_blocks()
+	_ensure_print_pieces()
+
+
+# Newsletters, bulletin inserts and prayer cards, written in the editor like the letters above:
+# (doctype, title, missionary, fields, blocks). A photo field names a sample image.
+_PRINT_PIECES = [
+	("Mit Correspondence Newsletter", "The Corinth Report", "Paul of Tarsus",
+	 {"issue_number": 1, "issue_date": -40, "status": "Sent", "publish_on_web": 1, "cover_image": "market",
+	  "intro": "News from the tentmakers' street, and what God is doing in Corinth."},
+	 [("Heading", {"heading": "A church in the marketplace"}),
+	  ("Text", {"content": "<p>Aquila and Priscilla opened their workshop to us, and the church now meets there on the first day of the week. Crispus, the ruler of the synagogue, believed with all his house.</p>"}),
+	  ("By the Numbers", {"items": "18 | months in Corinth\n42 | baptized\n3 | house churches"}),
+	  ("Prayer Requests", {"items": "Boldness when we are opposed\nWisdom for the new elders"}),
+	  ("Button", {"button_label": "Read the whole story", "button_url": "/missions"})]),
+	("Mit Correspondence Newsletter", "The Corinth Report: Spring", "Paul of Tarsus",
+	 {"issue_number": 2, "issue_date": -5, "status": "Draft", "cover_image": "harbour",
+	  "intro": "Spring in Corinth, and a ship to Ephesus."},
+	 [("Text", {"content": "<p>The harbour at Cenchreae is busy again, and we are planning the voyage to Ephesus.</p>"}),
+	  ("Schedule", {"items": "April | Leave Cenchreae\nMay | Arrive in Ephesus"}),
+	  ("Praises", {"items": "Phoebe's house church is growing"})]),
+	("Mit Correspondence Bulletin Insert", "Pray for Corinth this Sunday", "Paul of Tarsus",
+	 {"insert_date": 3, "status": "Ready", "cover_image": "village"},
+	 [("Text", {"content": "<p>Thank you, church family, for standing with us in prayer. Here is how you can pray this week.</p>"}),
+	  ("Prayer Requests", {"items": "Open doors in the synagogue\nHealth for Aquila and Priscilla\nSafe travel to Ephesus"})]),
+	("Mit Correspondence Prayer Card", "2027 prayer card", "Paul of Tarsus",
+	 {"card_size": "Postcard", "sides": "Front and back", "tagline": "Serving in Corinth, Greece", "front_photo": "harbour"},
+	 [("Prayer Requests", {"items": "Boldness to preach\nStrength for the church in Corinth\nOpen doors in Ephesus"}),
+	  ("Scripture", {"content": "<p>Brethren, pray for us.</p>", "caption": "1 Thessalonians 5:25"})]),
+	("Mit Correspondence Prayer Card", "Wallet card", "Silas Antiochan",
+	 {"card_size": "Wallet", "sides": "Front and back", "tagline": "Church planting in Macedonia", "front_photo": "road"},
+	 [("Prayer Requests", {"items": "Courage in Philippi\nA home for the new church"})]),
+	("Mit Correspondence Prayer Card", "Bookmark", "Timothy Judean",
+	 {"card_size": "Bookmark", "sides": "Front only", "tagline": "Teaching in Ephesus", "front_photo": "hills"},
+	 []),
+]
+_PIECE_PHOTOS = ("cover_image", "front_photo")
+_PIECE_DATES = ("issue_date", "insert_date")
+
+
+def _ensure_print_pieces() -> None:
+	"""One of each kind of print piece from the editor, unless one with that title is there already."""
+	for doctype, title, missionary, fields, blocks in _PRINT_PIECES:
+		owner = _missionary(missionary)
+		if not owner or frappe.db.exists(doctype, {"title": title, "missionary": owner}):
+			continue
+		doc = frappe.get_doc({"doctype": doctype, "title": title, "missionary": owner, **fields})
+		for key in _PIECE_PHOTOS:
+			if doc.get(key):
+				doc.set(key, _LETTER_IMAGE.format(doc.get(key)))
+		for key in _PIECE_DATES:
+			if key in fields:
+				doc.set(key, add_days(today(), fields[key]))
+		for block_type, values in blocks:
+			doc.append("blocks", {"block_type": block_type, **values})
+		doc.insert(ignore_permissions=True)
+
+
+def _fill_letter(title: str) -> None:
+	"""Write the letter's blocks with the letter editor, unless it has blocks already."""
+	if title not in _LETTER_BODIES:
+		return
+	letter = frappe.get_doc("Mit Correspondence Prayer Letter", title)
+	if letter.get("blocks"):
+		return
+	cover, publish, intro, blocks = _LETTER_BODIES[title]
+	letter.cover_image = _LETTER_IMAGE.format(cover)
+	letter.publish_on_web = publish
+	letter.intro = intro
+	for block_type, fields in blocks:
+		row = {"block_type": block_type, **fields}
+		for key in ("image", "image_2", "image_3"):
+			if row.get(key):
+				row[key] = _LETTER_IMAGE.format(row[key])
+		letter.append("blocks", row)
+	letter.save(ignore_permissions=True)
+
+
+def _ensure_letter_look() -> None:
+	"""The organization's letter look and the missionaries' own styles, unless a look is set already."""
+	settings = frappe.get_single("Mit Configs Editor")
+	if settings.display_name:
+		return
+	settings.update(_LETTER_LOOK)
+	for missionary, primary, accent, give_url, signature in _LETTER_STYLES:
+		settings.append(
+			"styles",
+			{
+				"missionary": _missionary(missionary),
+				"primary_color": primary,
+				"accent_color": accent,
+				"give_url": give_url,
+				"signature": signature,
+			},
+		)
+	settings.save(ignore_permissions=True)
+
+
+# Saved blocks on the Blocks tab: (label, block type, active, starting content)
+_LETTER_BLOCKS = [
+	("Give monthly", "Button", 1, {"button_label": "Give monthly", "button_url": "/missions/give"}),
+	("Closing blessing", "Quote", 1, {
+		"content": "<p>The Lord bless you, and keep you: the Lord make his face shine upon you.</p>",
+		"caption": "Numbers 6:24-25",
+	}),
+	("Monthly prayer list", "Prayer Requests", 0, {
+		"heading": "Pray with us this month",
+		"items": "Open doors for the gospel\nHealth for the team\nNew believers to grow strong",
+	}),
+]
+
+
+# A saved group on the Blocks tab: (label, active, [(block type, starting content), ...])
+_LETTER_GROUPS = [
+	("Monthly update starter", 1, [
+		("Heading", {"heading": "News from the field"}),
+		("Text", {"content": "<p>Write what the Lord has done this month.</p>"}),
+		("Prayer Requests", {"heading": "Please pray for", "items": "One request\nAnother request"}),
+		("Sign-off", {"content": "<p>With grateful hearts,</p>", "heading": "Your names"}),
+	]),
+]
+
+
+def _ensure_letter_blocks() -> None:
+	"""A few saved blocks on the Blocks tab, unless some are there already."""
+	settings = frappe.get_single("Mit Configs Editor")
+	if any(not row.is_standard for row in settings.palette):
+		return
+	settings.add_standard_blocks()  # the standard blocks first, then these
+	for label, block_type, active, content in _LETTER_BLOCKS:
+		settings.append("palette", {"label": label, "block_type": block_type, "is_active": active, **content})
+	_append_letter_groups(settings)
+	settings.save(ignore_permissions=True)
+
+
+def _append_letter_groups(settings) -> None:
+	for label, active, blocks in _LETTER_GROUPS:
+		key = frappe.generate_hash(length=10)
+		settings.append("palette", {"label": label, "is_group": 1, "group_key": key, "is_active": active})
+		for block_type, content in blocks:
+			settings.append(
+				"palette", {"label": block_type, "block_type": block_type, "in_group": key, **content}
+			)
 
 
 def _ensure_tasks() -> None:
@@ -1003,6 +2103,36 @@ def _geojson(lat: float, lng: float) -> str:
 	)
 
 
+def _ensure_church_shared() -> None:
+	"""The sample churches' original listings, the updates missionaries added since, and public notes."""
+	for church_name, (listing, changes, notes) in _CHURCH_SHARED.items():
+		name = _church_name(church_name)
+		if not name or frappe.db.get_value("Mit Directory Church", name, "info_sources"):
+			continue
+		# Info & Sources is kept from the import and never changed by a save, so it is written directly.
+		frappe.db.set_value("Mit Directory Church", name, "info_sources", listing, update_modified=False)
+		church = frappe.get_doc("Mit Directory Church", name)
+		for updated_info, source, _days, _user in changes:
+			church.append("info_changes", {"updated_info": updated_info, "source": source})
+		for note, _days, _user in notes:
+			church.append("public_notes", {"note": note})
+		church.save(ignore_permissions=True)
+		# Who added each update and note, and when, are stamped on save; the sample spreads them out.
+		stamps = [
+			(row, "added_on", days, user)
+			for row, (_i, _s, days, user) in zip(church.info_changes, changes, strict=True)
+		]
+		stamps += [
+			(row, "note_date", days, user)
+			for row, (_n, days, user) in zip(church.public_notes, notes, strict=True)
+		]
+		for row, date_field, days, user in stamps:
+			added_by = user if frappe.db.exists("User", user) else "Administrator"
+			frappe.db.set_value(
+				row.doctype, row.name, {date_field: add_days(today(), -days), "added_by": added_by}
+			)
+
+
 def _ensure_church_pins() -> None:
 	"""Put the sample churches on the map. Only fills a church with no location yet, and makes
 	it Active only while its status is still the default Unknown."""
@@ -1030,6 +2160,224 @@ def _ensure_prayer_wall() -> None:
 			frappe.db.set_value(
 				"Mit Prayer Request", name, {"wall_status": "Shown", "prayed_count": prayed}, update_modified=False
 			)
+
+
+def _request(title: str) -> str | None:
+	return frappe.db.get_value("Mit Prayer Request", {"request_title": title}, "name")
+
+
+def _ensure_prayer_teams() -> None:
+	for team_name, missionary, members in _PRAYER_TEAMS:
+		if frappe.db.exists("Mit Prayer Team", {"team_name": team_name}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Team",
+				"team_name": team_name,
+				"missionary": _missionary(missionary),
+				"is_active": 1,
+				"members": [{"supporter": _supporter(m), "role": "Intercessor"} for m in members],
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_prayer_logs() -> None:
+	"""A week of prayer on the wall. Only for requests with no log yet, so a reload adds none."""
+	logged = set(frappe.get_all("Mit Prayer Log", pluck="prayer_request"))
+	for title, hours, supporter in _PRAYER_LOGS:
+		request = _request(title)
+		if not request or request in logged:
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Log",
+				"prayer_request": request,
+				"prayed_on": frappe.utils.add_to_date(frappe.utils.now_datetime(), hours=-hours),
+				"source": "Prayer Wall",
+				"supporter": _supporter(supporter),
+				"prayed_by_name": supporter,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_praise_reports() -> None:
+	for title, missionary, request, days, shown, story in _PRAISE_REPORTS:
+		if frappe.db.exists("Mit Prayer Praise Report", {"praise_title": title}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Praise Report",
+				"praise_title": title,
+				"missionary": _missionary(missionary),
+				"prayer_request": _request(request) if request else None,
+				"praise_date": add_days(today(), days),
+				"show_on_wall": shown,
+				"story": f"<p>{story}</p>",
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_prayer_alerts() -> None:
+	"""A sent and resolved alert, with its recipients, as if it went out. Nothing is emailed."""
+	for title, missionary, team, request, days, message, resolution, recipients in _PRAYER_ALERTS:
+		team_name = frappe.db.get_value("Mit Prayer Team", {"team_name": team}, "name")
+		if not team_name or frappe.db.exists("Mit Prayer Alert", {"alert_title": title}):
+			continue
+		sent_on = frappe.utils.add_to_date(frappe.utils.now_datetime(), days=days)
+		alert = frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Alert",
+				"alert_title": title,
+				"missionary": _missionary(missionary),
+				"prayer_team": team_name,
+				"prayer_request": _request(request) if request else None,
+				"urgency": "Critical",
+				"status": "Resolved",
+				"message": message,
+				"sent_on": sent_on,
+				"resolved_on": frappe.utils.add_to_date(sent_on, days=1),
+				"resolution": resolution,
+				"sent_count": len(recipients),
+				"praying_count": sum(praying for _s, praying in recipients),
+				"recipients": [
+					{
+						"recipient_name": supporter,
+						"supporter": _supporter(supporter),
+						"reached_by": "Email",
+						"is_praying": praying,
+						"praying_on": frappe.utils.add_to_date(sent_on, hours=1) if praying else None,
+					}
+					for supporter, praying in recipients
+				],
+			}
+		)
+		alert.flags.status_change = True
+		alert.insert(ignore_permissions=True)
+
+
+def _ensure_supporter_addresses() -> None:
+	for supporter, street, city, country, preference in _SUPPORTER_ADDRESSES:
+		name = _supporter(supporter)
+		if not name or frappe.db.get_value("Mit Contacts Supporter", name, "address"):
+			continue
+		address = frappe.get_doc(
+			{
+				"doctype": "Address",
+				"address_title": supporter,
+				"address_type": "Personal",
+				"address_line1": street,
+				"city": city,
+				"country": country,
+				"links": [{"link_doctype": "Mit Contacts Supporter", "link_name": name}],
+			}
+		).insert(ignore_permissions=True)
+		frappe.db.set_value(
+			"Mit Contacts Supporter", name, {"address": address.name, "media_preference": preference}
+		)
+
+
+def _ensure_gift_thanks() -> None:
+	"""The thank-yous that recording the gifts made; the older ones thanked by card already."""
+	for row in frappe.get_all(
+		"Mit Correspondence Gift Thank You",
+		filters={"status": "To Thank", "donation_date": ["<", add_days(today(), -_THANKED_AFTER_DAYS)]},
+		fields=["name", "donation_date"],
+	):
+		doc = frappe.get_doc("Mit Correspondence Gift Thank You", row.name)
+		doc.update(
+			{
+				"status": "Thanked",
+				"thank_by": "Card",
+				"thanked_on": add_days(row.donation_date, 3),
+				"message": "Thank you for standing with us in the gospel.",
+			}
+		)
+		doc.save(ignore_permissions=True)
+
+
+def _ensure_mailing_lists() -> None:
+	for list_name, missionary, description, members in _MAILING_LISTS:
+		if frappe.db.exists("Mit Correspondence Mailing List", {"list_name": list_name}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Correspondence Mailing List",
+				"list_name": list_name,
+				"missionary": _missionary(missionary),
+				"description": description,
+				"members": [{"supporter": _supporter(m)} for m in members],
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_postal_mailings() -> None:
+	for title, missionary, list_name, piece, postage in _POSTAL_MAILINGS:
+		mailing_list = frappe.db.get_value("Mit Correspondence Mailing List", {"list_name": list_name}, "name")
+		if not mailing_list or frappe.db.exists("Mit Correspondence Postal Mailing", {"mailing_title": title}):
+			continue
+		mailing = frappe.get_doc(
+			{
+				"doctype": "Mit Correspondence Postal Mailing",
+				"mailing_title": title,
+				"missionary": _missionary(missionary),
+				"mailing_list": mailing_list,
+				"piece": piece,
+				"postage_per_piece": postage,
+				"currency": "USD",
+				"mailing_date": add_days(today(), 7),
+			}
+		).insert(ignore_permissions=True)
+		mailing.flags.ignore_permissions = True
+		mailing.get_recipients()
+
+
+def _ensure_prayer_commitments() -> None:
+	for supporter, missionary, team, frequency, day in _PRAYER_COMMITMENTS:
+		name = _supporter(supporter)
+		if not name or frappe.db.exists("Mit Prayer Commitment", {"supporter": name}):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Commitment",
+				"missionary": _missionary(missionary),
+				"prayer_team": frappe.db.get_value("Mit Prayer Team", {"team_name": team}, "name") if team else None,
+				"supporter": name,
+				"frequency": frequency,
+				"weekday": day if frequency == "Weekly" else None,
+				"day_of_month": day if frequency == "Monthly" else 0,
+				"start_date": add_days(today(), -60),
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_prayer_calendars() -> None:
+	"""A calendar for this month, filled from the requests too. Only when the missionary has none yet."""
+	month = frappe.utils.getdate(today()).replace(day=1)
+	for missionary, team, intro, days in _PRAYER_CALENDARS:
+		missionary = _missionary(missionary)
+		if not missionary or frappe.db.exists("Mit Prayer Calendar", {"missionary": missionary}):
+			continue
+		calendar = frappe.get_doc(
+			{
+				"doctype": "Mit Prayer Calendar",
+				"missionary": missionary,
+				"prayer_team": frappe.db.get_value("Mit Prayer Team", {"team_name": team}, "name"),
+				"month": month,
+				"intro": intro,
+				"days": [
+					{
+						"day": add_days(month, day - 1),
+						"focus_type": kind,
+						"focus": focus,
+						"scripture": verse,
+						"details": details,
+					}
+					for day, kind, focus, verse, details in days
+				],
+			}
+		).insert(ignore_permissions=True)
+		calendar.flags.ignore_permissions = True
+		calendar.fill_from_requests()
 
 
 def _ensure_visitor_prayers() -> None:
@@ -1169,17 +2517,18 @@ def _ensure_contact_logs() -> None:
 	for church_name, missionary, offset, summary, method, contact, role, next_step, next_offset in _CONTACT_LOGS:
 		church = _church_name(church_name)
 		if not church or frappe.db.exists(
-			"Mit Deputation Church Contact Log",
+			"Mit Deputation Log",
 			{"church": church, "missionary": _missionary(missionary), "summary": summary},
 		):
 			continue
 		frappe.get_doc(
 			{
-				"doctype": "Mit Deputation Church Contact Log",
+				"doctype": "Mit Deputation Log",
+				"log_type": "Contact",
 				"church": church,
 				"missionary": _missionary(missionary),
 				"summary": summary,
-				"contact_date": add_days(today(), offset),
+				"log_date": add_days(today(), offset),
 				"direction": "Outgoing",
 				"contact_method": method,
 				"contact_name": contact,
@@ -1315,17 +2664,18 @@ def _ensure_love_offerings() -> None:
 def _ensure_travel() -> None:
 	for missionary, expense_type, offset, from_place, to_place, miles, rate, amount, visit_church, reimbursed_by in _TRAVEL:
 		if frappe.db.exists(
-			"Mit Deputation Travel Log",
+			"Mit Deputation Log",
 			{"missionary": _missionary(missionary), "expense_type": expense_type, "to_place": to_place},
 		):
 			continue
 		visit_church_name = _church_name(visit_church) if visit_church else None
 		frappe.get_doc(
 			{
-				"doctype": "Mit Deputation Travel Log",
+				"doctype": "Mit Deputation Log",
+				"log_type": "Travel",
 				"missionary": _missionary(missionary),
 				"expense_type": expense_type,
-				"travel_date": add_days(today(), offset),
+				"log_date": add_days(today(), offset),
 				"from_place": from_place,
 				"to_place": to_place,
 				"miles": miles,
@@ -1429,6 +2779,76 @@ def _ensure_missionary_records() -> None:
 				if data.get(field):
 					data[field] = _institution(data[field])
 			frappe.get_doc({"doctype": doctype, **data, "missionary": missionary}).insert(ignore_permissions=True)
+
+
+def _ensure_list_records() -> None:
+	"""The sample records in _LIST_RECORDS, each with its links looked up by name."""
+	resolve = {
+		"missionary": _missionary,
+		"supporter": _supporter,
+		"church": _church_name,
+		"project": lambda name: frappe.db.get_value("Mit Outreach Project", {"project_name": name}),
+		"prayer_team": lambda name: frappe.db.get_value("Mit Prayer Team", {"team_name": name}),
+		"schedule": lambda name: frappe.db.get_value("Mit Deputation Schedule", {"schedule_name": name}),
+	}
+	for doctype, key, rows in _LIST_RECORDS:
+		for row in rows:
+			data = {
+				field: resolve[field](value) if field in resolve else _day(field, value)
+				for field, value in row.items()
+			}
+			if data.get("date") is not None:
+				data["date"] = add_days(today(), row["date"])
+			if any(row.get(field) and not data.get(field) for field in resolve):
+				continue
+			if frappe.db.exists(doctype, {key: data[key]}):
+				continue
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+
+
+def _ensure_stewardship_plans() -> None:
+	"""This year's financial periods, the sample budgets in them, and a month of ledger entries."""
+	year = getdate(today()).year
+	periods = {"Annual": f"FY {year}", "Monthly": getdate(today()).strftime("%B %Y")}
+	month_start = getdate(today()).replace(day=1)
+	dates = {
+		"Annual": (f"{year}-01-01", f"{year}-12-31"),
+		"Monthly": (month_start, add_days(add_months(month_start, 1), -1)),
+	}
+	for period_type, name in periods.items():
+		if not frappe.db.exists("Mit Stewardship Financial Period", name):
+			start, end = dates[period_type]
+			frappe.get_doc(
+				{
+					"doctype": "Mit Stewardship Financial Period",
+					"period_name": name,
+					"period_type": period_type,
+					"fiscal_year": str(year),
+					"start_date": start,
+					"end_date": end,
+				}
+			).insert(ignore_permissions=True)
+	for missionary, fund, category, amount in _BUDGETS:
+		filters = {"missionary": _missionary(missionary), "category": category, "period": periods["Annual"]}
+		if filters["missionary"] and not frappe.db.exists("Mit Stewardship Budget", filters):
+			frappe.get_doc(
+				{"doctype": "Mit Stewardship Budget", **filters, "fund": fund, "amount": amount}
+			).insert(ignore_permissions=True)
+	for days_ago, missionary, entry_type, fund, amount, description in _LEDGER:
+		entry_date = add_days(today(), -days_ago)
+		values = {"missionary": _missionary(missionary), "entry_type": entry_type, "description": description}
+		if not values["missionary"] or frappe.db.exists("Mit Stewardship General Ledger", values):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship General Ledger",
+				**values,
+				"entry_date": entry_date,
+				"fund": fund,
+				"period": periods["Monthly"] if getdate(entry_date) >= month_start else periods["Annual"],
+				"amount": amount,
+			}
+		).insert(ignore_permissions=True)
 
 
 def _ensure_directory_lists() -> None:

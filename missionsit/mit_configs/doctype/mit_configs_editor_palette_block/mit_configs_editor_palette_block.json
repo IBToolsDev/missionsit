@@ -1,0 +1,171 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 07:43:48.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "label",
+  "block_type",
+  "is_active",
+  "is_standard",
+  "is_group",
+  "group_key",
+  "in_group",
+  "section_content",
+  "heading",
+  "content",
+  "html",
+  "image",
+  "image_2",
+  "image_3",
+  "align",
+  "caption",
+  "items",
+  "percent",
+  "button_label",
+  "button_url"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Label",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "depends_on": "eval:!doc.is_group",
+   "description": "The kind of block it adds. A saved block starts with the content below, and the writer can change it in the letter.",
+   "fieldname": "block_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Block Type",
+   "mandatory_depends_on": "eval:!doc.is_group",
+   "options": "Heading\nText\nImage\nTwo Images\nThree Photos\nPhoto & Text\nPrayer Requests\nPraises\nQuote\nScripture\nCallout\nBy the Numbers\nSchedule\nGoal\nVideo\nButton\nSign-off\nDivider\nSpacer\nHTML"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Active"
+  },
+  {
+   "columns": 1,
+   "fieldname": "is_standard",
+   "fieldtype": "Check",
+   "label": "Standard",
+   "read_only": 1
+  },
+  {
+   "description": "A group adds all its blocks at once. Its blocks are the rows whose In Group is this row's Group Key.",
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Group",
+   "read_only": 1
+  },
+  {
+   "fieldname": "group_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Group Key",
+   "read_only": 1
+  },
+  {
+   "fieldname": "in_group",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "In Group",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.is_standard && !doc.is_group",
+   "fieldname": "section_content",
+   "fieldtype": "Section Break",
+   "label": "Starts With"
+  },
+  {
+   "fieldname": "heading",
+   "fieldtype": "Data",
+   "label": "Heading"
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Text Editor",
+   "label": "Content"
+  },
+  {
+   "description": "For HTML blocks. Scripts and event handlers are removed before the letter is sent or shown.",
+   "fieldname": "html",
+   "fieldtype": "Code",
+   "label": "HTML",
+   "options": "HTML"
+  },
+  {
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "label": "Image"
+  },
+  {
+   "fieldname": "image_2",
+   "fieldtype": "Attach Image",
+   "label": "Image 2"
+  },
+  {
+   "fieldname": "image_3",
+   "fieldtype": "Attach Image",
+   "label": "Image 3"
+  },
+  {
+   "default": "Left",
+   "description": "For Photo & Text blocks.",
+   "fieldname": "align",
+   "fieldtype": "Select",
+   "label": "Photo Side",
+   "options": "Left\nRight"
+  },
+  {
+   "fieldname": "caption",
+   "fieldtype": "Data",
+   "label": "Caption"
+  },
+  {
+   "description": "One item per line. Prayer Requests and Praises: the item. By the Numbers: number | label. Schedule: date | place.",
+   "fieldname": "items",
+   "fieldtype": "Small Text",
+   "label": "Items"
+  },
+  {
+   "description": "For Goal blocks: how far along, 0 to 100.",
+   "fieldname": "percent",
+   "fieldtype": "Percent",
+   "label": "Percent"
+  },
+  {
+   "fieldname": "button_label",
+   "fieldtype": "Data",
+   "label": "Button Label"
+  },
+  {
+   "fieldname": "button_url",
+   "fieldtype": "Data",
+   "label": "Button URL",
+   "options": "URL"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-17 21:58:21.800519",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Editor Palette Block",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

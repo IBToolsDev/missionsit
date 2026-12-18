@@ -1,0 +1,150 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 17:20:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "document_type",
+  "blocks_field",
+  "title_field",
+  "legacy_field",
+  "column_break_1",
+  "date_field",
+  "cover_field",
+  "intro_field",
+  "section_outputs",
+  "output_email",
+  "output_pdf",
+  "output_print",
+  "output_web",
+  "output_sms",
+  "column_break_2",
+  "block_types",
+  "merge_fields"
+ ],
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Link",
+   "label": "Document Type",
+   "options": "DocType",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "blocks_field",
+   "fieldtype": "Data",
+   "label": "Blocks Field",
+   "default": "blocks",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "A Table field of Mit Configs Editor Block. Added as a Custom Field if the doctype does not have it."
+  },
+  {
+   "fieldname": "title_field",
+   "fieldtype": "Data",
+   "label": "Title Field",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "legacy_field",
+   "fieldtype": "Data",
+   "label": "Old Content Field",
+   "description": "A Text Editor field shown as one Text block while the letter has no blocks."
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_field",
+   "fieldtype": "Data",
+   "label": "Date Field"
+  },
+  {
+   "fieldname": "cover_field",
+   "fieldtype": "Data",
+   "label": "Cover Image Field"
+  },
+  {
+   "fieldname": "intro_field",
+   "fieldtype": "Data",
+   "label": "Intro Field",
+   "description": "Shown as the inbox preview text."
+  },
+  {
+   "fieldname": "section_outputs",
+   "fieldtype": "Section Break",
+   "label": "Outputs"
+  },
+  {
+   "fieldname": "output_email",
+   "fieldtype": "Check",
+   "label": "Email",
+   "default": "1"
+  },
+  {
+   "fieldname": "output_pdf",
+   "fieldtype": "Check",
+   "label": "PDF",
+   "default": "1"
+  },
+  {
+   "fieldname": "output_print",
+   "fieldtype": "Check",
+   "label": "Print",
+   "default": "1",
+   "description": "Print the letter from the browser, on the writer's own printer."
+  },
+  {
+   "fieldname": "output_web",
+   "fieldtype": "Check",
+   "label": "Web"
+  },
+  {
+   "fieldname": "output_sms",
+   "fieldtype": "Check",
+   "label": "SMS",
+   "description": "A short text message: the title, the intro and the letter's link."
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "block_types",
+   "fieldtype": "Small Text",
+   "label": "Block Types",
+   "description": "One per line. Leave empty to allow every block type."
+  },
+  {
+   "fieldname": "merge_fields",
+   "fieldtype": "Small Text",
+   "label": "Merge Fields",
+   "description": "One per line, e.g. first_name. Writers type {first_name}; it is filled in for each recipient."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 21:58:21.800519",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Editor Doctype",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 0
+}

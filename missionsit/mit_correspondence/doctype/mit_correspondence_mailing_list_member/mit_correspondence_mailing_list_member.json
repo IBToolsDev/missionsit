@@ -1,0 +1,71 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 06:15:21.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "supporter",
+  "full_name",
+  "email",
+  "media_preference",
+  "added_on"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Supporter",
+   "options": "Mit Contacts Supporter",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "fetch_from": "supporter.full_name",
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fetch_from": "supporter.email",
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Email",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fetch_from": "supporter.media_preference",
+   "fieldname": "media_preference",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Prefers",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "default": "Today",
+   "fieldname": "added_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Added On"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-15 06:15:21.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "name": "Mit Correspondence Mailing List Member",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

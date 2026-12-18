@@ -21,6 +21,7 @@
   "column_break_3",
   "contact_email",
   "contact_phone",
+  "tab_conference",
   "section_break_4",
   "theme",
   "speaking_times",
@@ -29,6 +30,7 @@
   "lodging",
   "other_missionaries",
   "church_visit",
+  "tab_notes",
   "section_break_6",
   "notes"
  ],
@@ -128,9 +130,13 @@
    "options": "Phone"
   },
   {
+   "fieldname": "tab_conference",
+   "fieldtype": "Tab Break",
+   "label": "Conference"
+  },
+  {
    "fieldname": "section_break_4",
-   "fieldtype": "Section Break",
-   "label": "The Conference"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "theme",
@@ -170,6 +176,11 @@
    "options": "Mit Deputation Church Visit"
   },
   {
+   "fieldname": "tab_notes",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
    "fieldname": "section_break_6",
    "fieldtype": "Section Break"
   },
@@ -180,7 +191,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-04 00:00:00.000000",
+ "modified": "2026-12-18 14:37:31.720551",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Missions Conference",

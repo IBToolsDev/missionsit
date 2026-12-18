@@ -118,11 +118,11 @@
  "links": [
   {
    "group": "Giving",
-   "link_doctype": "Donation",
+   "link_doctype": "Mit Stewardship Donation",
    "link_fieldname": "pledge"
   }
  ],
- "modified": "2026-11-12 00:00:00.000000",
+ "modified": "2026-12-18 16:49:55.655445",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Pledge",

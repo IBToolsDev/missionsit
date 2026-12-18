@@ -17,7 +17,64 @@
   "total_goal",
   "currency",
   "section_break_2",
-  "description"
+  "description",
+  "section_location",
+  "location",
+  "tab_plan",
+  "section_itinerary",
+  "itinerary",
+  "section_host",
+  "host_church",
+  "host_organization",
+  "column_break_host",
+  "host_contact_name",
+  "host_contact_phone",
+  "host_contact_email",
+  "section_host_details",
+  "lodging_address",
+  "column_break_host_details",
+  "host_requests",
+  "section_emergency",
+  "emergency_status",
+  "meeting_point",
+  "evacuation_route",
+  "column_break_emergency",
+  "hospital_name",
+  "hospital_phone",
+  "hospital_address",
+  "ambulance_number",
+  "police_number",
+  "section_embassy",
+  "embassy_name",
+  "embassy_phone",
+  "embassy_address",
+  "column_break_embassy",
+  "insurer",
+  "policy_number",
+  "insurer_phone",
+  "section_phone_tree",
+  "phone_tree",
+  "emergency_notes",
+  "tab_team",
+  "section_requirements",
+  "requirements",
+  "section_duties",
+  "duties",
+  "section_packing",
+  "packing_list",
+  "gear",
+  "section_reminders",
+  "send_reminders",
+  "tab_budget",
+  "team_size",
+  "budget_total",
+  "cost_per_person",
+  "column_break_budget",
+  "spent",
+  "section_budget_lines",
+  "budget",
+  "section_payments",
+  "payment_schedule"
  ],
  "fields": [
   {
@@ -92,26 +149,389 @@
    "fieldname": "description",
    "fieldtype": "Text Editor",
    "label": "Description"
+  },
+  {
+   "collapsible": 1,
+   "description": "Where the trip goes, for the Trips Map. Leave it empty to use the first stop with a map location.",
+   "fieldname": "section_location",
+   "fieldtype": "Section Break",
+   "label": "Map Location"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Geolocation",
+   "label": "Map Location"
+  },
+  {
+   "fieldname": "tab_plan",
+   "fieldtype": "Tab Break",
+   "label": "Plan"
+  },
+  {
+   "description": "The trip's stops in order. Give a stop a Map Location to draw the route on the Trips Map.",
+   "fieldname": "section_itinerary",
+   "fieldtype": "Section Break",
+   "label": "Itinerary"
+  },
+  {
+   "fieldname": "itinerary",
+   "fieldtype": "Table",
+   "label": "Itinerary",
+   "options": "Mit Trips Itinerary Stop"
+  },
+  {
+   "fieldname": "section_host",
+   "fieldtype": "Section Break",
+   "label": "Host"
+  },
+  {
+   "fieldname": "host_church",
+   "fieldtype": "Link",
+   "label": "Host Church",
+   "options": "Mit Directory Church"
+  },
+  {
+   "description": "The ministry or mission that receives the team, when it is not a church.",
+   "fieldname": "host_organization",
+   "fieldtype": "Data",
+   "label": "Host Ministry"
+  },
+  {
+   "fieldname": "column_break_host",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "host_contact_name",
+   "fieldtype": "Data",
+   "label": "Host Contact"
+  },
+  {
+   "fieldname": "host_contact_phone",
+   "fieldtype": "Data",
+   "label": "Contact Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "host_contact_email",
+   "fieldtype": "Data",
+   "label": "Contact Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "section_host_details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "lodging_address",
+   "fieldtype": "Small Text",
+   "label": "Where the Team Stays"
+  },
+  {
+   "fieldname": "column_break_host_details",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Work to do, gifts to bring, customs to keep.",
+   "fieldname": "host_requests",
+   "fieldtype": "Small Text",
+   "label": "What the Host Asked For"
+  },
+  {
+   "description": "What the team does in an emergency, and who to call. The Emergency Card prints it on one page.",
+   "fieldname": "section_emergency",
+   "fieldtype": "Section Break",
+   "label": "Emergency Plan"
+  },
+  {
+   "default": "Draft",
+   "description": "Mark it Ready when every part is filled in and checked.",
+   "fieldname": "emergency_status",
+   "fieldtype": "Select",
+   "label": "Emergency Plan",
+   "options": "Draft\nReady"
+  },
+  {
+   "description": "Where the team gathers if it is separated.",
+   "fieldname": "meeting_point",
+   "fieldtype": "Small Text",
+   "label": "Meeting Point"
+  },
+  {
+   "description": "How the team leaves in a hurry: the road, the airport, who drives.",
+   "fieldname": "evacuation_route",
+   "fieldtype": "Small Text",
+   "label": "Way Out"
+  },
+  {
+   "fieldname": "column_break_emergency",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "hospital_name",
+   "fieldtype": "Data",
+   "label": "Nearest Hospital"
+  },
+  {
+   "fieldname": "hospital_phone",
+   "fieldtype": "Data",
+   "label": "Hospital Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "hospital_address",
+   "fieldtype": "Small Text",
+   "label": "Hospital Address"
+  },
+  {
+   "fieldname": "ambulance_number",
+   "fieldtype": "Data",
+   "label": "Ambulance"
+  },
+  {
+   "fieldname": "police_number",
+   "fieldtype": "Data",
+   "label": "Police"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_embassy",
+   "fieldtype": "Section Break",
+   "label": "Embassy and Insurance"
+  },
+  {
+   "fieldname": "embassy_name",
+   "fieldtype": "Data",
+   "label": "Embassy or Consulate"
+  },
+  {
+   "fieldname": "embassy_phone",
+   "fieldtype": "Data",
+   "label": "Embassy Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "embassy_address",
+   "fieldtype": "Small Text",
+   "label": "Embassy Address"
+  },
+  {
+   "fieldname": "column_break_embassy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "insurer",
+   "fieldtype": "Data",
+   "label": "Travel Insurer"
+  },
+  {
+   "fieldname": "policy_number",
+   "fieldtype": "Data",
+   "label": "Policy Number"
+  },
+  {
+   "fieldname": "insurer_phone",
+   "fieldtype": "Data",
+   "label": "Insurer Emergency Line",
+   "options": "Phone"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_phone_tree",
+   "fieldtype": "Section Break",
+   "label": "Phone Tree"
+  },
+  {
+   "fieldname": "phone_tree",
+   "fieldtype": "Table",
+   "label": "Phone Tree",
+   "options": "Mit Trips Phone Tree"
+  },
+  {
+   "fieldname": "emergency_notes",
+   "fieldtype": "Small Text",
+   "label": "Emergency Notes"
+  },
+  {
+   "fieldname": "tab_team",
+   "fieldtype": "Tab Break",
+   "label": "Team"
+  },
+  {
+   "fieldname": "section_requirements",
+   "fieldtype": "Section Break",
+   "label": "Requirements"
+  },
+  {
+   "description": "Each participant gets these to tick off, such as a passport, a visa or a signed waiver.",
+   "fieldname": "requirements",
+   "fieldtype": "Table MultiSelect",
+   "label": "Every Participant Needs",
+   "options": "Mit Trips Requirement Link"
+  },
+  {
+   "collapsible": 1,
+   "description": "Who cooks, leads devotions or drives on which day. Rooms are on each team member.",
+   "fieldname": "section_duties",
+   "fieldtype": "Section Break",
+   "label": "Duties"
+  },
+  {
+   "fieldname": "duties",
+   "fieldtype": "Table",
+   "label": "Duties",
+   "options": "Mit Trips Duty"
+  },
+  {
+   "fieldname": "section_packing",
+   "fieldtype": "Section Break",
+   "label": "Packing"
+  },
+  {
+   "description": "Each team member packs its personal items. Its team gear fills the table below when the table is empty.",
+   "fieldname": "packing_list",
+   "fieldtype": "Link",
+   "label": "Packing List",
+   "options": "Mit Trips Packing List"
+  },
+  {
+   "fieldname": "gear",
+   "fieldtype": "Table",
+   "label": "Team Gear",
+   "options": "Mit Trips Gear"
+  },
+  {
+   "fieldname": "section_reminders",
+   "fieldtype": "Section Break",
+   "label": "Reminders"
+  },
+  {
+   "default": "1",
+   "description": "Email the team about missing requirements 30 and 7 days before the trip, about payments due within 7 days, and ask for feedback after the trip ends.",
+   "fieldname": "send_reminders",
+   "fieldtype": "Check",
+   "label": "Send Reminders"
+  },
+  {
+   "fieldname": "tab_budget",
+   "fieldtype": "Tab Break",
+   "label": "Budget"
+  },
+  {
+   "description": "Per-person costs are multiplied by this. Left empty, the team on the trip is counted.",
+   "fieldname": "team_size",
+   "fieldtype": "Int",
+   "label": "Planned Team Size"
+  },
+  {
+   "fieldname": "budget_total",
+   "fieldtype": "Currency",
+   "label": "Planned Cost",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "description": "A new participant's fundraising goal starts at this amount.",
+   "fieldname": "cost_per_person",
+   "fieldtype": "Currency",
+   "label": "Cost per Person",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_budget",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Stewardship Expenses that name this trip.",
+   "fieldname": "spent",
+   "fieldtype": "Currency",
+   "label": "Spent So Far",
+   "no_copy": 1,
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_budget_lines",
+   "fieldtype": "Section Break",
+   "label": "Planned Costs"
+  },
+  {
+   "fieldname": "budget",
+   "fieldtype": "Table",
+   "label": "Planned Costs",
+   "options": "Mit Trips Budget Line"
+  },
+  {
+   "description": "What each participant raises or pays, and by when. Each participant shows as on track or behind.",
+   "fieldname": "section_payments",
+   "fieldtype": "Section Break",
+   "label": "Payment Schedule"
+  },
+  {
+   "fieldname": "payment_schedule",
+   "fieldtype": "Table",
+   "label": "Payment Schedule",
+   "options": "Mit Trips Payment Due"
   }
  ],
  "links": [
   {
-   "group": "Participants",
-   "link_doctype": "Trip Participant",
+   "group": "Team",
+   "link_doctype": "Mit Trips Participant",
    "link_fieldname": "trip"
   },
   {
-   "group": "Participants",
-   "link_doctype": "Trip Application",
+   "group": "Team",
+   "link_doctype": "Mit Trips Application",
    "link_fieldname": "trip"
   },
   {
-   "group": "Giving",
-   "link_doctype": "Donation",
+   "group": "Team",
+   "link_doctype": "Mit Trips Meeting",
+   "link_fieldname": "trip"
+  },
+  {
+   "group": "Team",
+   "link_doctype": "Mit Trips Incident",
+   "link_fieldname": "trip"
+  },
+  {
+   "group": "Plans",
+   "link_doctype": "Mit Trips Activity",
+   "link_fieldname": "trip"
+  },
+  {
+   "group": "Plans",
+   "link_doctype": "Mit Trips Flight",
+   "link_fieldname": "trip"
+  },
+  {
+   "group": "News",
+   "link_doctype": "Mit Trips Update",
+   "link_fieldname": "trip"
+  },
+  {
+   "group": "News",
+   "link_doctype": "Mit Trips Report",
+   "link_fieldname": "trip"
+  },
+  {
+   "group": "News",
+   "link_doctype": "Mit Trips Feedback",
+   "link_fieldname": "trip"
+  },
+  {
+   "group": "Money",
+   "link_doctype": "Mit Stewardship Donation",
+   "link_fieldname": "trip"
+  },
+  {
+   "group": "Money",
+   "link_doctype": "Mit Stewardship Expense",
    "link_fieldname": "trip"
   }
  ],
- "modified": "2026-12-14 18:26:00.000000",
+ "modified": "2026-12-18 11:01:38.953521",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips",

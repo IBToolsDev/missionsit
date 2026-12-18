@@ -15,8 +15,36 @@
   "phone",
   "fundraising_goal",
   "amount_raised",
+  "section_requirements",
+  "requirements",
   "section_break_2",
-  "notes"
+  "notes",
+  "feedback_requested_on",
+  "feedback_key",
+  "tab_travel",
+  "section_travel",
+  "arrival_flight",
+  "arrival_time",
+  "column_break_travel",
+  "departure_flight",
+  "departure_time",
+  "dietary_needs",
+  "room",
+  "tab_prayer_partners",
+  "prayer_partners",
+  "tab_private",
+  "section_private",
+  "date_of_birth",
+  "passport_number",
+  "column_break_private",
+  "emergency_contact_name",
+  "emergency_contact_phone",
+  "emergency_contact_relationship",
+  "section_medical",
+  "allergies",
+  "column_break_medical",
+  "medications",
+  "medical_notes"
  ],
  "fields": [
   {
@@ -87,6 +115,18 @@
    "in_list_view": 1
   },
   {
+   "description": "Filled in from the trip's requirements. Mark each one as it comes in.",
+   "fieldname": "section_requirements",
+   "fieldtype": "Section Break",
+   "label": "Requirements"
+  },
+  {
+   "fieldname": "requirements",
+   "fieldtype": "Table",
+   "label": "Requirements",
+   "options": "Mit Trips Participant Requirement"
+  },
+  {
    "fieldname": "section_break_2",
    "fieldtype": "Section Break"
   },
@@ -94,16 +134,180 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "depends_on": "eval:doc.feedback_requested_on",
+   "fieldname": "feedback_requested_on",
+   "fieldtype": "Date",
+   "label": "Feedback Asked On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "feedback_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Feedback Key",
+   "no_copy": 1,
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "tab_travel",
+   "fieldtype": "Tab Break",
+   "label": "Travel"
+  },
+  {
+   "fieldname": "section_travel",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "The flight, bus or ship that brings them to the trip.",
+   "fieldname": "arrival_flight",
+   "fieldtype": "Data",
+   "label": "Arriving On"
+  },
+  {
+   "fieldname": "arrival_time",
+   "fieldtype": "Datetime",
+   "label": "Arrives"
+  },
+  {
+   "fieldname": "column_break_travel",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "departure_flight",
+   "fieldtype": "Data",
+   "label": "Leaving On"
+  },
+  {
+   "fieldname": "departure_time",
+   "fieldtype": "Datetime",
+   "label": "Leaves"
+  },
+  {
+   "description": "For whoever plans the meals.",
+   "fieldname": "dietary_needs",
+   "fieldtype": "Data",
+   "label": "Dietary Needs"
+  },
+  {
+   "description": "Where they sleep on the trip, for the rooming list.",
+   "fieldname": "room",
+   "fieldtype": "Data",
+   "label": "Room"
+  },
+  {
+   "fieldname": "tab_prayer_partners",
+   "fieldtype": "Tab Break",
+   "label": "Prayer Partners"
+  },
+  {
+   "description": "They get each trip update by email when it is sent, and a thank-you with the trip report.",
+   "fieldname": "prayer_partners",
+   "fieldtype": "Table",
+   "label": "Prayer Partners",
+   "options": "Mit Trips Prayer Partner"
+  },
+  {
+   "fieldname": "tab_private",
+   "fieldtype": "Tab Break",
+   "label": "Leaders Only",
+   "permlevel": 1
+  },
+  {
+   "collapsible": 1,
+   "description": "Only the trip's missionary, trip leaders and admins see this section. It prints on the Trip Manifest.",
+   "fieldname": "section_private",
+   "fieldtype": "Section Break",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Date of Birth",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "passport_number",
+   "fieldtype": "Data",
+   "label": "Passport Number",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_private",
+   "fieldtype": "Column Break",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "emergency_contact_name",
+   "fieldtype": "Data",
+   "label": "Emergency Contact",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "emergency_contact_phone",
+   "fieldtype": "Data",
+   "label": "Emergency Phone",
+   "options": "Phone",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "emergency_contact_relationship",
+   "fieldtype": "Data",
+   "label": "Relationship",
+   "permlevel": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_medical",
+   "fieldtype": "Section Break",
+   "label": "Medical",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "allergies",
+   "fieldtype": "Small Text",
+   "label": "Allergies",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_medical",
+   "fieldtype": "Column Break",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "medications",
+   "fieldtype": "Small Text",
+   "label": "Medications",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "medical_notes",
+   "fieldtype": "Small Text",
+   "label": "Medical Notes",
+   "permlevel": 1
   }
  ],
  "links": [
   {
    "group": "Giving",
-   "link_doctype": "Donation",
+   "link_doctype": "Mit Stewardship Donation",
    "link_fieldname": "trip_participant"
+  },
+  {
+   "group": "Trip",
+   "link_doctype": "Mit Trips Incident",
+   "link_fieldname": "participant"
+  },
+  {
+   "group": "Trip",
+   "link_doctype": "Mit Trips Feedback",
+   "link_fieldname": "participant"
   }
  ],
- "modified": "2026-11-12 00:00:00.000000",
+ "modified": "2026-12-18 11:01:55.126865",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Participant",
@@ -145,6 +349,24 @@
    "role": "Trip Leader",
    "share": 1,
    "write": 1
+  },
+  {
+   "read": 1,
+   "role": "System Manager",
+   "write": 1,
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "role": "Missionary",
+   "write": 1,
+   "permlevel": 1
+  },
+  {
+   "read": 1,
+   "role": "Trip Leader",
+   "write": 1,
+   "permlevel": 1
   }
  ],
  "search_fields": "trip,full_name,supporter",

@@ -34,6 +34,14 @@ MISSIONARY_DOCTYPES = {
 	"Mit Missionary Vehicle": {"vehicle_name": "Scope Cart"},
 	"Mit Missionary Equipment": {"item_name": "Scope Projector"},
 	"Mit Missionary Ministry Goal": {"goal_name": "Scope Goal", "measure": "Baptisms", "target": 10},
+	"Mit Prayer Request": {"request_title": "Scope Request"},
+	"Mit Prayer Update": {"update_title": "Scope Update"},
+	"Mit Prayer Praise Report": {"praise_title": "Scope Praise", "story": "Scope story."},
+	"Mit Prayer Commitment": {"person_name": "Scope Person", "frequency": "Daily"},
+	"Mit Prayer Calendar": {"month": "2026-03-01"},
+	"Mit Correspondence Mailing List": {"list_name": "Scope List"},
+	"Mit Correspondence Postal Mailing": {"mailing_title": "Scope Mailing"},
+	"Mit Correspondence Log": {"subject": "Scope Log"},
 }
 
 

@@ -1,0 +1,51 @@
+{
+ "actions": [],
+ "creation": "2026-12-18 08:51:14.270180",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "label",
+  "due_date",
+  "amount"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "description": "Such as Deposit, Second payment or Balance.",
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Payment",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Due",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount per Person",
+   "options": "currency",
+   "reqd": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-18 08:51:14.270180",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "name": "Mit Trips Payment Due",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
