@@ -803,6 +803,7 @@ Group of {0},Grupo de {0}
 Guest,Invitado
 "Guests write {0} records, and their text can hold instructions for the AI. A trigger's chat approves every change by itself, so give its agent only tools that read.","Los visitantes escriben registros de {0}, y su texto puede contener instrucciones para la IA. El chat de un disparador aprueba cada cambio por sí mismo, así que dé a su agente solo herramientas de lectura."
 Handed Out,Entregado
+"Has a street address: likely the same church listed again",Tiene dirección postal: probablemente la misma iglesia listada otra vez
 Has Email,Tiene correo
 Has Map Pin,Tiene marcador en el mapa
 Has Phone,Tiene teléfono
@@ -1591,6 +1592,7 @@ Photo on the right,Foto a la derecha
 Photo side,Lado de la foto
 Photo Side,Lado de la foto
 Pieces,Piezas
+"Pin over {0} km from the church of the same name",Ubicación a más de {0} km de la iglesia del mismo nombre
 Place,Lugar
 Placement,Colocación
 Places,Lugares
@@ -2284,6 +2286,7 @@ Under Review,En revisión
 Under way now: {0}.,En marcha ahora: {0}.
 "Under your name on the front, for example Serving in Greece.","Debajo de su nombre en el frente, por ejemplo Sirviendo en Grecia."
 Ungroup,Desagrupar
+"Unique name, pin over {0} km away","Nombre único, ubicación a más de {0} km"
 University,Universidad
 Unknown,Desconocido
 Unknown letter output: {0},Salida de carta desconocida: {0}
