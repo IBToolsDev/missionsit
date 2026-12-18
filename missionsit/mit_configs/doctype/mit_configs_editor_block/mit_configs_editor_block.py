@@ -6,5 +6,5 @@
 from frappe.model.document import Document
 
 
-class MitCorrespondenceEditorBlock(Document):
+class MitConfigsEditorBlock(Document):
 	"""One block of a letter: a heading, text, photos, a prayer list, a quote, a button or a divider."""

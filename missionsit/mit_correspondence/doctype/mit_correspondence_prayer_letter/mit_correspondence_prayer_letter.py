@@ -17,7 +17,7 @@ class MitCorrespondencePrayerLetter(Document):
 
 def new_web_id() -> str:
 	"""A letter's own public ID: random and unique (see renderer.new_web_id)."""
-	from missionsit.mit_correspondence.doctype.mit_correspondence_editor import renderer
+	from missionsit.mit_configs.doctype.mit_configs_editor import renderer
 
 	return renderer.new_web_id()
 

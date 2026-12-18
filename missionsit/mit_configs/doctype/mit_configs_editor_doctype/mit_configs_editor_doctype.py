@@ -6,5 +6,5 @@
 from frappe.model.document import Document
 
 
-class MitCorrespondenceEditorDoctype(Document):
+class MitConfigsEditorDoctype(Document):
 	"""One doctype that has the letter editor, and how its letters are written and sent."""

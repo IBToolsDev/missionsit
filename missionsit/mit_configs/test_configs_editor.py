@@ -1,7 +1,7 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests for the Correspondence Editor: which doctypes have it, how a letter renders as email, PDF and web,
+"""Tests for the Configs Editor: which doctypes have it, how a letter renders as email, PDF and web,
 and how merge fields are filled in for each recipient."""
 
 from unittest.mock import patch
@@ -9,10 +9,10 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.mit_correspondence.doctype.mit_correspondence_editor import (
-	mit_correspondence_editor as editor,
+from missionsit.mit_configs.doctype.mit_configs_editor import (
+	mit_configs_editor as editor,
 )
-from missionsit.mit_correspondence.doctype.mit_correspondence_editor import renderer
+from missionsit.mit_configs.doctype.mit_configs_editor import renderer
 
 LETTER = "Mit Correspondence Prayer Letter"
 CAMPAIGN = "Mit Correspondence Email Campaign"
@@ -24,7 +24,7 @@ def letter(**values):
 	return doc
 
 
-class TestCorrespondenceEditor(IntegrationTestCase):
+class TestConfigsEditor(IntegrationTestCase):
 	def test_builtin_doctypes_have_the_editor(self):
 		registry = renderer.get_registry()
 		self.assertIn(LETTER, registry)
@@ -117,7 +117,7 @@ class TestCorrespondenceEditor(IntegrationTestCase):
 		self.assertNotIn("/letter/", renderer.render(doc, "email"))
 
 	def test_palette_offers_active_blocks_in_order(self):
-		settings = frappe.get_single("Mit Correspondence Editor")
+		settings = frappe.get_single("Mit Configs Editor")
 		settings.palette = []
 		settings.append("palette", {"label": "Text", "block_type": "Text", "is_standard": 1, "is_active": 1})
 		settings.append(
@@ -137,7 +137,7 @@ class TestCorrespondenceEditor(IntegrationTestCase):
 			self.assertEqual(give[0]["preset"], {"button_url": "/give"})
 
 	def test_blocks_tab_keeps_standard_rows_and_unique_names(self):
-		settings = frappe.get_single("Mit Correspondence Editor")
+		settings = frappe.get_single("Mit Configs Editor")
 		settings.palette = []
 		settings.append("palette", {"label": "Give", "block_type": "Button"})
 		settings.validate_blocks()
@@ -147,7 +147,7 @@ class TestCorrespondenceEditor(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, settings.validate_blocks)
 
 	def test_group_adds_its_blocks_together(self):
-		settings = frappe.get_single("Mit Correspondence Editor")
+		settings = frappe.get_single("Mit Configs Editor")
 		settings.palette = []
 		settings.append("palette", {"label": "Starter", "is_group": 1, "group_key": "g1", "is_active": 1})
 		settings.append(
@@ -166,7 +166,7 @@ class TestCorrespondenceEditor(IntegrationTestCase):
 			self.assertEqual([b["block_type"] for b in only_headings[0]["blocks"]], ["Heading"])
 
 	def test_group_rows_are_cleaned(self):
-		settings = frappe.get_single("Mit Correspondence Editor")
+		settings = frappe.get_single("Mit Configs Editor")
 		settings.palette = []
 		settings.append("palette", {"label": "Starter", "is_group": 1, "block_type": "Text", "heading": "x"})
 		settings.append(

@@ -72,10 +72,10 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 17:20:00.000000",
+ "modified": "2026-12-17 21:58:21.800519",
  "modified_by": "Administrator",
- "module": "Mit Correspondence",
- "name": "Mit Correspondence Editor Style",
+ "module": "Mit Configs",
+ "name": "Mit Configs Editor Style",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "modified",

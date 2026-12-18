@@ -9,8 +9,8 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import get_url_to_form
 
 from missionsit.ai.switch import SETTINGS, has_flow
+from missionsit.mit_configs.doctype.mit_configs_editor import renderer
 from missionsit.mit_correspondence import ai as letters
-from missionsit.mit_correspondence.doctype.mit_correspondence_editor import renderer
 from missionsit.mit_correspondence.test_correspondence_records import make_missionary
 
 BLOCKS = [

@@ -2,7 +2,7 @@
 // and is licensed under MIT No Attribution (MIT-0).
 //
 // Letter editor loader. Included on every desk page (app_include_js), and kept small. For each doctype that
-// has the letter editor (frappe.boot.mit_letter_editor, from mit_correspondence_editor.extend_bootinfo) it
+// has the letter editor (frappe.boot.mit_letter_editor, from mit_configs_editor.extend_bootinfo) it
 // mounts the editor in place of the doctype's table of blocks. The editor itself is letter_editor.bundle.js,
 // built by `bench build` and loaded only when such a form opens.
 

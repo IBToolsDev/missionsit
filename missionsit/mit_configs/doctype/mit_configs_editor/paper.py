@@ -14,8 +14,8 @@ import io
 
 import frappe
 
-SHEET_TEMPLATE = "mit_correspondence/doctype/mit_correspondence_editor/templates/sheet.html"
-FRONT_TEMPLATE = "mit_correspondence/doctype/mit_correspondence_editor/templates/card_front.html"
+SHEET_TEMPLATE = "mit_configs/doctype/mit_configs_editor/templates/sheet.html"
+FRONT_TEMPLATE = "mit_configs/doctype/mit_configs_editor/templates/card_front.html"
 DESIGN_PPI = 110  # 17px body text prints at about 11pt
 CSS_PPI = 96
 # width and height in inches, and how many go across and down a letter sheet

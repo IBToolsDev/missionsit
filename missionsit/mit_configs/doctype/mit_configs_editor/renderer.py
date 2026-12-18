@@ -3,9 +3,9 @@
 
 """The letter editor's registry and renderer.
 
-Any doctype can have letters: it keeps its blocks in a Table field of Mit Correspondence Editor Block and is
+Any doctype can have letters: it keeps its blocks in a Table field of Mit Configs Editor Block and is
 named in the registry. The registry is the built-in doctypes below, then every app's `mit_letter_editor` hook,
-then the rows of the Mit Correspondence Editor single, each later one overriding the earlier.
+then the rows of the Mit Configs Editor single, each later one overriding the earlier.
 
 One set of blocks renders as email, PDF, print, web or a text message. Every block is inline-styled and
 table-based, so the same markup works in email clients, the PDF renderer and the browser; the mode only changes
@@ -21,12 +21,12 @@ import frappe
 from frappe.utils import escape_html, flt, formatdate, get_url, strip_html_tags
 from frappe.utils.html_utils import sanitize_html
 
-from missionsit.mit_correspondence.doctype.mit_correspondence_editor import paper
+from missionsit.mit_configs.doctype.mit_configs_editor import paper
 
-EDITOR = "Mit Correspondence Editor"
-BLOCK = "Mit Correspondence Editor Block"
+EDITOR = "Mit Configs Editor"
+BLOCK = "Mit Configs Editor Block"
 MISSIONARY = "Mit Directory Missionaries"
-TEMPLATE = "mit_correspondence/doctype/mit_correspondence_editor/templates/letter.html"
+TEMPLATE = "mit_configs/doctype/mit_configs_editor/templates/letter.html"
 
 HTML_MODES = ("email", "pdf", "print", "web")
 MODES = (*HTML_MODES, "sms")  # sms is plain text, short enough to text

@@ -6,5 +6,5 @@
 from frappe.model.document import Document
 
 
-class MitCorrespondenceEditorPaletteBlock(Document):
+class MitConfigsEditorPaletteBlock(Document):
 	"""One block the letter editor offers: a standard block type, or a saved block that starts with content."""

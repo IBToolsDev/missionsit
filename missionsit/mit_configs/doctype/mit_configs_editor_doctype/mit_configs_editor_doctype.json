@@ -48,7 +48,7 @@
    "default": "blocks",
    "in_list_view": 1,
    "columns": 2,
-   "description": "A Table field of Mit Correspondence Editor Block. Added as a Custom Field if the doctype does not have it."
+   "description": "A Table field of Mit Configs Editor Block. Added as a Custom Field if the doctype does not have it."
   },
   {
    "fieldname": "title_field",
@@ -136,10 +136,10 @@
   }
  ],
  "links": [],
- "modified": "2026-12-16 09:27:39.000000",
+ "modified": "2026-12-17 21:58:21.800519",
  "modified_by": "Administrator",
- "module": "Mit Correspondence",
- "name": "Mit Correspondence Editor Doctype",
+ "module": "Mit Configs",
+ "name": "Mit Configs Editor Doctype",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "modified",

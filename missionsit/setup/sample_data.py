@@ -1015,7 +1015,7 @@ def _fill_letter(title: str) -> None:
 
 def _ensure_letter_look() -> None:
 	"""The organization's letter look and the missionaries' own styles, unless a look is set already."""
-	settings = frappe.get_single("Mit Correspondence Editor")
+	settings = frappe.get_single("Mit Configs Editor")
 	if settings.display_name:
 		return
 	settings.update(_LETTER_LOOK)
@@ -1060,7 +1060,7 @@ _LETTER_GROUPS = [
 
 def _ensure_letter_blocks() -> None:
 	"""A few saved blocks on the Blocks tab, unless some are there already."""
-	settings = frappe.get_single("Mit Correspondence Editor")
+	settings = frappe.get_single("Mit Configs Editor")
 	if any(not row.is_standard for row in settings.palette):
 		return
 	settings.add_standard_blocks()  # the standard blocks first, then these

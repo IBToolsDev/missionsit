@@ -3,10 +3,10 @@
 
 """Server side of the Correspondence home, read by the shared module home island.
 
-Everything that goes out to supporters: the gifts to thank and how quickly they are thanked, the tasks
-to do (with a button to tick each off), the emails scheduled to send, the prayer letters, newsletters,
-print pieces and postal mailings, the log of what was sent and received, the interactions logged
-lately, and the supporters no one has heard from in a while.
+Everything that goes out to supporters: the gifts to thank and how quickly they are thanked, the emails
+scheduled to send, the prayer letters, newsletters, print pieces and postal mailings, the log of what was
+sent and received, the interactions logged lately, and the supporters no one has heard from in a while.
+Ministry tasks are on the Overview home.
 """
 
 import frappe
@@ -18,7 +18,6 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit
 	get_thanked_within,
 )
 
-TASK = "Mit Correspondence Ministry Task"
 LETTER = "Mit Correspondence Prayer Letter"
 NEWSLETTER = "Mit Correspondence Newsletter"
 INSERT = "Mit Correspondence Bulletin Insert"
@@ -30,7 +29,6 @@ INTERACTION = "Mit Correspondence Interaction"
 SUPPORTER = "Mit Contacts Supporter"
 THANKS = "Mit Correspondence Gift Thank You"
 MAILING = "Mit Correspondence Postal Mailing"
-COMPLETE_API = "missionsit.mit_correspondence.page.correspondence.correspondence.complete_task"
 
 FOLLOW_UP_WINDOW_DAYS = 14
 SEND_DAYS = 60
@@ -41,23 +39,20 @@ THANKED_SINCE_DAYS = 90
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
 	today = mh.today()
-	open_tasks = mh.count(TASK, {"status": "Open"})
-	overdue = mh.count(TASK, {"status": "Open", "due_date": ["<", today]})
 	year_start = today.replace(month=1, day=1)
 	to_thank = mh.count(THANKS, {"status": "To Thank"})
+	drafts = sum(
+		mh.count(doctype, {"status": "Draft"}) for doctype in (LETTER, NEWSLETTER, INSERT, CAMPAIGN, MAILING)
+	)
 
 	if to_thank:
 		headline = mh.plural(
 			to_thank, _("1 gift is waiting for thanks."), _("{0} gifts are waiting for thanks.")
 		)
-	elif overdue:
-		headline = mh.plural(overdue, _("1 task is overdue."), _("{0} tasks are overdue."))
-	elif open_tasks:
-		headline = mh.plural(
-			open_tasks, _("1 task is open, and none is late."), _("{0} tasks are open, and none is late.")
-		)
+	elif drafts:
+		headline = mh.plural(drafts, _("1 piece is in draft."), _("{0} pieces are in draft."))
 	else:
-		headline = _("Every task is done. Write to someone who would be glad to hear from you.")
+		headline = _("Every gift is thanked. Write to someone who would be glad to hear from you.")
 
 	return mh.home(
 		module="correspondence",
@@ -65,14 +60,12 @@ def get_home() -> dict:
 		icon="mail",
 		sidebar="Correspondence",
 		lede=_(
-			"Thank-yous, follow-up tasks, letters, newsletters, print pieces, emails and post: "
+			"Thank-yous, letters, newsletters, print pieces, emails and post: "
 			"everything you send to supporters."
 		),
 		headline=headline,
 		stats=[
 			_to_thank_stat(to_thank),
-			mh.stat(_("Open tasks"), open_tasks, TASK, {"status": "Open"}),
-			mh.stat(_("Overdue"), overdue, TASK, {"status": "Open", "due_date": ["<", today]}),
 			mh.stat(
 				_("Letters sent this year"),
 				mh.count(LETTER, {"status": "Sent", "letter_date": [">=", year_start]}),
@@ -80,18 +73,27 @@ def get_home() -> dict:
 				{"status": "Sent", "letter_date": [">=", year_start]},
 			),
 			mh.stat(
+				_("Newsletters sent this year"),
+				mh.count(NEWSLETTER, {"status": "Sent", "issue_date": [">=", year_start]}),
+				NEWSLETTER,
+				{"status": "Sent", "issue_date": [">=", year_start]},
+			),
+			mh.stat(
 				_("Emails scheduled"),
 				mh.count(CAMPAIGN, {"status": "Scheduled"}),
 				CAMPAIGN,
 				{"status": "Scheduled"},
 			),
+			mh.stat(
+				_("Mailings sent this year"),
+				mh.count(MAILING, {"status": "Sent", "mailing_date": [">=", year_start]}),
+				MAILING,
+				{"status": "Sent", "mailing_date": [">=", year_start]},
+			),
 		],
 		actions=[
-			mh.action(_("New task"), TASK, "plus", primary=True),
-			mh.action(_("New prayer letter"), LETTER, "mail-open"),
-			mh.action(_("New newsletter"), NEWSLETTER, "newspaper"),
+			mh.action(_("New prayer letter"), LETTER, "mail-open", primary=True),
 			mh.action(_("New email campaign"), CAMPAIGN, "megaphone"),
-			mh.action(_("New postal mailing"), MAILING, "mailbox"),
 			mh.action(_("Log an interaction"), INTERACTION, "message-square"),
 		],
 		attention_rows=[
@@ -117,8 +119,6 @@ def get_home() -> dict:
 		],
 		sections=[
 			_gifts_to_thank(to_thank),
-			_tasks(open_tasks),
-			_by_type(),
 			_scheduled(),
 			_letters(),
 			_newsletters(),
@@ -235,73 +235,6 @@ def _recent_interactions() -> dict:
 		],
 		empty=_("No interactions logged yet. Log a call, a visit or a letter to start the timeline."),
 		more=mh.more(_("All interactions"), INTERACTION),
-	)
-
-
-@frappe.whitelist(methods=["POST"])
-def complete_task(name: str) -> dict:
-	"""Mark a ministry task completed now, as the reader."""
-	doc = frappe.get_doc(TASK, name)
-	doc.check_permission("write")
-	if doc.status != "Completed":
-		doc.status = "Completed"
-		doc.completed_on = frappe.utils.now_datetime()
-		doc.save()
-	return {"name": doc.name, "status": doc.status}
-
-
-def _tasks(total: int) -> dict:
-	"""Open tasks, the most overdue first, each with a button to mark it done."""
-	today = mh.today()
-	found = mh.rows(
-		TASK,
-		{"status": "Open"},
-		["name", "title", "task_type", "priority", "supporter", "due_date"],
-		order_by="due_date asc, creation asc",
-		limit=10,
-	)
-
-	def tone(r):
-		if r.due_date and frappe.utils.getdate(r.due_date) < today:
-			return "red"
-		if r.priority == "High":
-			return "orange"
-		return None
-
-	mh.with_names(found, "supporter")
-	return mh.section(
-		"list",
-		"tasks",
-		_("To do"),
-		count=total,
-		note=_("Overdue first, then by due date."),
-		rows=[
-			mh.row(
-				r.title,
-				TASK,
-				r.name,
-				meta=mh.join(_(r.task_type) if r.task_type else "", r.supporter),
-				badge=_("High") if r.priority == "High" else None,
-				tone=tone(r),
-				date=mh.iso(r.due_date),
-				action=mh.row_action(_("Done"), COMPLETE_API, {"name": r.name}, _("Completed")),
-			)
-			for r in found
-		],
-		empty=_("No open tasks."),
-		more=mh.more(_("All open tasks"), TASK, {"status": "Open"}) if total > len(found) else None,
-	)
-
-
-def _by_type() -> dict:
-	return mh.section(
-		"bars",
-		"types",
-		_("Open tasks by kind"),
-		area="side",
-		rows=mh.bar_rows(TASK, "task_type", {"status": "Open"}),
-		empty=_("No open tasks."),
-		card=True,
 	)
 
 
