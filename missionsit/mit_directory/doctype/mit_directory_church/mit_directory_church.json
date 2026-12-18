@@ -5,6 +5,24 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "tab_directory",
+  "section_info_sources",
+  "info_sources",
+  "info_sources_view",
+  "section_break_info_changes",
+  "info_changes",
+  "public_notes",
+  "section_break_5",
+  "visibility",
+  "has_phone",
+  "has_email",
+  "column_break_5",
+  "has_website",
+  "has_location",
+  "last_verified",
+  "verified_by",
+  "data_source",
+  "tab_details",
   "naming_series",
   "church_name",
   "status",
@@ -12,6 +30,14 @@
   "pastor_name",
   "affiliation",
   "organization",
+  "section_break_4",
+  "email",
+  "phone",
+  "website",
+  "column_break_4",
+  "service_times",
+  "language",
+  "tab_location",
   "section_break_2",
   "country",
   "address_line",
@@ -21,174 +47,53 @@
   "postal_code",
   "section_break_map",
   "location",
-  "section_break_4",
-  "email",
-  "phone",
-  "website",
-  "column_break_4",
-  "service_times",
-  "language",
-  "section_break_5",
-  "visibility",
-  "has_phone",
-  "has_email",
-  "has_website",
-  "has_location",
-  "column_break_5",
-  "last_verified",
-  "verified_by",
-  "section_break_info_changes",
-  "info_sources",
-  "info_changes",
-  "section_break_6",
-  "data_source",
-  "public_notes",
+  "tab_accommodations",
   "section_break_7",
   "accommodations",
-  "notes"
+  "notes",
+  "tab_connections"
  ],
  "fields": [
   {
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "label": "Series",
-   "options": "CHURCH-.#####"
+   "fieldname": "tab_directory",
+   "fieldtype": "Tab Break",
+   "label": "Directory"
   },
   {
-   "fieldname": "church_name",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Church Name",
-   "reqd": 1,
-   "search_index": 1
-  },
-  {
-   "default": "Unknown",
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Status",
-   "options": "Active\nClosed\nUnknown"
-  },
-  {
-   "fieldname": "column_break_1",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "pastor_name",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Pastor Name"
-  },
-  {
-   "fieldname": "affiliation",
-   "fieldtype": "Data",
-   "in_standard_filter": 1,
-   "label": "Affiliation / Stream"
-  },
-  {
-   "fieldname": "organization",
-   "fieldtype": "Link",
-   "in_standard_filter": 1,
-   "label": "Organization",
-   "options": "Mit Directory Organizations"
-  },
-  {
-   "fieldname": "section_break_2",
-   "fieldtype": "Section Break",
-   "label": "Location"
-  },
-  {
-   "fieldname": "country",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Country",
-   "options": "Country",
-   "search_index": 1
-  },
-  {
-   "fieldname": "address_line",
-   "fieldtype": "Data",
-   "label": "Address"
+   "fieldname": "section_info_sources",
+   "fieldtype": "Section Break"
   },
   {
    "description": "The contact details from the original church directory list. No one can change them: add updates below.",
    "fieldname": "info_sources",
    "fieldtype": "Small Text",
+   "hidden": 1,
    "label": "Info & Sources",
    "read_only": 1
   },
   {
-   "fieldname": "column_break_3",
-   "fieldtype": "Column Break"
+   "fieldname": "info_sources_view",
+   "fieldtype": "HTML",
+   "label": "Shared by missionaries, for missionaries"
   },
   {
-   "fieldname": "city",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "City",
-   "search_index": 1
-  },
-  {
-   "fieldname": "state_province",
-   "fieldtype": "Data",
-   "in_standard_filter": 1,
-   "label": "State / Province"
-  },
-  {
-   "fieldname": "postal_code",
-   "fieldtype": "Data",
-   "label": "Postal Code"
-  },
-  {
-   "fieldname": "section_break_map",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "location",
-   "fieldtype": "Geolocation",
-   "label": "Map Location"
-  },
-  {
-   "fieldname": "section_break_4",
+   "collapsible": 1,
+   "fieldname": "section_break_info_changes",
    "fieldtype": "Section Break",
-   "label": "Contact"
+   "label": "Edit updates and notes"
   },
   {
-   "fieldname": "email",
-   "fieldtype": "Data",
-   "label": "Email",
-   "options": "Email"
+   "description": "Add updated contact details and where they came from. They never change Info & Sources, which keeps the original list.",
+   "fieldname": "info_changes",
+   "fieldtype": "Table",
+   "label": "Updates",
+   "options": "Mit Directory Church Info Change"
   },
   {
-   "fieldname": "phone",
-   "fieldtype": "Data",
-   "label": "Phone",
-   "options": "Phone"
-  },
-  {
-   "fieldname": "website",
-   "fieldtype": "Data",
-   "label": "Website",
-   "options": "URL"
-  },
-  {
-   "fieldname": "column_break_4",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "service_times",
-   "fieldtype": "Small Text",
-   "label": "Service Times"
-  },
-  {
-   "fieldname": "language",
-   "fieldtype": "Data",
-   "label": "Language"
+   "fieldname": "public_notes",
+   "fieldtype": "Table",
+   "label": "Notes from Missionaries",
+   "options": "Mit Directory Church Note"
   },
   {
    "fieldname": "section_break_5",
@@ -250,37 +155,162 @@
    "read_only": 1
   },
   {
-   "fieldname": "section_break_info_changes",
-   "fieldtype": "Section Break",
-   "label": "Changes to Info & Sources"
-  },
-  {
-   "description": "Add updated contact details and where they came from. They never change Info & Sources, which keeps the original list.",
-   "fieldname": "info_changes",
-   "fieldtype": "Table",
-   "label": "Updates",
-   "options": "Mit Directory Church Info Change"
-  },
-  {
-   "fieldname": "section_break_6",
-   "fieldtype": "Section Break",
-   "label": "Notes"
-  },
-  {
    "fieldname": "data_source",
    "fieldtype": "Data",
    "label": "Data Source"
   },
   {
-   "fieldname": "public_notes",
-   "fieldtype": "Table",
-   "label": "Public Notes",
-   "options": "Mit Directory Church Note"
+   "fieldname": "tab_details",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "CHURCH-.#####"
+  },
+  {
+   "fieldname": "church_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Church Name",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "default": "Unknown",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nClosed\nUnknown"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pastor_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Pastor Name"
+  },
+  {
+   "fieldname": "affiliation",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Affiliation / Stream"
+  },
+  {
+   "fieldname": "organization",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Organization",
+   "options": "Mit Directory Organizations"
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break",
+   "label": "Contact"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "website",
+   "fieldtype": "Data",
+   "label": "Website",
+   "options": "URL"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "service_times",
+   "fieldtype": "Small Text",
+   "label": "Service Times"
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Data",
+   "label": "Language"
+  },
+  {
+   "fieldname": "tab_location",
+   "fieldtype": "Tab Break",
+   "label": "Location"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Country",
+   "options": "Country",
+   "search_index": 1
+  },
+  {
+   "fieldname": "address_line",
+   "fieldtype": "Data",
+   "label": "Address"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "City",
+   "search_index": 1
+  },
+  {
+   "fieldname": "state_province",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "State / Province"
+  },
+  {
+   "fieldname": "postal_code",
+   "fieldtype": "Data",
+   "label": "Postal Code"
+  },
+  {
+   "fieldname": "section_break_map",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Geolocation",
+   "label": "Map Location"
+  },
+  {
+   "fieldname": "tab_accommodations",
+   "fieldtype": "Tab Break",
+   "label": "Accommodations"
   },
   {
    "fieldname": "section_break_7",
-   "fieldtype": "Section Break",
-   "label": "Accommodations for Visiting Missionaries"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "accommodations",
@@ -291,27 +321,58 @@
   {
    "fieldname": "notes",
    "fieldtype": "Text Editor",
-   "label": "Notes"
+   "label": "Notes about Staying"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
   }
  ],
  "links": [
   {
    "group": "Visits",
-   "link_doctype": "Church Visit",
+   "link_doctype": "Mit Deputation Church Visit",
    "link_fieldname": "church"
   },
   {
    "group": "Directory",
-   "link_doctype": "Church Verification",
+   "link_doctype": "Mit Directory Church Verification",
    "link_fieldname": "church"
   },
   {
    "group": "Support",
-   "link_doctype": "Pledge",
+   "link_doctype": "Mit Stewardship Pledge",
+   "link_fieldname": "church"
+  },
+  {
+   "group": "Visits",
+   "link_doctype": "Mit Deputation Meeting Request",
+   "link_fieldname": "church"
+  },
+  {
+   "group": "Visits",
+   "link_doctype": "Mit Deputation Log",
+   "link_fieldname": "church"
+  },
+  {
+   "group": "Visits",
+   "link_doctype": "Mit Deputation Missions Conference",
+   "link_fieldname": "church"
+  },
+  {
+   "group": "Support",
+   "link_doctype": "Mit Deputation Love Offering",
+   "link_fieldname": "church"
+  },
+  {
+   "group": "Outreach",
+   "link_doctype": "Mit Outreach Project",
    "link_fieldname": "church"
   }
  ],
- "modified": "2026-12-14 18:26:00.000000",
+ "modified": "2026-12-18 17:05:12.574117",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Church",

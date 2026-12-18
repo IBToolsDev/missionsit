@@ -1,0 +1,332 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-18 11:59:19.288392",
+ "description": "Your own record of each conversation with a church and each mile and cost of travel. Only you and your admins see them.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "log_type",
+  "summary",
+  "missionary",
+  "column_break_1",
+  "log_date",
+  "church",
+  "section_notes",
+  "notes",
+  "tab_contact",
+  "direction",
+  "contact_method",
+  "column_break_contact",
+  "contact_name",
+  "contact_role",
+  "section_next_step",
+  "meeting_request",
+  "column_break_next_step",
+  "next_step",
+  "next_step_date",
+  "tab_travel",
+  "expense_type",
+  "church_visit",
+  "schedule",
+  "route_plan",
+  "column_break_travel",
+  "from_place",
+  "to_place",
+  "miles",
+  "mileage_rate",
+  "section_cost",
+  "amount",
+  "currency",
+  "column_break_cost",
+  "reimbursed",
+  "reimbursed_by",
+  "receipt"
+ ],
+ "fields": [
+  {
+   "default": "LOG-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "LOG-.YYYY.-.#####",
+   "print_hide": 1,
+   "reqd": 1
+  },
+  {
+   "default": "Contact",
+   "description": "Contact: a conversation with a church. Travel: miles driven or a travel cost.",
+   "fieldname": "log_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "Contact\nTravel",
+   "reqd": 1
+  },
+  {
+   "description": "Left empty, a travel entry is named from its type and places.",
+   "fieldname": "summary",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Summary",
+   "mandatory_depends_on": "eval:doc.log_type=='Contact'"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "log_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "reqd": 1
+  },
+  {
+   "description": "The church this conversation was with, or the trip was for.",
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Church",
+   "mandatory_depends_on": "eval:doc.log_type=='Contact'",
+   "options": "Mit Directory Church",
+   "reqd": 0,
+   "search_index": 1
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  },
+  {
+   "depends_on": "eval:doc.log_type=='Contact'",
+   "fieldname": "tab_contact",
+   "fieldtype": "Tab Break",
+   "label": "Contact"
+  },
+  {
+   "default": "Outgoing",
+   "fieldname": "direction",
+   "fieldtype": "Select",
+   "label": "Direction",
+   "options": "Outgoing\nIncoming"
+  },
+  {
+   "fieldname": "contact_method",
+   "fieldtype": "Select",
+   "label": "How",
+   "options": "\nPhone\nEmail\nText Message\nLetter\nIn Person\nSocial Media\nVideo Call\nOther"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_name",
+   "fieldtype": "Data",
+   "label": "Contact Name"
+  },
+  {
+   "fieldname": "contact_role",
+   "fieldtype": "Select",
+   "label": "Role",
+   "options": "\nPastor\nAssistant Pastor\nMissions Pastor\nMissions Chairman\nChurch Secretary\nDeacon\nOther"
+  },
+  {
+   "fieldname": "section_next_step",
+   "fieldtype": "Section Break",
+   "label": "Next Step"
+  },
+  {
+   "fieldname": "meeting_request",
+   "fieldtype": "Link",
+   "label": "Meeting Request",
+   "options": "Mit Deputation Meeting Request"
+  },
+  {
+   "fieldname": "column_break_next_step",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "next_step",
+   "fieldtype": "Small Text",
+   "label": "Next Step"
+  },
+  {
+   "fieldname": "next_step_date",
+   "fieldtype": "Date",
+   "label": "Next Step Date"
+  },
+  {
+   "depends_on": "eval:doc.log_type=='Travel'",
+   "fieldname": "tab_travel",
+   "fieldtype": "Tab Break",
+   "label": "Travel"
+  },
+  {
+   "fieldname": "expense_type",
+   "fieldtype": "Select",
+   "label": "Expense Type",
+   "mandatory_depends_on": "eval:doc.log_type=='Travel'",
+   "options": "Mileage\nFuel\nLodging\nMeals\nTolls & Parking\nAirfare\nRental Car\nVehicle Repair\nOther",
+   "reqd": 0
+  },
+  {
+   "fieldname": "church_visit",
+   "fieldtype": "Link",
+   "label": "Church Visit",
+   "options": "Mit Deputation Church Visit"
+  },
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Link",
+   "label": "Deputation Schedule",
+   "options": "Mit Deputation Schedule"
+  },
+  {
+   "fieldname": "route_plan",
+   "fieldtype": "Link",
+   "label": "Route Plan",
+   "options": "Mit Deputation Route Plan"
+  },
+  {
+   "fieldname": "column_break_travel",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_place",
+   "fieldtype": "Data",
+   "label": "From"
+  },
+  {
+   "fieldname": "to_place",
+   "fieldtype": "Data",
+   "label": "To"
+  },
+  {
+   "depends_on": "eval:doc.expense_type=='Mileage'",
+   "fieldname": "miles",
+   "fieldtype": "Float",
+   "label": "Miles",
+   "precision": "1"
+  },
+  {
+   "depends_on": "eval:doc.expense_type=='Mileage'",
+   "description": "Your rate per mile, such as the standard rate your tax authority sets for the year.",
+   "fieldname": "mileage_rate",
+   "fieldtype": "Currency",
+   "label": "Rate per Mile",
+   "options": "currency"
+  },
+  {
+   "fieldname": "section_cost",
+   "fieldtype": "Section Break",
+   "label": "Cost"
+  },
+  {
+   "description": "For mileage, the miles times the rate per mile.",
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "column_break_cost",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "A church or the board paid this back.",
+   "fieldname": "reimbursed",
+   "fieldtype": "Check",
+   "label": "Reimbursed"
+  },
+  {
+   "depends_on": "reimbursed",
+   "fieldname": "reimbursed_by",
+   "fieldtype": "Link",
+   "label": "Reimbursed By",
+   "options": "Mit Directory Church"
+  },
+  {
+   "fieldname": "receipt",
+   "fieldtype": "Attach",
+   "label": "Receipt"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 11:59:19.288392",
+ "modified_by": "Administrator",
+ "module": "Mit Deputation",
+ "name": "Mit Deputation Log",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "church,contact_name,expense_type",
+ "show_title_field_in_link": 1,
+ "sort_field": "log_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "summary",
+ "track_changes": 1
+}

@@ -57,6 +57,13 @@ mit_letter_editor = [
 		"web_route": "trip-update",
 		"editor_fields": ["trip"],
 	},
+	{
+		# A talk or a handout for a church: paper only, with no footer about email.
+		"doctype": "Mit Deputation Presentation",
+		"title_field": "presentation_name",
+		"outputs": ["pdf", "print"],
+		"parts": ["head", "give"],
+	},
 ]
 
 after_install = "missionsit.setup.after_install"
@@ -302,10 +309,9 @@ permission_query_conditions = {
 	"Mit Directory Missionary Team": "missionsit.mit_directory.doctype.mit_directory_missionary_team.mit_directory_missionary_team.get_permission_query_conditions",
 	"Mit Directory Tentmakers": "missionsit.tentmaker_scope.record_conditions",
 	"Mit Deputation Meeting Request": "missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputation_meeting_request.get_permission_query_conditions",
-	"Mit Deputation Travel Log": "missionsit.mit_deputation.doctype.mit_deputation_travel_log.mit_deputation_travel_log.get_permission_query_conditions",
+	"Mit Deputation Log": "missionsit.mit_deputation.doctype.mit_deputation_log.mit_deputation_log.get_permission_query_conditions",
 	"Mit Deputation Love Offering": "missionsit.mit_deputation.doctype.mit_deputation_love_offering.mit_deputation_love_offering.get_permission_query_conditions",
 	"Mit Deputation Route Plan": "missionsit.mit_deputation.doctype.mit_deputation_route_plan.mit_deputation_route_plan.get_permission_query_conditions",
-	"Mit Deputation Church Contact Log": "missionsit.mit_deputation.doctype.mit_deputation_church_contact_log.mit_deputation_church_contact_log.get_permission_query_conditions",
 	"Mit Deputation Missions Conference": "missionsit.mit_deputation.doctype.mit_deputation_missions_conference.mit_deputation_missions_conference.get_permission_query_conditions",
 	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.get_permission_query_conditions",
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.get_permission_query_conditions",
@@ -382,10 +388,9 @@ has_permission = {
 	"Mit Directory Missionary Team": "missionsit.mit_directory.doctype.mit_directory_missionary_team.mit_directory_missionary_team.has_permission",
 	"Mit Directory Tentmakers": "missionsit.tentmaker_scope.has_record_permission",
 	"Mit Deputation Meeting Request": "missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputation_meeting_request.has_permission",
-	"Mit Deputation Travel Log": "missionsit.mit_deputation.doctype.mit_deputation_travel_log.mit_deputation_travel_log.has_permission",
+	"Mit Deputation Log": "missionsit.mit_deputation.doctype.mit_deputation_log.mit_deputation_log.has_permission",
 	"Mit Deputation Love Offering": "missionsit.mit_deputation.doctype.mit_deputation_love_offering.mit_deputation_love_offering.has_permission",
 	"Mit Deputation Route Plan": "missionsit.mit_deputation.doctype.mit_deputation_route_plan.mit_deputation_route_plan.has_permission",
-	"Mit Deputation Church Contact Log": "missionsit.mit_deputation.doctype.mit_deputation_church_contact_log.mit_deputation_church_contact_log.has_permission",
 	"Mit Deputation Missions Conference": "missionsit.mit_deputation.doctype.mit_deputation_missions_conference.mit_deputation_missions_conference.has_permission",
 	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.has_permission",
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.has_permission",

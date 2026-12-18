@@ -123,16 +123,16 @@
  "links": [
   {
    "group": "Work",
-   "link_doctype": "Ministry Activity",
+   "link_doctype": "Mit Outreach Activity",
    "link_fieldname": "project"
   },
   {
    "group": "People",
-   "link_doctype": "Ministry Partner",
+   "link_doctype": "Mit Outreach Partner",
    "link_fieldname": "project"
   }
  ],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-18 16:49:55.655445",
  "modified_by": "Administrator",
  "module": "Mit Outreach",
  "name": "Mit Outreach Project",

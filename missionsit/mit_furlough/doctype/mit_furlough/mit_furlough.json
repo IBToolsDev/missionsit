@@ -122,11 +122,11 @@
  "links": [
   {
    "group": "Reporting",
-   "link_doctype": "Church Visit",
+   "link_doctype": "Mit Deputation Church Visit",
    "link_fieldname": "furlough"
   }
  ],
- "modified": "2026-12-14 07:12:39.000000",
+ "modified": "2026-12-18 16:49:55.655445",
  "modified_by": "Administrator",
  "module": "Mit Furlough",
  "name": "Mit Furlough",

@@ -14,11 +14,13 @@
   "status",
   "start_date",
   "end_date",
+  "section_break_3",
+  "route_map",
+  "tab_stops",
   "section_break_2",
   "stops",
   "total_miles",
-  "section_break_3",
-  "route_map",
+  "tab_notes",
   "section_break_4",
   "notes"
  ],
@@ -77,9 +79,23 @@
    "label": "End Date"
   },
   {
-   "fieldname": "section_break_2",
+   "fieldname": "section_break_3",
    "fieldtype": "Section Break",
+   "label": "Map"
+  },
+  {
+   "fieldname": "route_map",
+   "fieldtype": "HTML",
+   "label": "Route Map"
+  },
+  {
+   "fieldname": "tab_stops",
+   "fieldtype": "Tab Break",
    "label": "Stops"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "stops",
@@ -96,14 +112,9 @@
    "description": "Straight-line miles between the stops, in order; the road is longer."
   },
   {
-   "fieldname": "section_break_3",
-   "fieldtype": "Section Break",
-   "label": "Map"
-  },
-  {
-   "fieldname": "route_map",
-   "fieldtype": "HTML",
-   "label": "Route Map"
+   "fieldname": "tab_notes",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
   },
   {
    "fieldname": "section_break_4",
@@ -115,8 +126,14 @@
    "label": "Notes"
   }
  ],
- "links": [],
- "modified": "2026-12-04 00:00:00.000000",
+ "links": [
+  {
+   "group": "Travel",
+   "link_doctype": "Mit Deputation Log",
+   "link_fieldname": "route_plan"
+  }
+ ],
+ "modified": "2026-12-18 16:49:55.655445",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Route Plan",

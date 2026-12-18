@@ -76,13 +76,14 @@ class MitDirectoryChurch(Document):
 			self.info_sources = before.info_sources
 
 	def _stamp_info_changes(self):
-		# Set here, not trusted from the form, so a row always names who really added it.
+		# Set here, not trusted from the form, so an update or a note always names who really added it.
 		before = self.get_doc_before_save()
-		saved = {row.name for row in (before.info_changes if before else [])}
-		for row in self.info_changes:
-			if row.name not in saved:
-				row.added_by = frappe.session.user
-				row.added_on = frappe.utils.today()
+		for table, date_field in (("info_changes", "added_on"), ("public_notes", "note_date")):
+			saved = {row.name for row in (before.get(table) if before else [])}
+			for row in self.get(table):
+				if row.name not in saved:
+					row.added_by = frappe.session.user
+					row.set(date_field, frappe.utils.today())
 
 	def _make_restricted_private(self):
 		if self.country not in RESTRICTED_COUNTRIES or self.visibility == "Private":
@@ -150,7 +151,7 @@ def has_full_directory_access(user):
 	"""Full church profiles are for admins and for missionaries
 	whose Directory Access Request an admin has approved. The
 	shared data was collected by missionaries' hard labor, so it
-	is not open by default — a tentmaker (or any missionary) asks,
+	is not open by default: a tentmaker (or any missionary) asks,
 	and an admin grants it."""
 	roles = frappe.get_roles(user)
 	if "System Manager" in roles or "Organization Admin" in roles:
