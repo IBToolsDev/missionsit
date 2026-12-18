@@ -13,7 +13,7 @@ the new sample records and leaves the rest as they are.
 import json
 
 import frappe
-from frappe.utils import add_days, add_months, today
+from frappe.utils import add_days, add_months, getdate, today
 from frappe.utils.password import update_password
 
 _ORG = {"organization_name": "Antioch Sending Society", "organization_type": "Mission Board"}
@@ -933,6 +933,107 @@ _MISSIONARY_RECORDS = [
 ]
 
 
+# Lists that need only their links looked up by name: (doctype, the field that tells a record apart, rows).
+# A whole number in a date field is days from today. Links name a sample missionary, supporter, church,
+# outreach project, prayer team or deputation schedule, as written elsewhere in this file.
+_LIST_RECORDS = [
+	("Mit Deputation Schedule", "schedule_name", [
+		{"missionary": "Silas Antiochan", "schedule_name": "Ohio churches, winter", "status": "Active", "region": "Ohio", "start_date": -10, "end_date": 60, "target_churches": 12, "notes": "Two churches a week, with Wednesdays kept for travel."},
+		{"missionary": "Barnabas Levi",   "schedule_name": "Home assignment visits", "status": "Planning", "region": "Cyprus and Syria", "start_date": 30, "end_date": 120, "target_churches": 8},
+	]),
+	("Mit Deputation Presentation", "presentation_name", [
+		{"missionary": "Silas Antiochan", "presentation_name": "Macedonia: the call", "presentation_type": "Slideshow", "status": "Active", "description": "Twenty minutes for a Sunday evening, with time for questions.", "blocks": [
+			{"block_type": "Heading", "heading": "Come over into Macedonia, and help us"},
+			{"block_type": "Scripture", "content": "<p>And a vision appeared to Paul in the night; There stood a man of Macedonia, and prayed him, saying, Come over into Macedonia, and help us. (Acts 16:9)</p>"},
+			{"block_type": "Text", "content": "<p>Thessalonica has one small church for a city of thousands. We go to preach, teach and train its leaders.</p>"},
+			{"block_type": "Prayer Requests", "items": "Churches to join our support team\nA place to live near the agora\nLanguage study in the first year"},
+		]},
+		{"missionary": "Paul of Tarsus", "presentation_name": "Corinth church plant display", "presentation_type": "Display Board", "status": "Active", "description": "The table display: photos, a map of Achaia and prayer cards.", "blocks": [
+			{"block_type": "Heading", "heading": "The church in Corinth"},
+			{"block_type": "Text", "content": "<p>Meeting in the house of Justus, next to the synagogue. Pray for the new believers.</p>"},
+		]},
+	]),
+	("Mit Correspondence Email", "subject", [
+		{"missionary": "Paul of Tarsus",  "subject": "Thank you for your gift", "email_date": -5, "direction": "Sent", "status": "Sent", "sender": "paul@example.com", "recipient": "lydia@example.com", "supporter": "Lydia of Thyatira", "body": "<p>Your gift came at the right time. Thank you for your fellowship in the gospel.</p>"},
+		{"missionary": "Silas Antiochan", "subject": "A Sunday in February", "email_date": -3, "direction": "Received", "status": "Received", "sender": "pastor@berea.example.com", "recipient": "silas@example.com", "church": "Berea Baptist Church", "body": "<p>We would be glad to have you on the second Sunday of February.</p>"},
+	]),
+	("Mit Correspondence Interaction", "outcome", [
+		{"missionary": "Paul of Tarsus",  "supporter": "Lydia of Thyatira",  "interaction_type": "Call",    "date": -7,  "outcome": "She will pray for the Corinth church plant each week.", "next_action": "Send the December letter", "summary": "<p>Called to thank her for her faithful giving.</p>"},
+		{"missionary": "Silas Antiochan", "supporter": "Crispus of Corinth", "interaction_type": "Meeting", "date": -14, "outcome": "He will raise his support when the trip is booked.",  "next_action": "Send the trip dates", "summary": "<p>Coffee after church; asked about the Macedonia trip.</p>"},
+	]),
+	("Mit Directory Church Submission", "church_name", [
+		{"church_name": "Thessalonica Baptist Church", "status": "Pending Review", "pastor_name": "Jason", "country": "Greece", "city": "Thessalonica", "service_times": "Sunday 10:00 and 18:00", "submitter_name": "Aristarchus", "submitter_email": "aristarchus@example.com", "source": "Single Submission"},
+		{"church_name": "Troas Bible Church", "status": "Rejected", "country": "Türkiye", "city": "Troas", "submitter_name": "Carpus", "submitter_email": "carpus@example.com", "source": "Single Submission", "review_notes": "Not a Baptist church."},
+	]),
+	("Mit Directory Church Verification", "church", [
+		{"church": "Corinth Baptist Church", "verified_on": -20, "verified_by": "Administrator", "verification_method": "Visit", "outcome": "Confirmed Active", "notes": "Met Pastor Apollos after the morning service."},
+		{"church": "Berea Baptist Church",   "verified_on": -45, "verified_by": "Administrator", "verification_method": "Phone", "outcome": "Details Changed",  "notes": "The morning service is now at 11:00."},
+	]),
+	("Mit Helps Faq", "question", [
+		{"question": "How do I add my supporters?", "category": "Getting Started", "is_published": 1, "sort_order": 1, "answer": "<p>Open Contacts and choose New supporter. Their gifts, letters and prayer partners all link to them.</p>"},
+		{"question": "Where do I keep notes of my calls to churches?", "category": "Deputation", "is_published": 1, "sort_order": 2, "answer": "<p>Open Logs in Deputation and add a Contact log. A Travel log keeps your miles and costs.</p>"},
+		{"question": "Who can see my logs?", "category": "Account", "is_published": 1, "sort_order": 3, "answer": "<p>Only you and your admins. The directory's public notes are shared; your logs are not.</p>"},
+		{"question": "How do I plan a furlough?", "category": "Furlough", "is_published": 1, "sort_order": 4, "answer": "<p>Open Furlough and choose Plan a furlough, with the dates, your home base and the extra support you need.</p>"},
+		{"question": "Can I sell my handcrafts through the app?", "category": "Tentmaking", "is_published": 0, "sort_order": 5, "answer": "<p>Not yet. This answer is still a draft.</p>"},
+	]),
+	("Mit Outreach Project", "project_name", [
+		{"missionary": "Paul of Tarsus",    "project_name": "Corinth church plant",  "project_type": "Church Plant",    "status": "Active",   "church": "Corinth Baptist Church", "country": "Greece",   "city": "Corinth", "start_date": -700, "target_date": 365, "description": "<p>A church meeting in the house of Justus, growing toward its own building and pastor.</p>"},
+		{"missionary": "Philip Evangelist", "project_name": "Meroe Bible institute", "project_type": "Bible Institute", "status": "Planning", "country": "Ethiopia", "city": "Meroe", "start_date": 60, "description": "<p>Evening classes to train the men who lead the house churches.</p>"},
+	]),
+	("Mit Outreach Partner", "role_in_project", [
+		{"project": "Corinth church plant", "partner_type": "Church",    "status": "Active", "church": "First Baptist Church of Antioch", "role_in_project": "Sending church",     "start_date": -700},
+		{"project": "Corinth church plant", "partner_type": "Supporter", "status": "Active", "supporter": "Aquila ben Pontus",            "role_in_project": "Hosts the meetings", "start_date": -650},
+	]),
+	("Mit Outreach Activity", "activity_name", [
+		{"missionary": "Paul of Tarsus",    "project": "Corinth church plant", "activity_name": "Sunday worship at the house of Justus", "activity_type": "Service",     "frequency": "Weekly",   "activity_date": -3,  "location": "House of Justus", "attendance": 40},
+		{"missionary": "Paul of Tarsus",    "project": "Corinth church plant", "activity_name": "Bible study with new believers",       "activity_type": "Bible Study", "frequency": "Weekly",   "activity_date": -1,  "location": "House of Aquila", "attendance": 12},
+		{"missionary": "Paul of Tarsus",    "project": "Corinth church plant", "activity_name": "Training for church leaders",          "activity_type": "Training",    "frequency": "Monthly",  "activity_date": -40, "location": "House of Justus", "attendance": 6},
+		{"missionary": "Philip Evangelist", "activity_name": "Preaching by the desert road", "activity_type": "Outreach", "frequency": "One-time", "activity_date": -20, "location": "The road to Gaza", "attendance": 25},
+	]),
+	("Mit Prayer Update", "update_title", [
+		{"missionary": "Paul of Tarsus", "update_title": "Corinth: a door opened", "update_date": -6, "status": "Sent",  "prayer_team": "Corinth prayer team", "body": "<p>Crispus, the chief ruler of the synagogue, believed with all his house. Pray for the new believers.</p>"},
+		{"missionary": "Paul of Tarsus", "update_title": "Pray for the new believers", "update_date": 0, "status": "Draft", "prayer_team": "Corinth prayer team", "body": "<p>A draft for next week.</p>"},
+	]),
+]
+
+# This year's financial periods, a budget for each missionary line, and ledger entries: (category, amount)
+_BUDGETS = [
+	("Paul of Tarsus",    "General Support", "Housing",  3600),
+	("Paul of Tarsus",    "Field Fund",      "Ministry", 2400),
+	("Silas Antiochan",   "General Support", "Travel",   4800),
+	("Philip Evangelist", "Vehicle Fund",    "Travel",   1500),
+]
+# (days ago, missionary, Income or Expense, fund, amount, description)
+_LEDGER = [
+	(20, "Paul of Tarsus",    "Income",  "General Support", 1250, "Gifts for the month"),
+	(18, "Paul of Tarsus",    "Expense", "General Support", 300,  "Rent in Corinth"),
+	(12, "Silas Antiochan",   "Income",  "General Support", 900,  "Gifts for the month"),
+	(10, "Silas Antiochan",   "Expense", "General Support", 210,  "Fuel and lodging on deputation"),
+	(5,  "Philip Evangelist", "Expense", "Vehicle Fund",    450,  "New tyres for the Land Cruiser"),
+]
+
+# What missionaries share about the sample churches: the original listing (Info & Sources), the updates
+# added since as (what was found, where from, days ago, by whom), and notes as (note, days ago, by whom).
+_CHURCH_SHARED = {
+	"Berea Baptist Church": (
+		"Pastor: Sopater | Phone: +30 555 0400 | Email: office@berea.example.com | Service times: Sun 10:00 AM | Website: http://www.berea.example.com/",
+		[
+			("Service times: Sun 11:00 AM", "Called the church office", 45, "silas@example.com"),
+			("Website: https://berea.example.com/ | Email: pastor@berea.example.com", "The church website", 12, "paul@example.com"),
+		],
+		[
+			("They search the scriptures daily, and welcome a missionary report on a Wednesday evening.", 30, "silas@example.com"),
+			("Ask for Sopater after the service; he books the missions conference. https://berea.example.com/missions", 8, "paul@example.com"),
+		],
+	),
+	"Corinth Baptist Church": (
+		"Pastor: Apollos | Phone: +30 555 0600 | Website: www.corinth.example.com",
+		[("Phone: +30 555 0611", "A visit after the morning service", 20, "paul@example.com")],
+		[],
+	),
+}
+
+
 def load_sample_data() -> None:
 	"""Create the KJV-themed demo dataset. Safe to re-run."""
 	org = _ensure_organization()
@@ -1001,9 +1102,12 @@ def load_sample_data() -> None:
 	_ensure_support_goals()
 	_ensure_directory_lists()
 	_ensure_missionary_records()
+	_ensure_list_records()
+	_ensure_stewardship_plans()
 	_ensure_teams(org)
 	_ensure_tentmakers(org)
 	_ensure_missionary_logins()
+	_ensure_church_shared()
 	frappe.db.commit()
 
 
@@ -1999,6 +2103,36 @@ def _geojson(lat: float, lng: float) -> str:
 	)
 
 
+def _ensure_church_shared() -> None:
+	"""The sample churches' original listings, the updates missionaries added since, and public notes."""
+	for church_name, (listing, changes, notes) in _CHURCH_SHARED.items():
+		name = _church_name(church_name)
+		if not name or frappe.db.get_value("Mit Directory Church", name, "info_sources"):
+			continue
+		# Info & Sources is kept from the import and never changed by a save, so it is written directly.
+		frappe.db.set_value("Mit Directory Church", name, "info_sources", listing, update_modified=False)
+		church = frappe.get_doc("Mit Directory Church", name)
+		for updated_info, source, _days, _user in changes:
+			church.append("info_changes", {"updated_info": updated_info, "source": source})
+		for note, _days, _user in notes:
+			church.append("public_notes", {"note": note})
+		church.save(ignore_permissions=True)
+		# Who added each update and note, and when, are stamped on save; the sample spreads them out.
+		stamps = [
+			(row, "added_on", days, user)
+			for row, (_i, _s, days, user) in zip(church.info_changes, changes, strict=True)
+		]
+		stamps += [
+			(row, "note_date", days, user)
+			for row, (_n, days, user) in zip(church.public_notes, notes, strict=True)
+		]
+		for row, date_field, days, user in stamps:
+			added_by = user if frappe.db.exists("User", user) else "Administrator"
+			frappe.db.set_value(
+				row.doctype, row.name, {date_field: add_days(today(), -days), "added_by": added_by}
+			)
+
+
 def _ensure_church_pins() -> None:
 	"""Put the sample churches on the map. Only fills a church with no location yet, and makes
 	it Active only while its status is still the default Unknown."""
@@ -2383,17 +2517,18 @@ def _ensure_contact_logs() -> None:
 	for church_name, missionary, offset, summary, method, contact, role, next_step, next_offset in _CONTACT_LOGS:
 		church = _church_name(church_name)
 		if not church or frappe.db.exists(
-			"Mit Deputation Church Contact Log",
+			"Mit Deputation Log",
 			{"church": church, "missionary": _missionary(missionary), "summary": summary},
 		):
 			continue
 		frappe.get_doc(
 			{
-				"doctype": "Mit Deputation Church Contact Log",
+				"doctype": "Mit Deputation Log",
+				"log_type": "Contact",
 				"church": church,
 				"missionary": _missionary(missionary),
 				"summary": summary,
-				"contact_date": add_days(today(), offset),
+				"log_date": add_days(today(), offset),
 				"direction": "Outgoing",
 				"contact_method": method,
 				"contact_name": contact,
@@ -2529,17 +2664,18 @@ def _ensure_love_offerings() -> None:
 def _ensure_travel() -> None:
 	for missionary, expense_type, offset, from_place, to_place, miles, rate, amount, visit_church, reimbursed_by in _TRAVEL:
 		if frappe.db.exists(
-			"Mit Deputation Travel Log",
+			"Mit Deputation Log",
 			{"missionary": _missionary(missionary), "expense_type": expense_type, "to_place": to_place},
 		):
 			continue
 		visit_church_name = _church_name(visit_church) if visit_church else None
 		frappe.get_doc(
 			{
-				"doctype": "Mit Deputation Travel Log",
+				"doctype": "Mit Deputation Log",
+				"log_type": "Travel",
 				"missionary": _missionary(missionary),
 				"expense_type": expense_type,
-				"travel_date": add_days(today(), offset),
+				"log_date": add_days(today(), offset),
 				"from_place": from_place,
 				"to_place": to_place,
 				"miles": miles,
@@ -2643,6 +2779,76 @@ def _ensure_missionary_records() -> None:
 				if data.get(field):
 					data[field] = _institution(data[field])
 			frappe.get_doc({"doctype": doctype, **data, "missionary": missionary}).insert(ignore_permissions=True)
+
+
+def _ensure_list_records() -> None:
+	"""The sample records in _LIST_RECORDS, each with its links looked up by name."""
+	resolve = {
+		"missionary": _missionary,
+		"supporter": _supporter,
+		"church": _church_name,
+		"project": lambda name: frappe.db.get_value("Mit Outreach Project", {"project_name": name}),
+		"prayer_team": lambda name: frappe.db.get_value("Mit Prayer Team", {"team_name": name}),
+		"schedule": lambda name: frappe.db.get_value("Mit Deputation Schedule", {"schedule_name": name}),
+	}
+	for doctype, key, rows in _LIST_RECORDS:
+		for row in rows:
+			data = {
+				field: resolve[field](value) if field in resolve else _day(field, value)
+				for field, value in row.items()
+			}
+			if data.get("date") is not None:
+				data["date"] = add_days(today(), row["date"])
+			if any(row.get(field) and not data.get(field) for field in resolve):
+				continue
+			if frappe.db.exists(doctype, {key: data[key]}):
+				continue
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+
+
+def _ensure_stewardship_plans() -> None:
+	"""This year's financial periods, the sample budgets in them, and a month of ledger entries."""
+	year = getdate(today()).year
+	periods = {"Annual": f"FY {year}", "Monthly": getdate(today()).strftime("%B %Y")}
+	month_start = getdate(today()).replace(day=1)
+	dates = {
+		"Annual": (f"{year}-01-01", f"{year}-12-31"),
+		"Monthly": (month_start, add_days(add_months(month_start, 1), -1)),
+	}
+	for period_type, name in periods.items():
+		if not frappe.db.exists("Mit Stewardship Financial Period", name):
+			start, end = dates[period_type]
+			frappe.get_doc(
+				{
+					"doctype": "Mit Stewardship Financial Period",
+					"period_name": name,
+					"period_type": period_type,
+					"fiscal_year": str(year),
+					"start_date": start,
+					"end_date": end,
+				}
+			).insert(ignore_permissions=True)
+	for missionary, fund, category, amount in _BUDGETS:
+		filters = {"missionary": _missionary(missionary), "category": category, "period": periods["Annual"]}
+		if filters["missionary"] and not frappe.db.exists("Mit Stewardship Budget", filters):
+			frappe.get_doc(
+				{"doctype": "Mit Stewardship Budget", **filters, "fund": fund, "amount": amount}
+			).insert(ignore_permissions=True)
+	for days_ago, missionary, entry_type, fund, amount, description in _LEDGER:
+		entry_date = add_days(today(), -days_ago)
+		values = {"missionary": _missionary(missionary), "entry_type": entry_type, "description": description}
+		if not values["missionary"] or frappe.db.exists("Mit Stewardship General Ledger", values):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship General Ledger",
+				**values,
+				"entry_date": entry_date,
+				"fund": fund,
+				"period": periods["Monthly"] if getdate(entry_date) >= month_start else periods["Annual"],
+				"amount": amount,
+			}
+		).insert(ignore_permissions=True)
 
 
 def _ensure_directory_lists() -> None:

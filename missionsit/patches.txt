@@ -40,3 +40,4 @@ missionsit.patches.move_tentmaking_to_tentmakers
 missionsit.patches.fill_prayer_missionary
 missionsit.patches.fill_correspondence_log_missionary
 missionsit.patches.fix_church_map_pin_flags
+missionsit.patches.merge_deputation_logs

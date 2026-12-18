@@ -95,11 +95,26 @@
  "links": [
   {
    "group": "Visits",
-   "link_doctype": "Church Visit",
+   "link_doctype": "Mit Deputation Church Visit",
+   "link_fieldname": "schedule"
+  },
+  {
+   "group": "Plan",
+   "link_doctype": "Mit Deputation Route Plan",
+   "link_fieldname": "schedule"
+  },
+  {
+   "group": "Plan",
+   "link_doctype": "Mit Deputation Meeting Request",
+   "link_fieldname": "schedule"
+  },
+  {
+   "group": "Travel",
+   "link_doctype": "Mit Deputation Log",
    "link_fieldname": "schedule"
   }
  ],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-18 16:49:55.655445",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Schedule",
