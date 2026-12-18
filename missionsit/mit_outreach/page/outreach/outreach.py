@@ -57,7 +57,16 @@ def get_home() -> dict:
 		),
 		headline=headline,
 		stats=[
-			mh.stat(_("Active projects"), len(active), PROJECT, {"status": "Active"}),
+			mh.stat(
+				_("Active projects"), len(active), PROJECT, {"status": "Active"}, hint=_("under way now")
+			),
+			mh.stat(
+				_("This month"),
+				mh.count(ACTIVITY, {"activity_date": [">=", mh.days_ago(30)]}),
+				ACTIVITY,
+				{"activity_date": [">=", mh.days_ago(30)]},
+				hint=_("activities in the last 30 days"),
+			),
 			mh.stat(
 				_("Activities"),
 				len(activities),
@@ -73,7 +82,11 @@ def get_home() -> dict:
 				hint=_("attendance, the last 12 months"),
 			),
 			mh.stat(
-				_("Active partners"), mh.count(PARTNER, {"status": "Active"}), PARTNER, {"status": "Active"}
+				_("Active partners"),
+				mh.count(PARTNER, {"status": "Active"}),
+				PARTNER,
+				{"status": "Active"},
+				hint=_("working with you now"),
 			),
 		],
 		actions=[

@@ -92,19 +92,11 @@ def get_home() -> dict:
 				{"status": ["in", WAITING]},
 				hint=_("meeting requests"),
 			),
-			mh.stat(
-				_("Active itineraries"),
-				mh.count(SCHEDULE, {"status": ["in", ["Planning", "Active"]]}),
-				SCHEDULE,
-				{"status": ["in", ["Planning", "Active"]]},
-			),
 		],
 		actions=[
 			mh.action(_("Book a visit"), VISIT, "calendar-plus", primary=True),
 			mh.action(_("Ask a church"), REQUEST, "phone-outgoing"),
 			mh.action(_("Log travel"), "Mit Deputation Travel Log", "car"),
-			mh.action(_("New itinerary"), SCHEDULE, "route"),
-			mh.action(_("New presentation"), PRESENTATION, "presentation"),
 		],
 		attention_rows=[
 			mh.attention(

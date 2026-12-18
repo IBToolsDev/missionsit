@@ -90,20 +90,30 @@ def get_home() -> dict:
 				mh.count(GIFT_PAGE, {"is_active": 1, "slug": ["is", "set"]}),
 				GIFT_PAGE,
 				{"is_active": 1, "slug": ["is", "set"]},
+				hint=_("taking gifts online"),
 			),
 			mh.stat(
 				_("Active campaigns"),
 				mh.count(CAMPAIGN, {"status": "Active"}),
 				CAMPAIGN,
 				{"status": "Active"},
+				hint=_("raising toward a goal"),
 			),
-			mh.stat(_("Upcoming trips"), mh.count(TRIP, upcoming), TRIP, upcoming),
+			mh.stat(
+				_("Upcoming trips"), mh.count(TRIP, upcoming), TRIP, upcoming, hint=_("shown in the web app")
+			),
+			mh.stat(
+				_("Trip applications"),
+				mh.count(APPLICATION, {"status": "Submitted"}),
+				APPLICATION,
+				{"status": "Submitted"},
+				hint=_("waiting for an answer"),
+			),
 		],
 		actions=[
 			mh.link_action(_("Open the web app"), URL, "external-link", primary=True),
 			mh.copy_action(_("Copy link"), address),
 			mh.action(_("New campaign"), CAMPAIGN, "megaphone"),
-			mh.action(_("New profile page"), PROFILE, "id-card"),
 		],
 		attention_rows=[
 			_without_profile(),

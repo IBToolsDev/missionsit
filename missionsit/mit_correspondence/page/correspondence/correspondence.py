@@ -71,24 +71,28 @@ def get_home() -> dict:
 				mh.count(LETTER, {"status": "Sent", "letter_date": [">=", year_start]}),
 				LETTER,
 				{"status": "Sent", "letter_date": [">=", year_start]},
+				hint=_("since 1 January"),
 			),
 			mh.stat(
 				_("Newsletters sent this year"),
 				mh.count(NEWSLETTER, {"status": "Sent", "issue_date": [">=", year_start]}),
 				NEWSLETTER,
 				{"status": "Sent", "issue_date": [">=", year_start]},
+				hint=_("since 1 January"),
 			),
 			mh.stat(
 				_("Emails scheduled"),
 				mh.count(CAMPAIGN, {"status": "Scheduled"}),
 				CAMPAIGN,
 				{"status": "Scheduled"},
+				hint=_("campaigns waiting to go out"),
 			),
 			mh.stat(
 				_("Mailings sent this year"),
 				mh.count(MAILING, {"status": "Sent", "mailing_date": [">=", year_start]}),
 				MAILING,
 				{"status": "Sent", "mailing_date": [">=", year_start]},
+				hint=_("by post, since 1 January"),
 			),
 		],
 		actions=[

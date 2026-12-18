@@ -135,10 +135,25 @@ def _own_stats(me, this_year: dict) -> list:
 	giving = {**mine, "status": "Giving"}
 	pledged, currency = _pledged_monthly(me.name)
 	return [
-		mh.stat(_("Supporters"), mh.count(SUPPORTER, mine), SUPPORTER, mine),
-		mh.stat(_("Giving pledges"), mh.count(PLEDGE, giving), PLEDGE, giving),
-		mh.stat(_("Pledged a month"), pledged, PLEDGE, giving, money=True, currency=currency or me.currency),
-		mh.stat(_("Field reports this year"), mh.count(FIELD_REPORT, this_year), FIELD_REPORT, this_year),
+		mh.stat(_("Supporters"), mh.count(SUPPORTER, mine), SUPPORTER, mine, hint=_("yours")),
+		mh.stat(_("Giving pledges"), mh.count(PLEDGE, giving), PLEDGE, giving, hint=_("giving now")),
+		mh.stat(
+			_("Pledged a month"),
+			pledged,
+			PLEDGE,
+			giving,
+			money=True,
+			currency=currency or me.currency,
+			hint=_("from giving pledges"),
+		),
+		mh.stat(
+			_("Field reports this year"),
+			mh.count(FIELD_REPORT, this_year),
+			FIELD_REPORT,
+			this_year,
+			hint=_("since 1 January"),
+		),
+		_goals_stat(mine),
 	]
 
 
@@ -146,11 +161,36 @@ def _all_stats(this_year: dict) -> list:
 	reports = mh.rows(FIELD_REPORT, this_year, ["name", "salvations"])
 	on_field = {"status": "On Field"}
 	return [
-		mh.stat(_("Missionaries"), mh.count(MISSIONARY), MISSIONARY),
-		mh.stat(_("On the field"), mh.count(MISSIONARY, on_field), MISSIONARY, on_field),
-		mh.stat(_("Field reports this year"), len(reports), FIELD_REPORT, this_year),
-		mh.stat(_("Salvations this year"), sum(r.salvations or 0 for r in reports), FIELD_REPORT, this_year),
+		mh.stat(_("Missionaries"), mh.count(MISSIONARY), MISSIONARY, hint=_("in the directory")),
+		mh.stat(
+			_("On the field"), mh.count(MISSIONARY, on_field), MISSIONARY, on_field, hint=_("serving now")
+		),
+		mh.stat(
+			_("Field reports this year"), len(reports), FIELD_REPORT, this_year, hint=_("since 1 January")
+		),
+		mh.stat(
+			_("Salvations this year"),
+			sum(r.salvations or 0 for r in reports),
+			FIELD_REPORT,
+			this_year,
+			hint=_("from field reports"),
+		),
+		_goals_stat({}),
 	]
+
+
+def _goals_stat(scope: dict) -> dict:
+	"""This year's ministry goals in *scope*, and how many are met."""
+	filters = {**scope, "year": mh.today().year}
+	goals = mh.rows(GOAL, filters, ["name", "target", "achieved"])
+	met = sum(1 for g in goals if g.target and (g.achieved or 0) >= g.target)
+	return mh.stat(
+		_("Ministry goals"),
+		len(goals),
+		GOAL,
+		filters,
+		hint=_("{0} met this year").format(met),
+	)
 
 
 def _pledged_monthly(name: str) -> tuple[float, str | None]:

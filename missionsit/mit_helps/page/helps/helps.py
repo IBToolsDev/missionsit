@@ -40,10 +40,20 @@ def get_home() -> dict:
 		lede=_("How-to articles and frequently asked questions for missionaries using MissionsIT."),
 		headline=headline,
 		stats=[
-			mh.stat(_("Answered questions"), len(faqs), FAQ, {"is_published": 1}),
-			mh.stat(_("How-to articles"), articles, ARTICLE, {"published": 1}),
-			mh.stat(_("Topics"), len(categories)),
-			mh.stat(_("In draft"), mh.count(FAQ, {"is_published": 0}) + mh.count(ARTICLE, {"published": 0})),
+			mh.stat(_("Answered questions"), len(faqs), FAQ, {"is_published": 1}, hint=_("published")),
+			mh.stat(_("How-to articles"), articles, ARTICLE, {"published": 1}, hint=_("published")),
+			mh.stat(_("Topics"), len(categories), hint=_("that questions are sorted into")),
+			mh.stat(
+				_("In draft"),
+				mh.count(FAQ, {"is_published": 0}) + mh.count(ARTICLE, {"published": 0}),
+				hint=_("questions and articles not published"),
+			),
+			mh.stat(
+				_("Added this month"),
+				mh.count(FAQ, {"creation": [">=", mh.days_ago(30)]})
+				+ mh.count(ARTICLE, {"creation": [">=", mh.days_ago(30)]}),
+				hint=_("new questions and articles"),
+			),
 		],
 		actions=[
 			mh.action(_("New question"), FAQ, "plus", primary=True),
