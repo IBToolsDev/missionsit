@@ -1,7 +1,7 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Correspondence Editor: the one letter editor that every letter-writing doctype shares.
+"""Configs Editor: the one letter editor that every letter-writing doctype shares.
 
 This single holds the organization's default look, each missionary's own style, and the doctypes that have the
 editor beyond the built-in ones (see renderer.BUILTIN). The editor itself is a Vue bundle,
@@ -19,12 +19,12 @@ from frappe.utils import get_url
 from frappe.utils.pdf import get_pdf
 from frappe.utils.print_utils import resolve_pdf_generator
 
-from missionsit.mit_correspondence.doctype.mit_correspondence_editor import paper, renderer
+from missionsit.mit_configs.doctype.mit_configs_editor import paper, renderer
 
 PDF_OPTIONS = paper.LETTER_PDF_OPTIONS
 
 
-class MitCorrespondenceEditor(Document):
+class MitConfigsEditor(Document):
 	"""The organization's default letter look, missionary styles, the blocks the editor offers, and the
 	doctypes with the editor."""
 

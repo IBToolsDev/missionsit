@@ -14,7 +14,7 @@ from frappe import _
 from frappe.utils import cint, get_url_to_form, getdate, today
 from frappe.utils.html_utils import sanitize_html
 
-from missionsit.mit_correspondence.doctype.mit_correspondence_editor import renderer
+from missionsit.mit_configs.doctype.mit_configs_editor import renderer
 
 PRAYER_LETTER = "Mit Correspondence Prayer Letter"
 MAX_BLOCKS = 40

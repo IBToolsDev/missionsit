@@ -7,7 +7,7 @@ members of one of their mailing lists who gave it."""
 import frappe
 from frappe.model.document import Document
 
-from missionsit.mit_correspondence.doctype.mit_correspondence_editor import renderer
+from missionsit.mit_configs.doctype.mit_configs_editor import renderer
 from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_correspondence_mailing_list import (
 	get_member_supporters,
 )

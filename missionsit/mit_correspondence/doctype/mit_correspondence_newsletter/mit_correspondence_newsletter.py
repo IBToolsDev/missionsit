@@ -7,7 +7,7 @@ Email Campaign and published on the web at /newsletter/<web id>."""
 import frappe
 from frappe.model.document import Document
 
-from missionsit.mit_correspondence.doctype.mit_correspondence_editor import renderer
+from missionsit.mit_configs.doctype.mit_configs_editor import renderer
 
 
 class MitCorrespondenceNewsletter(Document):

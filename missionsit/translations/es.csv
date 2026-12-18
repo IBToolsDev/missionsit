@@ -27,6 +27,7 @@
 1 on the team,1 en el equipo
 1 person prayed,1 persona oró
 1 piece,1 pieza
+1 piece is in draft.,1 pieza está en borrador.
 1 place to stay near the route,1 lugar para hospedarse cerca de la ruta
 1 prayer this week,1 oración esta semana
 1 project is under way.,1 proyecto está en marcha.
@@ -627,6 +628,7 @@ Every church needs a name.,Cada iglesia necesita un nombre.
 Every donation is given to a fund. General Support is made for you.,Cada donación se asigna a un fondo. Se creó Sostén General para usted.
 "Every gift goes to a named missionary or project, and you can see how close each one is.","Cada ofrenda va a un misionero o proyecto con nombre, y puede ver qué tan cerca está cada uno."
 Every gift is thanked.,Todas las ofrendas están agradecidas.
+Every gift is thanked. Write to someone who would be glad to hear from you.,Todas las ofrendas están agradecidas. Escriba a alguien que se alegraría de saber de usted.
 Every task is done. Write to someone who would be glad to hear from you.,Todas las tareas están hechas. Escriba a alguien que se alegraría de saber de usted.
 Every visit and meeting on this route already has a Church Visit.,Cada visita y reunión de esta ruta ya tiene una Visita a iglesia.
 Every {0},Cada {0}
@@ -993,6 +995,7 @@ Mailing Date,Fecha de envío
 Mailing List,Lista de correo
 Mailing List Member,Miembro de la lista de correo
 Mailing Lists,Listas de correo
+Mailings sent this year,Envíos postales enviados este año
 "Make and model, such as Toyota Land Cruiser.","Marca y modelo, como Toyota Land Cruiser."
 Mark resolved,Marcar como resuelta
 Mark sent,Marcar enviado
@@ -1094,6 +1097,11 @@ MissionsIT turned off AI access (MCP) on this site,MissionsIT desactivó el acce
 Mit Configs,Configuración
 Mit Configs AI Blocked DocType,DocType bloqueado
 Mit Configs AI Settings,Configuración de IA
+Mit Configs Editor,Editor
+Mit Configs Editor Block,Bloque del editor
+Mit Configs Editor Doctype,Tipo de documento del editor
+Mit Configs Editor Palette Block,Bloque de la paleta del editor
+Mit Configs Editor Style,Estilo del editor
 Mit Contacts,Contactos
 Mit Contacts All,Todos los contactos
 Mit Contacts Associates,Asociados
@@ -1107,11 +1115,6 @@ Mit Contacts Supporter,Sostenedor
 Mit Contacts Tentmakers,Hacedores de tiendas
 Mit Correspondence,Correspondencia
 Mit Correspondence Bulletin Insert,Inserto para boletín de iglesia
-Mit Correspondence Editor,Editor
-Mit Correspondence Editor Block,Bloque del editor
-Mit Correspondence Editor Doctype,Tipo de documento del editor
-Mit Correspondence Editor Palette Block,Bloque de la paleta del editor
-Mit Correspondence Editor Style,Estilo del editor
 Mit Correspondence Email,Correo
 Mit Correspondence Email Campaign,Campaña de correo
 Mit Correspondence Gift Thank You,Agradecimiento de ofrenda
@@ -1296,6 +1299,7 @@ News,Noticias
 Newsletter,Boletín
 Newsletters,Boletines
 Newsletters in draft,Boletines en borrador
+Newsletters sent this year,Boletines enviados este año
 Next Action,Próxima acción
 Next Expiry,Próximo vencimiento
 Next Follow-up,Próximo seguimiento
@@ -2097,6 +2101,7 @@ Thank you. {0} churches are waiting for review.,Gracias. {0} iglesias esperan re
 Thank {0} for their first gift,Agradecer a {0} por su primera ofrenda
 Thank-you Sent,Agradecimiento enviado
 "Thank-yous, follow-up tasks, letters, newsletters, print pieces, emails and post: everything you send to supporters.","Agradecimientos, tareas de seguimiento, cartas, boletines, piezas impresas, correos y envíos postales: todo lo que envía a sus sostenedores."
+"Thank-yous, letters, newsletters, print pieces, emails and post: everything you send to supporters.","Agradecimientos, cartas, boletines, piezas impresas, correos y envíos postales: todo lo que envía a sus sostenedores."
 Thanked,Agradecido
 Thanked By,Agradecido por
 Thanked by email.,Agradecido por correo.
@@ -2502,6 +2507,7 @@ delete its tokens,elimine sus tokens
 {0} on the team,{0} en el equipo
 {0} people prayed,{0} personas oraron
 {0} pieces,{0} piezas
+{0} pieces are in draft.,{0} piezas están en borrador.
 {0} places to stay near the route,{0} lugares para hospedarse cerca de la ruta
 {0} prayers this week,{0} oraciones esta semana
 {0} projects are under way.,{0} proyectos están en marcha.

@@ -27,7 +27,7 @@ const SHOWN_FOR = {
 };
 const shownFor = (field) => `eval:${JSON.stringify(SHOWN_FOR[field])}.includes(doc.block_type)`;
 
-frappe.ui.form.on("Mit Correspondence Editor", {
+frappe.ui.form.on("Mit Configs Editor", {
 	refresh(frm) {
 		frm.set_intro(
 			__(

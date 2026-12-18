@@ -6,5 +6,5 @@
 from frappe.model.document import Document
 
 
-class MitCorrespondenceEditorStyle(Document):
+class MitConfigsEditorStyle(Document):
 	"""How one missionary's letters look: name, logo, colors, signature and footer."""

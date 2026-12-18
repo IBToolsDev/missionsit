@@ -2,7 +2,7 @@
 {#- One letter, four ways. mode: email | pdf | print | web. fragment: leave out <html> and <body>.
     pdf and print are paper: a white page, links as QR codes. print is printed by the browser.
     parts: what shows besides the blocks (head, signature, give, footer); a card's back shows fewer. -#}
-{%- from "mit_correspondence/doctype/mit_correspondence_editor/templates/blocks.html" import render_block, qr_line -%}
+{%- from "mit_configs/doctype/mit_configs_editor/templates/blocks.html" import render_block, qr_line -%}
 {%- set sans = "font-family:Arial,Helvetica,sans-serif;" -%}
 {%- set serif = "font-family:Georgia,'Times New Roman',serif;" -%}
 {%- set whole = mode != "web" and not fragment -%}

@@ -100,10 +100,10 @@
   }
  ],
  "links": [],
- "modified": "2026-12-16 07:58:09.000000",
+ "modified": "2026-12-17 21:58:21.800519",
  "modified_by": "Administrator",
- "module": "Mit Correspondence",
- "name": "Mit Correspondence Editor Block",
+ "module": "Mit Configs",
+ "name": "Mit Configs Editor Block",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "modified",

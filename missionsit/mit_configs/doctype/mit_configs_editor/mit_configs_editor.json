@@ -92,7 +92,7 @@
    "fieldname": "styles",
    "fieldtype": "Table",
    "label": "Styles",
-   "options": "Mit Correspondence Editor Style"
+   "options": "Mit Configs Editor Style"
   },
   {
    "fieldname": "tab_blocks",
@@ -113,7 +113,7 @@
    "fieldname": "palette",
    "fieldtype": "Table",
    "label": "Blocks",
-   "options": "Mit Correspondence Editor Palette Block",
+   "options": "Mit Configs Editor Palette Block",
    "hidden": 1
   },
   {
@@ -130,14 +130,14 @@
    "fieldname": "doctypes",
    "fieldtype": "Table",
    "label": "Doctypes",
-   "options": "Mit Correspondence Editor Doctype"
+   "options": "Mit Configs Editor Doctype"
   }
  ],
  "links": [],
- "modified": "2026-12-16 12:55:03.000000",
+ "modified": "2026-12-17 21:58:21.800519",
  "modified_by": "Administrator",
- "module": "Mit Correspondence",
- "name": "Mit Correspondence Editor",
+ "module": "Mit Configs",
+ "name": "Mit Configs Editor",
  "owner": "Administrator",
  "permissions": [
   {

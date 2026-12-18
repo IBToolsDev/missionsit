@@ -12,6 +12,7 @@ missionsit.patches.remove_supporter_groups
 missionsit.patches.move_organization_to_deputation
 missionsit.patches.move_missionaries_to_directory
 missionsit.patches.move_organizations_to_directory
+missionsit.patches.move_editor_to_configs
 
 
 # Patches added in this section will be executed after doctypes are migrated
