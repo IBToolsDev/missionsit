@@ -41,3 +41,4 @@ missionsit.patches.fill_prayer_missionary
 missionsit.patches.fill_correspondence_log_missionary
 missionsit.patches.fix_church_map_pin_flags
 missionsit.patches.merge_deputation_logs
+missionsit.patches.drop_unused_doctypes
