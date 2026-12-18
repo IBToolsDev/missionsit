@@ -85,7 +85,6 @@ FLOW_DATA_DOCTYPES = (
 # missionary's place and work can put them in danger.
 PUBLIC_AND_SETUP_DOCTYPES = (
 	"Mit Deputation Partnership Stage",
-	"Mit Helps Articles",
 	"Mit Helps Faq",
 	"Mit Stewardship Financial Period",
 )
