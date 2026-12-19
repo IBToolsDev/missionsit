@@ -1,0 +1,228 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 11:58:37.900623",
+ "description": "the monthly statement from a missionary's agency, checked against the gifts recorded here.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "organization",
+  "from_date",
+  "to_date",
+  "column_break_9",
+  "status",
+  "statement_file",
+  "section_break_11",
+  "support_received",
+  "admin_fee",
+  "salary_paid",
+  "other_deductions",
+  "column_break_10",
+  "net_to_ministry",
+  "currency",
+  "section_break_12",
+  "recorded_gifts",
+  "column_break_11",
+  "difference",
+  "section_break_13",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "AST-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "AST-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "organization",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Agency",
+   "options": "Mit Directory Organizations",
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Received",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Received\nChecked\nQuestioned"
+  },
+  {
+   "fieldname": "statement_file",
+   "fieldtype": "Attach",
+   "label": "Statement"
+  },
+  {
+   "fieldname": "section_break_11",
+   "fieldtype": "Section Break",
+   "label": "The Statement"
+  },
+  {
+   "fieldname": "support_received",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Support Received",
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "admin_fee",
+   "fieldtype": "Currency",
+   "label": "Admin Fee",
+   "options": "currency"
+  },
+  {
+   "fieldname": "salary_paid",
+   "fieldtype": "Currency",
+   "label": "Salary Paid",
+   "options": "currency"
+  },
+  {
+   "fieldname": "other_deductions",
+   "fieldtype": "Currency",
+   "label": "Other Deductions",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Support received, less the fee, salary and other deductions.",
+   "fieldname": "net_to_ministry",
+   "fieldtype": "Currency",
+   "label": "Left for Ministry",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "section_break_12",
+   "fieldtype": "Section Break",
+   "label": "Checked Against the Gifts Here"
+  },
+  {
+   "description": "The gifts to this missionary recorded in the period.",
+   "fieldname": "recorded_gifts",
+   "fieldtype": "Currency",
+   "label": "Gifts Recorded Here",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Support received, less the gifts recorded here.",
+   "fieldname": "difference",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Difference",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_13",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 11:58:37.900623",
+ "modified_by": "Administrator",
+ "module": "Mit Stewardship",
+ "name": "Mit Stewardship Agency Statement",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "organization,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "from_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "organization",
+ "track_changes": 1
+}

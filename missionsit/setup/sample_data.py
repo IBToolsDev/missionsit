@@ -1254,11 +1254,38 @@ _BUDGETS = [
 ]
 # (days ago, missionary, Income or Expense, fund, amount, description)
 _LEDGER = [
-	(20, "Paul of Tarsus",    "Income",  "General Support", 1250, "Gifts for the month"),
+	(20, "Paul of Tarsus",    "Income",  "General Support", 12,   "Bank interest"),
 	(18, "Paul of Tarsus",    "Expense", "General Support", 300,  "Rent in Corinth"),
-	(12, "Silas Antiochan",   "Income",  "General Support", 900,  "Gifts for the month"),
+	(12, "Silas Antiochan",   "Income",  "General Support", 35,   "Love offering at Berea"),
 	(10, "Silas Antiochan",   "Expense", "General Support", 210,  "Fuel and lodging on deputation"),
 	(5,  "Philip Evangelist", "Expense", "Vehicle Fund",    450,  "New tyres for the Land Cruiser"),
+]
+
+# Where Paul keeps his money, a transfer between funds, Barnabas's and Silas's claims for their trip
+# expenses, statements for Paul's supporters, and the agency's statements for Paul's last two months.
+# Day offsets count from today; a statement's months count back from this one.
+_STEWARDSHIP_RECORDS = [
+	("Mit Stewardship Account", "account_name", [
+		{"missionary": "Paul of Tarsus",  "account_name": "Antioch Sending Society account", "account_type": "Agency", "institution": "Antioch Sending Society", "currency": "USD", "opening_balance": 1500, "opening_date": -200},
+		{"missionary": "Paul of Tarsus",  "account_name": "Bank of Corinth",                 "account_type": "Bank",   "institution": "Bank of Corinth", "last_four": "4410", "currency": "USD", "opening_balance": 300, "opening_date": -200},
+		{"missionary": "Paul of Tarsus",  "account_name": "Cash at home",                    "account_type": "Cash",   "currency": "USD"},
+		{"missionary": "Barnabas Levi",   "account_name": "Bank of Salamis",                 "account_type": "Bank",   "institution": "Bank of Salamis", "currency": "USD", "opening_balance": 800, "opening_date": -100},
+	]),
+	("Mit Stewardship Fund Transfer", "reason", [
+		{"missionary": "Paul of Tarsus", "transfer_date": -8, "reason": "Money for the month in Corinth", "amount": 400, "currency": "USD", "from_fund": "General Support", "to_fund": "Field Fund", "from_account": "Antioch Sending Society account", "to_account": "Bank of Corinth"},
+	]),
+	("Mit Stewardship Reimbursement", "claim_title", [
+		{"missionary": "Barnabas Levi",   "claim_title": "Cyprus journey costs", "paid_by": "Agency", "organization": "Antioch Sending Society", "status": "Paid", "sent_on": -30, "paid_on": -12, "currency": "USD", "deposited_to": "Bank of Salamis", "expenses": ["Travel", "Housing"]},
+		{"missionary": "Silas Antiochan", "claim_title": "Macedonia travel",      "paid_by": "Church", "church": "First Baptist Church of Antioch", "status": "Draft", "currency": "USD", "expenses": ["Travel"]},
+	]),
+	("Mit Stewardship Giving Statement", "supporter", [
+		{"missionary": "Paul of Tarsus", "supporter": "Aquila ben Pontus", "from_date": -365, "to_date": 0, "status": "Draft", "message": "Thank you for your fellowship in the gospel this year."},
+		{"missionary": "Paul of Tarsus", "supporter": "Lydia of Thyatira", "from_date": -365, "to_date": 0, "status": "Sent",  "message": "Your gifts came at the right time. Thank you."},
+	]),
+	("Mit Stewardship Agency Statement", "from_date", [
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 1, "status": "Checked",    "support_received": 1700, "admin_fee": 170, "salary_paid": 1000, "currency": "USD"},
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 2, "status": "Questioned", "support_received": 600, "admin_fee": 60, "salary_paid": 300, "currency": "USD", "notes": "The gifts on this statement are not recorded here yet."},
+	]),
 ]
 
 # What missionaries share about the sample churches: the original listing (Info & Sources), the updates
@@ -1355,6 +1382,7 @@ def load_sample_data() -> None:
 	_ensure_list_records()
 	_ensure_outreach_records()
 	_ensure_stewardship_plans()
+	_ensure_stewardship_records()
 	_ensure_teams(org)
 	_ensure_tentmakers(org)
 	_ensure_missionary_logins()
@@ -3127,6 +3155,57 @@ def _ensure_list_records() -> None:
 			if frappe.db.exists(doctype, {key: data[key]}):
 				continue
 			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+
+
+def _account(account_name: str) -> str | None:
+	"""Resolve a sample account's name to its ACCT-##### record name."""
+	return frappe.db.get_value("Mit Stewardship Account", {"account_name": account_name})
+
+
+def _ensure_stewardship_records() -> None:
+	"""The sample records in _STEWARDSHIP_RECORDS, each with its links looked up by name. A claim takes the
+	missionary's expenses of the categories it names; a statement covers a whole month. Paul's gifts are
+	then deposited in his agency account, which posts them to it."""
+	lookups = {
+		"missionary": _missionary,
+		"supporter": _supporter,
+		"church": _church_name,
+		"from_account": _account,
+		"to_account": _account,
+		"deposited_to": _account,
+	}
+	for doctype, key, rows in _STEWARDSHIP_RECORDS:
+		for row in rows:
+			data = {
+				field: lookups[field](value) if field in lookups else _day(field, value)
+				for field, value in row.items()
+			}
+			if any(row.get(field) and not data.get(field) for field in lookups):
+				continue
+			if "months_back" in data:
+				start = add_months(getdate(today()).replace(day=1), -data.pop("months_back"))
+				data.update(from_date=start, to_date=add_days(add_months(start, 1), -1))
+			if "expenses" in data:
+				data["expenses"] = [
+					{"expense": name}
+					for category in data["expenses"]
+					for name in frappe.get_all(
+						"Mit Stewardship Expense",
+						{"missionary": data["missionary"], "category": category},
+						pluck="name",
+						limit=1,
+					)
+				]
+			if frappe.db.exists(doctype, {"missionary": data["missionary"], key: data[key]}):
+				continue
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+	paul, agency = _missionary("Paul of Tarsus"), _account("Antioch Sending Society account")
+	for name in frappe.get_all(
+		"Mit Stewardship Donation", {"missionary": paul, "deposited_to": ["is", "not set"]}, pluck="name"
+	):
+		gift = frappe.get_doc("Mit Stewardship Donation", name)
+		gift.deposited_to = agency
+		gift.save(ignore_permissions=True)
 
 
 def _ensure_stewardship_plans() -> None:

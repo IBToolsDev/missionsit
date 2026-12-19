@@ -1,0 +1,215 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 11:58:37.900623",
+ "description": "where a missionary's money is kept: a bank, cash, an agency account, a card or mobile money.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "account_name",
+  "account_type",
+  "institution",
+  "last_four",
+  "column_break_1",
+  "is_active",
+  "currency",
+  "section_break_1",
+  "opening_balance",
+  "opening_date",
+  "column_break_2",
+  "current_balance",
+  "section_break_2",
+  "notes",
+  "tab_connections"
+ ],
+ "fields": [
+  {
+   "default": "ACCT-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "ACCT-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "description": "For example: Corinth bank, or cash at home.",
+   "fieldname": "account_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Account",
+   "reqd": 1
+  },
+  {
+   "default": "Bank",
+   "fieldname": "account_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "Bank\nCash\nAgency\nCard\nMobile Money"
+  },
+  {
+   "fieldname": "institution",
+   "fieldtype": "Data",
+   "label": "Bank or Agency"
+  },
+  {
+   "fieldname": "last_four",
+   "fieldtype": "Data",
+   "label": "Last 4 Digits",
+   "length": 4
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Active"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Balance"
+  },
+  {
+   "fieldname": "opening_balance",
+   "fieldtype": "Currency",
+   "label": "Opening Balance",
+   "options": "currency"
+  },
+  {
+   "fieldname": "opening_date",
+   "fieldtype": "Date",
+   "label": "Opening Date"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The opening balance and every ledger line for this account since.",
+   "fieldname": "current_balance",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Balance",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "links": [
+  {
+   "group": "Ledger",
+   "link_doctype": "Mit Stewardship General Ledger",
+   "link_fieldname": "stewardship_account"
+  },
+  {
+   "group": "Money In",
+   "link_doctype": "Mit Stewardship Donation",
+   "link_fieldname": "deposited_to"
+  },
+  {
+   "group": "Money Out",
+   "link_doctype": "Mit Stewardship Expense",
+   "link_fieldname": "paid_from"
+  },
+  {
+   "group": "Transfers",
+   "link_doctype": "Mit Stewardship Fund Transfer",
+   "link_fieldname": "from_account"
+  },
+  {
+   "group": "Transfers",
+   "link_doctype": "Mit Stewardship Fund Transfer",
+   "link_fieldname": "to_account"
+  }
+ ],
+ "modified": "2026-12-19 11:58:37.900623",
+ "modified_by": "Administrator",
+ "module": "Mit Stewardship",
+ "name": "Mit Stewardship Account",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "account_name,account_type,institution",
+ "show_title_field_in_link": 1,
+ "sort_field": "account_name",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "account_name",
+ "track_changes": 1
+}

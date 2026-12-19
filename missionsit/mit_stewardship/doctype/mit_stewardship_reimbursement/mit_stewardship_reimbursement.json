@@ -1,0 +1,223 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 11:58:37.900623",
+ "description": "a claim to the agency or a church to pay back a missionary's expenses.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "claim_title",
+  "paid_by",
+  "organization",
+  "church",
+  "payer_name",
+  "column_break_6",
+  "status",
+  "sent_on",
+  "paid_on",
+  "section_break_6",
+  "expenses",
+  "total",
+  "currency",
+  "section_break_7",
+  "amount_paid",
+  "column_break_7",
+  "deposited_to",
+  "section_break_8",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "RMB-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "RMB-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "description": "For example: November ministry costs.",
+   "fieldname": "claim_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Claim",
+   "reqd": 1
+  },
+  {
+   "default": "Agency",
+   "fieldname": "paid_by",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Claimed From",
+   "options": "Agency\nChurch\nOther"
+  },
+  {
+   "depends_on": "eval:doc.paid_by==\"Agency\"",
+   "fieldname": "organization",
+   "fieldtype": "Link",
+   "label": "Agency",
+   "options": "Mit Directory Organizations"
+  },
+  {
+   "depends_on": "eval:doc.paid_by==\"Church\"",
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "label": "Church",
+   "options": "Mit Directory Church"
+  },
+  {
+   "depends_on": "eval:doc.paid_by==\"Other\"",
+   "fieldname": "payer_name",
+   "fieldtype": "Data",
+   "label": "Claimed From"
+  },
+  {
+   "fieldname": "column_break_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nSent\nPaid\nRefused"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Date",
+   "label": "Sent On"
+  },
+  {
+   "depends_on": "eval:doc.status==\"Paid\"",
+   "fieldname": "paid_on",
+   "fieldtype": "Date",
+   "label": "Paid On"
+  },
+  {
+   "fieldname": "section_break_6",
+   "fieldtype": "Section Break",
+   "label": "Expenses"
+  },
+  {
+   "fieldname": "expenses",
+   "fieldtype": "Table",
+   "label": "Expenses",
+   "options": "Mit Stewardship Reimbursement Expense",
+   "reqd": 1
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "depends_on": "eval:doc.status==\"Paid\"",
+   "fieldname": "section_break_7",
+   "fieldtype": "Section Break",
+   "label": "Payment"
+  },
+  {
+   "description": "The total, when left empty.",
+   "fieldname": "amount_paid",
+   "fieldtype": "Currency",
+   "label": "Amount Paid",
+   "options": "currency"
+  },
+  {
+   "fieldname": "column_break_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "deposited_to",
+   "fieldtype": "Link",
+   "label": "Paid Into",
+   "options": "Mit Stewardship Account"
+  },
+  {
+   "fieldname": "section_break_8",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 11:58:37.900623",
+ "modified_by": "Administrator",
+ "module": "Mit Stewardship",
+ "name": "Mit Stewardship Reimbursement",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "claim_title,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "sent_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "claim_title",
+ "track_changes": 1
+}

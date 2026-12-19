@@ -3,8 +3,9 @@
 
 """Server side of the Stewardship home, read by the shared module home island.
 
-What came in and when, what it went to, what is committed each month, how the budget is
-holding, and the receipts and renewals that need a hand.
+What came in and when, what it went to, what is on hand in each account, what is committed
+each month, how the budget is holding, and the receipts, claims, statements and renewals that
+need a hand.
 """
 
 import frappe
@@ -19,6 +20,10 @@ FUND = "Mit Stewardship Fund"
 BUDGET = "Mit Stewardship Budget"
 EXPENSE = "Mit Stewardship Expense"
 PERIOD = "Mit Stewardship Financial Period"
+ACCOUNT = "Mit Stewardship Account"
+REIMBURSEMENT = "Mit Stewardship Reimbursement"
+GIVING_STATEMENT = "Mit Stewardship Giving Statement"
+AGENCY_STATEMENT = "Mit Stewardship Agency Statement"
 
 RECEIPT_WINDOW_DAYS = 90
 RENEW_DAYS = 14
@@ -53,7 +58,8 @@ def get_home() -> dict:
 		icon="circle-dollar-sign",
 		sidebar="Stewardship",
 		lede=_(
-			"Donations, pledges and recurring gifts rolled up into funds, with expenses and budgets alongside."
+			"Donations, pledges and recurring gifts rolled up into funds, the accounts the money sits in, "
+			"and the expenses, claims and statements that keep the books straight."
 		),
 		headline=headline,
 		stats=[
@@ -84,13 +90,7 @@ def get_home() -> dict:
 				currency=monthly_currency,
 				hint=_("giving pledges and active recurring gifts"),
 			),
-			mh.stat(
-				_("Recurring gifts"),
-				mh.count(RECURRING, {"status": "Active"}),
-				RECURRING,
-				{"status": "Active"},
-				hint=_("given on their own each month"),
-			),
+			_on_hand(),
 			_spent_this_month(months[-1]),
 		],
 		actions=[
@@ -115,12 +115,33 @@ def get_home() -> dict:
 				_("Pledges promised but not yet giving"), PLEDGE, {"status": "Promised"}, "hourglass"
 			),
 			mh.attention(_("Paused pledges"), PLEDGE, {"status": "Paused"}, "circle-pause"),
+			mh.attention(
+				_("Reimbursement claims sent and not yet paid"),
+				REIMBURSEMENT,
+				{"status": "Sent"},
+				"receipt-text",
+			),
+			mh.attention(
+				_("Reimbursement claims still in draft"), REIMBURSEMENT, {"status": "Draft"}, "file-pen"
+			),
+			mh.attention(_("Giving statements to send"), GIVING_STATEMENT, {"status": "Draft"}, "file-text"),
+			mh.attention(
+				_("Agency statements to check"), AGENCY_STATEMENT, {"status": "Received"}, "file-check"
+			),
+			mh.attention(
+				_("Agency statements in question"),
+				AGENCY_STATEMENT,
+				{"status": "Questioned"},
+				"circle-help",
+			),
 		],
 		sections=[
 			_trend(gifts, months, currency),
 			_recent(),
 			_by_fund(months[0]),
 			_budget(),
+			_accounts(),
+			_claims(),
 			_renewals(),
 		],
 	)
@@ -137,6 +158,22 @@ def _spent_this_month(since) -> dict:
 		money=True,
 		currency=mh.one_currency(expenses),
 		hint=mh.plural(len(expenses), _("1 expense"), _("{0} expenses")),
+	)
+
+
+def _on_hand() -> dict:
+	"""What the active accounts hold between them."""
+	accounts = mh.rows(ACCOUNT, {"is_active": 1}, ["name", "current_balance", "currency"])
+	return mh.stat(
+		_("Money on hand"),
+		sum(a.current_balance or 0 for a in accounts),
+		ACCOUNT,
+		{"is_active": 1},
+		money=True,
+		currency=mh.one_currency(accounts),
+		hint=mh.plural(len(accounts), _("in 1 account"), _("across {0} accounts"))
+		if accounts
+		else _("no accounts yet"),
 	)
 
 
@@ -283,6 +320,69 @@ def _budget() -> dict:
 		],
 		empty=_("No budget lines for this period yet."),
 		more=mh.more(_("All budget lines"), BUDGET, {"period": period.name}),
+	)
+
+
+def _accounts() -> dict:
+	"""Each active account's balance, the largest first."""
+	found = mh.rows(
+		ACCOUNT,
+		{"is_active": 1},
+		["name", "account_name", "current_balance", "currency"],
+		order_by="current_balance desc",
+		limit=8,
+	)
+	return mh.section(
+		"bars",
+		"accounts",
+		_("Money in each account"),
+		area="side",
+		rows=[
+			{
+				"label": a.account_name or a.name,
+				"value": round(a.current_balance or 0, 2),
+				"doctype": ACCOUNT,
+				"filters": {"name": a.name},
+			}
+			for a in found
+		],
+		money=True,
+		currency=mh.one_currency(found),
+		total_label=_("on hand in active accounts"),
+		empty=_("No accounts yet. Add the bank, cash or agency accounts the money sits in."),
+		card=True,
+	)
+
+
+def _claims() -> dict:
+	"""Reimbursement claims not yet settled, the oldest first."""
+	found = mh.rows(
+		REIMBURSEMENT,
+		{"status": ["in", ["Draft", "Sent"]]},
+		["name", "claim_title", "status", "paid_by", "total", "currency", "sent_on", "creation"],
+		order_by="creation asc",
+		limit=8,
+	)
+	return mh.section(
+		"list",
+		"claims",
+		_("Claims waiting"),
+		rows=[
+			mh.row(
+				c.claim_title or c.name,
+				REIMBURSEMENT,
+				c.name,
+				meta=_(c.paid_by) if c.paid_by else "",
+				date=mh.iso(c.sent_on),
+				badge=c.status,
+				tone="orange" if c.status == "Sent" else "gray",
+				amount=c.total or 0,
+				currency=c.currency,
+			)
+			for c in found
+		],
+		empty=_("No reimbursement claims waiting."),
+		more=mh.more(_("All reimbursements"), REIMBURSEMENT),
 	)
 
 
