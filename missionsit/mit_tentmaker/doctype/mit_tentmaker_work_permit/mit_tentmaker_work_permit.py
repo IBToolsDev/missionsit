@@ -1,0 +1,25 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Work Permit: a visa or permit that lets a tentmaker live and work in a country.
+
+The job or company that sponsors it is kept with it, and its renewal date is filled in from the expiry.
+"""
+
+from frappe.utils import add_days
+
+from missionsit.mit_tentmaker.tentmaker_record import TentmakerRecord
+
+RENEW_DAYS = 60
+
+
+class MitTentmakerWorkPermit(TentmakerRecord):
+	"""A visa or permit to live and work in a country."""
+
+	linked = ("job", "company")
+	date_range = ("issued_on", "expiry_date")
+
+	def validate(self):
+		super().validate()
+		if self.expiry_date and not self.renew_by_date:
+			self.renew_by_date = add_days(self.expiry_date, -RENEW_DAYS)

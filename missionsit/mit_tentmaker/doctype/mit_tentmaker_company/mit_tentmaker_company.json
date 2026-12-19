@@ -1,0 +1,214 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 07:12:08.444036",
+ "description": "A business a tentmaker owns or runs in the field country.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "tentmaker",
+  "company_name",
+  "legal_form",
+  "country",
+  "city",
+  "column_break_10",
+  "status",
+  "registration_number",
+  "registered_on",
+  "gives_visa",
+  "section_break_10",
+  "ownership",
+  "employees",
+  "column_break_11",
+  "local_partners",
+  "tab_purpose",
+  "what_it_does",
+  "kingdom_purpose",
+  "website",
+  "tab_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "CO-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "CO-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tentmaker",
+   "fieldtype": "Link",
+   "label": "Tentmaker",
+   "options": "Mit Directory Tentmakers",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company_name",
+   "fieldtype": "Data",
+   "label": "Company",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "legal_form",
+   "fieldtype": "Select",
+   "label": "Legal Form",
+   "options": "Sole Trader\nPartnership\nLimited Company\nBranch of a Foreign Company\nCooperative\nOther"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "column_break_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planning\nRegistering\nTrading\nDormant\nClosed",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Planning"
+  },
+  {
+   "fieldname": "registration_number",
+   "fieldtype": "Data",
+   "label": "Registration Number"
+  },
+  {
+   "fieldname": "registered_on",
+   "fieldtype": "Date",
+   "label": "Registered On"
+  },
+  {
+   "fieldname": "gives_visa",
+   "fieldtype": "Check",
+   "label": "Gives a Visa"
+  },
+  {
+   "fieldname": "section_break_10",
+   "fieldtype": "Section Break",
+   "label": "Ownership"
+  },
+  {
+   "fieldname": "ownership",
+   "fieldtype": "Percent",
+   "label": "Your Share"
+  },
+  {
+   "fieldname": "employees",
+   "fieldtype": "Int",
+   "label": "Employees"
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "local_partners",
+   "fieldtype": "Small Text",
+   "label": "Local Partners"
+  },
+  {
+   "fieldname": "tab_purpose",
+   "fieldtype": "Tab Break",
+   "label": "Purpose"
+  },
+  {
+   "fieldname": "what_it_does",
+   "fieldtype": "Small Text",
+   "label": "What It Does"
+  },
+  {
+   "fieldname": "kingdom_purpose",
+   "fieldtype": "Small Text",
+   "label": "How It Serves the Gospel",
+   "description": "Jobs for believers, a reason to be there, or a place to meet people."
+  },
+  {
+   "fieldname": "website",
+   "fieldtype": "Data",
+   "label": "Website",
+   "options": "URL"
+  },
+  {
+   "fieldname": "tab_notes",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 07:12:08.444036",
+ "modified_by": "Administrator",
+ "module": "Mit Tentmaker",
+ "name": "Mit Tentmaker Company",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Tentmaker",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "company_name,country,status",
+ "sort_field": "registered_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "company_name",
+ "track_changes": 1
+}

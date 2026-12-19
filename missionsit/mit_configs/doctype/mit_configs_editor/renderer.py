@@ -381,7 +381,7 @@ def get_context(doc, mode: str, config: dict | None = None) -> dict:
 	return {
 		"mode": mode,
 		"config": config,
-		"parts": config.get("parts") or PARTS,
+		"parts": config.get("parts", PARTS),
 		"title": (doc.get(config["title_field"]) if config.get("title_field") else None)
 		or doc.get("title")
 		or doc.get("subject")
@@ -438,7 +438,7 @@ def _render_sheet(doc, context: dict) -> str:
 		front = {**context, "face_width": width, "face_height": height}
 		faces = [frappe.render_template(paper.FRONT_TEMPLATE, front)]
 		if paper.has_back(doc, config):
-			faces.append(frappe.render_template(TEMPLATE, {**page, "parts": config.get("parts") or PARTS}))
+			faces.append(frappe.render_template(TEMPLATE, {**page, "parts": config.get("parts", PARTS)}))
 	else:
 		faces = [frappe.render_template(TEMPLATE, page)]
 	return paper.render_sheet(doc, context, faces)

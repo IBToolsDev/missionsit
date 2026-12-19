@@ -1,0 +1,208 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 07:12:08.444036",
+ "description": "How a tentmaker stays safe in a country where the gospel is not welcome.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "tentmaker",
+  "plan_name",
+  "country",
+  "risk_level",
+  "column_break_17",
+  "status",
+  "reviewed_on",
+  "next_review_date",
+  "tab_identity",
+  "public_identity",
+  "words_to_avoid",
+  "safe_channels",
+  "tab_emergency",
+  "emergency_contact",
+  "emergency_phone",
+  "check_in",
+  "leaving_plan",
+  "tab_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "SEC-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "SEC-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tentmaker",
+   "fieldtype": "Link",
+   "label": "Tentmaker",
+   "options": "Mit Directory Tentmakers",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "plan_name",
+   "fieldtype": "Data",
+   "label": "Plan Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "risk_level",
+   "fieldtype": "Select",
+   "label": "Risk",
+   "options": "Low\nMedium\nHigh\nCritical",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Medium"
+  },
+  {
+   "fieldname": "column_break_17",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nActive\nUnder Review\nRetired",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Draft"
+  },
+  {
+   "fieldname": "reviewed_on",
+   "fieldtype": "Date",
+   "label": "Reviewed On"
+  },
+  {
+   "fieldname": "next_review_date",
+   "fieldtype": "Date",
+   "label": "Next Review"
+  },
+  {
+   "fieldname": "tab_identity",
+   "fieldtype": "Tab Break",
+   "label": "Identity"
+  },
+  {
+   "fieldname": "public_identity",
+   "fieldtype": "Small Text",
+   "label": "What You Say You Do",
+   "description": "The answer to give officials, neighbours and coworkers."
+  },
+  {
+   "fieldname": "words_to_avoid",
+   "fieldtype": "Small Text",
+   "label": "Words to Avoid in Messages"
+  },
+  {
+   "fieldname": "safe_channels",
+   "fieldtype": "Small Text",
+   "label": "Safe Ways to Communicate"
+  },
+  {
+   "fieldname": "tab_emergency",
+   "fieldtype": "Tab Break",
+   "label": "Emergency"
+  },
+  {
+   "fieldname": "emergency_contact",
+   "fieldtype": "Data",
+   "label": "Emergency Contact"
+  },
+  {
+   "fieldname": "emergency_phone",
+   "fieldtype": "Data",
+   "label": "Emergency Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "check_in",
+   "fieldtype": "Select",
+   "label": "Check In",
+   "options": "Daily\nWeekly\nNone",
+   "default": "Weekly"
+  },
+  {
+   "fieldname": "leaving_plan",
+   "fieldtype": "Text Editor",
+   "label": "If You Must Leave"
+  },
+  {
+   "fieldname": "tab_notes",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 07:12:08.444036",
+ "modified_by": "Administrator",
+ "module": "Mit Tentmaker",
+ "name": "Mit Tentmaker Security Plan",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Tentmaker",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "plan_name,country,risk_level",
+ "sort_field": "next_review_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "plan_name",
+ "track_changes": 1
+}

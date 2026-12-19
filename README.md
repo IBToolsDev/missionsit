@@ -111,6 +111,7 @@
 - A Missionary sees only their own furloughs and the records of them; admins see every missionary's
 - Tentmaker jobs: part-time or full-time work a tentmaker takes abroad, with employer, country, hours, and whether the job provides a visa
 - Skills and services that tentmakers offer
+- Tentmaker lists for the work behind the visa: job applications, work permits (with a renewal date), credentials, contracts, companies, income, tax filings in each country, security plans, and resumes and reports written in the letter editor
 - A Tentmaker sees only their own jobs and skills; admins see every tentmaker's
 - Ministry projects and activities so a missionary can report what the funds are accomplishing on the field, with linked ministry partners
 

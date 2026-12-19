@@ -126,6 +126,9 @@ def join(*parts) -> str:
 	return " · ".join(str(p) for p in parts if p)
 
 
+EARLIEST = "1900-01-01"
+
+
 def today():
 	return frappe.utils.getdate()
 
@@ -136,6 +139,17 @@ def days_ago(days: int):
 
 def days_ahead(days: int):
 	return frappe.utils.add_days(today(), days)
+
+
+def on_or_before(date) -> list:
+	"""A date filter for *date* or earlier that leaves out records with no date. Frappe's list filters
+	count an empty date as before any date, so a plain "<" would also count them."""
+	return ["between", [EARLIEST, date]]
+
+
+def before(date) -> list:
+	"""A date filter for the days before *date*, leaving out records with no date."""
+	return on_or_before(frappe.utils.add_days(date, -1))
 
 
 def iso(date) -> str | None:
