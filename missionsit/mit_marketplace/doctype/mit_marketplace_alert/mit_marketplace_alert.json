@@ -1,0 +1,144 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 09:45:31.100023",
+ "description": "A saved search for listings a missionary wants. See matching listings opens them.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "alert_name",
+  "missionary",
+  "column_break_17",
+  "is_active",
+  "section_break_20",
+  "listing_type",
+  "column_break_18",
+  "country",
+  "state_province",
+  "city"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "ALRT-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "ALRT-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "alert_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "description": "For example: housing near Dallas.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_17",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_break_20",
+   "fieldtype": "Section Break",
+   "label": "Listings to Watch For"
+  },
+  {
+   "fieldname": "listing_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "\nHousing\nVehicle\nMedical Care\nCounseling\nRetreat\nBooks and Media\nSupplies\nFood Pantry\nDonation Center\nCampground\nOther Resource",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "state_province",
+   "fieldtype": "Data",
+   "label": "State / Province"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 09:45:31.100023",
+ "modified_by": "Administrator",
+ "module": "Mit Marketplace",
+ "name": "Mit Marketplace Alert",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "alert_name,listing_type",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "alert_name",
+ "track_changes": 1
+}

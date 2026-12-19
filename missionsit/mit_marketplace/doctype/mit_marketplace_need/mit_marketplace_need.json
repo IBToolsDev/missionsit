@@ -1,0 +1,203 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 09:45:31.100023",
+ "description": "A need a missionary posts for churches, agencies and supporters to answer.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "need_title",
+  "need_type",
+  "missionary",
+  "column_break_4",
+  "status",
+  "from_date",
+  "to_date",
+  "section_break_4",
+  "country",
+  "state_province",
+  "city",
+  "section_break_5",
+  "description",
+  "tab_connections"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "NEED-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "NEED-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "need_title",
+   "fieldtype": "Data",
+   "label": "Need",
+   "reqd": 1,
+   "description": "For example: a car in Dallas for the summer.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "need_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Housing\nVehicle\nMedical Care\nCounseling\nRetreat\nBooks and Media\nSupplies\nFood Pantry\nDonation Center\nCampground\nOther Resource",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Open\nMet\nClosed",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Open"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To"
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break",
+   "label": "Where"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "state_province",
+   "fieldtype": "Data",
+   "label": "State / Province"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Details"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "links": [
+  {
+   "group": "Answers",
+   "link_doctype": "Mit Marketplace Response",
+   "link_fieldname": "need"
+  }
+ ],
+ "modified": "2026-12-19 09:45:31.100023",
+ "modified_by": "Administrator",
+ "module": "Mit Marketplace",
+ "name": "Mit Marketplace Need",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church User",
+   "share": 0,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Agency User",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "need_title,need_type,status",
+ "sort_field": "from_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "need_title",
+ "track_changes": 1
+}

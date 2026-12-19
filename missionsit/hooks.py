@@ -276,6 +276,24 @@ doc_events = {
 	"Mit Prayer Calendar": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	"Mit Marketplace Request": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Marketplace Need": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Marketplace Review": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Marketplace Classified": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Marketplace Wish List": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Marketplace Alert": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Tentmaker Job": {
 		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
 	},
@@ -416,6 +434,13 @@ permission_query_conditions = {
 	"Mit Missionary Vehicle": "missionsit.missionary_scope.own_conditions",
 	"Mit Missionary Equipment": "missionsit.missionary_scope.own_conditions",
 	"Mit Missionary Ministry Goal": "missionsit.missionary_scope.own_conditions",
+	# Marketplace: who reads requests and shared records (missionsit.mit_marketplace.permissions).
+	"Mit Marketplace Listing": "missionsit.mit_marketplace.permissions.listing_conditions",
+	"Mit Marketplace Request": "missionsit.mit_marketplace.permissions.request_conditions",
+	"Mit Marketplace Response": "missionsit.missionary_scope.own_conditions",
+	"Mit Marketplace Voucher": "missionsit.missionary_scope.own_conditions",
+	"Mit Marketplace Wish List": "missionsit.missionary_scope.own_conditions",
+	"Mit Marketplace Alert": "missionsit.missionary_scope.own_conditions",
 	"Mit Tentmaker Job": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Prayer Request": "missionsit.missionary_scope.own_conditions",
 	"Mit Prayer Team": "missionsit.missionary_scope.own_conditions",
@@ -518,6 +543,15 @@ has_permission = {
 	"Mit Missionary Vehicle": "missionsit.missionary_scope.has_own_permission",
 	"Mit Missionary Equipment": "missionsit.missionary_scope.has_own_permission",
 	"Mit Missionary Ministry Goal": "missionsit.missionary_scope.has_own_permission",
+	"Mit Marketplace Listing": "missionsit.mit_marketplace.permissions.has_listing_permission",
+	"Mit Marketplace Request": "missionsit.mit_marketplace.permissions.has_request_permission",
+	"Mit Marketplace Need": "missionsit.mit_marketplace.permissions.has_shared_permission",
+	"Mit Marketplace Review": "missionsit.mit_marketplace.permissions.has_shared_permission",
+	"Mit Marketplace Classified": "missionsit.mit_marketplace.permissions.has_shared_permission",
+	"Mit Marketplace Response": "missionsit.missionary_scope.has_own_permission",
+	"Mit Marketplace Voucher": "missionsit.missionary_scope.has_own_permission",
+	"Mit Marketplace Wish List": "missionsit.missionary_scope.has_own_permission",
+	"Mit Marketplace Alert": "missionsit.missionary_scope.has_own_permission",
 	"Mit Tentmaker Job": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Prayer Request": "missionsit.missionary_scope.has_own_permission",
 	"Mit Prayer Team": "missionsit.missionary_scope.has_own_permission",

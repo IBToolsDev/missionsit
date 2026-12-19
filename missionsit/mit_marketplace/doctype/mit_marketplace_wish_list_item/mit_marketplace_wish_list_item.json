@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "creation": "2026-12-19 09:45:31.100023",
+ "description": "One item on a missionary's wish list.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "item",
+  "quantity",
+  "priority",
+  "link",
+  "is_given",
+  "given_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "item",
+   "fieldtype": "Data",
+   "label": "Item",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "label": "Quantity",
+   "default": "1",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "High\nMedium\nLow",
+   "in_list_view": 1,
+   "columns": 1,
+   "default": "Medium"
+  },
+  {
+   "fieldname": "link",
+   "fieldtype": "Data",
+   "label": "Link",
+   "options": "URL",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "is_given",
+   "fieldtype": "Check",
+   "label": "Given",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "given_by",
+   "fieldtype": "Data",
+   "label": "Given By",
+   "in_list_view": 1,
+   "columns": 2
+  }
+ ],
+ "editable_grid": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-19 09:45:31.100023",
+ "modified_by": "Administrator",
+ "module": "Mit Marketplace",
+ "name": "Mit Marketplace Wish List Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

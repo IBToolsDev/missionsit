@@ -3,8 +3,9 @@
 
 """Server side of the Marketplace home, read by the shared module home island.
 
-The listings churches, agencies and missionaries post: what kinds there are, where they are,
-which are new, and which cannot be found or reached.
+The listings churches, agencies and missionaries post, and the exchange around them: needs missionaries
+post, requests waiting on a provider, goods to claim, events ahead, and the best-reviewed listings. It
+also lists the posts and flags to review and the listings that cannot be found or reached.
 """
 
 import frappe
@@ -13,7 +14,18 @@ from frappe import _
 from missionsit import module_home as mh
 
 LISTING = "Mit Marketplace Listing"
+NEED = "Mit Marketplace Need"
+REQUEST = "Mit Marketplace Request"
+GOOD = "Mit Marketplace Good"
+EVENT = "Mit Marketplace Event"
+FLAG = "Mit Marketplace Flag"
+VOUCHER = "Mit Marketplace Voucher"
+RESPONSE = "Mit Marketplace Response"
+MISSIONARY = "Mit Directory Missionaries"
 STALE_DAYS = 365
+WAITING_DAYS = 7
+SOON_DAYS = 14
+EXPIRY_DAYS = 30
 
 TYPE_ICONS = {
 	"Housing": "house",
@@ -32,13 +44,14 @@ TYPE_ICONS = {
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
-	active = mh.rows(LISTING, {"status": "Active"}, ["name", "country", "state_province", "location"])
-	places = {(r.country, r.state_province) for r in active if r.country or r.state_province}
-	mapped = sum(1 for r in active if r.location)
+	today = mh.today()
+	active = mh.count(LISTING, {"status": "Active"})
+	open_needs = mh.count(NEED, {"status": "Open"})
+	ahead = {"status": ["in", ["Planned", "Open", "Full"]], "start_date": [">=", today]}
 
 	if active:
 		headline = mh.plural(
-			len(active), _("1 listing is open to missionaries."), _("{0} listings are open to missionaries.")
+			active, _("1 listing is open to missionaries."), _("{0} listings are open to missionaries.")
 		)
 	else:
 		headline = _("No active listings. Post a place to stay, a car to borrow or care to offer.")
@@ -64,41 +77,58 @@ def get_home() -> dict:
 		stats=[
 			mh.stat(
 				_("Active listings"),
-				len(active),
+				active,
 				LISTING,
 				{"status": "Active"},
 				hint=_("open to missionaries"),
 			),
-			mh.stat(_("Places"), len(places), hint=_("states and countries")),
+			mh.stat(_("Open needs"), open_needs, NEED, {"status": "Open"}, hint=_("waiting for an answer")),
 			mh.stat(
-				_("On the map"),
-				mapped,
-				LISTING,
-				{"status": "Active", "location": ["is", "set"]},
-				hint=_("{0}% of active").format(round(mapped / len(active) * 100)) if active else None,
+				_("Requests waiting"),
+				mh.count(REQUEST, {"status": "Requested"}),
+				REQUEST,
+				{"status": "Requested"},
+				hint=_("for a provider to answer"),
 			),
 			mh.stat(
-				_("New this month"),
-				mh.count(LISTING, {"creation": [">=", mh.days_ago(30)]}),
-				LISTING,
-				{"creation": [">=", mh.days_ago(30)]},
-				hint=_("added in the last 30 days"),
+				_("Goods to claim"),
+				mh.count(GOOD, {"status": "Available"}),
+				GOOD,
+				{"status": "Available"},
+				hint=_("donated for missionaries"),
 			),
-			mh.stat(
-				_("Waiting for review"),
-				mh.count(LISTING, {"status": "Pending Review"}),
-				LISTING,
-				{"status": "Pending Review"},
-				hint=_("sent in from the web app"),
-			),
+			mh.stat(_("Events ahead"), mh.count(EVENT, ahead), EVENT, ahead, hint=_("free or low cost")),
 		],
 		actions=[
 			mh.action(_("New listing"), LISTING, "plus", primary=True),
+			mh.action(_("Post a need"), NEED, "megaphone"),
 			mh.link_action(_("Open the Marketplace"), "/missions/marketplace", "external-link"),
 		],
 		attention_rows=[
 			mh.attention(
 				_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"
+			),
+			mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
+			mh.attention(
+				_("Requests waiting more than {0} days").format(WAITING_DAYS),
+				REQUEST,
+				{"status": "Requested", "creation": mh.before(mh.days_ago(WAITING_DAYS))},
+				"hourglass",
+			),
+			mh.attention(
+				_("Open needs starting in the next {0} days").format(SOON_DAYS),
+				NEED,
+				{"status": "Open", "from_date": ["between", [today, mh.days_ahead(SOON_DAYS)]]},
+				"megaphone",
+			),
+			mh.attention(
+				_("Vouchers expiring in the next {0} days").format(EXPIRY_DAYS),
+				VOUCHER,
+				{
+					"status": ["in", ["Available", "Given"]],
+					"expires_on": ["between", [today, mh.days_ahead(EXPIRY_DAYS)]],
+				},
+				"ticket",
 			),
 			mh.attention(_("Listings with an unknown status"), LISTING, {"status": "Unknown"}, "circle-help"),
 			mh.attention(
@@ -111,12 +141,16 @@ def get_home() -> dict:
 			mh.attention(
 				_("Active listings not touched in a year"),
 				LISTING,
-				{"status": "Active", "modified": ["<", mh.days_ago(STALE_DAYS)]},
+				{"status": "Active", "modified": mh.before(mh.days_ago(STALE_DAYS))},
 				"clock",
 			),
 		],
 		sections=[
 			_recent(),
+			_needs(),
+			_events(ahead),
+			_requests(),
+			_best_reviewed(),
 			_by_type(),
 			_by_place(),
 		],
@@ -164,6 +198,144 @@ def _recent() -> dict:
 		],
 		empty=_("No listings yet."),
 		more=mh.more(_("All listings"), LISTING),
+	)
+
+
+def _needs() -> dict:
+	found = mh.rows(
+		NEED,
+		{"status": "Open"},
+		["name", "need_title", "need_type", "missionary", "city", "country", "from_date", "to_date"],
+		order_by="from_date asc",
+		limit=6,
+	)
+	names = mh.titles(MISSIONARY, "missionary_name", [n.missionary for n in found])
+	answers = {}
+	if found:
+		for response in mh.rows(RESPONSE, {"need": ["in", [n.name for n in found]]}, ["name", "need"]):
+			answers[response.need] = answers.get(response.need, 0) + 1
+	return mh.section(
+		"list",
+		"needs",
+		_("Open needs"),
+		rows=[
+			mh.row(
+				n.need_title,
+				NEED,
+				n.name,
+				meta=mh.join(
+					names.get(n.missionary, n.missionary),
+					_(n.need_type) if n.need_type else "",
+					", ".join(x for x in (n.city, n.country) if x),
+					mh.date_range(n.from_date, n.to_date) if n.from_date else "",
+				),
+				badge=mh.plural(answers[n.name], _("1 answer"), _("{0} answers"))
+				if answers.get(n.name)
+				else None,
+				tone="green" if answers.get(n.name) else None,
+			)
+			for n in found
+		],
+		empty=_("No open needs. A missionary can post one with Post a need."),
+		more=mh.more(_("All open needs"), NEED, {"status": "Open"}),
+	)
+
+
+def _events(ahead: dict) -> dict:
+	found = mh.rows(
+		EVENT,
+		ahead,
+		["name", "event_name", "event_type", "start_date", "city", "places_left", "status"],
+		order_by="start_date asc",
+		limit=8,
+	)
+	return mh.section(
+		"days",
+		"events",
+		_("Events coming up"),
+		rows=[
+			{
+				"date": mh.iso(e.start_date),
+				"title": e.event_name,
+				"meta": mh.join(
+					_(e.event_type) if e.event_type else "",
+					e.city,
+					_("Full")
+					if e.status == "Full"
+					else (
+						mh.plural(e.places_left, _("1 place left"), _("{0} places left"))
+						if e.places_left is not None
+						else ""
+					),
+				),
+				"icon": "calendar-heart",
+				"doctype": EVENT,
+				"name": e.name,
+			}
+			for e in found
+		],
+		empty=_("No events ahead."),
+	)
+
+
+def _requests() -> dict:
+	found = mh.rows(
+		REQUEST,
+		{"status": "Requested"},
+		["name", "request_title", "request_for", "missionary", "from_date", "creation"],
+		order_by="creation asc",
+		limit=6,
+	)
+	names = mh.titles(MISSIONARY, "missionary_name", [r.missionary for r in found])
+	return mh.section(
+		"list",
+		"requests",
+		_("Requests waiting"),
+		area="side",
+		rows=[
+			mh.row(
+				r.request_title,
+				REQUEST,
+				r.name,
+				meta=mh.join(names.get(r.missionary, r.missionary), _(r.request_for)),
+				date=mh.iso(r.from_date or r.creation),
+			)
+			for r in found
+		],
+		empty=_("No requests waiting."),
+		more=mh.more(_("All requests"), REQUEST, {"status": "Requested"}),
+	)
+
+
+def _best_reviewed() -> dict:
+	found = mh.rows(
+		LISTING,
+		{"status": "Active", "review_count": [">", 0]},
+		["name", "listing_title", "listing_type", "average_rating", "review_count"],
+		order_by="average_rating desc, review_count desc",
+		limit=5,
+	)
+	return mh.section(
+		"list",
+		"reviewed",
+		_("Best reviewed"),
+		area="side",
+		rows=[
+			mh.row(
+				r.listing_title,
+				LISTING,
+				r.name,
+				meta=mh.join(
+					_(r.listing_type) if r.listing_type else "",
+					mh.plural(r.review_count, _("1 review"), _("{0} reviews")),
+				),
+				badge=_("{0} of 5").format(round((r.average_rating or 0) * 5, 1)),
+				tone="green",
+			)
+			for r in found
+		],
+		empty=_("No reviews yet. Missionaries review a listing after they use it."),
+		more=mh.more(_("All reviews"), "Mit Marketplace Review"),
 	)
 
 
