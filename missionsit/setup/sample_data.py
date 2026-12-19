@@ -622,6 +622,7 @@ _GIFT_PAGES = [
 _CAMPAIGNS = [
 	# (name, missionary, type, goal, end offset in days)
 	("A Bible for every new believer", "Philip Evangelist", "Special Project", 5000, 45),
+	("A meeting place in Corinth",     "Paul of Tarsus",    "Matching",        10000, 60),
 ]
 
 # Gifts given through the gift pages, so their progress bars move.
@@ -636,6 +637,7 @@ _PAGE_GIFTS = [
 	("send-silas",       "Stephanas of Achaia",   300,  -2, None),
 	("addis-classes",    "Cornelius Centurion",  1000, -10, "A Bible for every new believer"),
 	("addis-classes",    "Mnason of Cyprus",      400,  -6, "A Bible for every new believer"),
+	("paul-in-greece",   "Phoebe of Cenchrea",    600,  -3, "A meeting place in Corinth"),
 ]
 
 # Where the sample churches meet, so the Church Directory map has pins: (church, lat, lng)
@@ -1288,6 +1290,64 @@ _STEWARDSHIP_RECORDS = [
 	]),
 ]
 
+# The web app's own pages, menu and banner, what visitors sent in, and what missionaries share there.
+# Loaded in this order, so the blocked domain is in place before its message arrives. A record
+# with a "missionary" key is looked up per missionary; "photos" are sample letter images.
+_WEB_APP_RECORDS = [
+	("Mit Web App Blocked Sender", "sender", [
+		{"sender": "@spam.example", "reason": "Sent offers through the contact form."},
+	]),
+	("Mit Web App Page", "route", [
+		{"page_title": "About us",         "route": "about",    "is_published": 1, "summary": "Who we are and the missionaries we send.", "cover_image": "road", "content": "<p>We are a fellowship of Baptist churches sending missionaries to plant churches where Christ is not yet named.</p>"},
+		{"page_title": "What we believe",  "route": "beliefs",  "is_published": 1, "summary": "The faith once delivered unto the saints.", "content": "<p>We believe the Bible is the inspired Word of God, and that salvation is by grace through faith in Christ alone.</p>"},
+		{"page_title": "Start a partnership", "route": "partner", "is_published": 0, "summary": "How a church can take on a missionary.", "content": "<p>A draft for the missions committee to finish.</p>"},
+	]),
+	("Mit Web App Menu Link", "label", [
+		{"label": "About us",         "location": "Header", "position": 1, "link_to": "Page",         "page": "about"},
+		{"label": "Give",             "location": "Header", "position": 2, "link_to": "Site Section", "section": "Give"},
+		{"label": "What we believe",  "location": "Footer", "position": 1, "link_to": "Page",         "page": "beliefs"},
+		{"label": "Church Directory", "location": "Footer", "position": 2, "link_to": "Site Section", "section": "Church Directory"},
+	]),
+	("Mit Web App Announcement", "message", [
+		{"message": "Missions conference at Berea this Sunday, 10 AM", "tone": "Notice", "starts_on": -2, "ends_on": 5, "link_label": "Find out more", "link_url": "https://berea.example.com/missions"},
+		{"message": "The Bible campaign passed half its goal. Thank you!", "tone": "Celebration", "starts_on": -12, "ends_on": -1},
+	]),
+	("Mit Web App Contact Message", "email", [
+		{"sender_name": "Erastus of Corinth", "email": "erastus@example.com", "subject": "Taking on a missionary", "message": "Our church would like to support a missionary. Where do we start?"},
+		{"missionary": "Paul of Tarsus", "sender_name": "Gaius of Corinth", "email": "gaius@example.com", "subject": "A visit in the spring", "message": "Could you report to our church when you are home in the spring?", "status": "Replied", "replied_on": -1},
+		{"sender_name": "Best Deals", "email": "deals@spam.example", "subject": "Cheap followers", "message": "Buy followers for your church today."},
+	]),
+	("Mit Web App Subscription", "email", [
+		{"missionary": "Paul of Tarsus",  "full_name": "Tertius the Scribe", "email": "tertius@example.com", "status": "Confirmed"},
+		{"missionary": "Paul of Tarsus",  "full_name": "Erastus of Corinth", "email": "erastus@example.com"},
+		{"missionary": "Silas Antiochan", "full_name": "Sopater of Berea",   "email": "sopater@example.com", "status": "Confirmed"},
+	]),
+	("Mit Web App Story", "story_title", [
+		{"missionary": "Paul of Tarsus",    "story_title": "A household baptized in Corinth", "story_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "story": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
+		{"missionary": "Philip Evangelist", "story_title": "The first Bible class in Meroe",  "story_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "story": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
+	]),
+	("Mit Web App Gallery", "gallery_title", [
+		{"missionary": "Paul of Tarsus",  "gallery_title": "Corinth, this autumn", "gallery_date": -14, "is_published": 1, "description": "The city, the harbour and the market where Paul teaches.", "photos": [("harbour", "The harbour at Cenchreae"), ("market", "The market in Corinth"), ("hills", "The hills above the city")]},
+		{"missionary": "Silas Antiochan", "gallery_title": "On the road to Macedonia", "gallery_date": -20, "photos": [("road", "The road out of Antioch"), ("village", "A village where the team stayed")]},
+	]),
+	("Mit Web App Campaign Update", "update_title", [
+		{"campaign": "A Bible for every new believer", "update_title": "The first 100 Bibles are printed", "posted_on": -1, "image": "class", "update": "<p>The printer in Addis Ababa finished the first 100 this week.</p>"},
+	]),
+	("Mit Web App Campaign Match", "matcher_name", [
+		{"campaign": "A meeting place in Corinth", "matcher_name": "A friend in Berea",   "cap": 1000, "match_ratio": 1, "starts_on": -30, "currency": "USD"},
+		{"campaign": "A meeting place in Corinth", "matcher_name": "The Antioch elders", "cap": 500,  "match_ratio": 1, "starts_on": -30, "currency": "USD"},
+	]),
+	("Mit Web App Short Link", "slug", [
+		{"missionary": "Paul of Tarsus",  "slug": "paul",       "link_to": "Missionary Profile", "profile_page": "Paul of Tarsus"},
+		{"missionary": "Silas Antiochan", "slug": "give-silas", "link_to": "Gift Page",          "donation_page": "send-silas"},
+		{"slug": "about", "link_to": "Page", "page": "about"},
+	]),
+	("Mit Web App Endorsement", "endorser_name", [
+		{"missionary": "Paul of Tarsus",  "endorser_name": "Sopater",              "endorser_role": "Pastor",                 "church": "Berea Baptist Church", "status": "Approved", "given_on": -40, "quote": "Paul reasoned with us out of the scriptures, and our church has prayed for him every week since."},
+		{"missionary": "Silas Antiochan", "endorser_name": "Jason of Thessalonica", "endorser_role": "Missions committee chair", "given_on": -3, "quote": "Silas stood with us when the city was in an uproar. We commend him to every church."},
+	]),
+]
+
 # What missionaries share about the sample churches: the original listing (Info & Sources), the updates
 # added since as (what was found, where from, days ago, by whom), and notes as (note, days ago, by whom).
 _CHURCH_SHARED = {
@@ -1383,6 +1443,7 @@ def load_sample_data() -> None:
 	_ensure_outreach_records()
 	_ensure_stewardship_plans()
 	_ensure_stewardship_records()
+	_ensure_web_app_records()
 	_ensure_teams(org)
 	_ensure_tentmakers(org)
 	_ensure_missionary_logins()
@@ -3206,6 +3267,44 @@ def _ensure_stewardship_records() -> None:
 		gift = frappe.get_doc("Mit Stewardship Donation", name)
 		gift.deposited_to = agency
 		gift.save(ignore_permissions=True)
+
+
+def _ensure_web_app_records() -> None:
+	"""The sample records in _WEB_APP_RECORDS, each with its links looked up by name. A record that names
+	a missionary is looked up under them, and a record that names none, by its key alone."""
+	lookups = {
+		"missionary": _missionary,
+		"church": _church_name,
+		"project": lambda name: frappe.db.get_value("Mit Outreach Project", {"project_name": name}),
+		"page": lambda route: frappe.db.get_value("Mit Web App Page", {"route": route}),
+		"profile_page": lambda name: frappe.db.get_value(
+			"Mit Web App Missionary Profile Page", {"missionary": _missionary(name)}
+		),
+		"donation_page": lambda slug: frappe.db.get_value("Mit Stewardship Donation Page", {"slug": slug}),
+	}
+	for doctype, key, rows in _WEB_APP_RECORDS:
+		for row in rows:
+			data = {
+				field: lookups[field](value) if field in lookups else _day(field, value)
+				for field, value in row.items()
+			}
+			if any(row.get(field) and not data.get(field) for field in lookups):
+				continue
+			for field in ("cover_image", "image"):
+				if data.get(field):
+					data[field] = _LETTER_IMAGE.format(data[field])
+			if "photos" in data:
+				data["photos"] = [
+					{"image": _LETTER_IMAGE.format(image), "caption": caption} for image, caption in data["photos"]
+				]
+			filters = {key: data[key]}
+			if "missionary" in data:
+				filters["missionary"] = data["missionary"]
+			if doctype == "Mit Web App Short Link":
+				filters = {"name": data["slug"]}
+			if frappe.db.exists(doctype, filters):
+				continue
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
 
 
 def _ensure_stewardship_plans() -> None:

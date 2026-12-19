@@ -201,7 +201,17 @@ The Church Directory map draws a MapLibre GL vector style under Leaflet. It uses
 bench --site your-site.localhost set-config missions_map_style "https://tiles.example.org/styles/positron/style.json"
 ```
 
-`bench build` runs the build for you through the root `package.json`. In the desk, **Web App** opens a home page for running it: switch signups, online giving, trip applications, prayer requests and Marketplace posts on or off, and see what is still missing before it looks finished.
+`bench build` runs the build for you through the root `package.json`. In the desk, **Web App** opens a home page for running it: switch signups, online giving, trip applications, prayer requests, Marketplace posts, the contact form and update signups on or off, and see what is still missing before it looks finished.
+
+The same switches, the web app's title, welcome and footer, and the email that contact messages go to are in **Configs > Web App Settings**. The Web App module also keeps what the web app shows and what comes in through it:
+
+- **Pages, Menu Links and Announcements**: the mission's own pages (such as About Us), the header and footer links, and a banner across the top for a few days.
+- **Stories, Galleries and Endorsements**: stories from the field (published only when the people in them agreed), photo albums, and a pastor's or supporter's word about a missionary once approved.
+- **Campaign Updates and Campaign Matches**: news on a campaign's page, and who matches its gifts up to a limit. A match follows the gifts and is Met when it reaches its limit.
+- **Contact Messages, Subscriptions and Blocked Senders**: what the contact form sends in, visitors who asked for a missionary's updates (confirmed subscribers join the missionary's Web App Subscribers mailing list), and the addresses or domains the forms refuse.
+- **Short Links**: short addresses such as `/go/paul` for prayer cards and slides, which go to a profile, campaign, gift page, page or outside address and count their clicks.
+
+A missionary sees only their own stories, galleries, endorsements, campaign updates and matches, subscriptions, short links and the messages sent to them. Pages, menu links, announcements and blocked senders are the mission's, for admins.
 
 The web app's pages:
 

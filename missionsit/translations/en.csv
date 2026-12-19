@@ -136,6 +136,7 @@ Mit Configs Editor Block,Editor Block
 Mit Configs Editor Doctype,Editor Doctype
 Mit Configs Editor Palette Block,Editor Palette Block
 Mit Configs Editor Style,Editor Style
+Mit Configs Web App Settings,Web App Settings
 Mit Overview,Overview
 Mit Stewardship,Stewardship
 Mit Stewardship Account,Account
@@ -196,7 +197,18 @@ Mit Trips Requirement,Requirement
 Mit Trips Requirement Link,Requirement Link
 Mit Trips Update,Trip Update
 Mit Web App,Web App
+Mit Web App Announcement,Announcement
+Mit Web App Blocked Sender,Blocked Sender
 Mit Web App Campaign,Campaign
+Mit Web App Campaign Match,Campaign Match
+Mit Web App Campaign Update,Campaign Update
+Mit Web App Contact Message,Contact Message
+Mit Web App Endorsement,Endorsement
+Mit Web App Gallery,Gallery
+Mit Web App Gallery Photo,Gallery Photo
+Mit Web App Menu Link,Menu Link
 Mit Web App Missionary Profile Page,Missionary Profile Page
-Mit Web App Portal,Portal
-Mit Web App Web Form Settings,Web Form Settings
+Mit Web App Page,Page
+Mit Web App Short Link,Short Link
+Mit Web App Story,Story
+Mit Web App Subscription,Subscription

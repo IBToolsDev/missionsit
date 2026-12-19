@@ -1,0 +1,221 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Tests for the Web App lists: pages and short links keep to safe web addresses, a blocked sender's message
+is spam, a confirmed subscription joins the missionary's mailing list, a story needs consent, a gallery
+needs a photo, a match follows the gifts to its campaign, the settings carry the new switches, and a
+missionary reaches only their own web app records."""
+
+import frappe
+from frappe.tests import IntegrationTestCase
+from frappe.utils import add_days, today
+
+from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+
+P = "Mit Web App "
+CAMPAIGN, MESSAGE, SUBSCRIPTION = P + "Campaign", P + "Contact Message", P + "Subscription"
+LIST_MEMBER = "Mit Correspondence Mailing List Member"
+
+
+def make_campaign(missionary: str, name: str, campaign_type: str = "Matching") -> str:
+	return make(
+		{
+			"doctype": CAMPAIGN,
+			"campaign_name": name,
+			"missionary": missionary,
+			"campaign_type": campaign_type,
+			"status": "Active",
+			"goal_amount": 1000,
+		}
+	).name
+
+
+def give(missionary: str, campaign: str, amount: float) -> None:
+	supporter = make(
+		{"doctype": "Mit Contacts Supporter", "full_name": "Web Giver", "missionary": missionary}
+	)
+	make(
+		{
+			"doctype": "Mit Stewardship Donation",
+			"supporter": supporter.name,
+			"missionary": missionary,
+			"amount": amount,
+			"donation_date": today(),
+			"campaign": campaign,
+		}
+	)
+
+
+class TestWebAppRecords(IntegrationTestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_page_and_short_link_keep_to_safe_addresses(self):
+		page = make(
+			{"doctype": P + "Page", "page_title": "Our Story", "route": " /Our Story/ ", "is_published": 1}
+		)
+		self.assertEqual(
+			(page.route, page.path, str(page.published_on)), ("our-story", "/missions/our-story", today())
+		)
+		for route in ("give", "bad/route!"):
+			self.assertRaises(
+				frappe.ValidationError, make, {"doctype": P + "Page", "page_title": "X", "route": route}
+			)
+		menu = make(
+			{
+				"doctype": P + "Menu Link",
+				"label": "Story",
+				"link_to": "Page",
+				"page": page.name,
+				"url": "https://x.example",
+			}
+		)
+		self.assertEqual((menu.url, menu.target), (None, "/missions/our-story"))
+		link = make({"doctype": P + "Short Link", "slug": "Our-Story", "link_to": "Page", "page": page.name})
+		self.assertEqual((link.name, link.target), ("our-story", "/missions/our-story"))
+
+	def test_blocked_sender_message_is_spam(self):
+		self.assertRaises(
+			frappe.ValidationError, make, {"doctype": P + "Blocked Sender", "sender": "nonsense"}
+		)
+		blocked = make({"doctype": P + "Blocked Sender", "sender": "@Junk.Example"})
+		self.assertEqual(blocked.sender, "@junk.example")
+		message = make(
+			{"doctype": MESSAGE, "sender_name": "Junk", "email": "a@junk.example", "message": "Buy"}
+		)
+		self.assertEqual((message.is_spam, message.status), (1, "Closed"))
+		self.assertEqual(frappe.db.get_value(P + "Blocked Sender", blocked.name, "refused"), 1)
+		fine = make(
+			{"doctype": MESSAGE, "sender_name": "Friend", "email": "f@ok.example", "message": "Hello"}
+		)
+		self.assertEqual((fine.is_spam, fine.status), (0, "New"))
+
+	def test_confirmed_subscription_joins_the_mailing_list(self):
+		_, missionary = make_missionary("web-subscribe")
+		sub = make(
+			{
+				"doctype": SUBSCRIPTION,
+				"missionary": missionary,
+				"full_name": "Ann Reader",
+				"email": "Ann@Example.com",
+			}
+		)
+		self.assertEqual(
+			(sub.status, sub.email, len(sub.subscription_key)), ("Pending", "ann@example.com", 24)
+		)
+		self.assertRaises(
+			frappe.ValidationError,
+			make,
+			{
+				"doctype": SUBSCRIPTION,
+				"missionary": missionary,
+				"full_name": "Ann",
+				"email": "ann@example.com",
+			},
+		)
+		sub.confirm()
+		sub.reload()
+		self.assertTrue(sub.confirmed_on and sub.supporter and sub.mailing_list)
+		self.assertEqual(
+			frappe.db.get_value("Mit Contacts Supporter", sub.supporter, "email"), "ann@example.com"
+		)
+		self.assertTrue(
+			frappe.db.exists(LIST_MEMBER, {"parent": sub.mailing_list, "supporter": sub.supporter})
+		)
+		sub.unsubscribe()
+		self.assertFalse(
+			frappe.db.exists(LIST_MEMBER, {"parent": sub.mailing_list, "supporter": sub.supporter})
+		)
+
+	def test_story_needs_consent_and_gallery_needs_a_photo(self):
+		_, missionary = make_missionary("web-story")
+		_, other = make_missionary("web-story-other")
+		story = {
+			"doctype": P + "Story",
+			"missionary": missionary,
+			"story_title": "A visit",
+			"is_published": 1,
+		}
+		self.assertRaises(frappe.ValidationError, make, story)
+		self.assertTrue(make({**story, "has_consent": 1}).name)
+		project = make(
+			{"doctype": "Mit Outreach Project", "project_name": "Theirs", "missionary": other}
+		).name
+		self.assertRaises(frappe.PermissionError, make, {**story, "has_consent": 1, "project": project})
+		gallery = {
+			"doctype": P + "Gallery",
+			"missionary": missionary,
+			"gallery_title": "Field",
+			"is_published": 1,
+		}
+		self.assertRaises(frappe.ValidationError, make, gallery)
+		done = make({**gallery, "photos": [{"image": "/files/a.jpg"}, {"image": "/files/b.jpg"}]})
+		self.assertEqual((done.photo_count, done.cover_image), (2, "/files/a.jpg"))
+
+	def test_match_follows_the_gifts_to_its_campaign(self):
+		_, missionary = make_missionary("web-match")
+		plain = make_campaign(missionary, "Web plain campaign", "Special Project")
+		match = {"doctype": P + "Campaign Match", "matcher_name": "A friend", "cap": 300, "match_ratio": 2}
+		self.assertRaises(frappe.ValidationError, make, {**match, "campaign": plain})
+		campaign = make_campaign(missionary, "Web matching campaign")
+		doc = make({**match, "campaign": campaign, "starts_on": add_days(today(), -1)})
+		self.assertEqual((doc.missionary, doc.matched_so_far, doc.status), (missionary, 0, "Promised"))
+		give(missionary, campaign, 100)
+		doc.reload()
+		self.assertEqual((doc.matched_so_far, doc.status), (200, "Matching"))
+		give(missionary, campaign, 100)
+		doc.reload()
+		self.assertEqual((doc.matched_so_far, doc.status), (300, "Met"))
+		update = make({"doctype": P + "Campaign Update", "campaign": campaign, "update_title": "Halfway"})
+		self.assertEqual((update.missionary, update.raised_when_posted), (missionary, 200))
+
+	def test_settings_carry_the_new_switches(self):
+		from missionsit.api.web import get_site
+		from missionsit.mit_web_app.page.web_app.web_app import set_switch
+
+		set_switch("enable_contact_form", 0)
+		self.assertFalse(get_site()["enable_contact_form"])
+		set_switch("enable_contact_form", 1)
+		site = get_site()
+		self.assertTrue(site["enable_contact_form"] and site["enable_subscriptions"])
+
+	def test_missionary_reaches_only_their_own_web_app_records(self):
+		user, missionary = make_missionary("web-own")
+		_, other = make_missionary("web-own-other")
+		mine = make(
+			{
+				"doctype": MESSAGE,
+				"missionary": missionary,
+				"sender_name": "A",
+				"email": "a@x.example",
+				"message": "Hi",
+			}
+		)
+		theirs = make(
+			{
+				"doctype": MESSAGE,
+				"missionary": other,
+				"sender_name": "B",
+				"email": "b@x.example",
+				"message": "Hi",
+			}
+		)
+		mission = make({"doctype": MESSAGE, "sender_name": "C", "email": "c@x.example", "message": "Hi"})
+		profile = make(
+			{"doctype": P + "Missionary Profile Page", "page_title": "Other", "missionary": other}
+		).name
+		frappe.set_user(user)
+		names = frappe.get_list(
+			MESSAGE, filters={"name": ["in", [mine.name, theirs.name, mission.name]]}, pluck="name"
+		)
+		self.assertEqual(names, [mine.name])
+		self.assertFalse(frappe.has_permission(MESSAGE, "read", mission.name))
+		link = frappe.get_doc(
+			{
+				"doctype": P + "Short Link",
+				"slug": "web-own-theirs",
+				"link_to": "Missionary Profile",
+				"profile_page": profile,
+			}
+		)
+		self.assertRaises(frappe.PermissionError, link.insert)

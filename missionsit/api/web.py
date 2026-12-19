@@ -39,8 +39,8 @@ DEFAULT_MAP_STYLE = "https://tiles.openfreemap.org/styles/positron"
 
 @frappe.whitelist(allow_guest=True)
 def get_site() -> dict:
-	"""Portal settings, who is signed in, and a short count of the work."""
-	portal = frappe.get_cached_doc("Mit Web App Portal")
+	"""Web App Settings, who is signed in, and a short count of the work."""
+	portal = frappe.get_cached_doc("Mit Configs Web App Settings")
 	profiles = _published_profiles()
 	countries = {p["field_country"] for p in profiles if p.get("field_country")}
 	return {
@@ -52,6 +52,9 @@ def get_site() -> dict:
 		"enable_trip_applications": bool(portal.enable_trip_applications),
 		"enable_prayer_requests": _portal_on("enable_prayer_requests"),
 		"enable_marketplace_posts": _portal_on("enable_marketplace_posts"),
+		"enable_contact_form": _portal_on("enable_contact_form"),
+		"enable_subscriptions": _portal_on("enable_subscriptions"),
+		"success_message": portal.success_message or "",
 		"user": _session_user(),
 		"map_style": frappe.conf.get("missions_map_style") or DEFAULT_MAP_STYLE,
 		"counts": {
@@ -464,7 +467,7 @@ def _public_file(url: str | None) -> str | None:
 def _portal_on(field: str) -> bool:
 	"""Whether one of the portal's switches is on. Read from the cached document, which falls
 	back to the DocType's defaults on a site that has never saved its portal settings."""
-	return bool(frappe.get_cached_doc("Mit Web App Portal").get(field))
+	return bool(frappe.get_cached_doc("Mit Configs Web App Settings").get(field))
 
 
 def _clean(value, limit: int = 140) -> str | None:
@@ -739,7 +742,7 @@ def _upcoming_trips(limit: int | None = None, with_description: bool = False) ->
 		order_by="start_date asc",
 		limit_page_length=limit or 0,
 	)
-	portal_open = bool(frappe.db.get_single_value("Mit Web App Portal", "enable_trip_applications"))
+	portal_open = bool(frappe.db.get_single_value("Mit Configs Web App Settings", "enable_trip_applications"))
 	names = _missionary_names([r.missionary for r in rows])
 	return [
 		{

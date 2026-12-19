@@ -1,11 +1,18 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Campaign: a time-boxed fundraising push toward a goal."""
+"""Campaign: a time-boxed fundraising push toward a goal.
+
+Each gift to the campaign adds up into what it has raised, and moves on what its matches have matched.
+"""
 
 import frappe
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
+
+from missionsit.mit_web_app.doctype.mit_web_app_campaign_match.mit_web_app_campaign_match import (
+	refresh_matches,
+)
 
 
 class MitWebAppCampaign(Document):
@@ -27,6 +34,7 @@ class MitWebAppCampaign(Document):
 			.run()[0][0]
 		)
 		self.db_set("amount_raised", total or 0, update_modified=False)
+		refresh_matches(self.name)
 
 
 def refresh_amount_raised(doc, method=None):

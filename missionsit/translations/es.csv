@@ -31,6 +31,7 @@
 1 more church booked.,1 iglesia más reservada.
 1 on the team,1 en el equipo
 1 person prayed,1 persona oró
+1 photo,1 foto
 1 piece,1 pieza
 1 piece is in draft.,1 pieza está en borrador.
 1 place left,Queda 1 lugar
@@ -51,6 +52,7 @@
 1 to 31. In a shorter month the person prays on its last day.,Del 1 al 31. En un mes más corto la persona ora el último día.
 1 trip,1 viaje
 1 trip without a map location,1 viaje sin ubicación en el mapa
+"2 gives double, 0.5 gives half.","2 da el doble, 0.5 da la mitad."
 2 weeks,2 semanas
 30 days,30 días
 90 days,90 días
@@ -116,6 +118,7 @@ A training requirement that coming to this meeting helps meet. The requirement s
 A visa or permit that lets a tentmaker live and work in a country.,Una visa o permiso que permite a un hacedor de tiendas vivir y trabajar en un país.
 A visit with a supporter while home.,Una visita a un colaborador mientras está en casa.
 "A week after the gift, set when the thank-you is made.",Una semana después de la ofrenda; se fija al crear el agradecimiento.
+"A whole address, or @ and a domain, such as @spam.example.","Una dirección completa, o @ y un dominio, como @spam.example."
 A word of thanks printed above the gifts.,Unas palabras de agradecimiento impresas antes de las ofrendas.
 "A word to the people praying, shown above the calendar.","Una palabra para quienes oran, que se muestra encima del calendario."
 "A YouTube link gets its thumbnail by itself. Email cannot play video, so the letter links to it.","Un enlace de YouTube obtiene su miniatura por sí solo. El correo no puede reproducir video, así que la carta enlaza a él."
@@ -132,10 +135,12 @@ Active contracts,Contratos activos
 Active Members,Miembros activos
 Activities in the next two weeks not ready,Actividades de las próximas dos semanas sin preparar
 Activity,Actividad
+"Add a link label, so visitors know where the link goes.","Agregue un texto al enlace, para que los visitantes sepan a dónde lleva."
 Add a log,Agregar un registro
 Add a note,Agregar una nota
 Add an update,Agregar una actualización
 Add at least one day before you send the calendar.,Añada al menos un día antes de enviar el calendario.
+Add at least one photo before publishing the gallery.,Agregue al menos una foto antes de publicar la galería.
 Add supporters,Añadir sostenedores
 "Add supporters adds the missionary's active supporters, by how they like to hear from you.","Añadir sostenedores añade los sostenedores activos del misionero, según cómo prefieren recibir noticias."
 Add the first block of the letter below.,Añada abajo el primer bloque de la carta.
@@ -152,6 +157,7 @@ Agency Statements,Estados de la agencia
 Agency statements in question,Estados de la agencia en duda
 Agency statements to check,Estados de la agencia por revisar
 Agenda,Agenda
+Agreed to Share,Aceptaron compartirla
 AI Apps (MCP),Apps de IA (MCP)
 AI Is Off,La IA está desactivada
 AI Is On,La IA está activada
@@ -260,6 +266,7 @@ All interactions,Todas las interacciones
 All itineraries,Todos los itinerarios
 All jobs,Todos los empleos
 All listings,Todos los anuncios
+All messages,Todos los mensajes
 All missionaries,Todos los misioneros
 All missionaries not verified,Todos los misioneros sin verificar
 All newsletters,Todos los boletines
@@ -277,6 +284,7 @@ All reimbursements,Todos los reembolsos
 All requests,Todas las solicitudes
 All reviews,Todas las reseñas
 All skills,Todas las habilidades
+All stories,Todas las historias
 All submissions,Todos los envíos
 All support goals,Todas las metas de sostén
 All supporters,Todos los sostenedores
@@ -304,6 +312,7 @@ An expense claimed on a reimbursement.,Un gasto reclamado en un reembolso.
 An offering cannot be less than zero.,Una ofrenda no puede ser menor que cero.
 An Organization Admin manages the teams of their own organizations.,Un administrador de organización gestiona los equipos de sus propias organizaciones.
 Anniversary,Aniversario
+Announcements,Anuncios
 Annual,Anual
 Annual Physical,Examen físico anual
 Anonymous,Anónimo
@@ -357,6 +366,7 @@ Arrived On,Llegó el
 Arrives,Llega
 Arriving On,Llega en
 Articles not yet published,Artículos aún no publicados
+"As it should show on the campaign page, such as A friend in Berea.","Como debe aparecer en la página de la campaña, por ejemplo Un amigo en Berea."
 Ask a church,Preguntar a una iglesia
 Ask away. {0} questions are answered here.,Pregunte con confianza. Aquí hay {0} preguntas respondidas.
 Ask for prayer,Pedir oración
@@ -429,6 +439,8 @@ Block {0}: give the block a name.,Bloque {0}: dé un nombre al bloque.
 Block {0}: the link must start with https://.,Bloque {0}: el enlace debe empezar con https://.
 Block {0}: {1} is not a block type. Use one of: {2}.,Bloque {0}: {1} no es un tipo de bloque. Use uno de estos: {2}.
 Blocked from Flow Knowledge,Bloqueados del conocimiento de Flow
+Blocked On,Bloqueado el
+Blocked Senders,Remitentes bloqueados
 Blocks,Bloques
 Body,Cuerpo
 Book,Libro
@@ -483,7 +495,10 @@ calls,llama a
 Came,Vino
 Camp,Campamento
 Campaign,Campaña
+Campaign Matches,Igualaciones de campañas
+Campaign matches met and not yet paid,Igualaciones de campaña cumplidas y aún sin pagar
 Campaign Name,Nombre de la campaña
+Campaign Updates,Novedades de campañas
 Campaigns,Campañas
 Campaigns coming up,Campañas que vienen
 campaigns waiting to go out,campañas por enviar
@@ -504,6 +519,7 @@ Carried by a Team,Llevado por un equipo
 "Carried once for the whole team, such as a first aid kit. Each person packs the other items.","Se lleva uno para todo el equipo, como un botiquín. Cada persona empaca los demás artículos."
 Cash,Efectivo
 Category,Categoría
+Celebration,Celebración
 Certificate,Certificado
 Certification,Certificación
 Change the look,Cambiar la apariencia
@@ -544,6 +560,7 @@ Choose one,Elija uno
 Choose one of your own furloughs.,Elija una de sus propias licencias.
 Choose one of your own organizations for this team.,Elija una de sus propias organizaciones para este equipo.
 Choose the prayer team to send the calendar to.,Elija el equipo de oración al que enviar el calendario.
+Choose the {0} this link goes to.,Elija {0} a la que lleva este enlace.
 Choose the {0} you are asking for.,Elija el {0} que pide.
 "Choose two different funds, or two different accounts, to move the money between.","Elija dos fondos distintos, o dos cuentas distintas, entre los que mover el dinero."
 Christian,Cristiana
@@ -596,6 +613,8 @@ Click to add a photo,Haga clic para añadir una foto
 "Click to add, or drag onto the letter","Haga clic para añadir, o arrástrelo a la carta"
 Click to open the profile,Haga clic para abrir el perfil
 Click to open the trip,Haga clic para abrir el viaje
+Clicks,Clics
+clicks on active short links,clics en enlaces cortos activos
 Client,Cliente
 Closed,Cerrado
 Closed On,Cerrado el
@@ -630,8 +649,11 @@ Conference Name,Nombre de la conferencia
 Conference Offering,Ofrenda de la conferencia
 Configs,Configuración
 Confirm these details,Confirmar estos datos
+Confirmation,Confirmación
 Confirmed,Confirmado
 Confirmed Active,Activo confirmado
+Confirmed On,Confirmado el
+"confirmed, getting updates","confirmados, reciben novedades"
 Connect Stripe for online gifts,Conectar Stripe para ofrendas en línea
 Connected AI Apps,Apps de IA conectadas
 Connections,Conexiones
@@ -639,6 +661,11 @@ Considering,Considerando
 Construction,Construcción
 Contact,Contacto
 Contact Email,Correo del contacto
+Contact Form,Formulario de contacto
+Contact form,Formulario de contacto
+Contact Messages,Mensajes de contacto
+Contact messages,Mensajes de contacto
+Contact messages to answer,Mensajes de contacto por responder
 Contact Name,Nombre del contacto
 Contact name,Nombre del contacto
 Contact Phone,Teléfono del contacto
@@ -680,6 +707,7 @@ Counts each tap of I prayed on the Prayer Wall.,Cuenta cada toque de Oré en el 
 Counts Toward,Cuenta para
 Cover,Cobertura
 Cover & Intro,Portada e introducción
+Cover Image,Imagen de portada
 Cover photo,Foto de portada
 Cover Photo,Foto de portada
 Covered by Insurance,Cubierto por el seguro
@@ -839,6 +867,7 @@ Email campaigns scheduled in the next {0} days.,Campañas de correo programadas 
 Email Consent,Consentimiento de correo
 Email Consent Date,Fecha de consentimiento de correo
 Email given: {0},Correo indicado: {0}
+Email or Domain,Correo o dominio
 Email thanks,Agradecer por correo
 Email the message to the supporter now?,¿Enviar ahora el mensaje al sostenedor por correo?
 "Email the person on each of their days, with the missionary's requests shared with the team.","Enviar un correo a la persona en cada uno de sus días, con las peticiones del misionero compartidas con el equipo."
@@ -869,6 +898,8 @@ Employer,Empleador
 Employer / Business Name,Empleador / Nombre de la empresa
 Employer or Business,Empleador o negocio
 Employment,Empleo
+Empty for a link of the mission's own.,Vacío para un enlace de la propia misión.
+Empty when it was sent to the mission.,Vacío cuando se envió a la misión.
 Enable Contact Form,Habilitar formulario de contacto
 Enable Donations,Habilitar donaciones
 Enable Marketplace Posts,Habilitar publicaciones en el Mercado
@@ -882,13 +913,19 @@ End Date cannot be before Start Date.,La fecha de fin no puede ser anterior a la
 End date must be on or after the start date.,La fecha de fin debe ser igual o posterior a la fecha de inicio.
 End of the page: what is below this line does not print,Fin de la página: lo que está debajo de esta línea no se imprime
 Ended,Finalizado
+Endorsed By,Recomendado por
+Endorsement,Recomendación
+Endorsements,Recomendaciones
+Endorsements to approve,Recomendaciones por aprobar
 Ends,Termina
+Ends On,Termina el
 Ends today,Termina hoy
 Ends {0},Termina el {0}
 ends {0},termina el {0}
 Engaged,Alcanzado
 Engaged On,Alcanzado el
 Enrolled,Inscrito
+"Enter a whole email address, or @ and a domain.","Escriba una dirección de correo completa, o @ y un dominio."
 Entry Date,Fecha de registro
 Entry Type,Tipo de registro
 Equipment,Equipo
@@ -1038,15 +1075,18 @@ For a child: the school or home school program.,Para un hijo: la escuela o el pr
 for a provider to answer,para que un proveedor responda
 For Country,Para el país
 For customs.,Para la aduana.
+For Each 1 Given,Por cada 1 ofrendado
 For example: a car in Dallas for the summer.,Por ejemplo: un auto en Dallas para el verano.
 For example: a TEFL certificate or a nursing licence.,Por ejemplo: un certificado TEFL o una licencia de enfermería.
 "For example: a tropical construction trip, or a winter city trip.","Por ejemplo: un viaje de construcción en el trópico, o un viaje a una ciudad en invierno."
 For example: books and school supplies.,Por ejemplo: libros y útiles escolares.
 "For example: Corinth bank, or cash at home.","Por ejemplo: banco de Corinto, o efectivo en casa."
+For example: Find out more.,Por ejemplo: Más información.
 For example: Gospel of John in Amharic.,Por ejemplo: Evangelio de Juan en amárico.
 For example: housing near Dallas.,Por ejemplo: vivienda cerca de Dallas.
 For example: John 3:1-21.,Por ejemplo: Juan 3:1-21.
 For example: November ministry costs.,Por ejemplo: gastos de ministerio de noviembre.
+"For example: Pastor, or Missions committee chair.","Por ejemplo: Pastor, o presidente del comité de misiones."
 For example: savings for the new car.,Por ejemplo: ahorros para el auto nuevo.
 "For example: the first baptisms, or a pastor called.","Por ejemplo: los primeros bautismos, o un pastor llamado."
 For example: the mission house at First Baptist.,Por ejemplo: la casa misionera de la Primera Iglesia Bautista.
@@ -1090,8 +1130,10 @@ From Fund,Desde el fondo
 from giving pledges,de los compromisos que dan
 From missionaries' reviews.,De las reseñas de los misioneros.
 From Recurring Gift,De ofrenda recurrente
+from the field,desde el campo
 From the original church directory list. It never changes: what has changed since is in the updates.,De la lista original del directorio de iglesias. Nunca cambia: lo que ha cambiado desde entonces está en las actualizaciones.
 From the web app,Desde la aplicación web
+From the Work,De la obra
 from {0},desde {0}
 Front,Frente
 Front and back,Frente y reverso
@@ -1117,6 +1159,7 @@ Furloughs ending in the next {0} days,Licencias que terminan en los próximos {0
 Furloughs past their end date,Licencias pasada su fecha de fin
 Furnished,Amueblada
 Furniture,Muebles
+Galleries,Galerías
 Gateway Subscription ID,ID de suscripción de la pasarela
 Gathering,Reuniendo datos
 Gear,Equipo
@@ -1129,8 +1172,10 @@ Gift,Ofrenda
 Gift Date,Fecha de la ofrenda
 Gift Of,Regalo de
 Gift page,Página de ofrendas
+Gift Page,Página de ofrendas
 Gift page for {0},Página de ofrendas para {0}
 Gift pages,Páginas de ofrendas
+Gift pages and campaigns take gifts by card.,Las páginas de ofrendas y las campañas reciben ofrendas con tarjeta.
 "Gift pages appear here once one is made active. Until then, contact the office to give.","Las páginas de ofrendas aparecen aquí cuando se activa una. Mientras tanto, comuníquese con la oficina para ofrendar."
 Gift Thank You,Agradecimiento de ofrenda
 Gift to {0},Ofrenda para {0}
@@ -1178,6 +1223,7 @@ Goal,Meta
 Goal Amount,Monto de la meta
 Goal: {0} {1},Meta: {0} {1}
 Goals,Metas
+Goes To,Lleva a
 Going Back,Regreso
 Going out,Salen
 Gone,Ya no está
@@ -1216,6 +1262,7 @@ Has Phone,Tiene teléfono
 Has Website,Tiene sitio web
 "Have something to give a missionary family? A room, a car, your professional care, books or supplies. Post it here. Someone on our team reads each post before it appears.","¿Tiene algo para dar a una familia misionera? Un cuarto, un auto, su atención profesional, libros o suministros. Publíquelo aquí. Alguien de nuestro equipo lee cada publicación antes de que aparezca."
 Have something to give?,¿Tiene algo para dar?
+Header,Encabezado
 Heading (optional),Título (opcional)
 Headline,Titular
 Health,Salud
@@ -1225,6 +1272,7 @@ Held flights to ticket this week,Vuelos reservados por emitir esta semana
 Help Articles,Artículos de ayuda
 Help reach the goal,Ayude a alcanzar la meta
 Helps,Ayudas
+Hidden,Oculta
 "Hide or show the sidebars on both sides, to give the letter more room","Ocultar o mostrar las barras laterales de ambos lados, para dar más espacio a la carta"
 Hide sidebars,Ocultar barras laterales
 High,Alta
@@ -1368,9 +1416,11 @@ Keep it short: it can go out as a text message.,Que sea breve: puede enviarse co
 Kept up to date by {0} and {1} others.,Actualizada por {0} y {1} más.
 Kept up to date by {0} and {1}.,Actualizada por {0} y {1}.
 Kept up to date by {0}.,Actualizada por {0}.
+Key,Clave
 Kind,Tipo
 "Know a church that is missing? Send it in, or send a whole list. Someone on our team checks each one before it appears on the map.","¿Conoce una iglesia que falta? Envíela, o envíe una lista completa. Alguien de nuestro equipo revisa cada una antes de que aparezca en el mapa."
 Known From,Se conocen de
+Label,Etiqueta
 Label Set By,Etiqueta puesta por
 Label Set On,Etiqueta puesta el
 Landlord,Arrendador
@@ -1410,6 +1460,7 @@ Leased,Arrendado
 Leases end within 90 days,Arrendamientos que terminan en 90 días
 Leave blank to keep the commitment open.,Déjelo en blanco para mantener el compromiso abierto.
 Leave empty for no button,Déjelo vacío para no mostrar botón
+Leave empty to show it until it is switched off.,Déjelo vacío para mostrarlo hasta que se desactive.
 Leave empty when it is free.,Déjelo vacío si es gratis.
 Leave empty when the campaign sends a Prayer Letter or Newsletter.,Déjelo vacío cuando la campaña envía una carta de oración o un boletín.
 Leaves,Sale
@@ -1449,7 +1500,9 @@ Life,Vida
 Like New,Como nuevo
 Limited Company,Sociedad limitada
 Link,Enlace
+Link Address,Dirección del enlace
 Link copied,Enlace copiado
+Link Label,Texto del enlace
 Link not found,Enlace no encontrado
 Link only your own Missionary record.,Vincule solo su propio registro de misionero.
 "Link to an existing Supporter, or leave blank and use the name fields.",Vincule a un sostenedor existente o deje en blanco y use los campos de nombre.
@@ -1497,6 +1550,7 @@ Love Offerings,Ofrendas de amor
 "Love offerings and honoraria a church gives at a visit, kept apart from monthly support.","Ofrendas de amor y honorarios que una iglesia da en una visita, separados del sostén mensual."
 Love offerings with no thank-you sent,Ofrendas de amor sin agradecimiento enviado
 Low,Baja
+Lower numbers come first.,Los números más bajos van primero.
 Mailing Address,Dirección postal
 Mailing Date,Fecha de envío
 Mailing List,Lista de correo
@@ -1511,7 +1565,12 @@ Mark resolved,Marcar como resuelta
 Mark sent,Marcar enviado
 Mark thanked,Marcar agradecido
 Mark this mailing sent and log it for each recipient?,¿Marcar este envío como enviado y registrarlo para cada destinatario?
+Marketplace Posts,Publicaciones del Mercado
+Marketplace posts,Publicaciones del Mercado
 Marriage Retreat,Retiro matrimonial
+Matched By,Igualado por
+Matched So Far,Igualado hasta ahora
+Matches Gifts From,Iguala ofrendas desde
 Maybe,Tal vez
 MCP is closed,MCP está cerrado
 "MCP is one setting for the whole site, so the users of {0} lose MCP too.","MCP es un solo ajuste para todo el sitio, así que los usuarios de {0} también pierden MCP."
@@ -1564,6 +1623,8 @@ Member Care,Cuidado del misionero
 Member Care Provider,Proveedor de cuidado
 Member Home,Casa de un miembro
 Member Portal,Portal de Miembros
+Member Signups,Registro de miembros
+Member signups,Registro de miembros
 Members,Miembros
 "Members with no Left On date, or one still to come.","Miembros sin fecha de salida, o con una fecha todavía por llegar."
 Membership,Membresía
@@ -1571,6 +1632,7 @@ Men,Hombres
 Mentor,Mentor
 Mentored By Leader,Mentoreado por el líder
 Menu,Menú
+Menu Links,Enlaces del menú
 Message,Mensaje
 Messages,Mensajes
 Met,Atendida
@@ -1610,6 +1672,7 @@ Missionaries with no field country,Misioneros sin país de campo
 Missionaries without a published profile,Misioneros sin perfil publicado
 Missionary,Misionero
 Missionary Name,Nombre del misionero
+Missionary Profile,Perfil del misionero
 Missionary Profile Pages,Páginas de perfil de misioneros
 Missionary profiles,Perfiles de misioneros
 Missionary profiles are on their way,Los perfiles de misioneros están en camino
@@ -1633,6 +1696,7 @@ Mit Configs Editor Block,Bloque del editor
 Mit Configs Editor Doctype,Tipo de documento del editor
 Mit Configs Editor Palette Block,Bloque de la paleta del editor
 Mit Configs Editor Style,Estilo del editor
+Mit Configs Web App Settings,Configuración de la aplicación web
 Mit Contacts,Contactos
 Mit Contacts All,Todos los contactos
 Mit Contacts Associates,Asociados
@@ -1803,10 +1867,21 @@ Mit Trips Requirement,Requisito
 Mit Trips Requirement Link,Enlace de requisito
 Mit Trips Update,Noticia del viaje
 Mit Web App,Aplicación web
+Mit Web App Announcement,Anuncio
+Mit Web App Blocked Sender,Remitente bloqueado
 Mit Web App Campaign,Campaña
+Mit Web App Campaign Match,Igualación de campaña
+Mit Web App Campaign Update,Novedad de campaña
+Mit Web App Contact Message,Mensaje de contacto
+Mit Web App Endorsement,Recomendación
+Mit Web App Gallery,Galería
+Mit Web App Gallery Photo,Foto de galería
+Mit Web App Menu Link,Enlace del menú
 Mit Web App Missionary Profile Page,Página de perfil del misionero
-Mit Web App Portal,Portal
-Mit Web App Web Form Settings,Configuración de formularios web
+Mit Web App Page,Página
+Mit Web App Short Link,Enlace corto
+Mit Web App Story,Historia
+Mit Web App Subscription,Suscripción
 Mobile,Móvil
 Mobile Money,Dinero móvil
 Model Year,Año del modelo
@@ -1987,6 +2062,7 @@ No itinerary in planning. An itinerary groups visits in a region toward a target
 No jobs yet.,Aún no hay empleos.
 No link yet,Aún sin enlace
 No listings yet.,Aún no hay anuncios.
+No messages yet.,Aún no hay mensajes.
 "No ministry goals for this year yet. Add one, and the field reports count toward it.",Aún no hay metas ministeriales este año. Agregue una y los informes de campo contarán para ella.
 No missionaries yet.,Aún no hay misioneros.
 No missionaries yet. Add them under Missionaries in the Directory.,"Aún no hay misioneros. Agréguelos en Misioneros, dentro del Directorio."
@@ -2022,6 +2098,7 @@ No requests on the wall. Add what the field needs prayer for.,No hay peticiones 
 No requests waiting.,No hay solicitudes en espera.
 No Response,Sin respuesta
 No reviews yet. Missionaries review a listing after they use it.,Aún no hay reseñas. Los misioneros reseñan un anuncio después de usarlo.
+No short links yet. Make one for a prayer card or a slide.,Aún no hay enlaces cortos. Cree uno para una tarjeta de oración o una diapositiva.
 No skills recorded. A trade or a language can open a door a visa cannot.,No hay habilidades registradas. Un oficio o un idioma puede abrir una puerta que una visa no puede.
 No stage,Sin etapa
 No submissions waiting for review.,No hay envíos esperando revisión.
@@ -2076,8 +2153,10 @@ Nothing needs attention. All clear: {0}.,Nada requiere atención. Todo en orden:
 Nothing on the calendar for the next two weeks.,Nada en el calendario para las próximas dos semanas.
 Nothing on the calendar for the next {0} days.,Nada en el calendario para los próximos {0} días.
 Nothing on the trips calendar in the next {0} days.,Nada en el calendario de viajes en los próximos {0} días.
+"Nothing published yet. Add a story, a gallery or a page.","Aún no hay nada publicado. Agregue una historia, una galería o una página."
 Nothing recorded yet.,Aún no hay nada registrado.
 Nothing scheduled to send.,No hay nada programado para enviar.
+Notice,Aviso
 Notification Email,Correo de notificación
 Number,Número
 Number in the Series,Número en la serie
@@ -2129,6 +2208,7 @@ One item per line,Un elemento por línea
 One item per line. Prayer Requests and Praises: the item. By the Numbers: number | label. Schedule: date | place.,Un elemento por línea. Peticiones y alabanzas: el elemento. En números: número | etiqueta. Agenda: fecha | lugar.
 One line: what was said.,Una línea: lo que se dijo.
 One of our missionaries,Uno de nuestros misioneros
+One or two sentences for search engines and link previews.,Una o dos oraciones para los buscadores y las vistas previas de enlaces.
 One or two sentences. Shown as the email's inbox preview and on the web.,Una o dos oraciones. Se muestra como vista previa en la bandeja de entrada y en la web.
 "one person discipling another, lesson by lesson.","una persona que discipula a otra, lección por lección."
 One task on a furlough checklist.,Una tarea de una lista de la licencia.
@@ -2138,6 +2218,7 @@ Ongoing Support,Sostén continuo
 Online,En línea
 Online gifts,Ofrendas en línea
 Online giving,Ofrendas en línea
+Online Giving,Ofrendas en línea
 "Online giving is paused for now. To give, contact the office.","Las ofrendas en línea están en pausa por ahora. Para ofrendar, comuníquese con la oficina."
 Only a sent alert can be resolved.,Solo una alerta enviada puede resolverse.
 "Only a System Manager, an Organization Admin or a Missions AI User may connect an AI app.","Solo un Administrador del sistema, un Administrador de la organización o un Usuario de IA de misiones puede conectar una app de IA."
@@ -2148,10 +2229,12 @@ Only approved missionaries can add comments or accommodations to a church profil
 Only approved missionaries can verify church information.,Solo los misioneros aprobados pueden verificar la información de una iglesia.
 Only churches that offer this to a visiting missionary.,Solo las iglesias que ofrecen esto a un misionero visitante.
 Only people who can edit the portal settings can change these.,Solo quienes pueden editar la configuración del portal pueden cambiar esto.
+Only people who can edit Web App Settings can change these.,Solo quienes pueden editar la Configuración de la aplicación web pueden cambiar esto.
 "Only the trip's missionary, trip leaders and admins see this section. It prints on the Trip Manifest.","Solo el misionero del viaje, los líderes del viaje y los administradores ven esta sección. Se imprime en el Manifiesto del viaje."
 "Only you see the desk link. To publish, open a Missionary Profile Page, fill in the headline, photo and summary, and tick Is Published. For sample people to try the site with, run the sample data loader (see the README).","Solo usted ve el enlace al escritorio. Para publicar, abra una Página de perfil del misionero, complete el titular, la foto y el resumen, y marque Publicado. Para tener personas de ejemplo con las que probar el sitio, ejecute el cargador de datos de ejemplo (vea el README)."
 Only your team sees this.,Solo su equipo ve esto.
 Open,Abierto
+Open in a New Tab,Abrir en una pestaña nueva
 Open in desk,Abrir en el escritorio
 Open in Messages,Abrir en Mensajes
 Open needs,Necesidades abiertas
@@ -2170,6 +2253,7 @@ Open the visit,Abrir la visita
 Open the web app,Abrir la aplicación web
 Open to apply,Abierto a solicitudes
 open to missionaries,abiertos a los misioneros
+Open trips take applications from the web app.,Los viajes abiertos reciben solicitudes desde la aplicación web.
 Open trips with no description,Viajes abiertos sin descripción
 Open trips without a description,Viajes abiertos sin descripción
 Open your record,Abrir su registro
@@ -2177,6 +2261,7 @@ Opening Balance,Saldo inicial
 Opening Date,Fecha inicial
 Opening the mailbag…,Abriendo la correspondencia…
 Opening {0}…,Abriendo {0}…
+Opens,Abre
 Optional,Opcional
 Order,Orden
 Ordination Certificate,Certificado de ordenación
@@ -2214,8 +2299,10 @@ Packed,Empacado
 Packing,Equipaje
 Packing List,Lista de equipaje
 Packing Lists,Listas de equipaje
+Page,Página
 Page not found,Página no encontrada
 Page Title,Título de la página
+Pages,Páginas
 Paid,Se paga
 Paid By,Pagado por
 Paid From,Pagado desde
@@ -2290,6 +2377,7 @@ Photo on the left,Foto a la izquierda
 Photo on the right,Foto a la derecha
 Photo side,Lado de la foto
 Photo Side,Lado de la foto
+Photos,Fotos
 Pick Up,Recoger
 Pieces,Piezas
 "Pin over {0} km from the church of the same name",Ubicación a más de {0} km de la iglesia del mismo nombre
@@ -2355,6 +2443,7 @@ Postal mailings in draft,Envíos postales en borrador
 Postcard,Postal
 "Postcard is 6 by 4 inches, two to a sheet. Wallet is 3.5 by 2 inches, ten to a sheet. Bookmark is 2 by 6 inches, five to a sheet.","Postal mide 6 por 4 pulgadas, dos por hoja. Billetera mide 3.5 por 2 pulgadas, diez por hoja. Marcador mide 2 por 6 pulgadas, cinco por hoja."
 Posted From,Registrado desde
+Posted On,Publicado el
 Posts from the web app to review,Publicaciones de la aplicación web por revisar
 Power,Energía
 Praise,Alabanza
@@ -2441,6 +2530,7 @@ Probability (%),Probabilidad (%)
 Professional,Profesional
 Proficiency,Dominio
 Profile Image,Imagen de perfil
+Profile Page,Página de perfil
 "Profiles, Comments and Support Raising","Perfiles, comentarios y levantamiento de sostén"
 Programs,Programas
 Progress,Progreso
@@ -2475,10 +2565,12 @@ Publish the letter online first,Publique primero la carta en línea
 Publish the letter online to add its link.,Publique la carta en línea para añadir su enlace.
 Published,Publicado
 published,publicados
+Published lately,Publicado recientemente
 Published On,Publicado el
 Published online,Publicada en línea
 Published profiles without a photo,Perfiles publicados sin foto
 Published questions with no answer,Preguntas publicadas sin respuesta
+Published stories,Historias publicadas
 "Published, but not visible yet","Publicada, pero aún no visible"
 Purchase,Compra
 Purchase Date,Fecha de compra
@@ -2493,6 +2585,7 @@ Questions and answers,Preguntas y respuestas
 questions and articles not published,preguntas y artículos sin publicar
 Questions not yet published,Preguntas aún no publicadas
 Radio,Radio
+Raised When Posted,Recaudado al publicar
 raising toward a goal,recaudando hacia una meta
 Rate,Tarifa
 Rate per Mile,Tarifa por milla
@@ -2515,6 +2608,7 @@ Receipts to send,Recibos por enviar
 "Receipts, prayer letters and email campaigns go out through it.","Los recibos, cartas de oración y campañas de correo se envían por ella."
 Received,Recibido
 Received By,Recibido por
+Received On,Recibido el
 Recent applications,Solicitudes recientes
 Recent interactions,Interacciones recientes
 Recent verifications,Verificaciones recientes
@@ -2575,6 +2669,8 @@ Rental Car,Auto de alquiler
 Reorder When Down To,Reponer cuando queden
 Repairs,Reparaciones
 Replace photo,Reemplazar foto
+Replied,Respondido
+Replied On,Respondido el
 Reply,Respuesta
 Report,Informe
 "Report cards, test results and shot records from the field.","Boletas de calificaciones, resultados de exámenes y registros de vacunas del campo."
@@ -2777,6 +2873,9 @@ Shipments,Envíos
 Shipped,Enviado
 Shipping Cost,Costo de envío
 Shopping,Compras
+Short Address,Dirección corta
+Short Links,Enlaces cortos
+Short links followed,Enlaces cortos visitados
 Short-term,Corto plazo
 "Short-term missions trips: planning, applications, participants and expenses.","Viajes misioneros de corto plazo: planificación, solicitudes, participantes y gastos."
 "Short-term missions trips: plans, the team and its training, flights, safety, news and money.","Viajes misioneros de corto plazo: planes, el equipo y su capacitación, vuelos, seguridad, noticias y dinero."
@@ -2796,12 +2895,14 @@ Show sidebars,Mostrar barras laterales
 Show Their First Name on the Wall,Mostrar su nombre en el muro
 Show trends for,Mostrar tendencias de
 Shown,Mostrado
+Shown after a visitor sends a form. Leave empty for the standard thank you.,Se muestra después de que un visitante envía un formulario. Déjelo vacío para el agradecimiento estándar.
 Shown in the editor's list of blocks.,Se muestra en la lista de bloques del editor.
 shown in the web app,mostrados en la aplicación web
 "Shown on the listing: the church, business or family offering it.","Se muestra en el anuncio: la iglesia, empresa o familia que lo ofrece."
 Shown on your post to signed-in missionaries only. Give at least one way to reach you.,Se muestra en su publicación solo a misioneros con sesión iniciada. Indique al menos una forma de contactarle.
 "Shown puts this request on the public Prayer Wall in the web app, with the missionary's name. Requests sent from the web app wait for review until someone sets this to Shown.","Mostrado pone esta petición en el Muro de Oración público de la aplicación web, con el nombre del misionero. Las peticiones enviadas desde la aplicación web esperan revisión hasta que alguien las marque como Mostrado."
 Shown to each participant beside the requirement.,Se muestra a cada participante junto al requisito.
+Shown With,Se muestra con
 Sibling,Hermano o hermana
 Sides,Caras
 Sign in,Iniciar sesión
@@ -2813,9 +2914,11 @@ Sign out,Cerrar sesión
 Sign Ups,Inscripciones
 Sign-off,Despedida
 Signed Contract,Contrato firmado
+Signed Up From,Se inscribió desde
 since 1 January,desde el 1 de enero
 since the 1st,desde el día 1
 Single Submission,Envío individual
+Site Section,Sección del sitio
 Six to twelve months,De seis a doce meses
 Skill,Habilidad
 Skill / Service,Habilidad / Servicio
@@ -2841,6 +2944,7 @@ Son,Hijo
 Sort Order,Orden de clasificación
 Source,Origen
 Spacer,Espacio
+Spam,Correo no deseado
 Special Project,Proyecto especial
 Specialist,Especialista
 Specialty,Especialidad
@@ -2866,6 +2970,7 @@ Started On,Comenzó el
 Starting,Comenzando
 Starts,Empieza
 Starts At,Empieza a las
+Starts On,Empieza el
 Starts With,Comienza con
 State / Province,Estado / Provincia
 State or province,Estado o provincia
@@ -2879,7 +2984,9 @@ Stewardship Expenses that name this trip.,Gastos de Mayordomía que indican este
 Still to do:,Falta por hacer:
 Stopped,Detenido
 Stops,Paradas
+Stories,Historias
 "Stories of lives changed, in the team's own words.","Historias de vidas cambiadas, con las palabras del equipo."
+Stories waiting for the people in them to agree,Historias que esperan el permiso de sus protagonistas
 Story,Historia
 "Straight-line miles between the stops, in order; the road is longer.","Millas en línea recta entre las paradas, en orden; por carretera es más largo."
 Street address,Dirección
@@ -2897,6 +3004,8 @@ Submitted,Enviado
 Submitted By,Enviado por
 Submitter Email,Correo del remitente
 Submitter Name,Nombre del remitente
+Subscribers,Suscriptores
+Subscriptions,Suscripciones
 Success Message,Mensaje de éxito
 "Such as Deposit, Second payment or Balance.","Como Depósito, Segundo pago o Saldo."
 Summary,Resumen
@@ -3032,7 +3141,9 @@ The End Date must be after the Start Date.,La fecha de fin debe ser posterior a 
 The Expiry Date must be after the Issue Date.,La fecha de vencimiento debe ser posterior a la fecha de emisión.
 The field report figure that counts toward this goal.,La cifra del informe de campo que cuenta para esta meta.
 the first expires {0},el primero vence el {0}
+"The first photo, when left empty.","La primera foto, si se deja vacío."
 "The flight, bus or ship that brings them to the trip.","El vuelo, autobús o barco que los lleva al viaje."
+"The gifts to the campaign since the start, times the ratio, up to the limit.","Las ofrendas a la campaña desde el inicio, por la proporción, hasta el límite."
 The gifts to this missionary recorded in the period.,Las ofrendas a este misionero registradas en el período.
 The Hosts,Los anfitriones
 The hosts,Los anfitriones
@@ -3043,6 +3154,7 @@ The Last Term,El último período
 "The lesson, the work to do or the order of the day.","La clase, el trabajo que hacer o el orden del día."
 "The letter's own link is /letter/ and this ID. Made the first time the letter is published, and kept, so shared links and QR codes keep working.","El enlace propio de la carta es /letter/ y este ID. Se crea la primera vez que se publica la carta y se conserva, para que los enlaces compartidos y los códigos QR sigan funcionando."
 The login that keeps this record. A Tentmaker sees only their own.,El usuario que lleva este registro. Un hacedor de tiendas ve solo el suyo.
+The Match,La igualación
 The meeting must end after it starts.,La reunión debe terminar después de empezar.
 The mileage at return cannot be less than at pick up.,El kilometraje al devolver no puede ser menor que al recoger.
 "The ministry or mission that receives the team, when it is not a church.","El ministerio o la misión que recibe al equipo, cuando no es una iglesia."
@@ -3080,6 +3192,7 @@ The missionary preaches or teaches in this language.,El misionero predica o ense
 The missionary will see that you are praying.,El misionero verá que está orando.
 "the monthly statement from a missionary's agency, checked against the gifts recorded here.","el estado mensual de la agencia de un misionero, comparado con las ofrendas registradas aquí."
 The Moved Out On date must be after the Moved In On date.,La fecha de salida debe ser posterior a la fecha de llegada.
+The name at the top of the web app.,El nombre en la parte superior de la aplicación web.
 "The newsletter's own link is /newsletter/ and this ID. Made the first time it is published, and kept, so shared links and QR codes keep working.","El enlace propio del boletín es /newsletter/ y este ID. Se crea la primera vez que se publica y se conserva, para que los enlaces compartidos y los códigos QR sigan funcionando."
 The next {0} days.,Los próximos {0} días.
 The Offer,La oferta
@@ -3087,11 +3200,14 @@ The opening balance and every ledger line for this account since.,El saldo inici
 The Outreach home could not load: {0},No se pudo cargar el inicio de Alcance: {0}
 The overview could not load: {0},No se pudo cargar el resumen: {0}
 The Overview measures monthly support against it.,El Resumen mide el sostén mensual frente a ella.
+"The part after /go/. Letters, numbers and dashes.","La parte después de /go/. Letras, números y guiones."
+"The part after /missions/, such as about. Letters, numbers and dashes.","La parte después de /missions/, como about. Letras, números y guiones."
 The participant attaches a scan or photo of it.,El participante adjunta una copia escaneada o una foto.
 "The parts of our work your account can open. Each one lists its records, read-only.","Las partes de nuestra obra que su cuenta puede abrir. Cada una lista sus registros, solo para lectura."
 The passage the lesson or the devotion is from.,El pasaje del que es la clase o el devocional.
 "The payment schedule adds up to {0} a person, but the cost per person is {1}.","El calendario de pagos suma {0} por persona, pero el costo por persona es {1}."
 "The people around the work: supporters, missionaries, family, friends, partners and more.","Las personas alrededor de la obra: sostenedores, misioneros, familia, amigos, socios y más."
+The people named or shown in the story agreed to it being shared. A story is published only with this ticked.,Las personas nombradas o que aparecen en la historia aceptaron que se comparta. Una historia solo se publica con esto marcado.
 The people we send,Las personas que enviamos
 The plan for the next term on the field.,El plan para el próximo período en el campo.
 "The plan, written in blocks. Print it or save it as a PDF for the church or the board.","El plan, escrito en bloques. Imprímalo o guárdelo como PDF para la iglesia o la junta."
@@ -3103,6 +3219,7 @@ The Prayer Wall is not taking new requests right now. You can still pray for the
 The Prayer Wall is not taking requests right now.,El Muro de Oración no está recibiendo peticiones en este momento.
 The provider's answer.,La respuesta del proveedor.
 "The provider's record, when there is one. Offered By stays for a listing sent from the web.","El registro del proveedor, si lo hay. Ofrecido por se mantiene para un anuncio enviado desde la web."
+The ratio and the limit must be more than 0.,La proporción y el límite deben ser mayores que 0.
 "The report, written in blocks. Print it or save it as a PDF for the sending church or the agency.","El informe, escrito en bloques. Imprímalo o guárdelo como PDF para la iglesia que envía o la agencia."
 The request could not be sent. Try again.,No se pudo enviar la petición. Inténtelo de nuevo.
 "The request this praise answers, if any. Saving marks it Answered.","La petición que responde esta alabanza, si la hay. Al guardar se marca como respondida."
@@ -3116,6 +3233,7 @@ The Statement,El estado
 The Stewardship home could not load: {0},No se pudo cargar el inicio de Mayordomía: {0}
 The Story,La historia
 The Sunday or date you asked for.,El domingo o la fecha que pidió.
+"The supporter this person is, or became.","El colaborador que es esta persona, o en quien se convirtió."
 "The supporter's address, filled in on save.","La dirección del sostenedor, que se llena al guardar."
 "The talk or handout, written in blocks. Print it or save it as a PDF.","La charla o el folleto, escrito en bloques. Imprímalo o guárdelo como PDF."
 The Team,El equipo
@@ -3158,6 +3276,7 @@ This campaign has already been sent.,Esta campaña ya fue enviada.
 This campaign sends the letter chosen in the Subject & Letter tab.,Esta campaña envía la carta elegida en la pestaña Asunto y carta.
 This church declined. Change the status first if they have said yes since.,Esta iglesia declinó. Cambie primero el estado si desde entonces dijeron que sí.
 This church was not on the original directory list.,Esta iglesia no estaba en la lista original del directorio.
+This email address cannot sign up for updates.,Esta dirección de correo no puede inscribirse a las novedades.
 This feedback link is not valid.,Este enlace de opinión no es válido.
 This gift has been thanked already.,Esta ofrenda ya fue agradecida.
 This line comes from {0} {1}. Change it there.,Esta línea viene de {0} {1}. Cámbiela allí.
@@ -3176,11 +3295,14 @@ Three Photos,Tres fotos
 Through Company,Por medio de la compañía
 Thumbnail,Miniatura
 Thursday,Jueves
+Tick Agreed to Share before publishing this story.,Marque Aceptaron compartirla antes de publicar esta historia.
+Ticked by itself when the sender is blocked.,Se marca solo cuando el remitente está bloqueado.
 Ticket By,Emitir antes de
 Ticket Number,Número de boleto
 Ticketed,Emitido
 Time set apart for rest.,Tiempo apartado para descansar.
 Times Prayed For,Veces que se oró
+Times Refused,Veces rechazado
 Title,Título
 To,Para
 to,a
@@ -3192,9 +3314,11 @@ To Fund,Al fondo
 to get started,para empezar
 To Home Country,Al país de origen
 to live and work there,para vivir y trabajar allí
+To Missionary,Para el misionero
 "To open MCP again, turn on AI in {0}, then tick Enable MCP in {1}.","Para abrir MCP de nuevo, active la IA en {0} y luego marque Enable MCP en {1}."
 To review,Por revisar
 To Thank,Por agradecer
+To the mission,Para la misión
 To the supporters of {0},A los sostenedores de {0}
 to {0},hasta el {0}
 Today,Hoy
@@ -3203,6 +3327,7 @@ Today on the prayer calendar:,Hoy en el calendario de oración:
 Today you pray for {0},Hoy usted ora por {0}
 Tolls & Parking,Peajes y estacionamiento
 Tomorrow,Mañana
+Tone,Tono
 Tools,Herramientas
 Topic,Tema
 Topics,Temas
@@ -3279,6 +3404,7 @@ Turn on AI in AI Settings first.,Primero active la IA en la Configuración de IA
 "Turn on signups, online giving or trip applications from the Web App home.","Active las inscripciones, las ofrendas en línea o las solicitudes de viaje desde el inicio de la Aplicación web."
 Tutoring,Tutoría
 Two blocks are called {0}. Give each block its own name.,Hay dos bloques llamados {0}. Dé a cada bloque su propio nombre.
+Two or three sentences shown on the story's card.,Dos o tres oraciones que se muestran en la tarjeta de la historia.
 Type,Tipo
 "Type an item, then Enter for the next",Escriba un elemento y pulse Enter para el siguiente
 Type and format the text on the letter.,Escriba y dé formato al texto en la carta.
@@ -3299,12 +3425,17 @@ Unknown letter output: {0},Salida de carta desconocida: {0}
 Unpublish online,Retirar de la web
 Unreached,No alcanzado
 Unsafe,No es seguro
+Unsubscribed,Dado de baja
+Unsubscribed On,Dado de baja el
 Until,Hasta
 Unverified,No verificada
+Up To,Hasta
 Upcoming,Próximos
 Upcoming trips,Próximos viajes
 Update,Actualización
 Update Date,Fecha de la actualización
+Update Signups,Inscripciones a novedades
+Update signups,Inscripciones a novedades
 Update Title,Título de la actualización
 Updated,Actualizado
 updated {0},actualizado {0}
@@ -3318,6 +3449,7 @@ Urgent alerts not resolved yet,Alertas urgentes sin resolver
 Urgent prayer: {0},Oración urgente: {0}
 Use Email to team to send the calendar.,Use Enviar al equipo para mandar el calendario.
 Use Mark sent to change the status.,Use Marcar enviado para cambiar el estado.
+"Use only letters, numbers and dashes in {0}.","Use solo letras, números y guiones en {0}."
 Use Send alert or Mark resolved to change the status.,Use Enviar alerta o Marcar como resuelta para cambiar el estado.
 Used,Usado
 Used By,Usado por
@@ -3366,7 +3498,12 @@ Visitation,Visitación
 Visited,Visitada
 Visited this year,Visitadas este año
 Visitor Visa,Visa de visitante
+Visitors can ask for a missionary's updates. Each signup is confirmed by email.,Los visitantes pueden pedir las novedades de un misionero. Cada inscripción se confirma por correo.
+Visitors can ask for prayer on the Prayer Wall. Each request waits for review.,Los visitantes pueden pedir oración en el Muro de oración. Cada petición espera revisión.
+Visitors can make an account and use the member portal.,Los visitantes pueden crear una cuenta y usar el portal de miembros.
 Visitors can post a free resource for missionaries. Each post waits for review before it is shown.,Los visitantes pueden publicar un recurso gratuito para misioneros. Cada publicación espera revisión antes de mostrarse.
+Visitors can post a free resource for missionaries. Each post waits for review.,Los visitantes pueden publicar un recurso gratuito para misioneros. Cada publicación espera revisión.
+Visitors can send a message to the mission or to a missionary.,Los visitantes pueden enviar un mensaje a la misión o a un misionero.
 Visitors can send a prayer request from the Prayer Wall. Each one waits for review before it is shown.,Los visitantes pueden enviar una petición de oración desde el Muro de Oración. Cada una espera revisión antes de mostrarse.
 Visits,Visitas
 Visits ahead,Próximas visitas
@@ -3391,7 +3528,9 @@ Watch the video,Ver el video
 Water Hookup,Conexión de agua
 Way Out,Salida
 "We send missionaries to the field and stand behind them in prayer and giving. Meet them, join a short-term trip, or give to the work.","Enviamos misioneros al campo y los respaldamos con oración y ofrendas. Conózcalos, únase a un viaje de corto plazo u ofrende para la obra."
+Web Address,Dirección web
 Web App,Aplicación web
+Web App Settings,Configuración de la aplicación web
 Web Form Settings,Configuración de formularios web
 Web ID,ID web
 Website,Sitio web
@@ -3422,6 +3561,7 @@ What it is about,De qué se trata
 What kind of help it is,Qué tipo de ayuda es
 "What our missionaries and the people around us are asking God for. Pray for one, tap the button to say you did, and come back to see what He has answered.","Lo que nuestros misioneros y las personas a nuestro alrededor piden a Dios. Ore por una, toque el botón para decir que lo hizo y vuelva para ver lo que Él ha respondido."
 What should we change next time?,¿Qué deberíamos cambiar la próxima vez?
+What the campaign had raised when this was first saved.,Lo que la campaña había recaudado cuando esto se guardó por primera vez.
 What the Host Asked For,Qué pidió el anfitrión
 What the List Is For,Para qué es la lista
 "What the money was for, such as Donation, Housing or Transfer.","Para qué fue el dinero, como Donación, Vivienda o Transferencia."
@@ -3433,6 +3573,7 @@ What to Bring or Do,Qué traer o hacer
 What to Change,Qué cambiar
 What to pack:,Qué empacar:
 What visitors can do,Qué pueden hacer los visitantes
+What Visitors Can Do,Lo que pueden hacer los visitantes
 What Was Done,Qué se hizo
 What was done:,Qué se hizo:
 What Was Hard,Qué fue difícil
@@ -3466,9 +3607,11 @@ Where it came from,De dónde vino
 Where It Counts,Dónde vale
 "Where it is kept, such as the church building or the missionary's home.","Dónde se guarda, como el edificio de la iglesia o la casa del misionero."
 "Where missionaries serve, who sends them, the support behind them, and their papers.","Dónde sirven los misioneros, quién los envía, el sostén que los respalda y sus documentos."
+Where new contact messages to the mission are sent.,A dónde se envían los mensajes de contacto nuevos para la misión.
 Where the churches are,Dónde están las iglesias
 Where the family stays while home on furlough.,Dónde se queda la familia durante la licencia en casa.
 Where the gifts went,A dónde fueron las ofrendas
+Where the short address takes a visitor.,A dónde lleva la dirección corta a un visitante.
 Where the team gathers if it is separated.,Dónde se reúne el equipo si se separa.
 Where the Team Stays,Dónde se aloja el equipo
 "Where the trip goes, for the Trips Map. Leave it empty to use the first stop with a map location.","A dónde va el viaje, para el Mapa de viajes. Déjelo vacío para usar la primera parada con ubicación en el mapa."
@@ -3570,6 +3713,7 @@ Zero retention,Retención cero
 delete its tokens,elimine sus tokens
 "{0} active churches, {1}% checked in the last year.","{0} iglesias activas, {1}% verificadas el último año."
 {0} activities,{0} actividades
+{0} already gets these updates.,{0} ya recibe estas novedades.
 {0} already has a Tentmaker record: {1}.,{0} ya tiene un registro de hacedor de tiendas: {1}.
 {0} and {1},{0} y {1}
 {0} and {1} in the last year.,{0} y {1} en el último año.
@@ -3605,15 +3749,17 @@ delete its tokens,elimine sus tokens
 {0} has no email address.,{0} no tiene correo electrónico.
 {0} home,Inicio de {0}
 {0} incident on {1}: {2},Incidente {0} en {1}: {2}
+{0} is already used by the web app. Choose another web address.,{0} ya lo usa la aplicación web. Elija otra dirección web.
 {0} is due for {1} on {2}. Your gifts are {3} short of it.,{0} de {1} vence el {2}. A sus ofrendas les faltan {3} para cubrirlo.
 {0} is marked Do Not Contact.,{0} está marcado como No contactar.
+{0} is not a Matching campaign. Change its type to Matching first.,{0} no es una campaña de igualación. Cambie primero su tipo a Igualación.
 {0} is not a photo on this site. Leave photos out: the person adds them in the Editor.,{0} no es una foto de este sitio. Deje fuera las fotos: la persona las agrega en el Editor.
 {0} is not a supporter of this missionary.,{0} no es sostenedor de este misionero.
 {0} is not a web app switch.,{0} no es un interruptor de la aplicación web.
 {0} is not an email address.,{0} no es una dirección de correo.
 {0} is not on this trip.,{0} no está en este viaje.
 {0} is not part of the Member Portal.,{0} no forma parte del Portal de Miembros.
-"{0} is where people meet the missions: missionaries, trips and giving, at {1}.","{0} es donde la gente conoce las misiones: misioneros, viajes y ofrendas, en {1}."
+"{0} is where people meet the missions: missionaries, stories, trips and giving, at {1}.","{0} es donde la gente conoce las misiones: misioneros, historias, viajes y ofrendas, en {1}."
 {0} jobs are holding the door open.,{0} empleos mantienen la puerta abierta.
 {0} leaves in {1} days.,{0} sale en {1} días.
 {0} leaving in the next {1} days,{0} salen en los próximos {1} días
@@ -3635,6 +3781,7 @@ delete its tokens,elimine sus tokens
 {0} of {1} missionaries,{0} de {1} misioneros
 {0} on the team,{0} en el equipo
 {0} people prayed,{0} personas oraron
+{0} photos,{0} fotos
 {0} pieces,{0} piezas
 {0} pieces are in draft.,{0} piezas están en borrador.
 {0} places left,Quedan {0} lugares

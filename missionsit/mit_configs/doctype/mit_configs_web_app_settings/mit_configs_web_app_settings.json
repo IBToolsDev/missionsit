@@ -1,0 +1,160 @@
+{
+ "actions": [],
+ "creation": "2026-12-19 14:07:01.178921",
+ "description": "what visitors can do on the web app at /missions, and how its forms answer.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "portal_title",
+  "welcome_message",
+  "footer_text",
+  "section_break_1",
+  "enable_signups",
+  "enable_donations",
+  "enable_trip_applications",
+  "enable_subscriptions",
+  "column_break_1",
+  "enable_prayer_requests",
+  "enable_marketplace_posts",
+  "enable_contact_form",
+  "section_break_2",
+  "notification_email",
+  "column_break_2",
+  "success_message"
+ ],
+ "fields": [
+  {
+   "description": "The name at the top of the web app.",
+   "fieldname": "portal_title",
+   "fieldtype": "Data",
+   "label": "Title"
+  },
+  {
+   "fieldname": "welcome_message",
+   "fieldtype": "Text",
+   "label": "Welcome Message"
+  },
+  {
+   "fieldname": "footer_text",
+   "fieldtype": "Data",
+   "label": "Footer Text"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "What Visitors Can Do"
+  },
+  {
+   "default": "1",
+   "description": "Visitors can make an account and use the member portal.",
+   "fieldname": "enable_signups",
+   "fieldtype": "Check",
+   "label": "Member Signups"
+  },
+  {
+   "default": "1",
+   "description": "Gift pages and campaigns take gifts by card.",
+   "fieldname": "enable_donations",
+   "fieldtype": "Check",
+   "label": "Online Giving"
+  },
+  {
+   "default": "1",
+   "description": "Open trips take applications from the web app.",
+   "fieldname": "enable_trip_applications",
+   "fieldtype": "Check",
+   "label": "Trip Applications"
+  },
+  {
+   "default": "1",
+   "description": "Visitors can ask for a missionary's updates. Each signup is confirmed by email.",
+   "fieldname": "enable_subscriptions",
+   "fieldtype": "Check",
+   "label": "Update Signups"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Visitors can send a prayer request from the Prayer Wall. Each one waits for review before it is shown.",
+   "fieldname": "enable_prayer_requests",
+   "fieldtype": "Check",
+   "label": "Prayer Requests"
+  },
+  {
+   "default": "1",
+   "description": "Visitors can post a free resource for missionaries. Each post waits for review before it is shown.",
+   "fieldname": "enable_marketplace_posts",
+   "fieldtype": "Check",
+   "label": "Marketplace Posts"
+  },
+  {
+   "default": "1",
+   "description": "Visitors can send a message to the mission or to a missionary.",
+   "fieldname": "enable_contact_form",
+   "fieldtype": "Check",
+   "label": "Contact Form"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Forms"
+  },
+  {
+   "description": "Where new contact messages to the mission are sent.",
+   "fieldname": "notification_email",
+   "fieldtype": "Data",
+   "label": "Notification Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Shown after a visitor sends a form. Leave empty for the standard thank you.",
+   "fieldname": "success_message",
+   "fieldtype": "Data",
+   "label": "Thank You Message"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-19 14:07:01.178921",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Web App Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
