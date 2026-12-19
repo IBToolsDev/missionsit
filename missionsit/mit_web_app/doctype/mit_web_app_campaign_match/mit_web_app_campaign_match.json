@@ -1,0 +1,190 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 14:07:01.178921",
+ "description": "someone who matches the gifts to a Matching campaign, up to a limit.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "campaign",
+  "missionary",
+  "matcher_name",
+  "supporter",
+  "column_break_17",
+  "status",
+  "starts_on",
+  "section_break_14",
+  "match_ratio",
+  "cap",
+  "column_break_18",
+  "matched_so_far",
+  "currency",
+  "section_break_15",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "CMT-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "CMT-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "campaign",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Campaign",
+   "options": "Mit Web App Campaign",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "campaign.missionary",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
+  },
+  {
+   "description": "As it should show on the campaign page, such as A friend in Berea.",
+   "fieldname": "matcher_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Matched By",
+   "reqd": 1
+  },
+  {
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "label": "Supporter",
+   "options": "Mit Contacts Supporter"
+  },
+  {
+   "fieldname": "column_break_17",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Promised",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Promised\nMatching\nMet\nPaid"
+  },
+  {
+   "default": "Today",
+   "fieldname": "starts_on",
+   "fieldtype": "Date",
+   "label": "Matches Gifts From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_14",
+   "fieldtype": "Section Break",
+   "label": "The Match"
+  },
+  {
+   "default": "1",
+   "description": "2 gives double, 0.5 gives half.",
+   "fieldname": "match_ratio",
+   "fieldtype": "Float",
+   "label": "For Each 1 Given"
+  },
+  {
+   "fieldname": "cap",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Up To",
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The gifts to the campaign since the start, times the ratio, up to the limit.",
+   "fieldname": "matched_so_far",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Matched So Far",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "section_break_15",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 14:07:01.178921",
+ "modified_by": "Administrator",
+ "module": "Mit Web App",
+ "name": "Mit Web App Campaign Match",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "matcher_name,campaign",
+ "show_title_field_in_link": 1,
+ "sort_field": "starts_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "matcher_name",
+ "track_changes": 1
+}

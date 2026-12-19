@@ -102,6 +102,8 @@ after_app_uninstall = "missionsit.ai.flow_switch.forget_missing_blocked_doctypes
 
 website_route_rules = [
 	{"from_route": "/donate/<slug>", "to_route": "donate"},
+	# A Short Link (mit_web_app_short_link.py).
+	{"from_route": "/go/<slug>", "to_route": "go"},
 	{"from_route": "/apply/<trip>", "to_route": "apply"},
 	# A team member's feedback after a trip; the key is their own (mit_trips_feedback.py).
 	{"from_route": "/trip-feedback/<key>", "to_route": "trip_feedback"},
@@ -205,6 +207,30 @@ doc_events = {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Stewardship Agency Statement": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Contact Message": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Subscription": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Story": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Gallery": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Campaign Update": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Campaign Match": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Short Link": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Endorsement": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Outreach Project": {
@@ -478,6 +504,14 @@ permission_query_conditions = {
 	"Mit Stewardship Reimbursement": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Giving Statement": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Agency Statement": "missionsit.missionary_scope.own_conditions",
+	"Mit Web App Contact Message": "missionsit.missionary_scope.own_conditions",
+	"Mit Web App Subscription": "missionsit.missionary_scope.own_conditions",
+	"Mit Web App Story": "missionsit.missionary_scope.own_conditions",
+	"Mit Web App Gallery": "missionsit.missionary_scope.own_conditions",
+	"Mit Web App Campaign Update": "missionsit.missionary_scope.own_conditions",
+	"Mit Web App Campaign Match": "missionsit.missionary_scope.own_conditions",
+	"Mit Web App Short Link": "missionsit.missionary_scope.own_conditions",
+	"Mit Web App Endorsement": "missionsit.missionary_scope.own_conditions",
 	"Mit Outreach Project": "missionsit.missionary_scope.own_conditions",
 	"Mit Outreach Activity": "missionsit.missionary_scope.own_conditions",
 	"Mit Outreach Partner": "missionsit.missionary_scope.own_conditions",
@@ -611,6 +645,14 @@ has_permission = {
 	"Mit Stewardship Reimbursement": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Giving Statement": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Agency Statement": "missionsit.missionary_scope.has_own_permission",
+	"Mit Web App Contact Message": "missionsit.missionary_scope.has_own_permission",
+	"Mit Web App Subscription": "missionsit.missionary_scope.has_own_permission",
+	"Mit Web App Story": "missionsit.missionary_scope.has_own_permission",
+	"Mit Web App Gallery": "missionsit.missionary_scope.has_own_permission",
+	"Mit Web App Campaign Update": "missionsit.missionary_scope.has_own_permission",
+	"Mit Web App Campaign Match": "missionsit.missionary_scope.has_own_permission",
+	"Mit Web App Short Link": "missionsit.missionary_scope.has_own_permission",
+	"Mit Web App Endorsement": "missionsit.missionary_scope.has_own_permission",
 	"Mit Outreach Project": "missionsit.missionary_scope.has_own_permission",
 	"Mit Outreach Activity": "missionsit.missionary_scope.has_own_permission",
 	"Mit Outreach Partner": "missionsit.missionary_scope.has_own_permission",

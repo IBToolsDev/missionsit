@@ -17,7 +17,7 @@ SUPPORTER = "Mit Contacts Supporter"
 STAGE = "Mit Deputation Partnership Stage"
 FUND = "Mit Stewardship Fund"
 PAGE = "Mit Stewardship Donation Page"
-PORTAL = "Mit Web App Portal"
+SETTINGS = "Mit Configs Web App Settings"
 GATEWAY = "Payment Gateway Account"
 
 
@@ -90,8 +90,8 @@ def _exists(doctype: str, filters: dict | None = None) -> bool:
 def _checklist() -> list[dict]:
 	has_gateway_app = bool(frappe.db.exists("DocType", GATEWAY))
 	portal_on = False
-	if frappe.db.exists("DocType", PORTAL):
-		portal = frappe.get_cached_doc(PORTAL)
+	if frappe.db.exists("DocType", SETTINGS):
+		portal = frappe.get_cached_doc(SETTINGS)
 		portal_on = bool(portal.enable_signups or portal.enable_donations or portal.enable_trip_applications)
 
 	return [
@@ -145,7 +145,7 @@ def _checklist() -> list[dict]:
 			"label": _("Switch on the web app"),
 			"hint": _("Turn on signups, online giving or trip applications from the Web App home."),
 			"done": portal_on,
-			"doctype": PORTAL,
+			"doctype": SETTINGS,
 			"single": True,
 		},
 		{

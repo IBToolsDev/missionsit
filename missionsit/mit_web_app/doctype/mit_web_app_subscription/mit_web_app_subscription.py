@@ -1,0 +1,102 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Subscription: a visitor who asked for a missionary's updates from the web app.
+
+It starts Pending, until the visitor confirms it from the email sent to them. Once confirmed, the visitor
+becomes one of the missionary's supporters, matched by email, and joins their "Web App Subscribers"
+mailing list, so the letters and campaigns sent to that list reach them. Unsubscribing takes them off the
+list and keeps the supporter. A blocked sender cannot sign up.
+"""
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+
+from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
+
+SUPPORTER = "Mit Contacts Supporter"
+LIST = "Mit Correspondence Mailing List"
+# The mailing list that confirmed subscribers join. A record name, so it stays in English.
+LIST_NAME = "Web App Subscribers"
+OPEN = ("Pending", "Confirmed")
+
+
+class MitWebAppSubscription(Document):
+	"""A visitor who asked for a missionary's updates."""
+
+	def before_insert(self):
+		if is_blocked(self.email):
+			frappe.throw(_("This email address cannot sign up for updates."))
+		self.subscription_key = frappe.generate_hash(length=24)
+
+	def validate(self):
+		self.email = (self.email or "").strip().lower()
+		if self.status in OPEN and frappe.db.exists(
+			self.doctype,
+			{
+				"missionary": self.missionary,
+				"email": self.email,
+				"status": ["in", OPEN],
+				"name": ["!=", self.name],
+			},
+		):
+			frappe.throw(_("{0} already gets these updates.").format(self.email))
+		now = frappe.utils.now_datetime()
+		if self.status == "Confirmed" and not self.confirmed_on:
+			self.confirmed_on = now
+		if self.status == "Unsubscribed" and not self.unsubscribed_on:
+			self.unsubscribed_on = now
+
+	def on_update(self):
+		if self.status == "Confirmed" and not self.mailing_list:
+			self.join_list()
+		elif self.status == "Unsubscribed" and self.mailing_list:
+			self.leave_list()
+
+	def confirm(self) -> None:
+		"""Confirm the subscription, from the link in its email."""
+		self.status = "Confirmed"
+		self.save(ignore_permissions=True)
+
+	def unsubscribe(self) -> None:
+		self.status = "Unsubscribed"
+		self.save(ignore_permissions=True)
+
+	def join_list(self) -> None:
+		"""Add the visitor, as a supporter, to the missionary's Web App Subscribers list."""
+		supporter = self.supporter or self.find_or_make_supporter()
+		mailing_list = frappe.db.get_value(LIST, {"missionary": self.missionary, "list_name": LIST_NAME})
+		doc = frappe.get_doc(LIST, mailing_list) if mailing_list else frappe.new_doc(LIST)
+		if doc.is_new():
+			doc.update({"list_name": LIST_NAME, "missionary": self.missionary, "is_active": 1})
+		if supporter not in {row.supporter for row in doc.members}:
+			doc.append("members", {"supporter": supporter, "added_on": frappe.utils.today()})
+		doc.save(ignore_permissions=True)
+		self.db_set({"supporter": supporter, "mailing_list": doc.name})
+
+	def leave_list(self) -> None:
+		doc = frappe.get_doc(LIST, self.mailing_list)
+		doc.members = [row for row in doc.members if row.supporter != self.supporter]
+		doc.save(ignore_permissions=True)
+		self.db_set("mailing_list", None)
+
+	def find_or_make_supporter(self) -> str:
+		"""The missionary's supporter with this email, made from the subscription when there is none."""
+		found = frappe.db.get_value(SUPPORTER, {"missionary": self.missionary, "email": self.email})
+		if found:
+			return found
+		first, _space, last = self.full_name.strip().partition(" ")
+		doc = frappe.get_doc(
+			{
+				"doctype": SUPPORTER,
+				"missionary": self.missionary,
+				"full_name": self.full_name.strip(),
+				"first_name": first,
+				"last_name": last,
+				"email": self.email,
+				"media_preference": "Email",
+			}
+		)
+		doc.insert(ignore_permissions=True)
+		return doc.name

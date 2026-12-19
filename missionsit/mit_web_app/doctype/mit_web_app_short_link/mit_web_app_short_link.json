@@ -1,0 +1,174 @@
+{
+ "actions": [],
+ "autoname": "field:slug",
+ "creation": "2026-12-19 14:07:01.178921",
+ "description": "a short address, such as /go/paul, for prayer cards, bulletins and slides.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "slug",
+  "missionary",
+  "column_break_19",
+  "is_active",
+  "clicks",
+  "section_break_16",
+  "link_to",
+  "profile_page",
+  "campaign",
+  "donation_page",
+  "page",
+  "url",
+  "column_break_20",
+  "target"
+ ],
+ "fields": [
+  {
+   "description": "The part after /go/. Letters, numbers and dashes.",
+   "fieldname": "slug",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Short Address",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "description": "Empty for a link of the mission's own.",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries"
+  },
+  {
+   "fieldname": "column_break_19",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Active"
+  },
+  {
+   "fieldname": "clicks",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Clicks",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_16",
+   "fieldtype": "Section Break",
+   "label": "Goes To"
+  },
+  {
+   "default": "Missionary Profile",
+   "fieldname": "link_to",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Goes To",
+   "options": "Missionary Profile\nCampaign\nGift Page\nPage\nAddress",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.link_to==\"Missionary Profile\"",
+   "fieldname": "profile_page",
+   "fieldtype": "Link",
+   "label": "Missionary Profile",
+   "options": "Mit Web App Missionary Profile Page"
+  },
+  {
+   "depends_on": "eval:doc.link_to==\"Campaign\"",
+   "fieldname": "campaign",
+   "fieldtype": "Link",
+   "label": "Campaign",
+   "options": "Mit Web App Campaign"
+  },
+  {
+   "depends_on": "eval:doc.link_to==\"Gift Page\"",
+   "fieldname": "donation_page",
+   "fieldtype": "Link",
+   "label": "Gift Page",
+   "options": "Mit Stewardship Donation Page"
+  },
+  {
+   "depends_on": "eval:doc.link_to==\"Page\"",
+   "fieldname": "page",
+   "fieldtype": "Link",
+   "label": "Page",
+   "options": "Mit Web App Page"
+  },
+  {
+   "depends_on": "eval:doc.link_to==\"Address\"",
+   "fieldname": "url",
+   "fieldtype": "Data",
+   "label": "Address",
+   "options": "URL"
+  },
+  {
+   "fieldname": "column_break_20",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Where the short address takes a visitor.",
+   "fieldname": "target",
+   "fieldtype": "Data",
+   "label": "Opens",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 14:07:01.178921",
+ "modified_by": "Administrator",
+ "module": "Mit Web App",
+ "name": "Mit Web App Short Link",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "slug,link_to",
+ "show_title_field_in_link": 0,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "slug",
+ "track_changes": 1
+}

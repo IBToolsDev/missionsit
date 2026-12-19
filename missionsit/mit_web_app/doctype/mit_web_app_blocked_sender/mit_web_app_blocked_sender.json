@@ -1,0 +1,105 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 14:07:01.178921",
+ "description": "an email address or domain that the web app's forms refuse.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "sender",
+  "column_break_22",
+  "blocked_on",
+  "refused",
+  "section_break_18",
+  "reason"
+ ],
+ "fields": [
+  {
+   "default": "BLK-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "BLK-.#####",
+   "reqd": 1
+  },
+  {
+   "description": "A whole address, or @ and a domain, such as @spam.example.",
+   "fieldname": "sender",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Email or Domain",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_22",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "blocked_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Blocked On"
+  },
+  {
+   "fieldname": "refused",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Times Refused",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_18",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 14:07:01.178921",
+ "modified_by": "Administrator",
+ "module": "Mit Web App",
+ "name": "Mit Web App Blocked Sender",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "sender",
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "sender",
+ "track_changes": 1
+}

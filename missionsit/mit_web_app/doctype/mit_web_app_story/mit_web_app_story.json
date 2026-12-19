@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 14:07:01.178921",
+ "description": "a story from the field to share on the web app.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "story_title",
+  "story_date",
+  "column_break_11",
+  "is_published",
+  "has_consent",
+  "section_break_9",
+  "summary",
+  "cover_image",
+  "story",
+  "section_break_10",
+  "project",
+  "column_break_12",
+  "decision",
+  "column_break_13",
+  "baptism"
+ ],
+ "fields": [
+  {
+   "default": "STY-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "STY-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "story_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "story_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date"
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_published",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Published"
+  },
+  {
+   "description": "The people named or shown in the story agreed to it being shared. A story is published only with this ticked.",
+   "fieldname": "has_consent",
+   "fieldtype": "Check",
+   "label": "Agreed to Share"
+  },
+  {
+   "fieldname": "section_break_9",
+   "fieldtype": "Section Break",
+   "label": "Story"
+  },
+  {
+   "description": "Two or three sentences shown on the story's card.",
+   "fieldname": "summary",
+   "fieldtype": "Small Text",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "cover_image",
+   "fieldtype": "Attach Image",
+   "label": "Photo"
+  },
+  {
+   "fieldname": "story",
+   "fieldtype": "Text Editor",
+   "label": "Story"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_10",
+   "fieldtype": "Section Break",
+   "label": "From the Work"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Mit Outreach Project"
+  },
+  {
+   "fieldname": "column_break_12",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "decision",
+   "fieldtype": "Link",
+   "label": "Decision",
+   "options": "Mit Outreach Decision"
+  },
+  {
+   "fieldname": "column_break_13",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "baptism",
+   "fieldtype": "Link",
+   "label": "Baptism",
+   "options": "Mit Outreach Baptism"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 14:07:01.178921",
+ "modified_by": "Administrator",
+ "module": "Mit Web App",
+ "name": "Mit Web App Story",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "story_title",
+ "show_title_field_in_link": 1,
+ "sort_field": "story_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "story_title",
+ "track_changes": 1
+}
