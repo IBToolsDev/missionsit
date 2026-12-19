@@ -71,6 +71,20 @@ mit_letter_editor = [
 		"outputs": ["pdf", "print"],
 		"parts": ["head", "signature"],
 	},
+	{
+		# A report to the sending church or the agency: paper only, so a careful report is not emailed.
+		"doctype": "Mit Tentmaker Report",
+		"title_field": "report_name",
+		"outputs": ["pdf", "print"],
+		"parts": ["head", "signature"],
+	},
+	{
+		# A resume for job applications: paper only, with no mission name, logo, signature or give link.
+		"doctype": "Mit Tentmaker Resume",
+		"title_field": "resume_name",
+		"outputs": ["pdf", "print"],
+		"parts": [],
+	},
 ]
 
 after_install = "missionsit.setup.after_install"
@@ -268,6 +282,36 @@ doc_events = {
 	"Mit Tentmaker Skills Services": {
 		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
 	},
+	"Mit Tentmaker Job Application": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
+	"Mit Tentmaker Work Permit": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
+	"Mit Tentmaker Credential": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
+	"Mit Tentmaker Contract": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
+	"Mit Tentmaker Company": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
+	"Mit Tentmaker Income": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
+	"Mit Tentmaker Tax Filing": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
+	"Mit Tentmaker Resume": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
+	"Mit Tentmaker Security Plan": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
+	"Mit Tentmaker Report": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
 	"Mit Correspondence Email Campaign": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -382,6 +426,16 @@ permission_query_conditions = {
 	"Mit Prayer Commitment": "missionsit.missionary_scope.own_conditions",
 	"Mit Prayer Calendar": "missionsit.missionary_scope.own_conditions",
 	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Job Application": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Work Permit": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Credential": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Contract": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Company": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Income": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Tax Filing": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Resume": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Security Plan": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Report": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Gift Thank You": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Mailing List": "missionsit.missionary_scope.own_conditions",
@@ -474,6 +528,16 @@ has_permission = {
 	"Mit Prayer Commitment": "missionsit.missionary_scope.has_own_permission",
 	"Mit Prayer Calendar": "missionsit.missionary_scope.has_own_permission",
 	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Job Application": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Work Permit": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Credential": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Contract": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Company": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Income": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Tax Filing": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Resume": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Security Plan": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Report": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Gift Thank You": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Mailing List": "missionsit.missionary_scope.has_own_permission",

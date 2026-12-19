@@ -1,0 +1,193 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 07:12:08.444036",
+ "description": "A visa or permit that lets a tentmaker live and work in a country.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "tentmaker",
+  "permit_type",
+  "country",
+  "permit_number",
+  "column_break_4",
+  "status",
+  "issued_on",
+  "expiry_date",
+  "renew_by_date",
+  "section_break_4",
+  "job",
+  "company",
+  "column_break_5",
+  "sponsor",
+  "section_break_5",
+  "copy",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "WP-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "WP-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tentmaker",
+   "fieldtype": "Link",
+   "label": "Tentmaker",
+   "options": "Mit Directory Tentmakers",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "permit_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Work Permit\nResidence Permit\nBusiness Visa\nStudent Visa\nVisitor Visa\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "permit_number",
+   "fieldtype": "Data",
+   "label": "Number"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Applying\nActive\nRenewing\nExpired\nRefused",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Applying"
+  },
+  {
+   "fieldname": "issued_on",
+   "fieldtype": "Date",
+   "label": "Issued On"
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "label": "Expires On",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "renew_by_date",
+   "fieldtype": "Date",
+   "label": "Start Renewal By",
+   "description": "Filled in as 60 days before it expires, when left empty."
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break",
+   "label": "Sponsor"
+  },
+  {
+   "fieldname": "job",
+   "fieldtype": "Link",
+   "label": "Sponsored By Job",
+   "options": "Mit Tentmaker Job"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Sponsored By Company",
+   "options": "Mit Tentmaker Company"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sponsor",
+   "fieldtype": "Data",
+   "label": "Sponsor",
+   "description": "The employer, school or office that stands behind it."
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "copy",
+   "fieldtype": "Attach",
+   "label": "Copy"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 07:12:08.444036",
+ "modified_by": "Administrator",
+ "module": "Mit Tentmaker",
+ "name": "Mit Tentmaker Work Permit",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Tentmaker",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "permit_type,country,status",
+ "sort_field": "expiry_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "permit_type",
+ "track_changes": 1
+}

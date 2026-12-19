@@ -1,0 +1,173 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 07:12:08.444036",
+ "description": "A report on the work and the ministry for the sending church or the agency.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_report",
+  "report_name",
+  "tentmaker",
+  "column_break_18",
+  "report_date",
+  "status",
+  "section_break_15",
+  "blocks",
+  "tab_settings",
+  "naming_series",
+  "period",
+  "column_break_19",
+  "sent_to",
+  "section_editor",
+  "editor_link"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_report",
+   "fieldtype": "Tab Break",
+   "label": "Report"
+  },
+  {
+   "fieldname": "report_name",
+   "fieldtype": "Data",
+   "label": "Report Name",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tentmaker",
+   "fieldtype": "Link",
+   "label": "Tentmaker",
+   "options": "Mit Directory Tentmakers",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "report_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "default": "Today",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nSent",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Draft"
+  },
+  {
+   "fieldname": "section_break_15",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "blocks",
+   "fieldtype": "Table",
+   "label": "Report",
+   "options": "Mit Configs Editor Block",
+   "description": "The report, written in blocks. Print it or save it as a PDF for the sending church or the agency."
+  },
+  {
+   "fieldname": "tab_settings",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "TREP-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "TREP-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "period",
+   "fieldtype": "Select",
+   "label": "Period",
+   "options": "Monthly\nQuarterly\nYearly",
+   "default": "Quarterly"
+  },
+  {
+   "fieldname": "column_break_19",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sent_to",
+   "fieldtype": "Data",
+   "label": "Sent To"
+  },
+  {
+   "fieldname": "section_editor",
+   "fieldtype": "Section Break",
+   "label": "Configs",
+   "depends_on": "eval:frappe.model.can_read(\"Mit Configs Editor\")"
+  },
+  {
+   "fieldname": "editor_link",
+   "fieldtype": "HTML",
+   "label": "Editor",
+   "options": "<a class=\"btn btn-default btn-sm\" href=\"/desk/mit-configs-editor\">Editor</a>"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 07:12:08.444036",
+ "modified_by": "Administrator",
+ "module": "Mit Tentmaker",
+ "name": "Mit Tentmaker Report",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Tentmaker",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "report_name,status",
+ "sort_field": "report_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "report_name",
+ "track_changes": 1
+}

@@ -139,13 +139,13 @@ def get_home() -> dict:
 			mh.attention(
 				_("Planned furloughs that should have started"),
 				FURLOUGH,
-				{"status": "Planned", "start_date": ["<", today]},
+				{"status": "Planned", "start_date": mh.before(today)},
 				"calendar-x",
 			),
 			mh.attention(
 				_("Furloughs past their end date"),
 				FURLOUGH,
-				{"status": "On Furlough", "end_date": ["<", today]},
+				{"status": "On Furlough", "end_date": mh.before(today)},
 				"calendar-check",
 			),
 			mh.attention(
@@ -157,7 +157,7 @@ def get_home() -> dict:
 			mh.attention(
 				_("Checklists past their due date"),
 				CHECKLIST,
-				{"status": "Open", "due_date": ["<", today]},
+				{"status": "Open", "due_date": mh.before(today)},
 				"list-checks",
 			),
 			mh.attention(

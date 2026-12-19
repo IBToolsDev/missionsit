@@ -852,6 +852,63 @@ _TENTMAKER_SKILLS = [
 	("Paul of Tarsus",       "Tent making",             "Trade",    "Advanced", 0),
 ]
 
+# Tentmaker records: (doctype, the field that tells a tentmaker's records apart, rows). A job, skill,
+# company, contract or resume is named by its title and looked up among that tentmaker's records. A whole
+# number in a date field is days from today.
+_TENTMAKER_RECORDS = [
+	("Mit Tentmaker Company", "company_name", [
+		{"tentmaker": "Aquila of Pontus", "company_name": "Aquila and Priscilla Tents", "legal_form": "Limited Company", "country": "Greece", "city": "Corinth", "status": "Trading", "registered_on": -900, "registration_number": "COR-1851", "gives_visa": 1, "ownership": 50, "employees": 4, "local_partners": "Priscilla, his wife", "what_it_does": "Makes tents, awnings and leather goods for the market.", "kingdom_purpose": "Work for Paul and new believers, and a shop where people stop to talk."},
+		{"tentmaker": "Aquila of Pontus", "company_name": "Ephesus market stall", "legal_form": "Sole Trader", "country": "Türkiye", "city": "Ephesus", "status": "Planning"},
+	]),
+	("Mit Tentmaker Resume", "resume_name", [
+		{"tentmaker": "Aquila of Pontus", "resume_name": "Market work in Ephesus", "status": "Current", "for_country": "Türkiye", "is_closed_country_safe": 1, "blocks": [
+			{"block_type": "Heading", "heading": "Aquila of Pontus, tent and awning maker"},
+			{"block_type": "Text", "content": "<p><b>Owner, Aquila and Priscilla Tents, Corinth.</b> Tents, awnings and leather goods for the market, with four workers.</p><p><b>Tentmaker, Rome.</b> Ten years at the trade before moving to Greece.</p>"},
+			{"block_type": "Text", "content": "<p>Skills: tent making, leatherwork, running a shop. Languages: Greek and Latin.</p>"},
+		]},
+		{"tentmaker": "Priscilla of Corinth", "resume_name": "Teaching weaving", "status": "Current", "for_country": "Greece", "blocks": [
+			{"block_type": "Heading", "heading": "Priscilla of Corinth, weaving teacher"},
+			{"block_type": "Text", "content": "<p>Master weaver's certificate, Weavers of Rome. Teacher at the Corinth Weavers' Guild.</p>"},
+		]},
+	]),
+	("Mit Tentmaker Job Application", "position", [
+		{"tentmaker": "Aquila of Pontus",     "position": "Stall holder", "employer": "Ephesus Market Board", "country": "Türkiye", "city": "Ephesus", "status": "Applied", "applied_on": -20, "answer_by_date": 10, "would_give_visa": 1, "resume": "Market work in Ephesus"},
+		{"tentmaker": "Priscilla of Corinth", "position": "Weaving teacher", "employer": "Corinth Weavers' Guild", "country": "Greece", "city": "Corinth", "status": "Accepted", "applied_on": -330, "answer_by_date": -310, "would_give_visa": 1, "job": "Weaving teacher at the guild"},
+	]),
+	("Mit Tentmaker Work Permit", "permit_number", [
+		{"tentmaker": "Aquila of Pontus",     "permit_type": "Business Visa", "country": "Greece", "permit_number": "GR-BV-2201", "status": "Active", "issued_on": -500, "expiry_date": 200, "company": "Aquila and Priscilla Tents"},
+		{"tentmaker": "Priscilla of Corinth", "permit_type": "Work Permit",   "country": "Greece", "permit_number": "GR-WP-7730", "status": "Active", "issued_on": -290, "expiry_date": 75, "renew_by_date": -5, "job": "Weaving teacher at the guild", "sponsor": "Corinth Weavers' Guild"},
+	]),
+	("Mit Tentmaker Credential", "credential_name", [
+		{"tentmaker": "Aquila of Pontus",     "credential_name": "Tentmakers' guild membership", "credential_type": "Membership", "issued_by": "Guild of Corinth", "status": "Active", "issued_on": -800, "expiry_date": 300, "country": "Greece", "is_recognised": 1, "skill": "Tent making"},
+		{"tentmaker": "Priscilla of Corinth", "credential_name": "Master weaver's certificate",  "credential_type": "Certificate", "issued_by": "Weavers of Rome", "status": "Active", "issued_on": -2000, "expiry_date": 80, "country": "Greece", "is_recognised": 1},
+	]),
+	("Mit Tentmaker Contract", "client_name", [
+		{"tentmaker": "Aquila of Pontus", "client_name": "Erastus, city treasurer", "service": "Awnings for the market", "skill": "Tent making", "company": "Aquila and Priscilla Tents", "status": "Active", "start_date": -60, "end_date": 30, "rate": 300, "rate_unit": "Project", "currency": "USD"},
+		{"tentmaker": "Aquila of Pontus", "client_name": "Synagogue of Corinth", "service": "Repair of the meeting tent", "skill": "Leatherwork", "status": "Completed", "start_date": -200, "end_date": -180, "rate": 15, "rate_unit": "Hour", "currency": "USD"},
+	]),
+	("Mit Tentmaker Income", "description", [
+		{"tentmaker": "Aquila of Pontus",     "description": "Awnings for the market, first half", "income_date": -30, "source_type": "Contract", "contract": "Erastus, city treasurer", "amount": 150, "currency": "USD"},
+		{"tentmaker": "Aquila of Pontus",     "description": "Tent sales, last month", "income_date": -20, "source_type": "Company", "company": "Aquila and Priscilla Tents", "amount": 1200, "currency": "USD"},
+		{"tentmaker": "Priscilla of Corinth", "description": "Guild salary, last month", "income_date": -18, "source_type": "Job", "job": "Weaving teacher at the guild", "amount": 800, "currency": "USD", "tax_withheld": 120},
+	]),
+	("Mit Tentmaker Tax Filing", "tax_year", [
+		{"tentmaker": "Aquila of Pontus", "country": "Greece", "tax_year": "2026", "status": "Gathering", "due_date": 25, "preparer": "Erastus of Corinth", "care_provider": "Erastus of Corinth"},
+		{"tentmaker": "Aquila of Pontus", "country": "Italy",  "tax_year": "2025", "status": "Filed", "due_date": -220, "filed_on": -230, "amount_owed": 0, "currency": "USD"},
+	]),
+	("Mit Tentmaker Security Plan", "plan_name", [
+		{"tentmaker": "Aquila of Pontus", "plan_name": "Corinth", "country": "Greece", "risk_level": "Low", "status": "Active", "reviewed_on": -100, "next_review_date": 265, "public_identity": "We make and sell tents and awnings.", "safe_channels": "Letters carried by friends", "emergency_contact": "Gaius", "check_in": "Weekly"},
+		{"tentmaker": "Aquila of Pontus", "plan_name": "Ephesus", "country": "Türkiye", "risk_level": "Medium", "status": "Draft", "public_identity": "We run a stall in the market.", "words_to_avoid": "Church, mission, convert", "check_in": "Daily"},
+	]),
+	("Mit Tentmaker Report", "report_name", [
+		{"tentmaker": "Aquila of Pontus", "report_name": "Autumn at the tent shop", "period": "Quarterly", "status": "Draft", "report_date": -3, "sent_to": "First Baptist Church of Antioch", "blocks": [
+			{"block_type": "Heading", "heading": "The shop and the church in our house"},
+			{"block_type": "Text", "content": "<p>Four now work in the shop. The church meets in our house each first day.</p>"},
+			{"block_type": "Prayer Requests", "items": "The stall in Ephesus\nStephanas and his household\nThe renewal of our visa"},
+		]},
+	]),
+]
+
 _TENTMAKER_LOGIN = {"tentmaker": "Aquila of Pontus", "email": "aquila@example.com", "first_name": "Aquila", "last_name": "of Pontus"}
 
 _TEAMS = [
@@ -3045,7 +3102,33 @@ def _ensure_tentmakers(org: str) -> None:
 				"offered_as_service": offered,
 			}
 		).insert(ignore_permissions=True)
+	_ensure_tentmaker_records()
 	_ensure_login(_TENTMAKER_LOGIN, "Tentmaker", "Mit Directory Tentmakers", _tentmaker(_TENTMAKER_LOGIN["tentmaker"]))
+
+
+def _ensure_tentmaker_records() -> None:
+	"""The sample records in _TENTMAKER_RECORDS, with each link looked up among that tentmaker's records."""
+	lookups = {
+		"job": ("Mit Tentmaker Job", "job_title"),
+		"skill": ("Mit Tentmaker Skills Services", "skill_name"),
+		"company": ("Mit Tentmaker Company", "company_name"),
+		"contract": ("Mit Tentmaker Contract", "client_name"),
+		"resume": ("Mit Tentmaker Resume", "resume_name"),
+	}
+	for doctype, key, rows in _TENTMAKER_RECORDS:
+		for row in rows:
+			tentmaker = _tentmaker(row["tentmaker"])
+			if not tentmaker or frappe.db.exists(doctype, {"tentmaker": tentmaker, key: row[key]}):
+				continue
+			data = {field: _day(field, value) for field, value in row.items()}
+			for field, (link_doctype, title) in lookups.items():
+				if row.get(field):
+					data[field] = frappe.db.get_value(link_doctype, {"tentmaker": tentmaker, title: row[field]})
+			if row.get("care_provider"):
+				data["care_provider"] = frappe.db.get_value(
+					"Mit Directory Member Care Provider", {"provider_name": row["care_provider"]}
+				)
+			frappe.get_doc({"doctype": doctype, **data, "tentmaker": tentmaker}).insert(ignore_permissions=True)
 
 
 def _ensure_login(login: dict, role: str, doctype: str, record: str | None) -> None:

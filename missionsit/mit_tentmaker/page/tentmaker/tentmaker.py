@@ -3,41 +3,77 @@
 
 """Server side of the Tentmaker home, read by the shared module home island.
 
-The work that keeps a tentmaker on the field: the jobs held and sought, which of them carry a visa, the
-hours they take, the people behind them, and the skills on offer. A Tentmaker sees their own work; an
-admin sees every tentmaker's (missionsit.tentmaker_scope).
+The work that keeps a tentmaker on the field: the jobs held and the applications out, the permits that let
+them stay, the contracts and income the work brings, and the dates that must not slip (permit renewals,
+credentials running out, tax returns, interviews). A Tentmaker sees their own work; an admin sees every
+tentmaker's (missionsit.tentmaker_scope).
 """
 
 import frappe
 from frappe import _
+from frappe.utils import getdate
 
 from missionsit import module_home as mh
 
 JOB = "Mit Tentmaker Job"
-CONTACT = "Mit Contacts Business"
+APPLICATION = "Mit Tentmaker Job Application"
+PERMIT = "Mit Tentmaker Work Permit"
+CREDENTIAL = "Mit Tentmaker Credential"
+CONTRACT = "Mit Tentmaker Contract"
+INCOME = "Mit Tentmaker Income"
+TAX = "Mit Tentmaker Tax Filing"
+SECURITY = "Mit Tentmaker Security Plan"
 SKILL = "Mit Tentmaker Skills Services"
 TENTMAKER = "Mit Directory Tentmakers"
 
 ENDING_DAYS = 90
+TAX_DAYS = 30
+INCOME_DAYS = 30
+OPEN_APPLICATION = ["Preparing", "Applied", "Interview", "Offer"]
 JOB_TONE = {"Active": "green", "Seeking": "accent", "On Hold": "orange", "Ended": "gray"}
-PROFICIENCY = ["Expert", "Advanced", "Intermediate", "Beginner"]
+APPLICATION_TONE = {"Preparing": "gray", "Applied": "accent", "Interview": "orange", "Offer": "green"}
+# Dates that must not slip: (doctype, date field, title field, filters, icon, kind).
+COMING_UP = (
+	(PERMIT, "renew_by_date", "permit_type", {"status": "Active"}, "stamp", "Renew the permit"),
+	(
+		CREDENTIAL,
+		"expiry_date",
+		"credential_name",
+		{"status": "Active"},
+		"graduation-cap",
+		"Credential runs out",
+	),
+	(
+		TAX,
+		"due_date",
+		"filing_name",
+		{"status": ["in", ["Not Started", "Gathering"]]},
+		"receipt",
+		"Tax return due",
+	),
+	(APPLICATION, "interview_date", "position", {"status": "Interview"}, "messages-square", "Interview"),
+	(JOB, "end_date", "job_title", {"status": "Active"}, "calendar-clock", "Job ends"),
+)
 
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
 	today = mh.today()
-	active = mh.rows(JOB, {"status": "Active"}, ["name", "hours_per_week", "provides_visa"])
-	seeking = mh.count(JOB, {"status": "Seeking"})
-	visas = sum(1 for j in active if j.provides_visa)
-	hours = sum(j.hours_per_week or 0 for j in active)
+	active = mh.count(JOB, {"status": "Active"})
+	applications = mh.count(APPLICATION, {"status": ["in", OPEN_APPLICATION]})
+	permits = mh.rows(PERMIT, {"status": "Active"}, ["name", "expiry_date"], order_by="expiry_date asc")
+	earned_filters = {"income_date": [">=", mh.days_ago(INCOME_DAYS)]}
+	earned = mh.rows(INCOME, earned_filters, ["name", "amount", "currency"])
 
 	if active:
 		headline = mh.plural(
-			len(active), _("1 job is holding the door open."), _("{0} jobs are holding the door open.")
+			active, _("1 job is holding the door open."), _("{0} jobs are holding the door open.")
 		)
-	elif seeking:
+	elif applications:
 		headline = mh.plural(
-			seeking, _("1 tentmaker is looking for work."), _("{0} tentmakers are looking for work.")
+			applications,
+			_("1 application is waiting on an answer."),
+			_("{0} applications are waiting on an answer."),
 		)
 	else:
 		headline = _("No tentmaking work recorded. Add the job that gives you a reason to be there.")
@@ -48,37 +84,76 @@ def get_home() -> dict:
 		icon="briefcase",
 		sidebar="Tentmaker",
 		lede=_(
-			"Part-time and full-time work a tentmaker takes abroad: employer, hours, visa, and the "
-			"skills that open the door."
+			"The work that keeps a tentmaker on the field: jobs, resumes, permits, credentials, "
+			"contracts, companies, income and taxes."
 		),
 		headline=headline,
 		stats=[
+			mh.stat(_("Active jobs"), active, JOB, {"status": "Active"}, hint=_("holding the door open")),
 			mh.stat(
-				_("Active jobs"), len(active), JOB, {"status": "Active"}, hint=_("held by tentmakers now")
+				_("Applications out"),
+				applications,
+				APPLICATION,
+				{"status": ["in", OPEN_APPLICATION]},
+				hint=_("waiting on an answer"),
 			),
-			mh.stat(_("Seeking work"), seeking, JOB, {"status": "Seeking"}, hint=_("looking for a job")),
 			mh.stat(
-				_("Carry a visa"),
-				visas,
-				JOB,
-				{"status": "Active", "provides_visa": 1},
-				hint=_("of the active jobs") if active else None,
+				_("Permits in force"),
+				len(permits),
+				PERMIT,
+				{"status": "Active"},
+				hint=_permit_hint(permits),
 			),
-			mh.stat(_("Hours a week"), hours, JOB, {"status": "Active"}, hint=_("across active jobs")),
 			mh.stat(
-				_("Skills offered"),
-				mh.count(SKILL, {"offered_as_service": 1}),
-				SKILL,
-				{"offered_as_service": 1},
-				hint=_("as a service to others"),
+				_("Earned"),
+				round(sum(r.amount or 0 for r in earned), 2),
+				INCOME,
+				earned_filters,
+				money=True,
+				currency=mh.one_currency(earned),
+				hint=_("in the last {0} days").format(INCOME_DAYS),
+			),
+			mh.stat(
+				_("Active contracts"),
+				mh.count(CONTRACT, {"status": "Active"}),
+				CONTRACT,
+				{"status": "Active"},
+				hint=_("paid work for clients"),
 			),
 		],
 		actions=[
 			mh.action(_("New job"), JOB, "plus", primary=True),
-			mh.action(_("New business"), CONTACT, "contact"),
-			mh.action(_("Add a skill"), SKILL, "wrench"),
+			mh.action(_("Apply for a job"), APPLICATION, "send"),
+			mh.action(_("Record income"), INCOME, "banknote"),
 		],
 		attention_rows=[
+			mh.attention(
+				_("Work permits to renew now"),
+				PERMIT,
+				{"status": "Active", "renew_by_date": mh.on_or_before(today)},
+				"stamp",
+			),
+			mh.attention(
+				_("Credentials running out in the next {0} days").format(ENDING_DAYS),
+				CREDENTIAL,
+				{"status": "Active", "expiry_date": ["between", [today, mh.days_ahead(ENDING_DAYS)]]},
+				"graduation-cap",
+			),
+			mh.attention(
+				_("Tax returns due in the next {0} days").format(TAX_DAYS),
+				TAX,
+				{
+					"status": ["in", ["Not Started", "Gathering"]],
+					"due_date": mh.on_or_before(mh.days_ahead(TAX_DAYS)),
+				},
+				"receipt",
+			),
+			mh.attention(
+				_("Applications past their answer date"),
+				APPLICATION,
+				{"status": ["in", OPEN_APPLICATION], "answer_by_date": mh.before(today)},
+				"send",
+			),
 			mh.attention(
 				_("Jobs ending in the next {0} days").format(ENDING_DAYS),
 				JOB,
@@ -88,18 +163,33 @@ def get_home() -> dict:
 			mh.attention(
 				_("Active jobs past their end date"),
 				JOB,
-				{"status": "Active", "end_date": ["<", today]},
+				{"status": "Active", "end_date": mh.before(today)},
 				"calendar-x",
 			),
-			mh.attention(_("Jobs on hold"), JOB, {"status": "On Hold"}, "circle-pause"),
+			mh.attention(
+				_("Security plans past their review"),
+				SECURITY,
+				{"status": "Active", "next_review_date": mh.before(today)},
+				"shield",
+			),
 		],
 		sections=[
 			_jobs(),
+			_coming_up(),
+			_applications(),
+			_income(),
 			_countries(),
-			_contacts() if frappe.has_permission(CONTACT, "read") else None,
 			_skills(),
 		],
 	)
+
+
+def _permit_hint(permits) -> str:
+	"""When the first permit in force expires, or what a permit is for when none has a date."""
+	dated = [p for p in permits if p.expiry_date]
+	if not dated:
+		return _("to live and work there")
+	return _("the first expires {0}").format(frappe.utils.format_date(dated[0].expiry_date, "d MMM yyyy"))
 
 
 def _jobs() -> dict:
@@ -110,14 +200,12 @@ def _jobs() -> dict:
 			"name",
 			"job_title",
 			"tentmaker",
-			"job_type",
 			"status",
 			"employer",
 			"city",
 			"country",
 			"hours_per_week",
 			"provides_visa",
-			"end_date",
 		],
 		order_by="status asc, modified desc",
 		limit=8,
@@ -141,13 +229,96 @@ def _jobs() -> dict:
 					_("{0} h a week").format(j.hours_per_week) if j.hours_per_week else "",
 					_("Visa") if j.provides_visa else "",
 				),
-				badge=j.status,
+				badge=_(j.status),
 				tone=JOB_TONE.get(j.status),
 			)
 			for j in found
 		],
 		empty=_("No jobs yet."),
 		more=mh.more(_("All jobs"), JOB),
+	)
+
+
+def _coming_up() -> dict:
+	"""Renewals, expiries, tax returns, interviews and job ends in the next 90 days, and any already past."""
+	until = mh.days_ahead(ENDING_DAYS)
+	found = []
+	for doctype, field, title_field, filters, icon, kind in COMING_UP:
+		for r in mh.rows(
+			doctype, {**filters, field: mh.on_or_before(until)}, ["name", field, title_field, "tentmaker"]
+		):
+			title = _(r[title_field]) if doctype == PERMIT else r[title_field]
+			found.append((getdate(r[field]), doctype, r, title, icon, kind))
+	found.sort(key=lambda f: (f[0], f[1]))
+	names = mh.titles(TENTMAKER, "tentmaker_name", [f[2].tentmaker for f in found])
+	return mh.section(
+		"days",
+		"coming_up",
+		_("Coming up"),
+		note=_("Dates in the next {0} days, and any already past.").format(ENDING_DAYS),
+		rows=[
+			{
+				"date": mh.iso(date),
+				"title": title,
+				"meta": mh.join(_(kind), names.get(r.tentmaker, r.tentmaker)),
+				"icon": icon,
+				"doctype": doctype,
+				"name": r.name,
+			}
+			for date, doctype, r, title, icon, kind in found[:12]
+		],
+		empty=_("Nothing comes due in the next {0} days.").format(ENDING_DAYS),
+	)
+
+
+def _applications() -> dict:
+	found = mh.rows(
+		APPLICATION,
+		{"status": ["in", OPEN_APPLICATION]},
+		["name", "position", "employer", "tentmaker", "status", "answer_by_date", "would_give_visa"],
+		order_by="answer_by_date asc",
+		limit=6,
+	)
+	names = mh.titles(TENTMAKER, "tentmaker_name", [a.tentmaker for a in found])
+	return mh.section(
+		"list",
+		"applications",
+		_("Applications out"),
+		area="side",
+		rows=[
+			mh.row(
+				a.position,
+				APPLICATION,
+				a.name,
+				meta=mh.join(
+					names.get(a.tentmaker, a.tentmaker), a.employer, _("Visa") if a.would_give_visa else ""
+				),
+				badge=_(a.status),
+				tone=APPLICATION_TONE.get(a.status),
+				date=mh.iso(a.answer_by_date),
+			)
+			for a in found
+		],
+		empty=_("No applications out."),
+		more=mh.more(_("All applications"), APPLICATION),
+	)
+
+
+def _income() -> dict:
+	months = mh.month_keys()
+	found = mh.rows(INCOME, {"income_date": [">=", months[0]]}, ["name", "income_date", "amount", "currency"])
+	return mh.section(
+		"chart",
+		"income",
+		_("Earned each month"),
+		area="full",
+		labels=mh.month_labels(months),
+		values=mh.by_month(found, "income_date", months, lambda r: r.amount or 0),
+		type="bar",
+		money=True,
+		currency=mh.one_currency(found),
+		total_label=_("earned in the last 12 months"),
+		empty=_("No income recorded in the last 12 months."),
 	)
 
 
@@ -160,19 +331,6 @@ def _countries() -> dict:
 		rows=mh.bar_rows(JOB, "country", {"status": ["in", ["Active", "Seeking"]]}, limit=8),
 		empty=_("No active or sought jobs yet."),
 		card=True,
-	)
-
-
-def _contacts() -> dict:
-	return mh.section(
-		"bars",
-		"contacts",
-		_("Business"),
-		area="side",
-		rows=mh.bar_rows(CONTACT, "contact_type"),
-		total_label=_("people you work with"),
-		empty=_("No business contacts yet. Employers, clients and officials you deal with belong here."),
-		more=mh.more(_("All contacts"), CONTACT),
 	)
 
 
@@ -189,6 +347,7 @@ def _skills() -> dict:
 		"list",
 		"skills",
 		_("Skills and services"),
+		area="side",
 		rows=[
 			mh.row(
 				s.skill_name,
