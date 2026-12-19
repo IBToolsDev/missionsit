@@ -15,6 +15,7 @@
   "currency",
   "donation_date",
   "payment_method",
+  "deposited_to",
   "reference",
   "section_break_online",
   "donation_page",
@@ -40,21 +41,21 @@
   {
    "fieldname": "supporter",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Supporter",
    "options": "Mit Contacts Supporter",
    "reqd": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1,
    "search_index": 1
   },
   {
    "fieldname": "missionary",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Missionary",
    "options": "Mit Directory Missionaries",
-   "reqd": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1
+   "reqd": 1
   },
   {
    "fieldname": "fund",
@@ -75,9 +76,9 @@
   {
    "fieldname": "amount",
    "fieldtype": "Currency",
+   "in_list_view": 1,
    "label": "Amount",
-   "reqd": 1,
-   "in_list_view": 1
+   "reqd": 1
   },
   {
    "fieldname": "currency",
@@ -86,12 +87,12 @@
    "options": "Currency"
   },
   {
+   "default": "Today",
    "fieldname": "donation_date",
    "fieldtype": "Date",
-   "label": "Donation Date",
-   "reqd": 1,
    "in_list_view": 1,
-   "default": "Today"
+   "label": "Donation Date",
+   "reqd": 1
   },
   {
    "fieldname": "payment_method",
@@ -100,15 +101,22 @@
    "options": "\nCash\nCheck\nBank Transfer\nOnline\nOther"
   },
   {
+   "description": "The account the gift went into.",
+   "fieldname": "deposited_to",
+   "fieldtype": "Link",
+   "label": "Deposited To",
+   "options": "Mit Stewardship Account"
+  },
+  {
    "fieldname": "reference",
    "fieldtype": "Data",
    "label": "Reference / Check #"
   },
   {
+   "collapsible": 1,
    "fieldname": "section_break_online",
    "fieldtype": "Section Break",
-   "label": "Online giving",
-   "collapsible": 1
+   "label": "Online giving"
   },
   {
    "fieldname": "donation_page",
@@ -139,10 +147,10 @@
    "options": "Mit Trips Participant"
   },
   {
+   "collapsible": 1,
    "fieldname": "section_break_recurring",
    "fieldtype": "Section Break",
-   "label": "Recurring",
-   "collapsible": 1
+   "label": "Recurring"
   },
   {
    "fieldname": "is_recurring",
@@ -183,7 +191,7 @@
    "link_fieldname": "donation"
   }
  ],
- "modified": "2026-12-15 06:18:13.000000",
+ "modified": "2026-12-19 11:59:52.276466",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation",

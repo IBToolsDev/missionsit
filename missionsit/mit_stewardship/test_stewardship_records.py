@@ -1,0 +1,217 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Tests for the Stewardship lists: gifts, expenses, transfers and paid claims post their own ledger lines
+and keep each account's balance, a claim marks its expenses, a statement lists a supporter's gifts and
+marks their receipts, an agency statement is checked against the gifts, and a missionary reaches only
+their own accounts and books."""
+
+import frappe
+from frappe.tests import IntegrationTestCase
+from frappe.utils import add_days, today
+
+from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+
+P = "Mit Stewardship "
+ACCOUNT, LEDGER, DONATION, EXPENSE = P + "Account", P + "General Ledger", P + "Donation", P + "Expense"
+
+
+def make_account(missionary: str, name: str, opening: float = 0) -> str:
+	return make(
+		{"doctype": ACCOUNT, "account_name": name, "missionary": missionary, "opening_balance": opening}
+	).name
+
+
+def make_supporter(missionary: str, name: str) -> str:
+	return make({"doctype": "Mit Contacts Supporter", "full_name": name, "missionary": missionary}).name
+
+
+def balance(account: str) -> float:
+	return frappe.db.get_value(ACCOUNT, account, "current_balance")
+
+
+def lines(doc) -> list:
+	return frappe.get_all(
+		LEDGER,
+		filters={"source_doctype": doc.doctype, "source_name": doc.name},
+		fields=["entry_type", "amount", "stewardship_account"],
+		order_by="amount asc",
+	)
+
+
+class TestStewardshipRecords(IntegrationTestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_gift_posts_its_line_and_moves_the_balance(self):
+		_, missionary = make_missionary("steward-gift")
+		account = make_account(missionary, "Gift bank", 100)
+		gift = make(
+			{
+				"doctype": DONATION,
+				"supporter": make_supporter(missionary, "Steward Giver"),
+				"missionary": missionary,
+				"amount": 50,
+				"donation_date": today(),
+				"deposited_to": account,
+			}
+		)
+		self.assertEqual([(line.entry_type, line.amount) for line in lines(gift)], [("Income", 50)])
+		self.assertEqual(balance(account), 150)
+		gift.amount = 80
+		gift.save()
+		self.assertEqual(balance(account), 180)
+		entry = frappe.get_last_doc(LEDGER, filters={"source_name": gift.name})
+		entry.amount = 1
+		self.assertRaises(frappe.ValidationError, entry.save)
+		gift.delete()
+		self.assertEqual(balance(account), 100)
+
+	def test_transfer_posts_two_lines(self):
+		_, missionary = make_missionary("steward-transfer")
+		agency, bank = make_account(missionary, "Agency", 500), make_account(missionary, "Bank")
+		transfer = make(
+			{
+				"doctype": P + "Fund Transfer",
+				"missionary": missionary,
+				"reason": "Money for the month",
+				"amount": 200,
+				"from_account": agency,
+				"to_account": bank,
+			}
+		)
+		self.assertEqual([line.amount for line in lines(transfer)], [-200, 200])
+		self.assertEqual((balance(agency), balance(bank)), (300, 200))
+		same = frappe.get_doc(
+			{
+				"doctype": P + "Fund Transfer",
+				"missionary": missionary,
+				"reason": "Nowhere",
+				"amount": 5,
+				"from_account": bank,
+				"to_account": bank,
+			}
+		)
+		self.assertRaises(frappe.ValidationError, same.insert)
+
+	def test_paid_claim_marks_its_expenses(self):
+		_, missionary = make_missionary("steward-claim")
+		account = make_account(missionary, "Claim bank")
+		expense = make(
+			{
+				"doctype": EXPENSE,
+				"missionary": missionary,
+				"expense_date": today(),
+				"category": "Travel",
+				"amount": 120,
+			}
+		)
+		claim = make(
+			{
+				"doctype": P + "Reimbursement",
+				"missionary": missionary,
+				"claim_title": "Travel costs",
+				"expenses": [{"expense": expense.name}],
+			}
+		)
+		self.assertEqual(claim.total, 120)
+		claim.status, claim.deposited_to = "Paid", account
+		claim.save()
+		self.assertEqual(frappe.db.get_value(EXPENSE, expense.name, "status"), "Reimbursed")
+		self.assertEqual(balance(account), 120)
+		again = frappe.get_doc(
+			{
+				"doctype": P + "Reimbursement",
+				"missionary": missionary,
+				"claim_title": "Twice",
+				"expenses": [{"expense": expense.name}],
+			}
+		)
+		self.assertRaises(frappe.ValidationError, again.insert)
+		claim.status = "Sent"
+		claim.save()
+		self.assertEqual(frappe.db.get_value(EXPENSE, expense.name, "status"), "Recorded")
+		self.assertEqual(balance(account), 0)
+
+	def test_statement_lists_gifts_and_marks_receipts(self):
+		_, missionary = make_missionary("steward-statement")
+		supporter = make_supporter(missionary, "Statement Giver")
+		gifts = [
+			make(
+				{
+					"doctype": DONATION,
+					"supporter": supporter,
+					"missionary": missionary,
+					"amount": amount,
+					"donation_date": add_days(today(), days),
+				}
+			).name
+			for amount, days in ((25, -10), (40, -5), (99, -400))
+		]
+		statement = make(
+			{
+				"doctype": P + "Giving Statement",
+				"missionary": missionary,
+				"supporter": supporter,
+				"from_date": add_days(today(), -30),
+				"to_date": today(),
+			}
+		)
+		self.assertEqual((len(statement.gifts), statement.total), (2, 65))
+		statement.status = "Sent"
+		statement.save()
+		receipts = [frappe.db.get_value(DONATION, name, "receipt_sent") for name in gifts]
+		self.assertEqual(receipts, [1, 1, 0])
+
+	def test_agency_statement_is_checked_against_the_gifts(self):
+		_, missionary = make_missionary("steward-agency")
+		make(
+			{
+				"doctype": DONATION,
+				"supporter": make_supporter(missionary, "Agency Giver"),
+				"missionary": missionary,
+				"amount": 300,
+				"donation_date": today(),
+			}
+		)
+		statement = make(
+			{
+				"doctype": P + "Agency Statement",
+				"missionary": missionary,
+				"organization": make_organization(),
+				"from_date": add_days(today(), -1),
+				"to_date": today(),
+				"support_received": 500,
+				"admin_fee": 50,
+				"salary_paid": 250,
+			}
+		)
+		self.assertEqual(
+			(statement.net_to_ministry, statement.recorded_gifts, statement.difference), (200, 300, 200)
+		)
+
+	def test_missionary_reaches_only_their_own_accounts_and_books(self):
+		user, missionary = make_missionary("steward-own")
+		_, other = make_missionary("steward-other")
+		mine, theirs = make_account(missionary, "My bank"), make_account(other, "Their bank")
+		frappe.set_user(user)
+		names = frappe.get_list(ACCOUNT, filters={"name": ["in", [mine, theirs]]}, pluck="name")
+		self.assertEqual(names, [mine])
+		self.assertFalse(frappe.has_permission(ACCOUNT, "read", theirs))
+		transfer = frappe.get_doc(
+			{
+				"doctype": P + "Fund Transfer",
+				"reason": "Into their bank",
+				"amount": 10,
+				"from_account": mine,
+				"to_account": theirs,
+			}
+		)
+		self.assertRaises(frappe.PermissionError, transfer.insert)
+
+
+def make_organization() -> str:
+	name = "Steward Test Agency"
+	if not frappe.db.exists("Mit Directory Organizations", name):
+		make({"doctype": "Mit Directory Organizations", "organization_name": name})
+	return name

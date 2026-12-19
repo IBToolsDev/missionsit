@@ -1,0 +1,77 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Reimbursement: a claim to the agency or a church to pay back a missionary's expenses.
+
+Its total is the sum of the expenses claimed. An expense is claimed on one reimbursement at a time, unless
+that one was refused. When it is marked Paid, its expenses are marked Reimbursed and the amount paid posts
+an income line to the General Ledger (missionsit.mit_stewardship.ledger). Moved off Paid, or deleted, it
+puts them back.
+"""
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import flt, today
+
+from missionsit.mit_stewardship import ledger
+
+EXPENSE = "Mit Stewardship Expense"
+CLAIM_ROW = "Mit Stewardship Reimbursement Expense"
+PAYERS = {"Agency": "organization", "Church": "church", "Other": "payer_name"}
+
+
+class MitStewardshipReimbursement(Document):
+	"""A claim to have a missionary's expenses paid back."""
+
+	def validate(self):
+		ledger.check_accounts(self)
+		for paid_by, fieldname in PAYERS.items():
+			if paid_by != self.paid_by:
+				self.set(fieldname, None)
+		self.check_expenses()
+		self.total = sum(flt(row.amount) for row in self.expenses)
+		if self.status in ("Sent", "Paid") and not self.sent_on:
+			self.sent_on = today()
+		if self.status == "Paid":
+			self.paid_on = self.paid_on or today()
+			self.amount_paid = self.amount_paid or self.total
+
+	def check_expenses(self) -> None:
+		"""Refuse an expense of another missionary, or one already claimed on a reimbursement not refused."""
+		for row in self.expenses:
+			if frappe.db.get_value(EXPENSE, row.expense, "missionary") != self.missionary:
+				frappe.throw(_("Row {0}: the expense belongs to another missionary.").format(row.idx))
+			claimed = frappe.get_all(
+				CLAIM_ROW,
+				filters={"expense": row.expense, "parent": ["!=", self.name or ""]},
+				pluck="parent",
+			)
+			if claimed and frappe.db.exists(
+				self.doctype, {"name": ["in", claimed], "status": ["!=", "Refused"]}
+			):
+				frappe.throw(
+					_("Row {0}: the expense is already claimed on another reimbursement.").format(row.idx)
+				)
+
+	def on_update(self):
+		is_paid = self.status == "Paid"
+		for row in self.expenses:
+			frappe.db.set_value(EXPENSE, row.expense, "status", "Reimbursed" if is_paid else "Recorded")
+		ledger.post(self, [self.paid_line()] if is_paid else [])
+
+	def on_trash(self):
+		for row in self.expenses:
+			frappe.db.set_value(EXPENSE, row.expense, "status", "Recorded")
+		ledger.unpost(self)
+
+	def paid_line(self) -> dict:
+		return {
+			"entry_type": "Income",
+			"entry_date": self.paid_on,
+			"stewardship_account": self.deposited_to,
+			"account": "Reimbursement",
+			"amount": self.amount_paid,
+			"currency": self.currency,
+			"description": self.claim_title,
+		}

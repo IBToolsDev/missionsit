@@ -1,0 +1,182 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 11:58:37.900623",
+ "description": "a supporter's gifts for a period, to send them as a statement or receipt.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "supporter",
+  "supporter_name",
+  "from_date",
+  "to_date",
+  "column_break_8",
+  "status",
+  "sent_on",
+  "section_break_9",
+  "gifts",
+  "total",
+  "currency",
+  "section_break_10",
+  "message"
+ ],
+ "fields": [
+  {
+   "default": "GST-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "GST-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "label": "Supporter",
+   "options": "Mit Contacts Supporter",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "supporter.full_name",
+   "fieldname": "supporter_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "To",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nSent"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Date",
+   "label": "Sent On",
+   "read_only": 1
+  },
+  {
+   "description": "Filled in from the supporter's gifts to this missionary in the period, until the statement is sent.",
+   "fieldname": "section_break_9",
+   "fieldtype": "Section Break",
+   "label": "Gifts"
+  },
+  {
+   "fieldname": "gifts",
+   "fieldtype": "Table",
+   "label": "Gifts",
+   "options": "Mit Stewardship Giving Statement Gift",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "section_break_10",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "A word of thanks printed above the gifts.",
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Message"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 12:03:19.353335",
+ "modified_by": "Administrator",
+ "module": "Mit Stewardship",
+ "name": "Mit Stewardship Giving Statement",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "supporter_name,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "to_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "supporter_name",
+ "track_changes": 1
+}

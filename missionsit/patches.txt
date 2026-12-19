@@ -43,3 +43,5 @@ missionsit.patches.fix_church_map_pin_flags
 missionsit.patches.merge_deputation_logs
 missionsit.patches.drop_unused_doctypes
 missionsit.patches.fill_outreach_partners
+missionsit.patches.fill_stewardship_missionary
+missionsit.patches.post_gifts_and_expenses_to_ledger

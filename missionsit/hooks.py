@@ -116,13 +116,24 @@ website_route_rules = [
 doc_events = {
 	# Trip money is kept in Stewardship; each trip shows what was spent on it, and a Trip Leader records only
 	# trip expenses (mit_trips.py).
+	# Gifts and expenses post their own General Ledger lines (missionsit.mit_stewardship.ledger).
 	"Mit Stewardship Expense": {
-		"validate": "missionsit.mit_trips.doctype.mit_trips.mit_trips.require_trip_for_trip_leader",
-		"on_update": "missionsit.mit_trips.doctype.mit_trips.mit_trips.refresh_trip_spent",
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"validate": [
+			"missionsit.mit_trips.doctype.mit_trips.mit_trips.require_trip_for_trip_leader",
+			"missionsit.mit_stewardship.ledger.check_accounts",
+		],
+		"on_update": [
+			"missionsit.mit_trips.doctype.mit_trips.mit_trips.refresh_trip_spent",
+			"missionsit.mit_stewardship.ledger.post_expense",
+		],
+		"on_trash": "missionsit.mit_stewardship.ledger.unpost",
 		"after_delete": "missionsit.mit_trips.doctype.mit_trips.mit_trips.refresh_trip_spent",
 	},
 	"Mit Stewardship Donation": {
 		"before_insert": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.mark_first_gift",
+		"validate": "missionsit.mit_stewardship.ledger.check_accounts",
+		"on_update": "missionsit.mit_stewardship.ledger.post_donation",
 		"after_insert": [
 			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.create_thank_you_task",
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
@@ -130,6 +141,7 @@ doc_events = {
 			"missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you.make_for_gift",
 		],
 		"on_trash": [
+			"missionsit.mit_stewardship.ledger.unpost",
 			"missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you.remove_for_gift",
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
@@ -172,6 +184,27 @@ doc_events = {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Furlough": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship Budget": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship General Ledger": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship Account": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship Fund Transfer": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship Reimbursement": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship Giving Statement": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship Agency Statement": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Outreach Project": {
@@ -430,11 +463,21 @@ permission_query_conditions = {
 	"Mit Correspondence Prayer Card": "missionsit.missionary_scope.own_conditions",
 	"Mit Trips Update": "missionsit.missionary_scope.own_conditions",
 	# A Trip Leader reaches only the expenses that name a trip (mit_trips.py).
-	"Mit Stewardship Expense": "missionsit.mit_trips.doctype.mit_trips.mit_trips.trip_expense_conditions",
+	"Mit Stewardship Expense": [
+		"missionsit.mit_trips.doctype.mit_trips.mit_trips.trip_expense_conditions",
+		"missionsit.missionary_scope.own_conditions",
+	],
 	"Mit Trips Report": "missionsit.missionary_scope.own_conditions",
 	"Mit Trips Incident": "missionsit.missionary_scope.own_conditions",
 	# A furlough's records take its missionary (missionsit.mit_furlough.furlough_record).
 	"Mit Furlough": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Budget": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship General Ledger": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Account": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Fund Transfer": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Reimbursement": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Giving Statement": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Agency Statement": "missionsit.missionary_scope.own_conditions",
 	"Mit Outreach Project": "missionsit.missionary_scope.own_conditions",
 	"Mit Outreach Activity": "missionsit.missionary_scope.own_conditions",
 	"Mit Outreach Partner": "missionsit.missionary_scope.own_conditions",
@@ -554,10 +597,20 @@ has_permission = {
 	"Mit Correspondence Bulletin Insert": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Prayer Card": "missionsit.missionary_scope.has_own_permission",
 	"Mit Trips Update": "missionsit.missionary_scope.has_own_permission",
-	"Mit Stewardship Expense": "missionsit.mit_trips.doctype.mit_trips.mit_trips.has_trip_expense_permission",
+	"Mit Stewardship Expense": [
+		"missionsit.mit_trips.doctype.mit_trips.mit_trips.has_trip_expense_permission",
+		"missionsit.missionary_scope.has_own_permission",
+	],
 	"Mit Trips Report": "missionsit.missionary_scope.has_own_permission",
 	"Mit Trips Incident": "missionsit.missionary_scope.has_own_permission",
 	"Mit Furlough": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Budget": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship General Ledger": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Account": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Fund Transfer": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Reimbursement": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Giving Statement": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Agency Statement": "missionsit.missionary_scope.has_own_permission",
 	"Mit Outreach Project": "missionsit.missionary_scope.has_own_permission",
 	"Mit Outreach Activity": "missionsit.missionary_scope.has_own_permission",
 	"Mit Outreach Partner": "missionsit.missionary_scope.has_own_permission",
