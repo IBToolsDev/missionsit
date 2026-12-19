@@ -1,0 +1,219 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 09:45:31.100023",
+ "description": "A missionary asks to use a listing, claim a good or join an event.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "request_for",
+  "listing",
+  "good",
+  "event",
+  "request_title",
+  "column_break_2",
+  "status",
+  "from_date",
+  "to_date",
+  "people",
+  "section_break_3",
+  "message",
+  "column_break_3",
+  "reply",
+  "provider_user"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "MREQ-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "MREQ-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "request_for",
+   "fieldtype": "Select",
+   "label": "Asking For",
+   "options": "Listing\nGood\nEvent",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Listing"
+  },
+  {
+   "fieldname": "listing",
+   "fieldtype": "Link",
+   "label": "Listing",
+   "options": "Mit Marketplace Listing",
+   "depends_on": "eval:doc.request_for==\"Listing\""
+  },
+  {
+   "fieldname": "good",
+   "fieldtype": "Link",
+   "label": "Good",
+   "options": "Mit Marketplace Good",
+   "depends_on": "eval:doc.request_for==\"Good\""
+  },
+  {
+   "fieldname": "event",
+   "fieldtype": "Link",
+   "label": "Event",
+   "options": "Mit Marketplace Event",
+   "depends_on": "eval:doc.request_for==\"Event\""
+  },
+  {
+   "fieldname": "request_title",
+   "fieldtype": "Data",
+   "label": "Request",
+   "read_only": 1,
+   "description": "Filled in from what is asked for.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Requested\nApproved\nDeclined\nUsed\nCancelled",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Requested"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To"
+  },
+  {
+   "fieldname": "people",
+   "fieldtype": "Int",
+   "label": "People",
+   "default": "1"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break",
+   "label": "Messages"
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Message"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reply",
+   "fieldtype": "Small Text",
+   "label": "Reply",
+   "description": "The provider's answer."
+  },
+  {
+   "fieldname": "provider_user",
+   "fieldtype": "Link",
+   "label": "Provider User",
+   "options": "User",
+   "read_only": 1,
+   "hidden": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 09:45:31.100023",
+ "modified_by": "Administrator",
+ "module": "Mit Marketplace",
+ "name": "Mit Marketplace Request",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church User",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Agency User",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "request_title,request_for,status",
+ "sort_field": "from_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "request_title",
+ "track_changes": 1
+}

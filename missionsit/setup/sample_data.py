@@ -796,6 +796,69 @@ _LISTINGS = [
 ]
 
 
+# Marketplace records: (doctype, the field that tells records apart, rows). Links name a sample missionary,
+# church, provider, listing, good, event or need by its title. A whole number in a date field is days from
+# today. A rating is stars out of 5.
+_MARKETPLACE_RECORDS = [
+	("Mit Marketplace Provider", "provider_name", [
+		{"provider_name": "Grace Baptist Church", "provider_type": "Church", "contact_name": "Church office", "email": "office@example.org", "phone": "555-0142", "country": "United States", "state_province": "Missouri", "city": "Springfield", "description": "A furlough house, a pantry and a dinner each spring for missionaries."},
+		{"provider_name": "The Harmon family", "provider_type": "Person", "contact_name": "Dan Harmon", "email": "harmons@example.org", "country": "United States", "state_province": "South Carolina", "city": "Greenville"},
+		{"provider_name": "Pine Hollow Camp", "provider_type": "Business", "contact_name": "Martha Lane", "email": "rest@example.org", "country": "United States", "state_province": "North Carolina", "city": "Asheville"},
+		{"provider_name": "Berean Press", "provider_type": "Business", "contact_name": "Orders desk", "email": "books@example.org", "country": "United States", "state_province": "Tennessee", "city": "Nashville"},
+	]),
+	("Mit Marketplace Good", "item_name", [
+		{"item_name": "Children's Bibles in Spanish", "category": "Books", "quantity": 20, "condition": "New", "status": "Available", "provider": "Berean Press", "country": "United States", "pickup": "Shipped anywhere"},
+		{"item_name": "Folding crib", "category": "Household", "quantity": 1, "condition": "Like New", "status": "Available", "provider": "The Harmon family", "country": "United States", "state_province": "South Carolina", "city": "Greenville", "pickup": "Collect from the Harmons' home"},
+	]),
+	("Mit Marketplace Event", "event_name", [
+		{"event_name": "Missionary appreciation dinner", "event_type": "Dinner", "provider": "Grace Baptist Church", "status": "Open", "start_date": 20, "place": "Fellowship hall", "country": "United States", "city": "Springfield", "capacity": 40},
+		{"event_name": "Couples' retreat at Pine Hollow", "event_type": "Retreat", "provider": "Pine Hollow Camp", "status": "Open", "start_date": 60, "end_date": 62, "place": "Pine Hollow Camp", "country": "United States", "city": "Asheville", "capacity": 10},
+	]),
+	("Mit Marketplace Volunteer", "volunteer_name", [
+		{"volunteer_name": "Dan Harmon", "skill": "Repairs", "provider": "The Harmon family", "area_served": "Greenville, South Carolina", "availability": "Saturdays", "email": "harmons@example.org"},
+		{"volunteer_name": "Ruth Ellis", "skill": "Childcare", "church": "First Baptist Church of Antioch", "area_served": "Antioch", "availability": "Weekday evenings"},
+	]),
+	("Mit Marketplace Need", "need_title", [
+		{"missionary": "Barnabas Levi",  "need_title": "A car in Jerusalem for the summer", "need_type": "Vehicle", "status": "Open", "from_date": 0, "to_date": 90, "country": "Israel", "city": "Jerusalem", "description": "For visiting churches while home."},
+		{"missionary": "Paul of Tarsus", "need_title": "Housing near Antioch for the furlough", "need_type": "Housing", "status": "Open", "from_date": 52, "to_date": 230, "country": "Syria", "city": "Antioch"},
+	]),
+	("Mit Marketplace Response", "offered_by", [
+		{"need": "Housing near Antioch for the furlough", "offered_by": "First Baptist Church of Antioch", "status": "Offered", "offer": "Our mission apartment is free from the spring."},
+		{"need": "A car in Jerusalem for the summer", "offered_by": "Mnason of Cyprus", "status": "Accepted", "offer": "My second car, for as long as you need it."},
+	]),
+	("Mit Marketplace Request", "message", [
+		{"missionary": "Paul of Tarsus",  "request_for": "Listing", "listing": "Furnished furlough house", "status": "Requested", "from_date": 52, "to_date": 140, "people": 1, "message": "For the first months of my furlough."},
+		{"missionary": "Silas Antiochan", "request_for": "Event", "event": "Missionary appreciation dinner", "status": "Approved", "people": 2, "message": "My wife and I would be glad to come."},
+		{"missionary": "Barnabas Levi",   "request_for": "Good", "good": "Children's Bibles in Spanish", "status": "Requested", "people": 1, "message": "Ten would serve the children's class."},
+	]),
+	("Mit Marketplace Review", "comments", [
+		{"missionary": "Silas Antiochan", "listing": "A week's rest at Pine Hollow", "rating": 5, "would_recommend": 1, "used_on": -200, "comments": "Quiet, warm and generous. We came home rested."},
+		{"missionary": "Paul of Tarsus",  "listing": "Free dental care for missionary families", "rating": 4, "would_recommend": 1, "used_on": -400, "comments": "Booked a month ahead, but kind and thorough."},
+	]),
+	("Mit Marketplace Flag", "details", [
+		{"listing": "Discipleship books for the field", "reason": "Wrong Details", "status": "Open", "details": "The phone number is out of date."},
+	]),
+	("Mit Marketplace Voucher", "code", [
+		{"kind": "Groceries", "value": 100, "currency": "USD", "provider": "Grace Baptist Church", "missionary": "Barnabas Levi", "given_on": -10, "expires_on": 80, "code": "GRACE-0100"},
+		{"kind": "Fuel", "value": 50, "currency": "USD", "provider": "The Harmon family", "expires_on": 120, "code": "FUEL-0050"},
+	]),
+	("Mit Marketplace Classified", "classified_title", [
+		{"missionary": "Paul of Tarsus",  "classified_title": "Washing machine, 220 V", "kind": "For Sale", "price": 150, "currency": "USD", "status": "Available", "country": "Greece", "city": "Corinth", "description": "Five years old and working well. Yours when I leave for furlough."},
+		{"missionary": "Silas Antiochan", "classified_title": "Greek grammar books", "kind": "Give Away", "status": "Available", "country": "Greece", "city": "Berea"},
+	]),
+	("Mit Marketplace Wish List", "wish_list_title", [
+		{"missionary": "Barnabas Levi", "wish_list_title": "For the Cyprus term", "status": "Active", "items": [
+			{"item": "Projector for Bible studies", "quantity": 1, "priority": "High"},
+			{"item": "Greek children's Bibles", "quantity": 30, "priority": "Medium", "is_given": 1, "given_by": "Gaius of Macedonia"},
+			{"item": "Water filter", "quantity": 2, "priority": "High"},
+		]},
+	]),
+	("Mit Marketplace Alert", "alert_name", [
+		{"missionary": "Paul of Tarsus",  "alert_name": "Furlough housing in Missouri", "listing_type": "Housing", "country": "United States", "state_province": "Missouri"},
+		{"missionary": "Silas Antiochan", "alert_name": "Retreats", "listing_type": "Retreat"},
+	]),
+]
+
 # A test login for one sample missionary, with the email as the password, to see the desk as a
 # Missionary sees it. Load the sample data only on a test site.
 # Missionary logins: Paul is on the field and Silas is on deputation. Silas's Directory Access Request
@@ -1209,6 +1272,7 @@ def load_sample_data() -> None:
 	_ensure_prayer_commitments()
 	_ensure_prayer_calendars()
 	_ensure_listings()
+	_ensure_marketplace_records()
 	_ensure_accommodations()
 	_ensure_meeting_requests()
 	_ensure_contact_logs()
@@ -2563,6 +2627,40 @@ def _ensure_listings() -> None:
 				"submitter_email": email if status == "Pending Review" else None,
 			}
 		).insert(ignore_permissions=True)
+
+
+def _ensure_marketplace_records() -> None:
+	"""The sample records in _MARKETPLACE_RECORDS, with each link looked up by name, and each sample
+	listing linked to the provider its Offered By names."""
+	lookups = {
+		"missionary": _missionary,
+		"church": _church_name,
+		"provider": lambda name: frappe.db.get_value("Mit Marketplace Provider", {"provider_name": name}),
+		"listing": lambda name: frappe.db.get_value("Mit Marketplace Listing", {"listing_title": name}),
+		"good": lambda name: frappe.db.get_value("Mit Marketplace Good", {"item_name": name}),
+		"event": lambda name: frappe.db.get_value("Mit Marketplace Event", {"event_name": name}),
+		"need": lambda name: frappe.db.get_value("Mit Marketplace Need", {"need_title": name}),
+	}
+	for doctype, key, rows in _MARKETPLACE_RECORDS:
+		for row in rows:
+			if frappe.db.exists(doctype, {key: row[key]}):
+				continue
+			data = {
+				field: lookups[field](value) if field in lookups else _day(field, value)
+				for field, value in row.items()
+			}
+			if any(row.get(field) and not data.get(field) for field in lookups):
+				continue
+			if "rating" in data:
+				data["rating"] = data["rating"] / 5
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+	for provider, provider_name in frappe.get_all(
+		"Mit Marketplace Provider", fields=["name", "provider_name"], as_list=True
+	):
+		for listing in frappe.get_all(
+			"Mit Marketplace Listing", {"offered_by": provider_name, "provider": ["is", "not set"]}, pluck="name"
+		):
+			frappe.db.set_value("Mit Marketplace Listing", listing, "provider", provider)
 
 
 # --- Deputation ---------------------------------------------------------------------------------
