@@ -1,0 +1,187 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-18 19:46:50.442858",
+ "description": "Time set apart for rest.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "furlough",
+  "missionary",
+  "rest_name",
+  "rest_type",
+  "column_break_14",
+  "status",
+  "place",
+  "gift_of",
+  "section_break_14",
+  "start_date",
+  "end_date",
+  "column_break_15",
+  "cost",
+  "currency",
+  "section_break_15",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "REST-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "REST-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "furlough",
+   "fieldtype": "Link",
+   "label": "Furlough",
+   "options": "Mit Furlough",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "fetch_from": "furlough.missionary",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "rest_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rest_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Family Holiday\nRetreat\nMarriage Retreat\nSabbath Day\nConference\nOther",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_14",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planned\nBooked\nDone\nCancelled",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Planned"
+  },
+  {
+   "fieldname": "place",
+   "fieldtype": "Data",
+   "label": "Place"
+  },
+  {
+   "fieldname": "gift_of",
+   "fieldtype": "Data",
+   "label": "Gift Of",
+   "description": "A church or supporter who gave the place or paid for it."
+  },
+  {
+   "fieldname": "section_break_14",
+   "fieldtype": "Section Break",
+   "label": "Dates and Cost"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End Date"
+  },
+  {
+   "fieldname": "column_break_15",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost",
+   "fieldtype": "Currency",
+   "label": "Cost",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "section_break_15",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 19:46:50.442858",
+ "modified_by": "Administrator",
+ "module": "Mit Furlough",
+ "name": "Mit Furlough Rest",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "rest_name,rest_type,status",
+ "sort_field": "start_date",
+ "sort_order": "DESC",
+ "title_field": "rest_name",
+ "track_changes": 1,
+ "states": []
+}

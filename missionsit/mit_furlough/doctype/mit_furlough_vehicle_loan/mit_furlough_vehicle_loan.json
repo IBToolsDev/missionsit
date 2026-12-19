@@ -1,0 +1,231 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-18 19:46:50.442858",
+ "description": "A car lent, rented or bought for the time home.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "furlough",
+  "missionary",
+  "vehicle",
+  "source",
+  "column_break_3",
+  "status",
+  "church",
+  "lender_name",
+  "lender_phone",
+  "section_break_3",
+  "pickup_date",
+  "return_date",
+  "column_break_4",
+  "monthly_cost",
+  "currency",
+  "insured_by",
+  "section_break_4",
+  "license_plate",
+  "column_break_5",
+  "mileage_out",
+  "mileage_in",
+  "section_break_5",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "VEH-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "VEH-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "furlough",
+   "fieldtype": "Link",
+   "label": "Furlough",
+   "options": "Mit Furlough",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "fetch_from": "furlough.missionary",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Data",
+   "label": "Vehicle",
+   "reqd": 1,
+   "description": "Make and model, for example: 2019 Honda Odyssey.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "Church Loan\nSupporter Loan\nCar Ministry\nRental\nPurchase\nOther",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Requested\nConfirmed\nIn Use\nReturned\nDeclined",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Requested"
+  },
+  {
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "label": "Lent By Church",
+   "options": "Mit Directory Church"
+  },
+  {
+   "fieldname": "lender_name",
+   "fieldtype": "Data",
+   "label": "Lender"
+  },
+  {
+   "fieldname": "lender_phone",
+   "fieldtype": "Data",
+   "label": "Lender Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break",
+   "label": "Dates and Cost"
+  },
+  {
+   "fieldname": "pickup_date",
+   "fieldtype": "Date",
+   "label": "Pick Up",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "return_date",
+   "fieldtype": "Date",
+   "label": "Return"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "monthly_cost",
+   "fieldtype": "Currency",
+   "label": "Monthly Cost",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "insured_by",
+   "fieldtype": "Select",
+   "label": "Insured By",
+   "options": "Lender\nMissionary\nAgency"
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break",
+   "label": "Vehicle Details"
+  },
+  {
+   "fieldname": "license_plate",
+   "fieldtype": "Data",
+   "label": "License Plate"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mileage_out",
+   "fieldtype": "Int",
+   "label": "Mileage at Pick Up"
+  },
+  {
+   "fieldname": "mileage_in",
+   "fieldtype": "Int",
+   "label": "Mileage at Return"
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 19:46:50.442858",
+ "modified_by": "Administrator",
+ "module": "Mit Furlough",
+ "name": "Mit Furlough Vehicle Loan",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "vehicle,source,status",
+ "sort_field": "pickup_date",
+ "sort_order": "DESC",
+ "title_field": "vehicle",
+ "track_changes": 1,
+ "states": []
+}

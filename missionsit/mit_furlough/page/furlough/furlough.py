@@ -4,7 +4,8 @@
 """Server side of the Furlough home, read by the shared module home island.
 
 Who is home now and how far through their time they are, who is coming home next, the churches
-to see while home, and the furloughs already done.
+to see while home, and the furloughs already done. Its attention list also counts the checklists
+past due, travel not yet booked, and checkups that need a follow up.
 """
 
 import frappe
@@ -16,6 +17,9 @@ FURLOUGH = "Mit Furlough"
 VISIT = "Mit Deputation Church Visit"
 CHURCH = "Mit Directory Church"
 MISSIONARY = "Mit Directory Missionaries"
+CHECKLIST = "Mit Furlough Checklist"
+TRAVEL = "Mit Furlough Travel"
+MEDICAL = "Mit Furlough Medical Visit"
 
 SOON_DAYS = 90
 ENDING_DAYS = 30
@@ -85,7 +89,9 @@ def get_home() -> dict:
 		title=_("Furlough"),
 		icon="luggage",
 		sidebar="Furlough",
-		lede=_("Plan your time home: start and end dates, home base, additional support target and goals."),
+		lede=_(
+			"Plan your time home: the dates, where you stay, travel, checkups, rest and the plan for the next term."
+		),
 		headline=headline,
 		stats=[
 			mh.stat(
@@ -121,6 +127,7 @@ def get_home() -> dict:
 		actions=[
 			mh.action(_("Plan a furlough"), FURLOUGH, "plus", primary=True),
 			mh.action(_("Book a church visit"), VISIT, "calendar-plus"),
+			mh.action(_("Start a checklist"), CHECKLIST, "list-checks"),
 		],
 		attention_rows=[
 			mh.attention(
@@ -146,6 +153,24 @@ def get_home() -> dict:
 				FURLOUGH,
 				{"status": "Planned", "home_base": ["is", "not set"]},
 				"house",
+			),
+			mh.attention(
+				_("Checklists past their due date"),
+				CHECKLIST,
+				{"status": "Open", "due_date": ["<", today]},
+				"list-checks",
+			),
+			mh.attention(
+				_("Travel in the next {0} days not yet booked").format(ENDING_DAYS),
+				TRAVEL,
+				{"status": "Planning", "travel_date": ["between", [today, mh.days_ahead(ENDING_DAYS)]]},
+				"plane",
+			),
+			mh.attention(
+				_("Checkups that need a follow up"),
+				MEDICAL,
+				{"status": "Follow Up Needed"},
+				"stethoscope",
 			),
 		],
 		sections=[
