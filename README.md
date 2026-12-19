@@ -113,7 +113,13 @@
 - Skills and services that tentmakers offer
 - Tentmaker lists for the work behind the visa: job applications, work permits (with a renewal date), credentials, contracts, companies, income, tax filings in each country, security plans, and resumes and reports written in the letter editor
 - A Tentmaker sees only their own jobs and skills; admins see every tentmaker's
-- Ministry projects and activities so a missionary can report what the funds are accomplishing on the field, with linked ministry partners
+
+### Outreach
+- Projects and activities so a missionary can report what the funds are accomplishing on the field, with partners named after the church, missionary, organization or supporter they link to, and milestones for each project
+- Target areas (villages, neighborhoods and people groups) from Unreached to Church Planted, and campaigns that count the decisions made at them
+- Decisions with their follow up, baptisms, Bible distributions, and groups with a table of members
+- Discipleship lesson by lesson from a lesson library, national leaders in training, and training sessions that count the leaders who came
+- A Missionary sees only their own outreach records, and links only their own projects, groups and campaigns; admins see every missionary's
 
 ### Marketplace
 - Listings posted by churches, organizations and missionaries — ministry opportunities, resources, short-term housing — with map location and host church

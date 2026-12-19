@@ -1,0 +1,238 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 11:36:58.170996",
+ "description": "a Bible study, prayer group or house church that meets.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "group_name",
+  "group_type",
+  "project",
+  "target_area",
+  "column_break_3",
+  "status",
+  "meeting_day",
+  "meeting_time",
+  "place",
+  "section_break_3",
+  "leader_name",
+  "national_leader",
+  "column_break_4",
+  "lesson",
+  "started_on",
+  "section_break_4",
+  "members",
+  "member_count",
+  "section_break_5",
+  "notes",
+  "tab_connections"
+ ],
+ "fields": [
+  {
+   "default": "GRP-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "GRP-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "group_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Group",
+   "reqd": 1
+  },
+  {
+   "default": "Bible Study",
+   "fieldname": "group_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "Bible Study\nPrayer\nYouth\nWomen\nMen\nChildren\nHouse Church"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Mit Outreach Project"
+  },
+  {
+   "fieldname": "target_area",
+   "fieldtype": "Link",
+   "label": "Target Area",
+   "options": "Mit Outreach Target Area"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Starting",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Starting\nMeeting\nPaused\nBecame a Church\nEnded"
+  },
+  {
+   "fieldname": "meeting_day",
+   "fieldtype": "Select",
+   "label": "Meeting Day",
+   "options": "\nSunday\nMonday\nTuesday\nWednesday\nThursday\nFriday\nSaturday"
+  },
+  {
+   "fieldname": "meeting_time",
+   "fieldtype": "Time",
+   "label": "Meeting Time"
+  },
+  {
+   "fieldname": "place",
+   "fieldtype": "Data",
+   "label": "Place"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break",
+   "label": "Leading"
+  },
+  {
+   "description": "Who leads it, when it is not a national leader in the list.",
+   "fieldname": "leader_name",
+   "fieldtype": "Data",
+   "label": "Leader"
+  },
+  {
+   "fieldname": "national_leader",
+   "fieldtype": "Link",
+   "label": "National Leader",
+   "options": "Mit Outreach National Leader"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lesson",
+   "fieldtype": "Link",
+   "label": "Studying",
+   "options": "Mit Outreach Lesson"
+  },
+  {
+   "fieldname": "started_on",
+   "fieldtype": "Date",
+   "label": "Started On"
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break",
+   "label": "Members"
+  },
+  {
+   "fieldname": "members",
+   "fieldtype": "Table",
+   "label": "Members",
+   "options": "Mit Outreach Group Member"
+  },
+  {
+   "fieldname": "member_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Members",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "links": [
+  {
+   "group": "People",
+   "link_doctype": "Mit Outreach Decision",
+   "link_fieldname": "group"
+  },
+  {
+   "group": "People",
+   "link_doctype": "Mit Outreach Baptism",
+   "link_fieldname": "group"
+  }
+ ],
+ "modified": "2026-12-19 11:36:58.170996",
+ "modified_by": "Administrator",
+ "module": "Mit Outreach",
+ "name": "Mit Outreach Group",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "group_name,group_type,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "group_name",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "group_name",
+ "track_changes": 1
+}

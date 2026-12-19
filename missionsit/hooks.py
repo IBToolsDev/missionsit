@@ -174,6 +174,42 @@ doc_events = {
 	"Mit Furlough": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	"Mit Outreach Project": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Activity": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Target Area": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Group": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Lesson": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Decision": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Baptism": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Discipleship": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach National Leader": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Training Session": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Distribution": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Outreach Campaign": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	# Each kind of contact also keeps its row in All Contacts (missionsit.mit_contacts.all_contacts).
 	"Mit Contacts Business": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -399,6 +435,20 @@ permission_query_conditions = {
 	"Mit Trips Incident": "missionsit.missionary_scope.own_conditions",
 	# A furlough's records take its missionary (missionsit.mit_furlough.furlough_record).
 	"Mit Furlough": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Project": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Activity": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Partner": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Milestone": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Target Area": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Group": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Lesson": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Decision": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Baptism": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Discipleship": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach National Leader": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Training Session": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Distribution": "missionsit.missionary_scope.own_conditions",
+	"Mit Outreach Campaign": "missionsit.missionary_scope.own_conditions",
 	"Mit Furlough Housing": "missionsit.missionary_scope.own_conditions",
 	"Mit Furlough Vehicle Loan": "missionsit.missionary_scope.own_conditions",
 	"Mit Furlough Travel": "missionsit.missionary_scope.own_conditions",
@@ -508,6 +558,20 @@ has_permission = {
 	"Mit Trips Report": "missionsit.missionary_scope.has_own_permission",
 	"Mit Trips Incident": "missionsit.missionary_scope.has_own_permission",
 	"Mit Furlough": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Project": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Activity": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Partner": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Milestone": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Target Area": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Group": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Lesson": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Decision": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Baptism": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Discipleship": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach National Leader": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Training Session": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Distribution": "missionsit.missionary_scope.has_own_permission",
+	"Mit Outreach Campaign": "missionsit.missionary_scope.has_own_permission",
 	"Mit Furlough Housing": "missionsit.missionary_scope.has_own_permission",
 	"Mit Furlough Vehicle Loan": "missionsit.missionary_scope.has_own_permission",
 	"Mit Furlough Travel": "missionsit.missionary_scope.has_own_permission",

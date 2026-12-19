@@ -1179,6 +1179,72 @@ _LIST_RECORDS = [
 	]),
 ]
 
+# The outreach of Paul in Corinth and Philip in Meroe, in the order the records link to each other.
+_OUTREACH_RECORDS = [
+	("Mit Outreach Target Area", "area_name", [
+		{"missionary": "Paul of Tarsus",    "area_name": "Cenchrea",      "area_type": "Town",         "country": "Greece",   "city": "Cenchrea", "status": "Group Started", "population": 4000, "language": "Greek",   "religion": "Pagan temples", "project": "Corinth church plant", "engaged_on": -300},
+		{"missionary": "Paul of Tarsus",    "area_name": "Lechaion port", "area_type": "Neighborhood", "country": "Greece",   "city": "Corinth",  "status": "Engaged",       "population": 2500, "language": "Greek",   "project": "Corinth church plant", "engaged_on": -90},
+		{"missionary": "Philip Evangelist", "area_name": "Meroe villages", "area_type": "People Group", "country": "Ethiopia", "city": "Meroe",   "status": "Unreached",     "population": 30000, "language": "Amharic"},
+	]),
+	("Mit Outreach Lesson", "lesson_title", [
+		{"missionary": "Paul of Tarsus", "lesson_title": "Who is Jesus?",         "subject": "Evangelism",    "level": "Seeker",       "language": "Greek", "status": "Ready", "series": "First steps", "lesson_number": 1, "scripture": "John 1:1-18", "content": "<p>Read the passage together and ask: who does John say Jesus is?</p>"},
+		{"missionary": "Paul of Tarsus", "lesson_title": "Baptism and the church", "subject": "New Believers", "level": "New Believer", "language": "Greek", "status": "Ready", "series": "First steps", "lesson_number": 2, "scripture": "Romans 6:1-11"},
+		{"missionary": "Paul of Tarsus", "lesson_title": "The work of an elder",   "subject": "Leadership",    "level": "Leader",       "language": "Greek", "status": "Draft", "scripture": "1 Timothy 3:1-7"},
+	]),
+	("Mit Outreach National Leader", "leader_name", [
+		{"missionary": "Paul of Tarsus", "leader_name": "Stephanas", "role": "Pastor",       "church": "Corinth Baptist Church", "status": "Leading", "training_started_on": -600, "notes": "<p>The firstfruits of Achaia; his household serves the saints.</p>"},
+		{"missionary": "Paul of Tarsus", "leader_name": "Phoebe",    "role": "Group Leader", "target_area": "Cenchrea", "status": "Serving", "training_started_on": -250},
+	]),
+	("Mit Outreach Group", "group_name", [
+		{"missionary": "Paul of Tarsus", "group_name": "Cenchrea house group", "group_type": "House Church", "project": "Corinth church plant", "target_area": "Cenchrea", "status": "Meeting", "meeting_day": "Sunday", "meeting_time": "17:00:00", "place": "Phoebe's house", "national_leader": "Phoebe", "lesson": "Baptism and the church", "started_on": -240, "members": [
+			{"member_name": "Phoebe",   "is_believer": 1, "is_baptized": 1, "joined_on": -240},
+			{"member_name": "Tertius",  "is_believer": 1, "is_baptized": 0, "joined_on": -120},
+			{"member_name": "Quartus",  "is_believer": 0, "is_baptized": 0, "joined_on": -30},
+		]},
+		{"missionary": "Paul of Tarsus", "group_name": "Dockworkers' Bible study", "group_type": "Men", "project": "Corinth church plant", "target_area": "Lechaion port", "status": "Starting", "meeting_day": "Wednesday", "place": "The fish market", "leader_name": "Gaius", "lesson": "Who is Jesus?", "started_on": -14, "members": [
+			{"member_name": "Gaius", "is_believer": 1, "is_baptized": 1, "joined_on": -14},
+		]},
+	]),
+	("Mit Outreach Campaign", "campaign_name", [
+		{"missionary": "Paul of Tarsus",    "campaign_name": "Harbor meetings",          "campaign_type": "Evangelistic Meetings", "project": "Corinth church plant", "target_area": "Lechaion port", "status": "Done",    "start_date": -45, "end_date": -40, "place": "Lechaion harbor square", "attendance": 180, "workers": 12},
+		{"missionary": "Paul of Tarsus",    "campaign_name": "Children's week in Cenchrea", "campaign_type": "Vacation Bible School", "project": "Corinth church plant", "target_area": "Cenchrea", "status": "Planned", "start_date": 40, "end_date": 44, "place": "Phoebe's courtyard"},
+		{"missionary": "Philip Evangelist", "campaign_name": "Film nights in Meroe",     "campaign_type": "Film Showing", "target_area": "Meroe villages", "status": "Planned", "start_date": 75, "end_date": 78},
+	]),
+	("Mit Outreach Decision", "person_name", [
+		{"missionary": "Paul of Tarsus", "person_name": "Erastus",  "decision_type": "Salvation",    "decision_date": -43, "status": "Discipled",    "follow_up_by": "Stephanas", "campaign": "Harbor meetings", "project": "Corinth church plant", "target_area": "Lechaion port"},
+		{"missionary": "Paul of Tarsus", "person_name": "Chloe",    "decision_type": "Salvation",    "decision_date": -42, "status": "Following Up", "follow_up_by": "Phoebe",    "campaign": "Harbor meetings", "project": "Corinth church plant"},
+		{"missionary": "Paul of Tarsus", "person_name": "Tertius",  "decision_type": "Salvation",    "decision_date": -110, "status": "Following Up", "group": "Cenchrea house group", "target_area": "Cenchrea"},
+		{"missionary": "Paul of Tarsus", "person_name": "Achaicus", "decision_type": "Rededication", "decision_date": -20, "status": "Not Yet", "project": "Corinth church plant"},
+	]),
+	("Mit Outreach Baptism", "person_name", [
+		{"missionary": "Paul of Tarsus", "decision": "Erastus", "person_name": "Erastus", "baptism_date": -20, "church": "Corinth Baptist Church", "baptized_by": "Stephanas", "place": "The spring of Peirene", "testimony": "The city treasurer, who heard the gospel at the harbor."},
+	]),
+	("Mit Outreach Discipleship", "disciple_name", [
+		{"missionary": "Paul of Tarsus", "disciple_name": "Erastus", "decision": "Erastus", "national_leader": "Stephanas", "mentor": "Stephanas", "status": "Active", "start_date": -40, "next_meeting_on": 3, "current_lesson": "Baptism and the church", "lessons_done": 4, "lessons_total": 10},
+		{"missionary": "Paul of Tarsus", "disciple_name": "Tertius", "decision": "Tertius", "national_leader": "Phoebe", "mentor": "Phoebe", "status": "Active", "start_date": -100, "next_meeting_on": 5, "current_lesson": "Who is Jesus?", "lessons_done": 7, "lessons_total": 10},
+	]),
+	("Mit Outreach Training Session", "session_title", [
+		{"missionary": "Paul of Tarsus", "session_title": "Leading a house church", "topic": "Teaching and caring for a group", "session_date": -10, "status": "Held", "place": "House of Justus", "lesson": "The work of an elder", "project": "Corinth church plant", "attendees": [
+			{"national_leader": "Stephanas", "attended": 1},
+			{"national_leader": "Phoebe",    "attended": 1},
+		]},
+		{"missionary": "Paul of Tarsus", "session_title": "Following up new believers", "session_date": 20, "status": "Planned", "place": "House of Justus", "project": "Corinth church plant", "attendees": [
+			{"national_leader": "Stephanas", "attended": 0},
+			{"national_leader": "Phoebe",    "attended": 0},
+		]},
+	]),
+	("Mit Outreach Distribution", "material", [
+		{"missionary": "Paul of Tarsus",    "material": "Gospel of Mark in Greek", "material_type": "Gospel Portion", "quantity": 300, "language": "Greek",   "distribution_date": -44, "place": "Lechaion harbor", "target_area": "Lechaion port", "campaign": "Harbor meetings", "project": "Corinth church plant"},
+		{"missionary": "Philip Evangelist", "material": "Isaiah scroll copies",    "material_type": "Book",           "quantity": 40,  "language": "Amharic", "distribution_date": -15, "place": "The road to Gaza"},
+	]),
+	("Mit Outreach Milestone", "milestone_title", [
+		{"project": "Corinth church plant",  "milestone_title": "First baptisms",           "status": "Done",    "target_date": -60, "done_on": -20},
+		{"project": "Corinth church plant",  "milestone_title": "Elders appointed",         "status": "Planned", "target_date": 180},
+		{"project": "Corinth church plant",  "milestone_title": "A building of our own",    "status": "Late",    "target_date": -30, "description": "The house of Justus is full each first day."},
+		{"project": "Meroe Bible institute", "milestone_title": "First evening class",      "status": "Planned", "target_date": 90},
+	]),
+]
+
 # This year's financial periods, a budget for each missionary line, and ledger entries: (category, amount)
 _BUDGETS = [
 	("Paul of Tarsus",    "General Support", "Housing",  3600),
@@ -1287,6 +1353,7 @@ def load_sample_data() -> None:
 	_ensure_directory_lists()
 	_ensure_missionary_records()
 	_ensure_list_records()
+	_ensure_outreach_records()
 	_ensure_stewardship_plans()
 	_ensure_teams(org)
 	_ensure_tentmakers(org)
@@ -2661,6 +2728,39 @@ def _ensure_marketplace_records() -> None:
 			"Mit Marketplace Listing", {"offered_by": provider_name, "provider": ["is", "not set"]}, pluck="name"
 		):
 			frappe.db.set_value("Mit Marketplace Listing", listing, "provider", provider)
+
+
+def _ensure_outreach_records() -> None:
+	"""The sample records in _OUTREACH_RECORDS, with each link looked up by its title."""
+	titles = {
+		"project": ("Mit Outreach Project", "project_name"),
+		"target_area": ("Mit Outreach Target Area", "area_name"),
+		"lesson": ("Mit Outreach Lesson", "lesson_title"),
+		"current_lesson": ("Mit Outreach Lesson", "lesson_title"),
+		"national_leader": ("Mit Outreach National Leader", "leader_name"),
+		"group": ("Mit Outreach Group", "group_name"),
+		"campaign": ("Mit Outreach Campaign", "campaign_name"),
+		"decision": ("Mit Outreach Decision", "person_name"),
+	}
+	lookups = {"missionary": _missionary, "church": _church_name}
+	for field, (doctype, title) in titles.items():
+		lookups[field] = lambda name, doctype=doctype, title=title: frappe.db.get_value(doctype, {title: name})
+	for doctype, key, rows in _OUTREACH_RECORDS:
+		for row in rows:
+			if frappe.db.exists(doctype, {key: row[key]}):
+				continue
+			data = {
+				field: lookups[field](value) if field in lookups else _day(field, value)
+				for field, value in row.items()
+			}
+			if any(row.get(field) and not data.get(field) for field in lookups):
+				continue
+			for table in ("members", "attendees"):
+				for child in data.get(table, []):
+					child.update({field: _day(field, value) for field, value in child.items()})
+					if child.get("national_leader"):
+						child["national_leader"] = lookups["national_leader"](child["national_leader"])
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
 
 
 # --- Deputation ---------------------------------------------------------------------------------
