@@ -1,0 +1,184 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-18 19:46:50.442858",
+ "description": "A time to talk over the last term.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "furlough",
+  "missionary",
+  "debrief_type",
+  "debrief_date",
+  "column_break_12",
+  "status",
+  "led_by",
+  "care_provider",
+  "section_break_12",
+  "went_well",
+  "was_hard",
+  "column_break_13",
+  "next_steps",
+  "follow_up_date",
+  "section_break_13",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "DEB-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "DEB-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "furlough",
+   "fieldtype": "Link",
+   "label": "Furlough",
+   "options": "Mit Furlough",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "fetch_from": "furlough.missionary",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "debrief_type",
+   "fieldtype": "Select",
+   "label": "With",
+   "options": "Agency\nSending Church\nCounselor\nPastor\nFamily\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "debrief_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_12",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planned\nDone\nCancelled",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Planned"
+  },
+  {
+   "fieldname": "led_by",
+   "fieldtype": "Data",
+   "label": "Led By"
+  },
+  {
+   "fieldname": "care_provider",
+   "fieldtype": "Link",
+   "label": "Member Care Provider",
+   "options": "Mit Directory Member Care Provider"
+  },
+  {
+   "fieldname": "section_break_12",
+   "fieldtype": "Section Break",
+   "label": "What Was Shared"
+  },
+  {
+   "fieldname": "went_well",
+   "fieldtype": "Small Text",
+   "label": "What Went Well"
+  },
+  {
+   "fieldname": "was_hard",
+   "fieldtype": "Small Text",
+   "label": "What Was Hard"
+  },
+  {
+   "fieldname": "column_break_13",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "next_steps",
+   "fieldtype": "Small Text",
+   "label": "Next Steps"
+  },
+  {
+   "fieldname": "follow_up_date",
+   "fieldtype": "Date",
+   "label": "Follow Up On"
+  },
+  {
+   "fieldname": "section_break_13",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 19:46:50.442858",
+ "modified_by": "Administrator",
+ "module": "Mit Furlough",
+ "name": "Mit Furlough Debrief",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "debrief_type,status",
+ "sort_field": "debrief_date",
+ "sort_order": "DESC",
+ "title_field": "debrief_type",
+ "track_changes": 1,
+ "states": []
+}

@@ -1,0 +1,201 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-18 19:46:50.442858",
+ "description": "What goes back to the field.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "furlough",
+  "missionary",
+  "shipment_name",
+  "method",
+  "column_break_24",
+  "status",
+  "ship_date",
+  "arrival_date",
+  "tracking_number",
+  "section_break_22",
+  "contents",
+  "column_break_25",
+  "declared_value",
+  "cost",
+  "currency",
+  "weight",
+  "section_break_23",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "SHIP-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "SHIP-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "furlough",
+   "fieldtype": "Link",
+   "label": "Furlough",
+   "options": "Mit Furlough",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "fetch_from": "furlough.missionary",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "shipment_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1,
+   "description": "For example: books and school supplies.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "method",
+   "fieldtype": "Select",
+   "label": "Method",
+   "options": "Checked Bags\nContainer\nFreight\nPost\nCarried by a Team\nOther",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_24",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Buying\nPacking\nShipped\nArrived\nCancelled",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Buying"
+  },
+  {
+   "fieldname": "ship_date",
+   "fieldtype": "Date",
+   "label": "Ship Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "arrival_date",
+   "fieldtype": "Date",
+   "label": "Arrived On"
+  },
+  {
+   "fieldname": "tracking_number",
+   "fieldtype": "Data",
+   "label": "Tracking Number"
+  },
+  {
+   "fieldname": "section_break_22",
+   "fieldtype": "Section Break",
+   "label": "Contents"
+  },
+  {
+   "fieldname": "contents",
+   "fieldtype": "Small Text",
+   "label": "What Is in It"
+  },
+  {
+   "fieldname": "column_break_25",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "declared_value",
+   "fieldtype": "Currency",
+   "label": "Declared Value",
+   "options": "currency",
+   "description": "For customs."
+  },
+  {
+   "fieldname": "cost",
+   "fieldtype": "Currency",
+   "label": "Shipping Cost",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "weight",
+   "fieldtype": "Float",
+   "label": "Weight (kg)"
+  },
+  {
+   "fieldname": "section_break_23",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 19:46:50.442858",
+ "modified_by": "Administrator",
+ "module": "Mit Furlough",
+ "name": "Mit Furlough Shipment",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "shipment_name,method,status",
+ "sort_field": "ship_date",
+ "sort_order": "DESC",
+ "title_field": "shipment_name",
+ "track_changes": 1,
+ "states": []
+}

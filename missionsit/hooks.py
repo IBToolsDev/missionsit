@@ -64,6 +64,13 @@ mit_letter_editor = [
 		"outputs": ["pdf", "print"],
 		"parts": ["head", "give"],
 	},
+	{
+		# The plan for the next term, for the sending church or the board: paper only, signed.
+		"doctype": "Mit Furlough Next Term Plan",
+		"title_field": "plan_name",
+		"outputs": ["pdf", "print"],
+		"parts": ["head", "signature"],
+	},
 ]
 
 after_install = "missionsit.setup.after_install"
@@ -148,6 +155,9 @@ doc_events = {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Web App Campaign": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Furlough": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	# Each kind of contact also keeps its row in All Contacts (missionsit.mit_contacts.all_contacts).
@@ -325,6 +335,21 @@ permission_query_conditions = {
 	"Mit Stewardship Expense": "missionsit.mit_trips.doctype.mit_trips.mit_trips.trip_expense_conditions",
 	"Mit Trips Report": "missionsit.missionary_scope.own_conditions",
 	"Mit Trips Incident": "missionsit.missionary_scope.own_conditions",
+	# A furlough's records take its missionary (missionsit.mit_furlough.furlough_record).
+	"Mit Furlough": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Housing": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Vehicle Loan": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Travel": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Medical Visit": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Insurance": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Debrief": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Rest": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Schooling": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Supporter Visit": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Review": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Next Term Plan": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Shipment": "missionsit.missionary_scope.own_conditions",
+	"Mit Furlough Checklist": "missionsit.missionary_scope.own_conditions",
 	"Mit Trips Feedback": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Campaign": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Business": "missionsit.missionary_scope.own_conditions",
@@ -403,6 +428,20 @@ has_permission = {
 	"Mit Stewardship Expense": "missionsit.mit_trips.doctype.mit_trips.mit_trips.has_trip_expense_permission",
 	"Mit Trips Report": "missionsit.missionary_scope.has_own_permission",
 	"Mit Trips Incident": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Housing": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Vehicle Loan": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Travel": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Medical Visit": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Insurance": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Debrief": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Rest": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Schooling": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Supporter Visit": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Review": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Next Term Plan": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Shipment": "missionsit.missionary_scope.has_own_permission",
+	"Mit Furlough Checklist": "missionsit.missionary_scope.has_own_permission",
 	"Mit Trips Feedback": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Campaign": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Business": "missionsit.missionary_scope.has_own_permission",

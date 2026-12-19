@@ -107,6 +107,8 @@
 
 ### Missionary life
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home
+- Furlough lists for the time home, each tied to one furlough: checklists for each stage, travel home and back, housing, loaned vehicles, insurance, medical visits, schooling for the children, supporter visits, debriefs, reviews with the sending church or board, rest, shipments back to the field, and a next term plan written in the letter editor
+- A Missionary sees only their own furloughs and the records of them; admins see every missionary's
 - Tentmaker jobs: part-time or full-time work a tentmaker takes abroad, with employer, country, hours, and whether the job provides a visa
 - Skills and services that tentmakers offer
 - A Tentmaker sees only their own jobs and skills; admins see every tentmaker's

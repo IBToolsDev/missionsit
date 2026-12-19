@@ -482,8 +482,10 @@ _EMAIL_CAMPAIGNS = [
 ]
 
 # (missionary, start offset, end offset)
+# (missionary, status, start day offset, end day offset, home base)
 _FURLOUGHS = [
-	("Paul of Tarsus", 52, 230),
+	("Paul of Tarsus", "Planned",     52, 230, "Antioch"),
+	("Barnabas Levi",  "On Furlough", -60, 120, "Jerusalem"),
 ]
 
 # (title, missionary, category, status, requested day offset, answered day offset or None, text)
@@ -937,6 +939,67 @@ _MISSIONARY_RECORDS = [
 # A whole number in a date field is days from today. Links name a sample missionary, supporter, church,
 # outreach project, prayer team or deputation schedule, as written elsewhere in this file.
 _LIST_RECORDS = [
+	("Mit Furlough Checklist", "checklist_name", [
+		{"furlough": "Paul of Tarsus", "checklist_name": "Before leaving Corinth", "stage": "Before Leaving the Field", "due_date": 45, "items": [
+			{"task": "Hand the Sunday preaching to Apollos", "is_done": 1},
+			{"task": "Pay the rent through the summer", "is_done": 1},
+			{"task": "Book the flights home"},
+			{"task": "Tell the supporters our dates"},
+		]},
+		{"furlough": "Barnabas Levi", "checklist_name": "Settling in at home", "stage": "While Home", "due_date": -5, "items": [
+			{"task": "Open a bank account at home", "is_done": 1},
+			{"task": "Get a phone number", "is_done": 1},
+			{"task": "Renew the driving licence"},
+		]},
+	]),
+	("Mit Furlough Travel", "from_place", [
+		{"furlough": "Barnabas Levi",  "direction": "To Home Country",   "status": "Travelled", "travel_date": -60, "from_place": "Salamis", "to_place": "Jerusalem", "carrier": "Cyprus Air", "travellers": 2, "cost": 900, "currency": "USD"},
+		{"furlough": "Barnabas Levi",  "direction": "Back to the Field", "status": "Planning",  "travel_date": 20,  "from_place": "Jerusalem", "to_place": "Paphos", "travellers": 2},
+		{"furlough": "Paul of Tarsus", "direction": "To Home Country",   "status": "Planning",  "travel_date": 52,  "from_place": "Corinth", "to_place": "Antioch", "travellers": 1, "baggage": "Two bags of 23 kg each."},
+	]),
+	("Mit Furlough Housing", "place_name", [
+		{"furlough": "Barnabas Levi",  "place_name": "The mission house at Jerusalem", "housing_type": "Mission House", "status": "Moved In", "church": "Jerusalem Baptist Church", "host_name": "Mary, mother of Mark", "move_in_date": -58, "move_out_date": 118, "is_furnished": 1, "bedrooms": 3},
+		{"furlough": "Paul of Tarsus", "place_name": "Apartment over the tent shop", "housing_type": "Host Family", "status": "Offered", "host_name": "Aquila ben Pontus", "move_in_date": 53, "move_out_date": 228, "monthly_cost": 300, "currency": "USD", "bedrooms": 1},
+	]),
+	("Mit Furlough Vehicle Loan", "vehicle", [
+		{"furlough": "Barnabas Levi",  "vehicle": "2018 Toyota Sienna", "source": "Church Loan", "status": "In Use", "church": "Jerusalem Baptist Church", "pickup_date": -57, "return_date": 118, "insured_by": "Lender", "mileage_out": 61200},
+		{"furlough": "Paul of Tarsus", "vehicle": "A car for the summer", "source": "Car Ministry", "status": "Requested", "pickup_date": 53},
+	]),
+	("Mit Furlough Insurance", "insurer", [
+		{"furlough": "Barnabas Levi", "insurer": "Good Samaritan Health", "insurance_type": "Health", "status": "Active", "policy_number": "GS-40211", "start_date": -60, "end_date": 120, "premium": 420, "currency": "USD", "premium_frequency": "Monthly", "covers": "Barnabas and Mark"},
+	]),
+	("Mit Furlough Medical Visit", "provider_name", [
+		{"furlough": "Barnabas Levi", "visit_type": "Annual Physical",    "person": "Barnabas", "status": "Follow Up Needed", "appointment_date": -30, "provider_name": "Luke the Physician", "care_provider": "Luke the Physician", "follow_up": "Blood test again in six weeks."},
+		{"furlough": "Barnabas Levi", "visit_type": "Tropical Screening", "person": "Mark",     "status": "Booked",           "appointment_date": 10,  "provider_name": "Jerusalem travel clinic"},
+	]),
+	("Mit Furlough Schooling", "child_name", [
+		{"furlough": "Barnabas Levi", "child_name": "Mark", "grade": "Grade 10", "status": "Enrolled", "school_name": "Jerusalem Christian Academy", "school_type": "Christian", "start_date": -50, "end_date": 115, "records_needed": "Report cards and shot records from the Salamis school."},
+	]),
+	("Mit Furlough Supporter Visit", "supporter", [
+		{"furlough": "Barnabas Levi", "supporter": "Gaius of Macedonia",    "visit_type": "Meal",   "status": "Done",    "visit_date": -20, "place": "Their home", "outcome": "They will give each month for the next term.", "is_thanked": 1},
+		{"furlough": "Barnabas Levi", "supporter": "Jason of Thessalonica", "visit_type": "Coffee", "status": "Planned", "visit_date": 6},
+	]),
+	("Mit Furlough Debrief", "led_by", [
+		{"furlough": "Barnabas Levi", "debrief_type": "Counselor",      "status": "Done",    "debrief_date": -40, "led_by": "Onesiphorus Care", "care_provider": "Onesiphorus Care", "went_well": "The church in Salamis now meets on its own.", "was_hard": "The parting with Paul.", "next_steps": "A second talk before going back.", "follow_up_date": 15},
+		{"furlough": "Barnabas Levi", "debrief_type": "Sending Church", "status": "Planned", "debrief_date": 12, "led_by": "The elders at Jerusalem"},
+	]),
+	("Mit Furlough Review", "reviewers", [
+		{"furlough": "Barnabas Levi", "review_with": "Sending Church", "church": "Jerusalem Baptist Church", "status": "Scheduled", "review_date": 14, "reviewers": "James and the elders", "term_summary": "<p>Churches planted in Salamis and Paphos. Mark joins the work next term.</p>"},
+	]),
+	("Mit Furlough Rest", "rest_name", [
+		{"furlough": "Barnabas Levi", "rest_name": "A week by the sea", "rest_type": "Family Holiday", "status": "Done",   "place": "Joppa", "gift_of": "Simon the tanner", "start_date": -45, "end_date": -38},
+		{"furlough": "Barnabas Levi", "rest_name": "Marriage retreat",  "rest_type": "Marriage Retreat", "status": "Booked", "place": "Bethany", "start_date": 30, "end_date": 32, "cost": 250, "currency": "USD"},
+	]),
+	("Mit Furlough Shipment", "shipment_name", [
+		{"furlough": "Barnabas Levi", "shipment_name": "Books and school supplies", "method": "Checked Bags", "status": "Buying", "contents": "Greek New Testaments, children's Bibles and school books for Mark.", "weight": 46},
+	]),
+	("Mit Furlough Next Term Plan", "plan_name", [
+		{"furlough": "Barnabas Levi", "plan_name": "Cyprus, the next four years", "status": "Draft", "term_start_date": 125, "term_end_date": 1585, "support_needed": 4800, "currency": "USD", "blocks": [
+			{"block_type": "Heading", "heading": "Strengthening the churches of Cyprus"},
+			{"block_type": "Text", "content": "<p>We go back to train elders in Salamis and Paphos, and to start a church in Kition.</p>"},
+			{"block_type": "Prayer Requests", "items": "Elders for each church\nA house in Kition\nMark in his studies"},
+		]},
+	]),
 	("Mit Deputation Schedule", "schedule_name", [
 		{"missionary": "Silas Antiochan", "schedule_name": "Ohio churches, winter", "status": "Active", "region": "Ohio", "start_date": -10, "end_date": 60, "target_churches": 12, "notes": "Two churches a week, with Wednesdays kept for travel."},
 		{"missionary": "Barnabas Levi",   "schedule_name": "Home assignment visits", "status": "Planning", "region": "Cyprus and Syria", "start_date": 30, "end_date": 120, "target_churches": 8},
@@ -1967,15 +2030,16 @@ def _ensure_email_campaigns() -> None:
 
 
 def _ensure_furloughs() -> None:
-	for missionary, start, end in _FURLOUGHS:
-		if frappe.db.exists("Mit Furlough", {"missionary": _missionary(missionary), "status": "Planned"}):
+	for missionary, status, start, end, home_base in _FURLOUGHS:
+		if frappe.db.exists("Mit Furlough", {"missionary": _missionary(missionary), "status": status}):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Furlough",
 				"missionary": _missionary(missionary),
-				"status": "Planned",
+				"status": status,
 				"furlough_type": "Scheduled",
+				"home_base": home_base,
 				"start_date": add_days(today(), start),
 				"end_date": add_days(today(), end),
 			}
@@ -2790,6 +2854,10 @@ def _ensure_list_records() -> None:
 		"project": lambda name: frappe.db.get_value("Mit Outreach Project", {"project_name": name}),
 		"prayer_team": lambda name: frappe.db.get_value("Mit Prayer Team", {"team_name": name}),
 		"schedule": lambda name: frappe.db.get_value("Mit Deputation Schedule", {"schedule_name": name}),
+		"furlough": lambda name: frappe.db.get_value("Mit Furlough", {"missionary": _missionary(name)}),
+		"care_provider": lambda name: frappe.db.get_value(
+			"Mit Directory Member Care Provider", {"provider_name": name}
+		),
 	}
 	for doctype, key, rows in _LIST_RECORDS:
 		for row in rows:
