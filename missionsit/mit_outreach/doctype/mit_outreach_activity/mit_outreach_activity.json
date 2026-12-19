@@ -18,7 +18,8 @@
   "activity_date",
   "location",
   "attendance",
-  "notes"
+  "notes",
+  "tab_connections"
  ],
  "fields": [
   {
@@ -104,10 +105,22 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
   }
  ],
- "links": [],
- "modified": "2026-11-23 00:00:00.000000",
+ "links": [
+  {
+   "group": "People",
+   "link_doctype": "Mit Outreach Decision",
+   "link_fieldname": "activity"
+  }
+ ],
+ "modified": "2026-12-19 11:34:27.687004",
  "modified_by": "Administrator",
  "module": "Mit Outreach",
  "name": "Mit Outreach Activity",
@@ -131,7 +144,6 @@
    "delete": 1,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,

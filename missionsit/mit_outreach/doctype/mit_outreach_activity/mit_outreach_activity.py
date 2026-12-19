@@ -1,8 +1,12 @@
-# Copyright (c) 2026, BaptistMissionsOS and contributors
-# For license information, please see license.txt
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
 
-from frappe.model.document import Document
+"""Activity: a service, Bible study, class or other ministry a missionary holds, once or again and again."""
+
+from missionsit.mit_outreach.outreach_record import OutreachRecord
 
 
-class MitOutreachActivity(Document):
-	pass
+class MitOutreachActivity(OutreachRecord):
+	"""A ministry held once or again and again."""
+
+	linked = ("project",)

@@ -6,7 +6,9 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "partner_name",
   "project",
+  "missionary",
   "partner_type",
   "column_break_1",
   "status",
@@ -29,6 +31,14 @@
    "options": "MPART-.#####"
   },
   {
+   "description": "Filled in from the church, missionary, organization or supporter below.",
+   "fieldname": "partner_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Partner",
+   "read_only": 1
+  },
+  {
    "fieldname": "project",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -36,6 +46,15 @@
    "label": "Project",
    "options": "Mit Outreach Project",
    "reqd": 1
+  },
+  {
+   "fetch_from": "project.missionary",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
   },
   {
    "fieldname": "partner_type",
@@ -73,6 +92,7 @@
    "fieldname": "church",
    "fieldtype": "Link",
    "label": "Church",
+   "mandatory_depends_on": "eval:doc.partner_type=='Church'",
    "options": "Mit Directory Church"
   },
   {
@@ -80,6 +100,7 @@
    "fieldname": "partner_missionary",
    "fieldtype": "Link",
    "label": "Missionary",
+   "mandatory_depends_on": "eval:doc.partner_type=='Missionary'",
    "options": "Mit Directory Missionaries"
   },
   {
@@ -87,6 +108,7 @@
    "fieldname": "organization",
    "fieldtype": "Link",
    "label": "Organization",
+   "mandatory_depends_on": "eval:doc.partner_type=='Organization'",
    "options": "Mit Directory Organizations"
   },
   {
@@ -94,6 +116,7 @@
    "fieldname": "supporter",
    "fieldtype": "Link",
    "label": "Supporter",
+   "mandatory_depends_on": "eval:doc.partner_type=='Supporter'",
    "options": "Mit Contacts Supporter"
   },
   {
@@ -117,7 +140,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 18:26:00.000000",
+ "modified": "2026-12-19 11:34:27.687004",
  "modified_by": "Administrator",
  "module": "Mit Outreach",
  "name": "Mit Outreach Partner",
@@ -141,7 +164,6 @@
    "delete": 1,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,
@@ -162,9 +184,10 @@
    "write": 0
   }
  ],
- "search_fields": "project,partner_type",
+ "search_fields": "partner_name,project,partner_type",
+ "show_title_field_in_link": 1,
  "sort_field": "project",
  "sort_order": "ASC",
- "title_field": "project",
+ "title_field": "partner_name",
  "track_changes": 1
 }

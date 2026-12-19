@@ -1,0 +1,60 @@
+{
+ "actions": [],
+ "creation": "2026-12-19 11:36:58.170996",
+ "description": "A person who comes to a group.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "member_name",
+  "phone",
+  "is_believer",
+  "is_baptized",
+  "joined_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "is_believer",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Believer"
+  },
+  {
+   "fieldname": "is_baptized",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Baptized"
+  },
+  {
+   "fieldname": "joined_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Joined On"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-19 11:36:58.170996",
+ "modified_by": "Administrator",
+ "module": "Mit Outreach",
+ "name": "Mit Outreach Group Member",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

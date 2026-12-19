@@ -3,8 +3,9 @@
 
 """Server side of the Outreach home, read by the shared module home island.
 
-What the gifts are accomplishing on the field: the projects under way, the work done each
-month and the people it reached, and the partners who stand alongside.
+What the gifts are accomplishing on the field: the projects under way, the people reached each
+month, the decisions and baptisms that came of it, the groups meeting, the campaigns ahead, the
+believers waiting for follow up, and the areas still to reach.
 """
 
 import frappe
@@ -15,9 +16,20 @@ from missionsit import module_home as mh
 PROJECT = "Mit Outreach Project"
 ACTIVITY = "Mit Outreach Activity"
 PARTNER = "Mit Outreach Partner"
-MISSIONARY = "Mit Directory Missionaries"
+CAMPAIGN = "Mit Outreach Campaign"
+DECISION = "Mit Outreach Decision"
+BAPTISM = "Mit Outreach Baptism"
+GROUP = "Mit Outreach Group"
+MILESTONE = "Mit Outreach Milestone"
+DISCIPLESHIP = "Mit Outreach Discipleship"
+TRAINING = "Mit Outreach Training Session"
+AREA = "Mit Outreach Target Area"
 
 QUIET_DAYS = 90
+FOLLOW_UP_DAYS = 14
+MEETING_GROUPS = ["Starting", "Meeting"]
+WAITING = ["Not Yet", "Following Up"]
+AREA_ORDER = ["Unreached", "Engaged", "Group Started", "Church Planted"]
 PROJECT_TONE = {
 	"Active": "green",
 	"Planning": "accent",
@@ -34,10 +46,19 @@ def get_home() -> dict:
 	activities = mh.rows(
 		ACTIVITY, {"activity_date": [">=", months[0]]}, ["name", "activity_date", "attendance", "project"]
 	)
-	reached = sum(a.attendance or 0 for a in activities)
+	campaigns = mh.rows(CAMPAIGN, {"start_date": [">=", months[0]]}, ["name", "start_date", "attendance"])
+	reached = sum(a.attendance or 0 for a in activities + campaigns)
 	active = mh.rows(PROJECT, {"status": "Active"}, ["name"])
+	this_year = {"decision_date": [">=", months[0]]}
+	decisions = mh.count(DECISION, this_year)
+	baptisms = mh.count(BAPTISM, {"baptism_date": [">=", months[0]]})
 
-	if activities:
+	if decisions:
+		headline = _("{0} and {1} in the last year.").format(
+			mh.plural(decisions, _("1 decision"), _("{0} decisions")),
+			mh.plural(baptisms, _("1 baptism"), _("{0} baptisms")),
+		)
+	elif activities:
 		headline = _("{0} gatherings in the last year, reaching {1} people.").format(
 			len(activities), f"{reached:,}"
 		)
@@ -52,8 +73,8 @@ def get_home() -> dict:
 		icon="heart-handshake",
 		sidebar="Outreach",
 		lede=_(
-			"Report what the funds are accomplishing on the field: projects, activities and the "
-			"ministry partners behind them."
+			"Report what the funds are accomplishing on the field: projects and activities, the "
+			"decisions, baptisms and groups that come of them, and the leaders being trained."
 		),
 		headline=headline,
 		stats=[
@@ -61,45 +82,57 @@ def get_home() -> dict:
 				_("Active projects"), len(active), PROJECT, {"status": "Active"}, hint=_("under way now")
 			),
 			mh.stat(
-				_("This month"),
-				mh.count(ACTIVITY, {"activity_date": [">=", mh.days_ago(30)]}),
-				ACTIVITY,
-				{"activity_date": [">=", mh.days_ago(30)]},
-				hint=_("activities in the last 30 days"),
-			),
-			mh.stat(
-				_("Activities"),
-				len(activities),
-				ACTIVITY,
-				{"activity_date": [">=", months[0]]},
-				hint=_("the last 12 months"),
-			),
-			mh.stat(
 				_("People reached"),
 				reached,
 				ACTIVITY,
 				{"activity_date": [">=", months[0]]},
-				hint=_("attendance, the last 12 months"),
+				hint=_("at activities and campaigns, the last 12 months"),
+			),
+			mh.stat(_("Decisions"), decisions, DECISION, this_year, hint=_("the last 12 months")),
+			mh.stat(
+				_("Baptisms"),
+				baptisms,
+				BAPTISM,
+				{"baptism_date": [">=", months[0]]},
+				hint=_("the last 12 months"),
 			),
 			mh.stat(
-				_("Active partners"),
-				mh.count(PARTNER, {"status": "Active"}),
-				PARTNER,
-				{"status": "Active"},
-				hint=_("working with you now"),
+				_("Groups meeting"),
+				mh.count(GROUP, {"status": ["in", MEETING_GROUPS]}),
+				GROUP,
+				{"status": ["in", MEETING_GROUPS]},
+				hint=_("Bible studies and house churches"),
 			),
 		],
 		actions=[
 			mh.action(_("Log an activity"), ACTIVITY, "plus", primary=True),
+			mh.action(_("Record a decision"), DECISION, "heart"),
 			mh.action(_("New project"), PROJECT, "folder-plus"),
-			mh.action(_("Add a partner"), PARTNER, "handshake"),
 		],
 		attention_rows=[
+			mh.attention(
+				_("Decisions with no follow up after {0} days").format(FOLLOW_UP_DAYS),
+				DECISION,
+				{"status": "Not Yet", "decision_date": mh.before(mh.days_ago(FOLLOW_UP_DAYS))},
+				"heart",
+			),
+			mh.attention(
+				_("Discipleship meetings overdue"),
+				DISCIPLESHIP,
+				{"status": "Active", "next_meeting_on": mh.before(today)},
+				"footprints",
+			),
+			mh.attention(
+				_("Milestones past their target date"),
+				MILESTONE,
+				{"status": "Planned", "target_date": mh.before(today)},
+				"milestone",
+			),
 			_quiet_projects(active),
 			mh.attention(
 				_("Active projects past their target date"),
 				PROJECT,
-				{"status": "Active", "target_date": ["<", today]},
+				{"status": "Active", "target_date": mh.before(today)},
 				"calendar-x",
 			),
 			mh.attention(_("Projects on hold"), PROJECT, {"status": "On Hold"}, "circle-pause"),
@@ -109,11 +142,20 @@ def get_home() -> dict:
 				{"activity_date": [">=", months[0]], "attendance": 0},
 				"users",
 			),
+			mh.attention(
+				_("Training sessions held with no one marked as came"),
+				TRAINING,
+				{"status": "Held", "attendance": 0},
+				"graduation-cap",
+			),
 		],
 		sections=[
-			_trend(activities, months),
+			_trend(activities, campaigns, months),
 			_projects(),
+			_campaigns(today),
+			_follow_up(),
 			_recent(),
+			_areas(),
 			_partners(),
 		],
 	)
@@ -146,16 +188,18 @@ def _quiet_projects(active) -> dict | None:
 	}
 
 
-def _trend(activities, months) -> dict:
+def _trend(activities, campaigns, months) -> dict:
+	at_activities = mh.by_month(activities, "activity_date", months, lambda a: a.attendance or 0)
+	at_campaigns = mh.by_month(campaigns, "start_date", months, lambda c: c.attendance or 0)
 	return mh.section(
 		"chart",
 		"trend",
 		_("People reached each month"),
 		area="full",
 		labels=mh.month_labels(months),
-		values=mh.by_month(activities, "activity_date", months, lambda a: a.attendance or 0),
+		values=[a + c for a, c in zip(at_activities, at_campaigns, strict=True)],
 		type="bar",
-		total_label=_("people at activities in the last 12 months"),
+		total_label=_("people at activities and campaigns in the last 12 months"),
 		empty=_("No attendance recorded in the last 12 months."),
 	)
 
@@ -239,10 +283,84 @@ def _partners() -> dict:
 	return mh.section(
 		"bars",
 		"partners",
-		_("Ministry partners"),
+		_("Partners"),
 		area="side",
 		rows=mh.bar_rows(PARTNER, "partner_type", {"status": "Active"}),
 		total_label=_("active partners"),
 		empty=_("No active partners yet."),
+		card=True,
+	)
+
+
+def _campaigns(today) -> dict:
+	found = mh.rows(
+		CAMPAIGN,
+		{"status": ["in", ["Planned", "Running"]], "end_date": [">=", today]},
+		["name", "campaign_name", "campaign_type", "start_date", "end_date", "place", "status"],
+		order_by="start_date asc",
+		limit=6,
+	)
+	return mh.section(
+		"days",
+		"campaigns",
+		_("Campaigns coming up"),
+		rows=[
+			{
+				"date": mh.iso(c.start_date),
+				"title": c.campaign_name,
+				"meta": mh.join(
+					_(c.campaign_type) if c.campaign_type else "",
+					c.place,
+					_("Running") if c.status == "Running" else mh.date_range(c.start_date, c.end_date),
+				),
+				"icon": "megaphone",
+				"doctype": CAMPAIGN,
+				"name": c.name,
+			}
+			for c in found
+		],
+		empty=_("No campaigns ahead."),
+	)
+
+
+def _follow_up() -> dict:
+	found = mh.rows(
+		DECISION,
+		{"status": ["in", WAITING]},
+		["name", "person_name", "decision_type", "decision_date", "follow_up_by", "status"],
+		order_by="decision_date asc",
+		limit=6,
+	)
+	return mh.section(
+		"list",
+		"follow_up",
+		_("Waiting for follow up"),
+		area="side",
+		rows=[
+			mh.row(
+				d.person_name,
+				DECISION,
+				d.name,
+				meta=mh.join(_(d.decision_type) if d.decision_type else "", d.follow_up_by),
+				badge=d.status,
+				tone="orange" if d.status == "Not Yet" else "accent",
+				date=mh.iso(d.decision_date),
+			)
+			for d in found
+		],
+		empty=_("Everyone who made a decision is being followed up."),
+		more=mh.more(_("All decisions"), DECISION),
+	)
+
+
+def _areas() -> dict:
+	return mh.section(
+		"bars",
+		"areas",
+		_("Target areas"),
+		area="side",
+		rows=mh.bar_rows(AREA, "status", order=AREA_ORDER),
+		total_label=_("areas to reach"),
+		empty=_("No target areas yet. Add the villages or people groups you mean to reach."),
 		card=True,
 	)
