@@ -3,10 +3,12 @@
 
 """Server side of the Missionary home, read by the shared module home island.
 
-A missionary with a record of their own sees their own home: their record, the supporters and pledges
-behind them, how far their pledges reach toward full support, their goals, and what of theirs expires
-soon. Anyone else sees every missionary they may read, so a System Manager sees them all and an
-Organization Admin sees their organization's. Every list is read with the reader's permissions.
+A missionary with a record of their own sees their own home: their record and next member care
+check-in, the supporters and pledges behind them, how far their pledges reach toward full support, their
+goals, their family, the bills to pay, and what of theirs expires or falls due soon. Anyone else sees
+every missionary they may read, so a System Manager sees them all and an Organization Admin sees their
+organization's. Every list is read with the reader's permissions. The family and member care parts are
+in missionsit.mit_missionary.household_care.
 """
 
 import frappe
@@ -15,6 +17,7 @@ from frappe.utils import add_days, getdate, today
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_missionary import household_care
 
 MISSIONARY = "Mit Directory Missionaries"
 SUPPORTER = "Mit Contacts Supporter"
@@ -24,8 +27,12 @@ FIELD_REPORT = "Mit Missionary Field Report"
 RESIDENCE = "Mit Missionary Residence"
 VEHICLE = "Mit Missionary Vehicle"
 GOAL = "Mit Missionary Ministry Goal"
+VACCINATION = "Mit Missionary Vaccination"
+CHECK_IN = "Mit Missionary Member Care Check-in"
+BILL = "Mit Missionary Household Bill"
 MARK_SENT_API = "missionsit.mit_missionary.page.missionary.missionary.mark_report_sent"
 VERIFY_API = "missionsit.mit_missionary.page.missionary.missionary.verify_missionary"
+MARK_PAID_API = "missionsit.mit_missionary.page.missionary.missionary.mark_bill_paid"
 
 SETTINGS = ModuleSettings("Mit Configs Missionary Settings")
 # Before any real expiry date, so the warnings also count what has already expired.
@@ -43,14 +50,26 @@ DETAILS = (
 	("phone", "Phone"),
 )
 TRANSLATED = ("field_country", "home_country", "support_model")
-# What expires: the doctype, the date that says when, its title field, its icon and its kind.
+# What expires or falls due: the doctype, the date that says when, its title field (None to show the
+# kind), its icon and its kind.
 EXPIRING = (
 	(DOCUMENT, "expiry_date", "document_type", "file-badge", "Document"),
 	(RESIDENCE, "lease_end_date", "city", "house", "Lease"),
 	(VEHICLE, "next_expiry_date", "vehicle_name", "car", "Vehicle papers"),
+	(VACCINATION, "booster_due_date", "vaccine", "syringe", "Booster"),
+	(CHECK_IN, "next_check_in_date", None, "heart-pulse", "Member care check-in"),
 )
-# Only what is still in use can expire on the missionary.
-STILL_IN_USE = {RESIDENCE: {"is_current": 1}, VEHICLE: {"status": "In Use"}}
+# Only what is still in use can expire on the missionary, and only a booster not given yet is due.
+STILL_IN_USE = {
+	RESIDENCE: {"is_current": 1},
+	VEHICLE: {"status": "In Use"},
+	VACCINATION: {"is_booster_done": 0},
+	CHECK_IN: {"has_later_check_in": 0},
+}
+# The titles that are a choice from a list, so they read in the reader's language.
+TRANSLATED_TITLES = (DOCUMENT, VACCINATION)
+# A bill the home warns about: still paid, and not paid by itself.
+BILLS_TO_PAY = {"status": "Active", "is_autopay": 0}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -66,7 +85,9 @@ def get_home() -> dict:
 		title=_("Missionary"),
 		icon="user-round",
 		sidebar="Missionary",
-		lede=_("Where missionaries serve, who sends them, the support behind them, and their papers."),
+		lede=_(
+			"Where missionaries serve, who sends them, the support behind them, their family and care, their papers, and the bills to pay."
+		),
 		headline=_headline(me) if me else _all_headline(),
 		stats=_own_stats(me, this_year) if me else _all_stats(this_year),
 		actions=[
@@ -79,6 +100,8 @@ def get_home() -> dict:
 			*([_details(me), _support(me)] if me else [_unverified(), _by_status()]),
 			_coming_up(scope, show_missionary=not me),
 			_drafts(scope, show_missionary=not me),
+			_bills(scope, show_missionary=not me),
+			household_care.get_family_section(scope, show_missionary=not me),
 			_goals(scope, year, show_missionary=not me),
 			_trend(scope),
 		],
@@ -94,6 +117,15 @@ def mark_report_sent(name: str) -> dict:
 		doc.status = "Sent"
 		doc.save()
 	return {"name": doc.name, "status": doc.status}
+
+
+@frappe.whitelist(methods=["POST"])
+def mark_bill_paid(name: str) -> dict:
+	"""Record a household bill paid today, as the reader, and move it on to its next due date."""
+	doc = frappe.get_doc(BILL, name)
+	doc.check_permission("write")
+	doc.mark_paid()
+	return {"name": doc.name, "next_due_date": str(doc.next_due_date), "status": doc.status}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -279,6 +311,19 @@ def _papers_attention(scope: dict) -> list:
 			{**scope, **STILL_IN_USE[VEHICLE], "next_expiry_date": soon},
 			"car",
 		),
+		mh.attention(
+			_("Boosters due within {0} days").format(days),
+			VACCINATION,
+			{**scope, **STILL_IN_USE[VACCINATION], "booster_due_date": soon},
+			"syringe",
+		),
+		mh.attention(
+			_("Household bills due within {0} days").format(SETTINGS.bill_warning_days),
+			BILL,
+			{**scope, **BILLS_TO_PAY, "next_due_date": _expiring_by(SETTINGS.bill_warning_days)},
+			"receipt",
+		),
+		*household_care.get_care_attention(scope),
 	]
 
 
@@ -302,7 +347,8 @@ def _details(me) -> dict:
 				meta=_(label),
 			)
 			for field, label in DETAILS
-		],
+		]
+		+ [row for row in [household_care.get_next_check_in_row(me.name)] if row],
 		more=mh.more(_("Open your record"), MISSIONARY, {"name": me.name}),
 	)
 
@@ -378,13 +424,18 @@ def _unverified() -> dict | None:
 
 
 def _coming_up(scope: dict, show_missionary: bool) -> dict:
-	"""Documents, leases and vehicle papers that end within 90 days or already have, soonest first."""
+	"""Documents, leases, vehicle papers, boosters and member care check-ins that end or fall due within the
+	warning days or already have, soonest first."""
 	soon = _expiring_by(SETTINGS.expiry_warning_days)
 	found = []
 	for doctype, field, title_field, icon, kind in EXPIRING:
 		filters = {**scope, **STILL_IN_USE.get(doctype, {}), field: soon}
-		for r in mh.rows(doctype, filters, ["name", field, title_field, "missionary"]):
-			title = _(r[title_field]) if doctype == DOCUMENT else r[title_field]
+		fields = ["name", field, "missionary", *([title_field] if title_field else [])]
+		for r in mh.rows(doctype, filters, fields):
+			if not title_field:
+				title = _(kind)
+			else:
+				title = _(r[title_field]) if doctype in TRANSLATED_TITLES else r[title_field]
 			found.append((getdate(r[field]), doctype, r, title, icon, kind))
 	found.sort(key=lambda f: (f[0], f[1]))
 	names = mh.titles(MISSIONARY, "missionary_name", [f[2].missionary for f in found])
@@ -392,14 +443,16 @@ def _coming_up(scope: dict, show_missionary: bool) -> dict:
 		"days",
 		"coming_up",
 		_("Coming up"),
-		note=_("Papers and leases that end in the next {0} days, and any already past.").format(
-			SETTINGS.expiry_warning_days
-		),
+		note=_(
+			"Papers, leases, boosters and check-ins due in the next {0} days, and any already past."
+		).format(SETTINGS.expiry_warning_days),
 		rows=[
 			{
 				"date": mh.iso(date),
 				"title": title,
-				"meta": names.get(r.missionary) if show_missionary else _(kind),
+				"meta": names.get(r.missionary)
+				if show_missionary
+				else (None if title == _(kind) else _(kind)),
 				"icon": icon,
 				"doctype": doctype,
 				"name": r.name,
@@ -444,6 +497,44 @@ def _drafts(scope: dict, show_missionary: bool) -> dict:
 		],
 		empty=_("Every field report has been sent."),
 		more=mh.more(_("All field reports"), FIELD_REPORT, scope),
+	)
+
+
+def _bills(scope: dict, show_missionary: bool) -> dict:
+	"""Household bills due within the bill warning days or already past, each with a button to mark it paid."""
+	days = SETTINGS.bill_warning_days
+	found = mh.rows(
+		BILL,
+		{**scope, **BILLS_TO_PAY, "next_due_date": _expiring_by(days)},
+		["name", "bill_name", "next_due_date", "amount", "currency", "missionary"],
+		order_by="next_due_date asc",
+		limit=8,
+	)
+	names = mh.titles(MISSIONARY, "missionary_name", [r.missionary for r in found])
+	can_pay = frappe.has_permission(BILL, "write")
+	return mh.section(
+		"list",
+		"bills",
+		_("Bills to pay"),
+		area="side",
+		rows=[
+			mh.row(
+				r.bill_name,
+				BILL,
+				r.name,
+				meta=mh.join(
+					names.get(r.missionary) if show_missionary else None,
+					_("due {0}").format(frappe.format(r.next_due_date, {"fieldtype": "Date"})),
+					frappe.utils.fmt_money(r.amount, currency=r.currency) if r.amount else None,
+				),
+				action=mh.row_action(_("Mark paid"), MARK_PAID_API, {"name": r.name}, _("Paid"), "check")
+				if can_pay
+				else None,
+			)
+			for r in found
+		],
+		empty=_("No household bills due in the next {0} days.").format(days),
+		more=mh.more(_("All household bills"), BILL, {**scope, "status": "Active"}),
 	)
 
 

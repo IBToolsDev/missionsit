@@ -244,6 +244,26 @@
    "link_fieldname": "missionary"
   },
   {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Vaccination",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Health Profile",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Household Bill",
+   "link_fieldname": "missionary"
+  },
+  {
+   "group": "Missionary",
+   "link_doctype": "Mit Missionary Member Care Check-in",
+   "link_fieldname": "missionary"
+  },
+  {
    "group": "Teams",
    "is_child_table": 1,
    "link_doctype": "Mit Directory Missionary Team Member",
@@ -257,7 +277,7 @@
    "link_fieldname": "missionary"
   }
  ],
- "modified": "2026-12-14 18:47:00.000000",
+ "modified": "2026-12-20 15:21:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Missionaries",
@@ -337,6 +357,18 @@
    "permlevel": 1,
    "role": "Organization Admin",
    "read": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Member Care",
+   "share": 0,
    "write": 0
   }
  ],

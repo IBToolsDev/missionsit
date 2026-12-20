@@ -1,0 +1,169 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-20 14:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "household_member",
+  "person_name",
+  "column_break_1",
+  "blood_type",
+  "doctor",
+  "reviewed_on",
+  "section_break_2",
+  "allergies",
+  "carries_epinephrine",
+  "medications",
+  "column_break_3",
+  "conditions",
+  "emergency_notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "MHP-.#####"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "household_member",
+   "fieldtype": "Link",
+   "label": "Household Member",
+   "options": "Mit Missionary Household",
+   "description": "Leave empty when the profile is the missionary's own.",
+   "link_filters": "[[\"Mit Missionary Household\", \"missionary\", \"=\", \"eval: doc.missionary\"]]"
+  },
+  {
+   "fieldname": "person_name",
+   "fieldtype": "Data",
+   "label": "Person",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "blood_type",
+   "fieldtype": "Select",
+   "label": "Blood Type",
+   "options": "\nA+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-\nUnknown",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "doctor",
+   "fieldtype": "Link",
+   "label": "Doctor",
+   "options": "Mit Directory Member Care Provider"
+  },
+  {
+   "fieldname": "reviewed_on",
+   "fieldtype": "Date",
+   "label": "Reviewed On",
+   "reqd": 1,
+   "default": "Today",
+   "description": "The Missionary home warns when a profile has not been reviewed in a year."
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Health"
+  },
+  {
+   "fieldname": "allergies",
+   "fieldtype": "Small Text",
+   "label": "Allergies"
+  },
+  {
+   "fieldname": "carries_epinephrine",
+   "fieldtype": "Check",
+   "label": "Carries an Epinephrine Pen"
+  },
+  {
+   "fieldname": "medications",
+   "fieldtype": "Small Text",
+   "label": "Medications"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "conditions",
+   "fieldtype": "Small Text",
+   "label": "Conditions",
+   "description": "Ongoing conditions, such as asthma or diabetes."
+  },
+  {
+   "fieldname": "emergency_notes",
+   "fieldtype": "Small Text",
+   "label": "Emergency Notes",
+   "description": "What a doctor who treats them in an emergency should know."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-20 14:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Missionary",
+ "name": "Mit Missionary Health Profile",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Member Care",
+   "share": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Missionary",
+   "share": 0,
+   "if_owner": 1
+  }
+ ],
+ "search_fields": "person_name,missionary",
+ "sort_field": "person_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "person_name",
+ "track_changes": 1
+}

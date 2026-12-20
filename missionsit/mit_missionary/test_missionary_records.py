@@ -1,0 +1,194 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Tests for vaccinations, health profiles, member care check-ins and household bills: a later shot clears
+the booster, only a missionary's latest check-in counts, check-ins and health profiles stay private, paying
+a bill moves it on, and the Missionary home shows the family and the next check-in."""
+
+import frappe
+from frappe.tests import IntegrationTestCase
+from frappe.utils import add_days, add_months, getdate, today
+
+from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_missionary.page.missionary import missionary as home
+
+VACCINATION = "Mit Missionary Vaccination"
+CHECK_IN = "Mit Missionary Member Care Check-in"
+BILL = "Mit Missionary Household Bill"
+HEALTH = "Mit Missionary Health Profile"
+
+
+def make_user(key: str, role: str) -> str:
+	return make(
+		{
+			"doctype": "User",
+			"email": f"missionary-records-{key}@example.com",
+			"first_name": f"Records {key}",
+			"send_welcome_email": 0,
+			"roles": [{"role": role}],
+		}
+	).name
+
+
+def check_in(missionary: str, days_ago: int, **fields):
+	return make(
+		{
+			"doctype": CHECK_IN,
+			"missionary": missionary,
+			"check_in_date": add_days(today(), -days_ago),
+			**fields,
+		}
+	)
+
+
+class TestMissionaryRecords(IntegrationTestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_later_shot_clears_the_earlier_booster(self):
+		_, missionary = make_missionary("records-booster")
+		shot = {"doctype": VACCINATION, "missionary": missionary, "vaccine": "Typhoid"}
+		first = make(
+			{**shot, "given_on": add_days(today(), -1000), "booster_due_date": add_days(today(), 10)}
+		)
+		other = make({**shot, "vaccine": "Rabies", "given_on": add_days(today(), -900)})
+		make({**shot, "given_on": today(), "booster_due_date": add_days(today(), 1000)})
+		self.assertEqual(frappe.db.get_value(VACCINATION, first.name, "is_booster_done"), 1)
+		self.assertEqual(frappe.db.get_value(VACCINATION, other.name, "is_booster_done"), 0)
+
+	def test_vaccination_refuses_a_booster_before_the_shot_and_another_household(self):
+		_, missionary = make_missionary("records-shot")
+		_, other = make_missionary("records-shot-other")
+		member = make(
+			{"doctype": "Mit Missionary Household", "missionary": other, "member_name": "Not Theirs"}
+		)
+		shot = {"doctype": VACCINATION, "missionary": missionary, "vaccine": "Polio", "given_on": today()}
+		with self.assertRaises(frappe.ValidationError):
+			make({**shot, "booster_due_date": add_days(today(), -1)})
+		with self.assertRaises(frappe.ValidationError):
+			make({**shot, "household_member": member.name})
+
+	def test_only_the_latest_check_in_counts(self):
+		_, missionary = make_missionary("records-latest")
+		old = check_in(missionary, 60, spiritual="In Crisis")
+		new = check_in(missionary, 10, ministry_load="Manageable")
+		self.assertEqual(frappe.db.get_value(CHECK_IN, old.name, "has_later_check_in"), 1)
+		self.assertEqual(frappe.db.get_value(CHECK_IN, new.name, "has_later_check_in"), 0)
+		self.assertEqual(old.is_in_crisis, 1)
+		self.assertEqual(new.is_in_crisis, 0)
+		new.delete()
+		self.assertEqual(frappe.db.get_value(CHECK_IN, old.name, "has_later_check_in"), 0)
+
+	def test_check_ins_stay_private(self):
+		user, missionary = make_missionary("records-private")
+		other_user, _ = make_missionary("records-private-other")
+		care = make_user("care", "Member Care")
+		admin = make_user("org-admin", "Organization Admin")
+		by_care = check_in(missionary, 30)
+		frappe.set_user(user)
+		own = frappe.get_doc({"doctype": CHECK_IN, "check_in_date": today()}).insert()
+		self.assertEqual(own.missionary, missionary)
+		self.assertEqual(frappe.get_list(CHECK_IN, pluck="name"), [own.name])
+
+		frappe.set_user(other_user)
+		self.assertEqual(frappe.get_list(CHECK_IN, pluck="name"), [])
+		frappe.set_user(care)
+		self.assertTrue({own.name, by_care.name} <= set(frappe.get_list(CHECK_IN, pluck="name")))
+		frappe.set_user(admin)
+		self.assertFalse(frappe.has_permission(CHECK_IN, "read"))
+
+	def test_paying_a_bill_moves_it_on(self):
+		user, missionary = make_missionary("records-bill")
+		due = add_days(today(), 3)
+		bill = {"doctype": BILL, "missionary": missionary, "bill_type": "Rent", "next_due_date": due}
+		monthly = make({**bill, "bill_name": "Rent", "frequency": "Quarterly"})
+		once = make({**bill, "bill_name": "Deposit", "frequency": "One Time"})
+		frappe.set_user(user)
+		home.mark_bill_paid(monthly.name)
+		home.mark_bill_paid(once.name)
+		monthly.reload()
+		once.reload()
+		self.assertEqual(getdate(monthly.next_due_date), getdate(add_months(due, 3)))
+		self.assertEqual(getdate(monthly.last_paid_on), getdate(today()))
+		self.assertEqual(once.status, "Stopped")
+
+	def test_bill_refuses_another_missionarys_residence_and_payer(self):
+		_, missionary = make_missionary("records-residence")
+		other_user, other = make_missionary("records-residence-other")
+		residence = make({"doctype": "Mit Missionary Residence", "missionary": other, "city": "Not Theirs"})
+		bill = {"doctype": BILL, "missionary": missionary, "bill_name": "Rent", "bill_type": "Rent"}
+		with self.assertRaises(frappe.ValidationError):
+			make({**bill, "next_due_date": today(), "residence": residence.name})
+		mine = make({**bill, "next_due_date": today()})
+		frappe.set_user(other_user)
+		with self.assertRaises(frappe.PermissionError):
+			home.mark_bill_paid(mine.name)
+
+	def test_health_profile_is_one_per_person_and_named_for_them(self):
+		_, missionary = make_missionary("records-health")
+		member = make(
+			{"doctype": "Mit Missionary Household", "missionary": missionary, "member_name": "Health Child"}
+		)
+		own = make({"doctype": HEALTH, "missionary": missionary, "blood_type": "O+"})
+		child = make({"doctype": HEALTH, "missionary": missionary, "household_member": member.name})
+		self.assertEqual(own.person_name, "Log records-health")
+		self.assertEqual(child.person_name, "Health Child")
+		with self.assertRaises(frappe.ValidationError):
+			make({"doctype": HEALTH, "missionary": missionary, "household_member": member.name})
+
+	def test_health_profiles_stay_private(self):
+		user, missionary = make_missionary("records-health-private")
+		other_user, _ = make_missionary("records-health-private-other")
+		care = make_user("health-care", "Member Care")
+		admin = make_user("health-org-admin", "Organization Admin")
+		by_care = make(
+			{
+				"doctype": HEALTH,
+				"missionary": missionary,
+				"household_member": make(
+					{
+						"doctype": "Mit Missionary Household",
+						"missionary": missionary,
+						"member_name": "Private Child",
+					}
+				).name,
+			}
+		)
+		frappe.set_user(user)
+		own = frappe.get_doc({"doctype": HEALTH, "blood_type": "A+"}).insert()
+		self.assertEqual(frappe.get_list(HEALTH, pluck="name"), [own.name])
+		frappe.set_user(other_user)
+		self.assertEqual(frappe.get_list(HEALTH, pluck="name"), [])
+		frappe.set_user(care)
+		self.assertTrue({own.name, by_care.name} <= set(frappe.get_list(HEALTH, pluck="name")))
+		frappe.set_user(admin)
+		self.assertFalse(frappe.has_permission(HEALTH, "read"))
+
+	def test_home_shows_family_and_next_check_in(self):
+		user, missionary = make_missionary("records-home")
+		member = make(
+			{"doctype": "Mit Missionary Household", "missionary": missionary, "member_name": "Home Child"}
+		)
+		make(
+			{
+				"doctype": VACCINATION,
+				"missionary": missionary,
+				"household_member": member.name,
+				"vaccine": "Polio",
+				"given_on": add_days(today(), -400),
+				"booster_due_date": add_days(today(), 20),
+			}
+		)
+		frappe.set_user(user)
+		frappe.get_doc(
+			{"doctype": CHECK_IN, "check_in_date": today(), "next_check_in_date": add_days(today(), 30)}
+		).insert()
+		sections = {s["key"]: s for s in home.get_home()["sections"] if s}
+		family = sections["family"]["rows"]
+		self.assertEqual([r["title"] for r in family], ["Home Child"])
+		self.assertIn("Polio", family[0]["meta"])
+		self.assertIn("No health profile yet", family[0]["meta"])
+		details = [r["meta"] for r in sections["details"]["rows"]]
+		self.assertIn("Next member care check-in", details)
+		coming = [r["doctype"] for r in sections["coming_up"]["rows"]]
+		self.assertTrue({VACCINATION, CHECK_IN} <= set(coming), coming)

@@ -6,7 +6,9 @@
  "engine": "InnoDB",
  "field_order": [
   "section_break_1",
-  "expiry_warning_days"
+  "expiry_warning_days",
+  "bill_warning_days",
+  "menu_in_use_days"
  ],
  "fields": [
   {
@@ -21,11 +23,29 @@
    "label": "Expiry Warning (Days)",
    "non_negative": 1,
    "reqd": 1
+  },
+  {
+   "default": "7",
+   "description": "The home warns about household bills that are due this far ahead, unless they are paid automatically.",
+   "fieldname": "bill_warning_days",
+   "fieldtype": "Int",
+   "label": "Bill Warning (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "default": "90",
+   "description": "The Missionary menu lists a list under In Use when a record was added or changed this recently. Lists with only older records show under Rarely Used, and lists with none under Never Used.",
+   "fieldname": "menu_in_use_days",
+   "fieldtype": "Int",
+   "label": "Menu In Use (Days)",
+   "non_negative": 1,
+   "reqd": 1
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-20 09:49:00.457822",
+ "modified": "2026-12-20 14:28:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Missionary Settings",

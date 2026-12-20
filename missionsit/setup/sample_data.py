@@ -872,6 +872,8 @@ _MISSIONARY_LOGINS = [
 
 # The Missionary module's own lists: (doctype, the field that tells records apart, rows). A whole number
 # in a date field is a day offset from today, so the expiry warnings always have something to show.
+# `last_changed` is a day offset too: it backdates a record that is old history, so Paul's menu has lists
+# under Rarely Used.
 # Training institutions: (name, type, country, city, languages taught).
 _TRAINING_INSTITUTIONS = [
 	("School of Gamaliel",                "Seminary",                   "Israel",  "Jerusalem", None),
@@ -1015,15 +1017,15 @@ _MISSIONARY_RECORDS = [
 		{"missionary": "Timothy Judean",    "member_name": "Eunice of Lystra",     "relationship": "Other",    "passport_country": "Türkiye", "notes": "His mother, in whom dwelt unfeigned faith."},
 	]),
 	("Mit Missionary Language", "language_name", [
-		{"missionary": "Paul of Tarsus",    "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1},
-		{"missionary": "Paul of Tarsus",    "language_name": "Hebrew",  "proficiency": "Fluent",       "last_tested_on": -4000, "language_school": "School of Gamaliel"},
-		{"missionary": "Paul of Tarsus",    "language_name": "Latin",   "proficiency": "Intermediate"},
+		{"missionary": "Paul of Tarsus",    "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1, "last_changed": -400},
+		{"missionary": "Paul of Tarsus",    "language_name": "Hebrew",  "proficiency": "Fluent",       "last_tested_on": -4000, "language_school": "School of Gamaliel", "last_changed": -4000},
+		{"missionary": "Paul of Tarsus",    "language_name": "Latin",   "proficiency": "Intermediate", "last_changed": -400},
 		{"missionary": "Barnabas Levi",     "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1},
 		{"missionary": "Philip Evangelist", "language_name": "Greek",   "proficiency": "Fluent",       "is_ministry_language": 1},
 		{"missionary": "Philip Evangelist", "language_name": "Ge'ez",   "proficiency": "Beginner",     "last_tested_on": -90, "language_school": "Meroe Language School"},
 	]),
 	("Mit Missionary Training", "training_name", [
-		{"missionary": "Paul of Tarsus",  "training_name": "Study of the law",           "training_type": "Seminary",        "status": "Completed", "institution": "School of Gamaliel",            "start_date": -5500, "completion_date": -4400},
+		{"missionary": "Paul of Tarsus",  "training_name": "Study of the law",           "training_type": "Seminary",        "status": "Completed", "institution": "School of Gamaliel",            "start_date": -5500, "completion_date": -4400, "last_changed": -4400},
 		{"missionary": "Timothy Judean",  "training_name": "Ministry training with Paul", "training_type": "Cross-Cultural",  "status": "Completed", "institution": "Antioch Missionary Training Center","start_date": -1800, "completion_date": -600},
 		{"missionary": "Silas Antiochan", "training_name": "Greek for the field",        "training_type": "Language School", "status": "Planned",   "institution": "Berea Greek Language School","start_date": 30},
 	]),
@@ -1054,7 +1056,54 @@ _MISSIONARY_RECORDS = [
 		{"missionary": "Timothy Judean",    "goal_name": "Commit to faithful men",   "measure": "People Discipled", "target": 12},
 		{"missionary": "Philip Evangelist", "goal_name": "Preach Christ in Ethiopia", "measure": "Salvations",       "target": 10},
 	]),
+	# Oldest first: a later shot of the same vaccine marks the earlier one's booster done.
+	("Mit Missionary Vaccination", "given_on", [
+		{"missionary": "Paul of Tarsus",    "vaccine": "Yellow Fever", "given_on": -3000, "given_at": "Antioch clinic"},
+		{"missionary": "Paul of Tarsus",    "vaccine": "Tetanus",      "given_on": -3400, "booster_due_date": -50,  "given_at": "Antioch clinic"},
+		{"missionary": "Paul of Tarsus",    "vaccine": "Tetanus",      "given_on": -20,   "booster_due_date": 3630, "dose": "Booster", "given_at": "Luke the Physician, Philippi"},
+		{"missionary": "Paul of Tarsus",    "vaccine": "Typhoid",      "given_on": -1060, "booster_due_date": 35,   "given_at": "Antioch clinic"},
+		{"missionary": "Timothy Judean",    "vaccine": "Hepatitis A",  "given_on": -500,  "booster_due_date": 120,  "dose": "1 of 2"},
+		{"missionary": "Philip Evangelist", "vaccine": "Yellow Fever", "given_on": -365,  "given_at": "Caesarea clinic"},
+		{"missionary": "Philip Evangelist", "vaccine": "Rabies",       "given_on": -300,  "booster_due_date": 60,   "dose": "3 of 3"},
+		{"missionary": "Philip Evangelist", "household_member": "Hermione of Caesarea", "vaccine": "Polio", "given_on": -1500, "booster_due_date": 20},
+		{"missionary": "Philip Evangelist", "household_member": "Hermione of Caesarea", "vaccine": "Measles, Mumps and Rubella", "given_on": -2000},
+	]),
+	# Paul wrote his own profile, so his login sees it. The others were written by member care. Timothy's
+	# is past its yearly review, and Eunice has none, so the Missionary home has both to show.
+	("Mit Missionary Health Profile", "reviewed_on", [
+		{"missionary": "Paul of Tarsus",    "owner": "paul@example.com", "reviewed_on": -30,  "blood_type": "O+", "doctor": "Luke the Physician", "conditions": "Trouble with his eyes; writes with large letters.", "emergency_notes": "A thorn in the flesh. Has been stoned and shipwrecked; old injuries."},
+		{"missionary": "Timothy Judean",                                 "reviewed_on": -400, "blood_type": "A+", "conditions": "A weak stomach and often infirmities.", "medications": "A little wine for the stomach's sake."},
+		{"missionary": "Philip Evangelist",                              "reviewed_on": -100, "blood_type": "B+", "doctor": "Luke the Physician"},
+		{"missionary": "Philip Evangelist", "household_member": "Hermione of Caesarea", "reviewed_on": -101, "blood_type": "B+", "allergies": "Bee stings", "carries_epinephrine": 1},
+		{"missionary": "Philip Evangelist", "household_member": "Eutychis of Caesarea", "reviewed_on": -102, "blood_type": "O+", "conditions": "Asthma", "medications": "Inhaler as needed"},
+	]),
+	# Paul wrote his own check-ins, so his login sees them. The others were written by member care.
+	("Mit Missionary Member Care Check-in", "check_in_date", [
+		{"missionary": "Paul of Tarsus",    "owner": "paul@example.com", "check_in_date": -200, "next_check_in_date": -110, "check_in_type": "Video",     "care_provider": "Onesiphorus Care", "spiritual": "Thriving", "family": "Steady", "health": "Steady", "ministry_load": "Heavy"},
+		{"missionary": "Paul of Tarsus",    "owner": "paul@example.com", "check_in_date": -100, "next_check_in_date": -10,  "check_in_type": "Written",   "care_provider": "Onesiphorus Care", "spiritual": "Steady",   "family": "Steady", "health": "Struggling", "ministry_load": "Heavy", "concerns": "A thorn in the flesh that has not gone away."},
+		{"missionary": "Timothy Judean",                                 "check_in_date": -45,  "next_check_in_date": 45,   "check_in_type": "Call",      "care_provider": "Onesiphorus Care", "spiritual": "Thriving", "family": "Thriving", "health": "Struggling", "ministry_load": "Manageable", "follow_up": "Use a little wine for the stomach's sake."},
+		{"missionary": "Philip Evangelist",                              "check_in_date": -30,  "next_check_in_date": 14,   "check_in_type": "In Person", "care_provider": "Luke the Physician", "spiritual": "Steady", "family": "Struggling", "health": "Steady", "ministry_load": "Overwhelming", "concerns": "Four daughters and a desert road to cover alone.", "follow_up": "Find a second evangelist for the road to Gaza."},
+	]),
+	("Mit Missionary Household Bill", "bill_name", [
+		{"missionary": "Paul of Tarsus",    "bill_name": "Rent",        "bill_type": "Rent",        "residence": "Corinth", "payee": "Aquila ben Pontus", "amount": 300, "currency": "EUR", "frequency": "Monthly",   "next_due_date": 5,  "payment_method": "Cash"},
+		{"missionary": "Paul of Tarsus",    "bill_name": "Electricity", "bill_type": "Electricity", "residence": "Corinth", "payee": "Corinth Power",     "amount": 45,  "currency": "EUR", "frequency": "Monthly",   "next_due_date": 12, "payment_method": "Bank Transfer", "customer_number": "COR-88112"},
+		{"missionary": "Paul of Tarsus",    "bill_name": "Internet",    "bill_type": "Internet",    "residence": "Corinth", "payee": "Achaia Net",        "amount": 25,  "currency": "EUR", "frequency": "Monthly",   "next_due_date": 3,  "payment_method": "Card", "is_autopay": 1},
+		{"missionary": "Timothy Judean",    "bill_name": "Rent",        "bill_type": "Rent",        "residence": "Ephesus", "amount": 250, "currency": "EUR", "frequency": "Monthly",   "next_due_date": -2, "payment_method": "Bank Transfer"},
+		{"missionary": "Philip Evangelist", "bill_name": "Water",       "bill_type": "Water",       "residence": "Meroe",   "amount": 30,  "currency": "USD", "frequency": "Quarterly", "next_due_date": 20, "payment_method": "Mobile Money"},
+	]),
 ]
+
+# Links in _MISSIONARY_RECORDS named the way a person writes them, each looked up among that missionary's
+# records: the field, then how to find the record from the missionary and the name.
+_MISSIONARY_RECORD_LINKS = {
+	"household_member": lambda missionary, name: frappe.db.get_value("Mit Missionary Household", {"missionary": missionary, "member_name": name}),
+	"residence": lambda missionary, name: frappe.db.get_value("Mit Missionary Residence", {"missionary": missionary, "city": name}),
+	"care_provider": lambda missionary, name: frappe.db.get_value("Mit Directory Member Care Provider", {"provider_name": name}),
+	"doctor": lambda missionary, name: frappe.db.get_value("Mit Directory Member Care Provider", {"provider_name": name}),
+}
+
+# A sample Member Care login. It reads every member care check-in, but no other missionary records.
+_MEMBER_CARE_LOGIN = {"email": "onesiphorus@example.com", "first_name": "Onesiphorus", "last_name": "of Ephesus"}
 
 
 # Lists that need only their links looked up by name: (doctype, the field that tells a record apart, rows).
@@ -3186,7 +3235,17 @@ def _ensure_missionary_records() -> None:
 			for field in ("institution", "language_school"):
 				if data.get(field):
 					data[field] = _institution(data[field])
-			frappe.get_doc({"doctype": doctype, **data, "missionary": missionary}).insert(ignore_permissions=True)
+			for field, find in _MISSIONARY_RECORD_LINKS.items():
+				if data.get(field):
+					data[field] = find(missionary, data[field])
+			# Insert sets the owner to the person loading the data, so a record a missionary wrote gets theirs after.
+			owner = data.pop("owner", None)
+			last_changed = data.pop("last_changed", None)
+			doc = frappe.get_doc({"doctype": doctype, **data, "missionary": missionary}).insert(ignore_permissions=True)
+			if owner:
+				doc.db_set("owner", owner, update_modified=False)
+			if last_changed:
+				doc.db_set("modified", add_days(today(), last_changed), update_modified=False)
 
 
 def _ensure_list_records() -> None:
@@ -3512,20 +3571,27 @@ def _ensure_login(login: dict, role: str, doctype: str, record: str | None) -> N
 	password."""
 	if not record:
 		return
-	if not frappe.db.exists("User", login["email"]):
-		frappe.get_doc(
-			{
-				"doctype": "User",
-				"email": login["email"],
-				"first_name": login["first_name"],
-				"last_name": login["last_name"],
-				"send_welcome_email": 0,
-				"roles": [{"role": role}],
-			}
-		).insert(ignore_permissions=True)
-		update_password(login["email"], login["email"])
+	_ensure_user(login, role)
 	if not frappe.db.get_value(doctype, record, "user"):
 		frappe.db.set_value(doctype, record, "user", login["email"])
+
+
+def _ensure_user(login: dict, role: str) -> None:
+	"""Create the user in *login* with *role*, with the email as the password. A user that exists keeps
+	their password."""
+	if frappe.db.exists("User", login["email"]):
+		return
+	frappe.get_doc(
+		{
+			"doctype": "User",
+			"email": login["email"],
+			"first_name": login["first_name"],
+			"last_name": login["last_name"],
+			"send_welcome_email": 0,
+			"roles": [{"role": role}],
+		}
+	).insert(ignore_permissions=True)
+	update_password(login["email"], login["email"])
 
 
 def _tentmaker(tentmaker_name: str | None) -> str | None:
@@ -3536,9 +3602,11 @@ def _tentmaker(tentmaker_name: str | None) -> str | None:
 
 
 def _ensure_missionary_logins() -> None:
-	"""Link each sample missionary login. A login that exists keeps its password."""
+	"""Link each sample missionary login, and add the Member Care login. A login that exists keeps its
+	password."""
 	for login in _MISSIONARY_LOGINS:
 		_ensure_missionary_login(login)
+	_ensure_user(_MEMBER_CARE_LOGIN, "Member Care")
 
 
 def _ensure_missionary_login(login: dict) -> None:

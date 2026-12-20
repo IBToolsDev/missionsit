@@ -34,6 +34,12 @@ MISSIONARY_DOCTYPES = {
 	"Mit Missionary Vehicle": {"vehicle_name": "Scope Cart"},
 	"Mit Missionary Equipment": {"item_name": "Scope Projector"},
 	"Mit Missionary Ministry Goal": {"goal_name": "Scope Goal", "measure": "Baptisms", "target": 10},
+	"Mit Missionary Vaccination": {"vaccine": "Typhoid", "given_on": "2026-01-15"},
+	"Mit Missionary Household Bill": {
+		"bill_name": "Scope Rent",
+		"bill_type": "Rent",
+		"next_due_date": "2026-03-01",
+	},
 	"Mit Prayer Request": {"request_title": "Scope Request"},
 	"Mit Prayer Update": {"update_title": "Scope Update"},
 	"Mit Prayer Praise Report": {"praise_title": "Scope Praise", "story": "Scope story."},
