@@ -55,6 +55,13 @@
 ### Contacts
 - A record for each kind of person a missionary knows: supporters, family, friends, associates, fellow missionaries, partners, business contacts, tentmakers and the people they reach, each kept to that missionary
 - All Contacts lists every contact of every kind in one place, and New contact there creates the right kind of record
+- A home team: the people at home who act for the missionary on the field, such as a stateside representative, mail forwarder or power of attorney
+- References for agency applications, church candidacy and visas, with when each was requested, is due and came in. The home warns a week before one is due
+- Gifts in kind, such as care packages or the use of a house, with who gave them and whether they were thanked. The home lists every gift not thanked yet
+- Households that gather contacts from any list who live together, with the greeting and mailing address one letter to them uses
+- Household staff on the field, such as a house helper, nanny, driver or guard, with their work days and pay; and guests staying in the home, with their dates, room and dietary needs. The home warns two weeks before a guest arrives
+- The menu shows Home and All Contacts apart, then three groups: Support, Ministry and Personal
+- The home shows gifts to thank, with a Mark thanked button, references still to come in, the home team and guests on their way, beside the partnership funnel, birthdays and the newest supporters
 
 ### Online giving
 - Stripe checkout donation pages with a fund picker and an optional recurring-gift toggle

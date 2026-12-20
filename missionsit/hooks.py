@@ -41,6 +41,7 @@ fixtures = [
 
 # The letter editor (the Editor tab of Configs Settings): a loader on every desk page mounts it on each doctype that has it,
 # and the boot tells the loader which doctypes those are.
+app_include_css = ["/assets/missionsit/css/desk.css"]
 app_include_js = [
 	"/assets/missionsit/js/letter_editor.js",
 	"/assets/missionsit/js/overview_menu.js",
@@ -295,6 +296,32 @@ doc_events = {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
 		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Home Team": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Reference": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Household Staff": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Guest": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
+		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
+	},
+	"Mit Contacts Gift in Kind": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Contacts Household": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Contacts Associates": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -567,6 +594,12 @@ permission_query_conditions = {
 	"Mit Contacts Business": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Family": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Friends": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Home Team": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Reference": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Household Staff": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Guest": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Gift in Kind": "missionsit.missionary_scope.own_conditions",
+	"Mit Contacts Household": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Associates": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Partners": "missionsit.missionary_scope.own_conditions",
 	"Mit Contacts Tentmakers": "missionsit.missionary_scope.own_conditions",
@@ -712,6 +745,12 @@ has_permission = {
 	"Mit Contacts Business": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Family": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Friends": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Home Team": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Reference": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Household Staff": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Guest": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Gift in Kind": "missionsit.missionary_scope.has_own_permission",
+	"Mit Contacts Household": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Associates": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Partners": "missionsit.missionary_scope.has_own_permission",
 	"Mit Contacts Tentmakers": "missionsit.missionary_scope.has_own_permission",

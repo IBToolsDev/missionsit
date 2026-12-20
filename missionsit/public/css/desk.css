@@ -1,0 +1,23 @@
+/* This source code is freely given for the sake of the gospel (Matthew 10:8)
+ * and is licensed under MIT No Attribution (MIT-0).
+ *
+ * Desk styles for missionsit menus.
+ */
+
+/* A Spacer in the Contacts menu draws a thin line, so Home and All Contacts read apart from the
+ * groups below them. Frappe draws a Spacer as an empty block with no class of its own: the only
+ * menu entry whose anchor is a div and not a section heading. */
+.body-sidebar[data-title="Contacts"] .standard-sidebar-item:has(> div.item-anchor:not(.section-break)) {
+	pointer-events: none;
+	background: none;
+	min-height: 0;
+	padding: 0;
+}
+
+.body-sidebar[data-title="Contacts"] .standard-sidebar-item > div.item-anchor:not(.section-break) {
+	height: 1px;
+	min-height: 0;
+	padding: 0;
+	margin: 6px 8px;
+	background: var(--border-color);
+}

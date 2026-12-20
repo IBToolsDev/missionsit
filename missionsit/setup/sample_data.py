@@ -1228,6 +1228,36 @@ _LIST_RECORDS = [
 		{"missionary": "Paul of Tarsus", "update_title": "Corinth: a door opened", "update_date": -6, "status": "Sent",  "prayer_team": "Corinth prayer team", "body": "<p>Crispus, the chief ruler of the synagogue, believed with all his house. Pray for the new believers.</p>"},
 		{"missionary": "Paul of Tarsus", "update_title": "Pray for the new believers", "update_date": 0, "status": "Draft", "prayer_team": "Corinth prayer team", "body": "<p>A draft for next week.</p>"},
 	]),
+	# The Contacts lists that are not a kind of contact on their own. A giver and the members of a
+	# household are names in All Contacts.
+	("Mit Contacts Home Team", "contact_name", [
+		{"missionary": "Paul of Tarsus",  "contact_name": "Tychicus of Asia",  "role": "Stateside Representative", "responsibilities": "Carries his letters and tells the churches how he is doing.", "email": "tychicus@example.com"},
+		{"missionary": "Paul of Tarsus",  "contact_name": "Carpus of Troas",   "role": "Mail Forwarding",          "responsibilities": "Keeps the cloak, the books and the parchments until they are sent for."},
+		{"missionary": "Paul of Tarsus",  "contact_name": "Tertius the Scribe", "role": "Newsletter",               "responsibilities": "Writes out the letters as they are spoken."},
+		{"missionary": "Timothy Judean",  "contact_name": "Epaphras of Colossae", "role": "Prayer Coordinator",    "responsibilities": "Always labouring fervently in prayers for the church.", "holds_power_of_attorney": 1},
+	]),
+	("Mit Contacts Reference", "contact_name", [
+		{"missionary": "Silas Antiochan", "contact_name": "Elders at Jerusalem",              "relationship": "Sent him out with the letter to Antioch", "reference_for": "Agency Application", "status": "Requested", "requested_on": -20, "due_date": 5},
+		{"missionary": "Timothy Judean",  "contact_name": "Brethren at Lystra and Iconium", "relationship": "Well reported of by them",                "reference_for": "Church Candidacy",   "requested_on": -900, "received_on": -880},
+	]),
+	("Mit Contacts Gift in Kind", "gift", [
+		{"missionary": "Paul of Tarsus", "gift": "Care package from Philippi", "gift_type": "Care Package", "giver": "Church at Philippi", "received_on": -12, "estimated_value": 150, "currency": "EUR", "notes": "Sent by the hand of Epaphroditus: an odour of a sweet smell."},
+		{"missionary": "Paul of Tarsus", "gift": "Cloak kept at Troas",        "gift_type": "Clothing",     "giver_name": "Carpus of Troas", "received_on": -200, "is_thanked": 1, "thanked_on": -190},
+	]),
+	("Mit Contacts Household", "household_name", [
+		{"missionary": "Timothy Judean", "household_name": "The family at Lystra", "salutation": "Dear mother and grandmother", "country": "Türkiye", "mailing_address": "Lystra, Lycaonia", "members": ["Eunice Judean", "Lois Judean"]},
+		{"missionary": "Barnabas Levi",  "household_name": "The house of Mary",    "salutation": "Dear Mary and Mark",          "country": "Israel",  "mailing_address": "Jerusalem, near the gate", "members": ["Mary of Jerusalem", "John Mark"]},
+	]),
+	("Mit Contacts Household Staff", "contact_name", [
+		{"missionary": "Philip Evangelist", "contact_name": "Rhoda of Meroe",     "role": "House Helper", "status": "Active", "start_date": -300, "work_days": "Monday to Saturday, mornings", "pay": 120, "currency": "USD", "pay_frequency": "Monthly"},
+		{"missionary": "Paul of Tarsus",    "contact_name": "Quartus of Corinth", "role": "Guard",        "status": "Active", "start_date": -500, "work_days": "Nights", "pay": 80, "currency": "EUR", "pay_frequency": "Weekly"},
+		{"missionary": "Timothy Judean",    "contact_name": "Tryphena of Ephesus", "role": "Cook",        "status": "Former", "start_date": -400, "end_date": -30},
+	]),
+	("Mit Contacts Guest", "contact_name", [
+		{"missionary": "Paul of Tarsus",    "contact_name": "Titus of Crete",      "guest_type": "Pastor",     "status": "Expected", "arrival_date": 6,   "departure_date": 20,  "room": "Upper room", "travel_details": "Sails from Crete to Cenchrea. Meet him at the harbour."},
+		{"missionary": "Timothy Judean",    "contact_name": "Lois of Lystra",      "guest_type": "Family",     "status": "Left",     "arrival_date": -60, "departure_date": -45, "number_of_people": 2, "notes": "Came with his mother Eunice."},
+		{"missionary": "Philip Evangelist", "contact_name": "Paul and his company", "guest_type": "Missionary", "status": "Expected", "arrival_date": 40,  "departure_date": 50,  "number_of_people": 8, "room": "The whole house", "dietary_needs": "Agabus eats no meat."},
+	]),
 ]
 
 # The outreach of Paul in Corinth and Philip in Meroe, in the order the records link to each other.
@@ -3261,6 +3291,12 @@ def _ensure_list_records() -> None:
 		"care_provider": lambda name: frappe.db.get_value(
 			"Mit Directory Member Care Provider", {"provider_name": name}
 		),
+		"giver": lambda name: frappe.db.get_value("Mit Contacts All", {"contact_name": name}),
+		"members": lambda names: [
+			{"member": member}
+			for member in (frappe.db.get_value("Mit Contacts All", {"contact_name": name}) for name in names)
+			if member
+		],
 	}
 	for doctype, key, rows in _LIST_RECORDS:
 		for row in rows:
