@@ -19,6 +19,8 @@ import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
 
+from missionsit.mit_configs.settings import ModuleSettings
+
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
 PRAYER = "Mit Prayer Request"
@@ -27,8 +29,8 @@ PRAISE = "Mit Prayer Praise Report"
 # "Prayed this week" on the wall counts the prayers logged in this many days.
 PRAYED_WEEK_DAYS = 7
 LISTING = "Mit Marketplace Listing"
-# Answered prayer stays on the wall this long, as a record of what God has done.
-ANSWERED_SHOWN_DAYS = 365
+# Answered prayer stays on the wall as long as these settings say, as a record of what God has done.
+PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
 # Who sees how to reach the person offering a Marketplace listing.
 CONTACT_ROLES = {"Missionary", "Organization Admin", "System Manager"}
 
@@ -359,7 +361,7 @@ SUBMISSION_FIELDS = (
 	"service_times",
 	"language",
 )
-MAX_CHURCHES_PER_SUBMISSION = 100
+DIRECTORY = ModuleSettings("Mit Configs Directory Settings")
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -378,10 +380,10 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 		churches = frappe.parse_json(churches)
 	if not isinstance(churches, list) or not churches:
 		frappe.throw(_("Add at least one church."))
-	if len(churches) > MAX_CHURCHES_PER_SUBMISSION:
+	if len(churches) > DIRECTORY.max_churches_per_submission:
 		frappe.throw(
 			_("Send at most {0} churches at a time. Split the list and send the rest after.").format(
-				MAX_CHURCHES_PER_SUBMISSION
+				DIRECTORY.max_churches_per_submission
 			)
 		)
 	if submitter_email and not frappe.utils.validate_email_address(submitter_email):
@@ -525,7 +527,7 @@ def _wall_requests(missionary: str | None = None) -> list[dict]:
 		],
 		order_by="date_requested desc, creation desc",
 	)
-	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -ANSWERED_SHOWN_DAYS)
+	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -PRAYER_WALL.answered_shown_days)
 	rows = [
 		r
 		for r in rows
@@ -587,7 +589,7 @@ def _prayed_week(requests: list[str]) -> dict[str, int]:
 
 def _shown_praise() -> list[dict]:
 	"""Praise reports set to show on the wall from the last year, newest first."""
-	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -ANSWERED_SHOWN_DAYS)
+	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -PRAYER_WALL.answered_shown_days)
 	rows = frappe.get_all(
 		PRAISE,
 		filters={"show_on_wall": 1, "praise_date": [">=", cutoff]},

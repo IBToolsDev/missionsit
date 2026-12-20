@@ -8,7 +8,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate, today
 
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import renderer
 from missionsit.test_tentmaker_scope import make, make_user
 
 TENTMAKER = "Mit Directory Tentmakers"
@@ -115,7 +115,7 @@ class TestTentmakerRecords(IntegrationTestCase):
 
 	def test_resume_prints_without_the_mission(self):
 		self.assertEqual(renderer.get_registry()["Mit Tentmaker Resume"]["parts"], [])
-		frappe.db.set_single_value("Mit Configs Editor", "display_name", "Antioch Mission Board")
+		frappe.db.set_single_value("Mit Configs Settings", "display_name", "Antioch Mission Board")
 		_, tentmaker, _ = make_tentmaker("resume")
 		resume = make(
 			{

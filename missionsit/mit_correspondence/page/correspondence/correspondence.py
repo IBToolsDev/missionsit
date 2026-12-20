@@ -13,8 +13,8 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you import (
-	THANK_DAYS,
 	get_thanked_within,
 )
 
@@ -30,10 +30,7 @@ SUPPORTER = "Mit Contacts Supporter"
 THANKS = "Mit Correspondence Gift Thank You"
 MAILING = "Mit Correspondence Postal Mailing"
 
-FOLLOW_UP_WINDOW_DAYS = 14
-SEND_DAYS = 60
-QUIET_DAYS = 90
-THANKED_SINCE_DAYS = 90
+SETTINGS = ModuleSettings("Mit Configs Correspondence Settings")
 
 
 @frappe.whitelist(methods=["GET"])
@@ -102,7 +99,7 @@ def get_home() -> dict:
 		],
 		attention_rows=[
 			mh.attention(
-				_("Gifts not thanked within {0} days").format(THANK_DAYS),
+				_("Gifts not thanked within {0} days").format(SETTINGS.thank_days),
 				THANKS,
 				{"status": "To Thank", "due_date": ["<", today]},
 				"heart-handshake",
@@ -111,7 +108,7 @@ def get_home() -> dict:
 			mh.attention(
 				_("Follow-ups due"),
 				LOG,
-				{"follow_up_date": ["between", [mh.days_ago(FOLLOW_UP_WINDOW_DAYS), today]]},
+				{"follow_up_date": ["between", [mh.days_ago(SETTINGS.follow_up_window_days), today]]},
 				"message-circle-reply",
 			),
 			mh.attention(_("Prayer letters in draft"), LETTER, {"status": "Draft"}, "mail"),
@@ -137,10 +134,12 @@ def get_home() -> dict:
 def _to_thank_stat(to_thank: int) -> dict:
 	"""Gifts waiting for thanks, with how many of the gifts thanked lately were thanked within a week."""
 	quick, thanked = (
-		get_thanked_within(THANK_DAYS, mh.days_ago(THANKED_SINCE_DAYS)) if mh.can_read(THANKS) else (0, 0)
+		get_thanked_within(SETTINGS.thank_days, mh.days_ago(SETTINGS.thanked_since_days))
+		if mh.can_read(THANKS)
+		else (0, 0)
 	)
 	hint = (
-		_("{0}% thanked within {1} days").format(round(100 * quick / thanked), THANK_DAYS)
+		_("{0}% thanked within {1} days").format(round(100 * quick / thanked), SETTINGS.thank_days)
 		if thanked
 		else None
 	)
@@ -198,12 +197,14 @@ def _gone_quiet() -> dict | None:
 	active = {r.name for r in mh.rows(SUPPORTER, {"status": "Active"}, ["name"])}
 	touched = {
 		r.supporter
-		for r in mh.rows(INTERACTION, {"date": [">=", mh.days_ago(QUIET_DAYS)]}, ["name", "supporter"])
+		for r in mh.rows(
+			INTERACTION, {"date": [">=", mh.days_ago(SETTINGS.quiet_days)]}, ["name", "supporter"]
+		)
 		if r.supporter
 	}
 	quiet = sorted(active - touched)
 	return {
-		"label": _("Not heard from in {0} days").format(QUIET_DAYS),
+		"label": _("Not heard from in {0} days").format(SETTINGS.quiet_days),
 		"doctype": SUPPORTER,
 		"filters": {"name": ["in", quiet]} if quiet else {},
 		"icon": "message-circle-off",
@@ -246,7 +247,10 @@ def _scheduled() -> dict:
 	"""Email campaigns due to send in the next sixty days."""
 	found = mh.rows(
 		CAMPAIGN,
-		{"status": "Scheduled", "scheduled_date": ["between", [mh.today(), mh.days_ahead(SEND_DAYS)]]},
+		{
+			"status": "Scheduled",
+			"scheduled_date": ["between", [mh.today(), mh.days_ahead(SETTINGS.send_days)]],
+		},
 		["name", "title", "missionary", "scheduled_date"],
 		order_by="scheduled_date asc",
 		limit=8,
@@ -257,7 +261,7 @@ def _scheduled() -> dict:
 		"scheduled",
 		_("Going out"),
 		area="side",
-		note=_("Email campaigns scheduled in the next {0} days.").format(SEND_DAYS),
+		note=_("Email campaigns scheduled in the next {0} days.").format(SETTINGS.send_days),
 		rows=[
 			{
 				"date": mh.iso(r.scheduled_date),

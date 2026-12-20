@@ -11,7 +11,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import renderer
 from missionsit.mit_trips.doctype.mit_trips_map.mit_trips_map import get_trip_map
 from missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant import (
 	get_open_requirements,

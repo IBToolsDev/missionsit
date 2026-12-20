@@ -1154,7 +1154,7 @@ _LIST_RECORDS = [
 		{"church": "Corinth Baptist Church", "verified_on": -20, "verified_by": "Administrator", "verification_method": "Visit", "outcome": "Confirmed Active", "notes": "Met Pastor Apollos after the morning service."},
 		{"church": "Berea Baptist Church",   "verified_on": -45, "verified_by": "Administrator", "verification_method": "Phone", "outcome": "Details Changed",  "notes": "The morning service is now at 11:00."},
 	]),
-	("Mit Helps Faq", "question", [
+	("Mit Configs Faq", "question", [
 		{"question": "How do I add my supporters?", "category": "Getting Started", "is_published": 1, "sort_order": 1, "answer": "<p>Open Contacts and choose New supporter. Their gifts, letters and prayer partners all link to them.</p>"},
 		{"question": "Where do I keep notes of my calls to churches?", "category": "Deputation", "is_published": 1, "sort_order": 2, "answer": "<p>Open Logs in Deputation and add a Contact log. A Travel log keeps your miles and costs.</p>"},
 		{"question": "Who can see my logs?", "category": "Account", "is_published": 1, "sort_order": 3, "answer": "<p>Only you and your admins. The directory's public notes are shared; your logs are not.</p>"},
@@ -2124,7 +2124,7 @@ def _fill_letter(title: str) -> None:
 
 def _ensure_letter_look() -> None:
 	"""The organization's letter look and the missionaries' own styles, unless a look is set already."""
-	settings = frappe.get_single("Mit Configs Editor")
+	settings = frappe.get_single("Mit Configs Settings")
 	if settings.display_name:
 		return
 	settings.update(_LETTER_LOOK)
@@ -2169,7 +2169,7 @@ _LETTER_GROUPS = [
 
 def _ensure_letter_blocks() -> None:
 	"""A few saved blocks on the Blocks tab, unless some are there already."""
-	settings = frappe.get_single("Mit Configs Editor")
+	settings = frappe.get_single("Mit Configs Settings")
 	if any(not row.is_standard for row in settings.palette):
 		return
 	settings.add_standard_blocks()  # the standard blocks first, then these

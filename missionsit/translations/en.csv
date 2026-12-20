@@ -1,3 +1,17 @@
+Mit Configs Contacts Settings,Contacts
+Mit Configs Correspondence Settings,Correspondence
+Mit Configs Deputation Settings,Deputation
+Mit Configs Directory Settings,Directory
+Mit Configs Furlough Settings,Furlough
+Mit Configs Marketplace Settings,Marketplace
+Mit Configs Missionary Settings,Missionary
+Mit Configs Outreach Settings,Outreach
+Mit Configs Prayer Wall Settings,Prayer Wall
+Mit Configs Settings,Settings
+Mit Configs Stewardship Settings,Stewardship
+Mit Configs Tentmaker Settings,Tentmaker
+Mit Configs Trips Settings,Trips
+Mit Configs Web App Settings,Web App
 Mit Correspondence,Correspondence
 Mit Correspondence Bulletin Insert,Bulletin Insert
 Mit Correspondence Email,Email
@@ -58,8 +72,6 @@ Mit Furlough Shipment,Shipment
 Mit Furlough Supporter Visit,Supporter Visit
 Mit Furlough Travel,Travel
 Mit Furlough Vehicle Loan,Vehicle Loan
-Mit Helps,Helps
-Mit Helps Faq,FAQ
 Mit Marketplace,Marketplace
 Mit Marketplace Listing,Listing
 Mit Marketplace Alert,Alert
@@ -130,13 +142,11 @@ Mit Prayer Team Member,Prayer Team Member
 Mit Prayer Update,Prayer Update
 Mit Configs,Configs
 Mit Configs AI Blocked DocType,Blocked DocType
-Mit Configs AI Settings,AI Settings
-Mit Configs Editor,Editor
 Mit Configs Editor Block,Editor Block
 Mit Configs Editor Doctype,Editor Doctype
 Mit Configs Editor Palette Block,Editor Palette Block
 Mit Configs Editor Style,Editor Style
-Mit Configs Web App Settings,Web App Settings
+Mit Configs Faq,FAQ
 Mit Overview,Overview
 Mit Stewardship,Stewardship
 Mit Stewardship Account,Account

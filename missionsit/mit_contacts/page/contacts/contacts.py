@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_overview.page.overview.overview import _next_occurrence, _planned_cards
 
 SUPPORTER = "Mit Contacts Supporter"
@@ -19,8 +20,7 @@ ALL = "Mit Contacts All"
 STAGE = "Mit Deputation Partnership Stage"
 PLAN_API = "missionsit.mit_overview.page.overview.overview.plan_action"
 
-NEW_DAYS = 30
-OCCASION_DAYS = 30
+SETTINGS = ModuleSettings("Mit Configs Contacts Settings")
 
 
 @frappe.whitelist(methods=["GET"])
@@ -32,7 +32,7 @@ def get_home() -> dict:
 		if partner_stages
 		else 0
 	)
-	new = mh.count(SUPPORTER, {"creation": [">=", mh.days_ago(NEW_DAYS)]})
+	new = mh.count(SUPPORTER, {"creation": [">=", mh.days_ago(SETTINGS.new_days)]})
 
 	if active:
 		headline = mh.plural(
@@ -67,8 +67,8 @@ def get_home() -> dict:
 				_("New this month"),
 				new,
 				SUPPORTER,
-				{"creation": [">=", mh.days_ago(NEW_DAYS)]},
-				hint=_("added in the last {0} days").format(NEW_DAYS),
+				{"creation": [">=", mh.days_ago(SETTINGS.new_days)]},
+				hint=_("added in the last {0} days").format(SETTINGS.new_days),
 			),
 			mh.stat(
 				_("Lapsed"),
@@ -154,7 +154,7 @@ def _funnel() -> dict:
 def _occasions() -> dict:
 	"""Supporters' birthdays and anniversaries in the next thirty days, each with a card to plan."""
 	today = mh.today()
-	until = mh.days_ahead(OCCASION_DAYS - 1)
+	until = mh.days_ahead(SETTINGS.occasion_days - 1)
 	found = []
 	for s in mh.rows(
 		SUPPORTER,
@@ -173,7 +173,7 @@ def _occasions() -> dict:
 		"occasions",
 		_("Birthdays and anniversaries"),
 		area="side",
-		note=_("The next {0} days.").format(OCCASION_DAYS),
+		note=_("The next {0} days.").format(SETTINGS.occasion_days),
 		rows=[
 			{
 				"date": str(date),
@@ -195,7 +195,7 @@ def _occasions() -> dict:
 			}
 			for date, kind, s, icon in found[:12]
 		],
-		empty=_("No birthdays or anniversaries in the next {0} days.").format(OCCASION_DAYS),
+		empty=_("No birthdays or anniversaries in the next {0} days.").format(SETTINGS.occasion_days),
 	)
 
 

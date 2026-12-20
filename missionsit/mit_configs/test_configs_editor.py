@@ -9,10 +9,8 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.mit_configs.doctype.mit_configs_editor import (
-	mit_configs_editor as editor,
-)
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import api as editor
+from missionsit.mit_configs.editor import renderer
 
 LETTER = "Mit Correspondence Prayer Letter"
 CAMPAIGN = "Mit Correspondence Email Campaign"
@@ -117,7 +115,7 @@ class TestConfigsEditor(IntegrationTestCase):
 		self.assertNotIn("/letter/", renderer.render(doc, "email"))
 
 	def test_palette_offers_active_blocks_in_order(self):
-		settings = frappe.get_single("Mit Configs Editor")
+		settings = frappe.get_single("Mit Configs Settings")
 		settings.palette = []
 		settings.append("palette", {"label": "Text", "block_type": "Text", "is_standard": 1, "is_active": 1})
 		settings.append(
@@ -137,7 +135,7 @@ class TestConfigsEditor(IntegrationTestCase):
 			self.assertEqual(give[0]["preset"], {"button_url": "/give"})
 
 	def test_blocks_tab_keeps_standard_rows_and_unique_names(self):
-		settings = frappe.get_single("Mit Configs Editor")
+		settings = frappe.get_single("Mit Configs Settings")
 		settings.palette = []
 		settings.append("palette", {"label": "Give", "block_type": "Button"})
 		settings.validate_blocks()
@@ -147,7 +145,7 @@ class TestConfigsEditor(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, settings.validate_blocks)
 
 	def test_group_adds_its_blocks_together(self):
-		settings = frappe.get_single("Mit Configs Editor")
+		settings = frappe.get_single("Mit Configs Settings")
 		settings.palette = []
 		settings.append("palette", {"label": "Starter", "is_group": 1, "group_key": "g1", "is_active": 1})
 		settings.append(
@@ -166,7 +164,7 @@ class TestConfigsEditor(IntegrationTestCase):
 			self.assertEqual([b["block_type"] for b in only_headings[0]["blocks"]], ["Heading"])
 
 	def test_group_rows_are_cleaned(self):
-		settings = frappe.get_single("Mit Configs Editor")
+		settings = frappe.get_single("Mit Configs Settings")
 		settings.palette = []
 		settings.append("palette", {"label": "Starter", "is_group": 1, "block_type": "Text", "heading": "x"})
 		settings.append(

@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment import get_praying_on
 
 REQUEST = "Mit Prayer Request"
@@ -26,8 +27,7 @@ CALENDAR = "Mit Prayer Calendar"
 WEEK_DAYS = 7
 ANSWER_API = "missionsit.mit_overview.page.overview.overview.mark_prayer_answered"
 
-ANSWERED_DAYS = 90
-LONG_DAYS = 90
+SETTINGS = ModuleSettings("Mit Configs Prayer Wall Settings")
 
 VERSE = '<i>"The effectual fervent prayer of a righteous man availeth much"</i> (James 5:16)'
 
@@ -35,7 +35,9 @@ VERSE = '<i>"The effectual fervent prayer of a righteous man availeth much"</i> 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
 	praying = mh.count(REQUEST, {"status": "Active"})
-	answered = mh.count(REQUEST, {"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]})
+	answered = mh.count(
+		REQUEST, {"status": "Answered", "date_answered": [">=", mh.days_ago(SETTINGS.answered_days)]}
+	)
 	teams = mh.rows(TEAM, {"is_active": 1}, ["name"])
 	this_week = {"prayed_on": [">=", mh.days_ago(WEEK_DAYS)]}
 
@@ -59,8 +61,8 @@ def get_home() -> dict:
 				_("Answered"),
 				answered,
 				REQUEST,
-				{"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]},
-				hint=_("in the last {0} days").format(ANSWERED_DAYS),
+				{"status": "Answered", "date_answered": [">=", mh.days_ago(SETTINGS.answered_days)]},
+				hint=_("in the last {0} days").format(SETTINGS.answered_days),
 			),
 			mh.stat(
 				_("Prayed this week"),
@@ -72,10 +74,10 @@ def get_home() -> dict:
 			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams]), hint=_("on the prayer teams")),
 			mh.stat(
 				_("Praise reports"),
-				mh.count(PRAISE, {"praise_date": [">=", mh.days_ago(ANSWERED_DAYS)]}),
+				mh.count(PRAISE, {"praise_date": [">=", mh.days_ago(SETTINGS.answered_days)]}),
 				PRAISE,
-				{"praise_date": [">=", mh.days_ago(ANSWERED_DAYS)]},
-				hint=_("in the last {0} days").format(ANSWERED_DAYS),
+				{"praise_date": [">=", mh.days_ago(SETTINGS.answered_days)]},
+				hint=_("in the last {0} days").format(SETTINGS.answered_days),
 			),
 		],
 		actions=[
@@ -93,9 +95,9 @@ def get_home() -> dict:
 			),
 			mh.attention(_("Prayer updates in draft"), UPDATE, {"status": "Draft"}, "file-pen"),
 			mh.attention(
-				_("Requests in prayer over {0} days").format(LONG_DAYS),
+				_("Requests in prayer over {0} days").format(SETTINGS.long_days),
 				REQUEST,
-				{"status": "Active", "date_requested": ["<", mh.days_ago(LONG_DAYS)]},
+				{"status": "Active", "date_requested": ["<", mh.days_ago(SETTINGS.long_days)]},
 				"hourglass",
 			),
 			mh.attention(
@@ -222,7 +224,7 @@ def _praying_today() -> dict | None:
 def _answered(total: int) -> dict:
 	found = mh.rows(
 		REQUEST,
-		{"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]},
+		{"status": "Answered", "date_answered": [">=", mh.days_ago(SETTINGS.answered_days)]},
 		["name", "request_title", "missionary", "date_requested", "date_answered", "creation"],
 		order_by="date_answered desc, creation desc",
 		limit=6,
@@ -240,7 +242,7 @@ def _answered(total: int) -> dict:
 		"answered",
 		_("Answered"),
 		area="side",
-		note=_("The last {0} days.").format(ANSWERED_DAYS),
+		note=_("The last {0} days.").format(SETTINGS.answered_days),
 		rows=[
 			mh.row(
 				r.request_title,
@@ -252,7 +254,7 @@ def _answered(total: int) -> dict:
 			)
 			for r in found
 		],
-		empty=_("No answered prayers in the last {0} days yet.").format(ANSWERED_DAYS),
+		empty=_("No answered prayers in the last {0} days yet.").format(SETTINGS.answered_days),
 		more=mh.more(_("All answered"), REQUEST, {"status": "Answered"}) if total > len(found) else None,
 	)
 

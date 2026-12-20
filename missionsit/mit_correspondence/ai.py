@@ -14,10 +14,11 @@ from frappe import _
 from frappe.utils import cint, get_url_to_form, getdate, today
 from frappe.utils.html_utils import sanitize_html
 
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import renderer
+from missionsit.mit_configs.settings import ModuleSettings
 
 PRAYER_LETTER = "Mit Correspondence Prayer Letter"
-MAX_BLOCKS = 40
+SETTINGS = ModuleSettings("Mit Configs Correspondence Settings")
 # Each block an agent may write: what it is for, and the fields it fills. "content" is the block's text,
 # as simple HTML (<p>, <strong>, <em>, <ul>, <li>). HTML blocks stay with the person: raw HTML is theirs.
 BLOCK_GUIDE = {
@@ -151,8 +152,8 @@ def _clean_blocks(blocks: list[dict]) -> list[dict]:
 	"""*blocks* as rows of the Editor's block table. Refuses a block type or a field the guide does not
 	name, so a mistake comes back to the agent instead of a letter that renders wrong."""
 	allowed = set(renderer.get_config(PRAYER_LETTER)["block_types"]) & set(BLOCK_GUIDE)
-	if not blocks or len(blocks) > MAX_BLOCKS:
-		frappe.throw(_("A letter needs 1 to {0} blocks.").format(MAX_BLOCKS))
+	if not blocks or len(blocks) > SETTINGS.max_ai_blocks:
+		frappe.throw(_("A letter needs 1 to {0} blocks.").format(SETTINGS.max_ai_blocks))
 	rows = []
 	for number, block in enumerate(blocks, 1):
 		block_type = (block or {}).get("block_type")

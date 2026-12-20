@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 LISTING = "Mit Marketplace Listing"
 NEED = "Mit Marketplace Need"
@@ -22,10 +23,7 @@ FLAG = "Mit Marketplace Flag"
 VOUCHER = "Mit Marketplace Voucher"
 RESPONSE = "Mit Marketplace Response"
 MISSIONARY = "Mit Directory Missionaries"
-STALE_DAYS = 365
-WAITING_DAYS = 7
-SOON_DAYS = 14
-EXPIRY_DAYS = 30
+SETTINGS = ModuleSettings("Mit Configs Marketplace Settings")
 
 TYPE_ICONS = {
 	"Housing": "house",
@@ -110,23 +108,23 @@ def get_home() -> dict:
 			),
 			mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
 			mh.attention(
-				_("Requests waiting more than {0} days").format(WAITING_DAYS),
+				_("Requests waiting more than {0} days").format(SETTINGS.waiting_days),
 				REQUEST,
-				{"status": "Requested", "creation": mh.before(mh.days_ago(WAITING_DAYS))},
+				{"status": "Requested", "creation": mh.before(mh.days_ago(SETTINGS.waiting_days))},
 				"hourglass",
 			),
 			mh.attention(
-				_("Open needs starting in the next {0} days").format(SOON_DAYS),
+				_("Open needs starting in the next {0} days").format(SETTINGS.soon_days),
 				NEED,
-				{"status": "Open", "from_date": ["between", [today, mh.days_ahead(SOON_DAYS)]]},
+				{"status": "Open", "from_date": ["between", [today, mh.days_ahead(SETTINGS.soon_days)]]},
 				"megaphone",
 			),
 			mh.attention(
-				_("Vouchers expiring in the next {0} days").format(EXPIRY_DAYS),
+				_("Vouchers expiring in the next {0} days").format(SETTINGS.expiry_days),
 				VOUCHER,
 				{
 					"status": ["in", ["Available", "Given"]],
-					"expires_on": ["between", [today, mh.days_ahead(EXPIRY_DAYS)]],
+					"expires_on": ["between", [today, mh.days_ahead(SETTINGS.expiry_days)]],
 				},
 				"ticket",
 			),
@@ -141,7 +139,7 @@ def get_home() -> dict:
 			mh.attention(
 				_("Active listings not touched in a year"),
 				LISTING,
-				{"status": "Active", "modified": mh.before(mh.days_ago(STALE_DAYS))},
+				{"status": "Active", "modified": mh.before(mh.days_ago(SETTINGS.stale_days))},
 				"clock",
 			),
 		],

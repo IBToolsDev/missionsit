@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 VISIT = "Mit Deputation Church Visit"
 SCHEDULE = "Mit Deputation Schedule"
@@ -26,7 +27,7 @@ WAITING = ["Contacted", "Awaiting Reply"]
 CHURCH = "Mit Directory Church"
 PLAN_API = "missionsit.mit_overview.page.overview.overview.plan_action"
 
-AHEAD_DAYS = 60
+SETTINGS = ModuleSettings("Mit Configs Deputation Settings")
 OUTCOME_COLORS = {
 	"Positive": "#3e7a5c",
 	"Follow-up Needed": "#a8741c",
@@ -46,19 +47,21 @@ VISIT_ICONS = {
 def get_home() -> dict:
 	today = mh.today()
 	year_ago = mh.days_ago(365)
-	ahead = {"status": "Planned", "visit_date": ["between", [today, mh.days_ahead(AHEAD_DAYS)]]}
+	ahead = {"status": "Planned", "visit_date": ["between", [today, mh.days_ahead(SETTINGS.ahead_days)]]}
 	planned = mh.count(VISIT, ahead)
 	completed = mh.rows(VISIT, {"status": "Completed", "visit_date": [">=", year_ago]}, ["name", "outcome"])
 	positive = sum(1 for v in completed if v.outcome == "Positive")
 
 	if planned:
 		headline = (
-			_("1 church visit in the next {0} days.").format(AHEAD_DAYS)
+			_("1 church visit in the next {0} days.").format(SETTINGS.ahead_days)
 			if planned == 1
-			else _("{0} church visits in the next {1} days.").format(planned, AHEAD_DAYS)
+			else _("{0} church visits in the next {1} days.").format(planned, SETTINGS.ahead_days)
 		)
 	else:
-		headline = _("No visits booked for the next {0} days. Time to call a pastor.").format(AHEAD_DAYS)
+		headline = _("No visits booked for the next {0} days. Time to call a pastor.").format(
+			SETTINGS.ahead_days
+		)
 
 	return mh.home(
 		module="deputation",
@@ -68,7 +71,9 @@ def get_home() -> dict:
 		lede=_("Plan an itinerary, schedule visits, and reuse the presentations you take with you."),
 		headline=headline,
 		stats=[
-			mh.stat(_("Visits ahead"), planned, VISIT, ahead, hint=_("next {0} days").format(AHEAD_DAYS)),
+			mh.stat(
+				_("Visits ahead"), planned, VISIT, ahead, hint=_("next {0} days").format(SETTINGS.ahead_days)
+			),
 			mh.stat(
 				_("Visited this year"),
 				len(completed),
@@ -164,7 +169,7 @@ def _road_ahead() -> dict:
 	today = mh.today()
 	found = mh.rows(
 		VISIT,
-		{"status": "Planned", "visit_date": ["between", [today, mh.days_ahead(AHEAD_DAYS)]]},
+		{"status": "Planned", "visit_date": ["between", [today, mh.days_ahead(SETTINGS.ahead_days)]]},
 		["name", "church", "visit_date", "visit_type", "follow_up_task"],
 		order_by="visit_date asc",
 		limit=20,
@@ -200,7 +205,7 @@ def _road_ahead() -> dict:
 			}
 			for v in found
 		],
-		empty=_("Nothing booked in the next {0} days.").format(AHEAD_DAYS),
+		empty=_("Nothing booked in the next {0} days.").format(SETTINGS.ahead_days),
 		more=mh.more(_("All planned visits"), VISIT, {"status": "Planned"}),
 	)
 

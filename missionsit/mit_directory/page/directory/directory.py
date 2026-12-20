@@ -12,19 +12,20 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 CHURCH = "Mit Directory Church"
 SUBMISSION = "Mit Directory Church Submission"
 VERIFICATION = "Mit Directory Church Verification"
 ACCESS = "Mit Directory Access Request"
 
-FRESH_DAYS = 365
+SETTINGS = ModuleSettings("Mit Configs Directory Settings")
 
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
 	active = mh.count(CHURCH, {"status": "Active"})
-	fresh = mh.count(CHURCH, {"status": "Active", "last_verified": [">=", mh.days_ago(FRESH_DAYS)]})
+	fresh = mh.count(CHURCH, {"status": "Active", "last_verified": [">=", mh.days_ago(SETTINGS.fresh_days)]})
 	pct = round(fresh / active * 100) if active else 0
 
 	if active:
@@ -48,7 +49,7 @@ def get_home() -> dict:
 				_("Checked this year"),
 				fresh,
 				CHURCH,
-				{"status": "Active", "last_verified": [">=", mh.days_ago(FRESH_DAYS)]},
+				{"status": "Active", "last_verified": [">=", mh.days_ago(SETTINGS.fresh_days)]},
 				hint=_("{0}% of active").format(pct) if active else None,
 			),
 			mh.stat(
@@ -113,7 +114,7 @@ def get_home() -> dict:
 def _freshness(active: int) -> dict:
 	"""Active churches by how long ago they were last checked."""
 	six = mh.days_ago(182)
-	year = mh.days_ago(FRESH_DAYS)
+	year = mh.days_ago(SETTINGS.fresh_days)
 	bands = [
 		(_("Within six months"), {"last_verified": [">=", six]}, "#3e7a5c"),
 		(_("Six to twelve months"), {"last_verified": ["between", [year, six]]}, "#a8741c"),
