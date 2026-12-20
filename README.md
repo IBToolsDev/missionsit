@@ -27,13 +27,18 @@
 - Birthday, partnership anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar
 
 ### Missionary
-- A home that shows a missionary their own record, support, goals and papers, and shows admins every missionary they may see: who waits to be verified, what expires in the next 90 days, field reports to send, goals and salvations each month. Field reports can be marked sent, and missionaries verified, from the home
+- A home that shows a missionary their own record and next member care check-in, support, goals, family and papers, and shows admins every missionary they may see: who waits to be verified, what expires or falls due soon, field reports to send, bills to pay, each family with their next booster and any missing health profile, goals and salvations each month. Field reports can be marked sent, bills marked paid, and missionaries verified, from the home. How far ahead it warns is set under Missionary in Configs
 - Documents: passports, visas, permits, licences and certificates, with expiry dates and a scan
 - Field reports: ministry figures and news for each month, quarter or year, for the sending church or agency
 - Ministry goals for the year, such as 40 baptisms or 2 church plants, that add up the field reports and show their progress on the home
-- Residences, with lease and landlord; vehicles, with registration, insurance and inspection dates; and ministry equipment, with its value and who cares for it on furlough. The home warns 90 days before a lease ends or vehicle papers expire
+- Residences, with lease and landlord; vehicles, with registration, insurance and inspection dates; and ministry equipment, with its value and who cares for it on furlough. The home warns before a lease ends or vehicle papers expire
+- Vaccinations for the missionary and each member of their household, with the certificate. The home warns before a booster is due, and a later shot of the same vaccine clears the warning
+- Health profiles for the missionary and each member of their household: blood type, allergies, medications, conditions, their doctor and what a doctor in an emergency should know. One profile for each person, reviewed each year; the home warns when a review is a year old
+- Household bills, such as rent, utilities and internet, with their next due date. Marking a bill paid moves it on to the next due date; a bill that pays itself is left out of the warnings
+- Member care check-ins: how a missionary is doing in spirit, family, health and ministry load, with concerns, follow up and the next check-in date. The home and the Overview show check-ins that are overdue, and put first any where someone is in crisis
 - Deployments to the field, the missionary's household, their languages, their training, and an emergency plan with contacts, evacuation plan and insurance
-- A missionary sees only their own entries; the emergency plan is hidden from organization admins
+- The menu groups the lists by how each person uses them: In Use (a record added or changed in the last 90 days, or something waiting on them), Rarely Used (only older records) and Never Used (none yet, closed at first). Each link keeps its place inside its group, and the groups change at most once a day. Until someone has records in three lists, the menu stays as it ships. The 90 days is set under Missionary in Configs
+- A missionary sees only their own entries; the emergency plan is hidden from organization admins. Member care check-ins and health profiles are private: a missionary sees only the ones they wrote, the Member Care role sees them all, and organization admins see none
 
 ### Directory
 - Churches, with submissions, verifications and access requests
@@ -231,7 +236,7 @@ To try the web app with sample missionaries, prayer requests, listings and gift 
 bench --site your-site.localhost execute missionsit.setup.sample_data.load_sample_data
 ```
 
-The sample data also adds two Missionary logins, with the email as the password: `paul@example.com` for Paul of Tarsus, who is on the field, and `silas@example.com` for Silas Antiochan, who is on deputation. A Tentmaker login, `aquila@example.com`, is linked to Aquila of Pontus. Silas has an approved Directory Access Request, so he can open the church map. Sign in with them to see the desk as a missionary sees it. Load the sample data only on a test site.
+The sample data also adds two Missionary logins, with the email as the password: `paul@example.com` for Paul of Tarsus, who is on the field, and `silas@example.com` for Silas Antiochan, who is on deputation. A Tentmaker login, `aquila@example.com`, is linked to Aquila of Pontus, and a Member Care login, `onesiphorus@example.com`, reads every member care check-in. Silas has an approved Directory Access Request, so he can open the church map. Sign in with them to see the desk as a missionary sees it. Load the sample data only on a test site.
 
 ## 🏠 Module homes
 

@@ -32,6 +32,7 @@ fixtures = [
 					"Church User",
 					"Agency User",
 					"Missions AI User",
+					"Member Care",
 				],
 			]
 		],
@@ -43,6 +44,7 @@ fixtures = [
 app_include_js = [
 	"/assets/missionsit/js/letter_editor.js",
 	"/assets/missionsit/js/overview_menu.js",
+	"/assets/missionsit/js/menu_groups.js",
 ]
 extend_bootinfo = "missionsit.mit_configs.editor.api.extend_bootinfo"
 # PDF links in letters sent before the editor moved out of its doctype folder.
@@ -359,6 +361,18 @@ doc_events = {
 	"Mit Missionary Ministry Goal": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	"Mit Missionary Vaccination": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Missionary Member Care Check-in": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Missionary Household Bill": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Missionary Health Profile": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Prayer Request": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -570,6 +584,10 @@ permission_query_conditions = {
 	"Mit Missionary Vehicle": "missionsit.missionary_scope.own_conditions",
 	"Mit Missionary Equipment": "missionsit.missionary_scope.own_conditions",
 	"Mit Missionary Ministry Goal": "missionsit.missionary_scope.own_conditions",
+	"Mit Missionary Vaccination": "missionsit.missionary_scope.own_conditions",
+	"Mit Missionary Member Care Check-in": "missionsit.missionary_scope.own_conditions",
+	"Mit Missionary Household Bill": "missionsit.missionary_scope.own_conditions",
+	"Mit Missionary Health Profile": "missionsit.missionary_scope.own_conditions",
 	# Marketplace: who reads requests and shared records (missionsit.mit_marketplace.permissions).
 	"Mit Marketplace Listing": "missionsit.mit_marketplace.permissions.listing_conditions",
 	"Mit Marketplace Request": "missionsit.mit_marketplace.permissions.request_conditions",
@@ -711,6 +729,10 @@ has_permission = {
 	"Mit Missionary Vehicle": "missionsit.missionary_scope.has_own_permission",
 	"Mit Missionary Equipment": "missionsit.missionary_scope.has_own_permission",
 	"Mit Missionary Ministry Goal": "missionsit.missionary_scope.has_own_permission",
+	"Mit Missionary Vaccination": "missionsit.missionary_scope.has_own_permission",
+	"Mit Missionary Member Care Check-in": "missionsit.missionary_scope.has_own_permission",
+	"Mit Missionary Household Bill": "missionsit.missionary_scope.has_own_permission",
+	"Mit Missionary Health Profile": "missionsit.missionary_scope.has_own_permission",
 	"Mit Marketplace Listing": "missionsit.mit_marketplace.permissions.has_listing_permission",
 	"Mit Marketplace Request": "missionsit.mit_marketplace.permissions.has_request_permission",
 	"Mit Marketplace Need": "missionsit.mit_marketplace.permissions.has_shared_permission",

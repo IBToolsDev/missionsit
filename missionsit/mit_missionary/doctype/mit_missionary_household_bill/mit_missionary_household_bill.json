@@ -1,0 +1,205 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-20 13:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "bill_name",
+  "bill_type",
+  "missionary",
+  "residence",
+  "status",
+  "column_break_1",
+  "amount",
+  "currency",
+  "frequency",
+  "next_due_date",
+  "last_paid_on",
+  "section_break_2",
+  "payee",
+  "customer_number",
+  "column_break_3",
+  "payment_method",
+  "is_autopay",
+  "section_break_4",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "MBILL-.#####"
+  },
+  {
+   "fieldname": "bill_name",
+   "fieldtype": "Data",
+   "label": "Bill Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "For example Rent, or Electricity."
+  },
+  {
+   "fieldname": "bill_type",
+   "fieldtype": "Select",
+   "label": "Bill Type",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "options": "Rent\nElectricity\nWater\nGas\nInternet\nPhone\nSchool Fees\nInsurance\nOther"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "residence",
+   "fieldtype": "Link",
+   "label": "Residence",
+   "options": "Mit Missionary Residence",
+   "link_filters": "[[\"Mit Missionary Residence\", \"missionary\", \"=\", \"eval: doc.missionary\"]]"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nStopped",
+   "default": "Active",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "options": "currency",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "frequency",
+   "fieldtype": "Select",
+   "label": "Frequency",
+   "options": "Monthly\nEvery Two Months\nQuarterly\nAnnual\nOne Time",
+   "default": "Monthly"
+  },
+  {
+   "fieldname": "next_due_date",
+   "fieldtype": "Date",
+   "label": "Next Due Date",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "last_paid_on",
+   "fieldtype": "Date",
+   "label": "Last Paid On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Paying"
+  },
+  {
+   "fieldname": "payee",
+   "fieldtype": "Data",
+   "label": "Payee"
+  },
+  {
+   "fieldname": "customer_number",
+   "fieldtype": "Data",
+   "label": "Customer Number"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "payment_method",
+   "fieldtype": "Select",
+   "label": "Payment Method",
+   "options": "\nBank Transfer\nCash\nCard\nMobile Money\nOther"
+  },
+  {
+   "fieldname": "is_autopay",
+   "fieldtype": "Check",
+   "label": "Paid Automatically",
+   "description": "The Missionary home does not warn about a bill that pays itself."
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-20 13:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Missionary",
+ "name": "Mit Missionary Household Bill",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Missionary",
+   "share": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "bill_name,bill_type,payee,missionary",
+ "sort_field": "next_due_date",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "bill_name",
+ "track_changes": 1
+}

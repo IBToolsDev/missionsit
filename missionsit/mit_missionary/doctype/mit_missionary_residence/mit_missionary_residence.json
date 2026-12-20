@@ -120,7 +120,7 @@
    "fieldname": "lease_end_date",
    "fieldtype": "Date",
    "label": "Lease End Date",
-   "description": "The Missionary home warns 90 days before this date."
+   "description": "The Missionary home warns ahead of this date, as far ahead as Expiry warning days in Configs."
   },
   {
    "fieldname": "rent",
@@ -145,7 +145,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 17:30:00.000000",
+ "modified": "2026-12-20 13:30:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Missionary",
  "name": "Mit Missionary Residence",
