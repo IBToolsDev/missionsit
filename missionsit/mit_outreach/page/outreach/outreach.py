@@ -109,46 +109,7 @@ def get_home() -> dict:
 			mh.action(_("Record a decision"), DECISION, "heart"),
 			mh.action(_("New project"), PROJECT, "folder-plus"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Decisions with no follow up after {0} days").format(SETTINGS.follow_up_days),
-				DECISION,
-				{"status": "Not Yet", "decision_date": mh.before(mh.days_ago(SETTINGS.follow_up_days))},
-				"heart",
-			),
-			mh.attention(
-				_("Discipleship meetings overdue"),
-				DISCIPLESHIP,
-				{"status": "Active", "next_meeting_on": mh.before(today)},
-				"footprints",
-			),
-			mh.attention(
-				_("Milestones past their target date"),
-				MILESTONE,
-				{"status": "Planned", "target_date": mh.before(today)},
-				"milestone",
-			),
-			_quiet_projects(active),
-			mh.attention(
-				_("Active projects past their target date"),
-				PROJECT,
-				{"status": "Active", "target_date": mh.before(today)},
-				"calendar-x",
-			),
-			mh.attention(_("Projects on hold"), PROJECT, {"status": "On Hold"}, "circle-pause"),
-			mh.attention(
-				_("Activities with no attendance recorded"),
-				ACTIVITY,
-				{"activity_date": [">=", months[0]], "attendance": 0},
-				"users",
-			),
-			mh.attention(
-				_("Training sessions held with no one marked as came"),
-				TRAINING,
-				{"status": "Held", "attendance": 0},
-				"graduation-cap",
-			),
-		],
+		attention_rows=get_attention(active),
 		sections=[
 			_trend(activities, campaigns, months),
 			_projects(),
@@ -159,6 +120,55 @@ def get_home() -> dict:
 			_partners(),
 		],
 	)
+
+
+def get_attention(active: list | None = None) -> list:
+	"""The work waiting on the reader in Outreach, for this home and the Overview. *active* is the active
+	projects, when the caller has them already."""
+	today = mh.today()
+	months = mh.month_keys()
+	if active is None:
+		active = mh.rows(PROJECT, {"status": "Active"}, ["name"])
+	return [
+		mh.attention(
+			_("Decisions with no follow up after {0} days").format(SETTINGS.follow_up_days),
+			DECISION,
+			{"status": "Not Yet", "decision_date": mh.before(mh.days_ago(SETTINGS.follow_up_days))},
+			"heart",
+		),
+		mh.attention(
+			_("Discipleship meetings overdue"),
+			DISCIPLESHIP,
+			{"status": "Active", "next_meeting_on": mh.before(today)},
+			"footprints",
+		),
+		mh.attention(
+			_("Milestones past their target date"),
+			MILESTONE,
+			{"status": "Planned", "target_date": mh.before(today)},
+			"milestone",
+		),
+		_quiet_projects(active),
+		mh.attention(
+			_("Active projects past their target date"),
+			PROJECT,
+			{"status": "Active", "target_date": mh.before(today)},
+			"calendar-x",
+		),
+		mh.attention(_("Projects on hold"), PROJECT, {"status": "On Hold"}, "circle-pause"),
+		mh.attention(
+			_("Activities with no attendance recorded"),
+			ACTIVITY,
+			{"activity_date": [">=", months[0]], "attendance": 0},
+			"users",
+		),
+		mh.attention(
+			_("Training sessions held with no one marked as came"),
+			TRAINING,
+			{"status": "Held", "attendance": 0},
+			"graduation-cap",
+		),
+	]
 
 
 def _quiet_projects(active) -> dict | None:

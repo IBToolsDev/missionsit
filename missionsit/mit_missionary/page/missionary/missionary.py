@@ -74,7 +74,7 @@ def get_home() -> dict:
 			mh.action(_("New document"), DOCUMENT, "file-badge"),
 			mh.action(_("New ministry goal"), GOAL, "target"),
 		],
-		attention_rows=(_own_attention(me) if me else _all_attention()) + _papers_attention(scope),
+		attention_rows=get_attention(),
 		sections=[
 			*([_details(me), _support(me)] if me else [_unverified(), _by_status()]),
 			_coming_up(scope, show_missionary=not me),
@@ -246,23 +246,35 @@ def _expiring_by(days: int) -> list:
 	return ["between", [EARLIEST, add_days(today(), days)]]
 
 
+def get_attention() -> list:
+	"""The work waiting on the reader in Missionary, for this home and the Overview: a missionary's own
+	record, or every missionary's for those who see them all, then the papers that run out."""
+	own = frappe.db.get_value(MISSIONARY, {"user": frappe.session.user}, "name")
+	rows = _own_attention(frappe.get_doc(MISSIONARY, own)) if own else _all_attention()
+	return rows + _papers_attention({"missionary": own} if own else {})
+
+
 def _papers_attention(scope: dict) -> list:
-	soon = _expiring_by(SETTINGS.expiry_warning_days)
+	days = SETTINGS.expiry_warning_days
+	soon = _expiring_by(days)
 	return [
 		mh.attention(
-			_("Documents expire within 90 days"), DOCUMENT, {**scope, "expiry_date": soon}, "file-badge"
+			_("Documents that expire within {0} days").format(days),
+			DOCUMENT,
+			{**scope, "expiry_date": soon},
+			"file-badge",
 		),
 		mh.attention(
 			_("Field reports not sent yet"), FIELD_REPORT, {**scope, "status": "Draft"}, "file-text"
 		),
 		mh.attention(
-			_("Leases end within 90 days"),
+			_("Leases that end within {0} days").format(days),
 			RESIDENCE,
 			{**scope, **STILL_IN_USE[RESIDENCE], "lease_end_date": soon},
 			"house",
 		),
 		mh.attention(
-			_("Vehicle papers expire within 90 days"),
+			_("Vehicle papers that expire within {0} days").format(days),
 			VEHICLE,
 			{**scope, **STILL_IN_USE[VEHICLE], "next_expiry_date": soon},
 			"car",

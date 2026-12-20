@@ -54,13 +54,6 @@ def get_home() -> dict:
 	else:
 		headline = _("No active listings. Post a place to stay, a car to borrow or care to offer.")
 
-	no_contact = {
-		"status": "Active",
-		"phone": ["is", "not set"],
-		"email": ["is", "not set"],
-		"website": ["is", "not set"],
-	}
-
 	return mh.home(
 		module="marketplace",
 		title=_("Marketplace"),
@@ -102,47 +95,7 @@ def get_home() -> dict:
 			mh.action(_("Post a need"), NEED, "megaphone"),
 			mh.link_action(_("Open the Marketplace"), "/missions/marketplace", "external-link"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"
-			),
-			mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
-			mh.attention(
-				_("Requests waiting more than {0} days").format(SETTINGS.waiting_days),
-				REQUEST,
-				{"status": "Requested", "creation": mh.before(mh.days_ago(SETTINGS.waiting_days))},
-				"hourglass",
-			),
-			mh.attention(
-				_("Open needs starting in the next {0} days").format(SETTINGS.soon_days),
-				NEED,
-				{"status": "Open", "from_date": ["between", [today, mh.days_ahead(SETTINGS.soon_days)]]},
-				"megaphone",
-			),
-			mh.attention(
-				_("Vouchers expiring in the next {0} days").format(SETTINGS.expiry_days),
-				VOUCHER,
-				{
-					"status": ["in", ["Available", "Given"]],
-					"expires_on": ["between", [today, mh.days_ahead(SETTINGS.expiry_days)]],
-				},
-				"ticket",
-			),
-			mh.attention(_("Listings with an unknown status"), LISTING, {"status": "Unknown"}, "circle-help"),
-			mh.attention(
-				_("Active listings not on the map"),
-				LISTING,
-				{"status": "Active", "location": ["is", "not set"]},
-				"map-pin-off",
-			),
-			mh.attention(_("Active listings with no way to reach them"), LISTING, no_contact, "phone-off"),
-			mh.attention(
-				_("Active listings not touched in a year"),
-				LISTING,
-				{"status": "Active", "modified": mh.before(mh.days_ago(SETTINGS.stale_days))},
-				"clock",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_recent(),
 			_needs(),
@@ -153,6 +106,56 @@ def get_home() -> dict:
 			_by_place(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Marketplace, for this home and the Overview."""
+	today = mh.today()
+	no_contact = {
+		"status": "Active",
+		"phone": ["is", "not set"],
+		"email": ["is", "not set"],
+		"website": ["is", "not set"],
+	}
+	return [
+		mh.attention(_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"),
+		mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
+		mh.attention(
+			_("Requests waiting more than {0} days").format(SETTINGS.waiting_days),
+			REQUEST,
+			{"status": "Requested", "creation": mh.before(mh.days_ago(SETTINGS.waiting_days))},
+			"hourglass",
+		),
+		mh.attention(
+			_("Open needs starting in the next {0} days").format(SETTINGS.soon_days),
+			NEED,
+			{"status": "Open", "from_date": ["between", [today, mh.days_ahead(SETTINGS.soon_days)]]},
+			"megaphone",
+		),
+		mh.attention(
+			_("Vouchers expiring in the next {0} days").format(SETTINGS.expiry_days),
+			VOUCHER,
+			{
+				"status": ["in", ["Available", "Given"]],
+				"expires_on": ["between", [today, mh.days_ahead(SETTINGS.expiry_days)]],
+			},
+			"ticket",
+		),
+		mh.attention(_("Listings with an unknown status"), LISTING, {"status": "Unknown"}, "circle-help"),
+		mh.attention(
+			_("Active listings not on the map"),
+			LISTING,
+			{"status": "Active", "location": ["is", "not set"]},
+			"map-pin-off",
+		),
+		mh.attention(_("Active listings with no way to reach them"), LISTING, no_contact, "phone-off"),
+		mh.attention(
+			_("Active listings not touched in a year"),
+			LISTING,
+			{"status": "Active", "modified": mh.before(mh.days_ago(SETTINGS.stale_days))},
+			"clock",
+		),
+	]
 
 
 def _recent() -> dict:

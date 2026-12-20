@@ -104,56 +104,7 @@ def get_home() -> dict:
 			mh.action(_("Ask a church"), REQUEST, "phone-outgoing"),
 			mh.action(_("Add a log"), LOG, "notebook-pen"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Churches to follow up with today"),
-				REQUEST,
-				{"status": ["in", WAITING], "next_follow_up": ["<=", today]},
-				"phone-forwarded",
-			),
-			mh.attention(
-				_("Churches that said yes, with no visit booked"),
-				REQUEST,
-				{"status": "Accepted", "church_visit": ["is", "not set"]},
-				"calendar-plus",
-			),
-			mh.attention(
-				_("Conference applications due in the next two weeks"),
-				CONFERENCE,
-				{"status": "Considering", "application_deadline": ["between", [today, mh.days_ahead(14)]]},
-				"megaphone",
-			),
-			mh.attention(
-				_("Love offerings with no thank-you sent"),
-				OFFERING,
-				{"thank_you_sent": 0},
-				"mail",
-			),
-			mh.attention(
-				_("Materials run out"),
-				MATERIAL,
-				{"status": "Active", "on_hand": ["<=", 0]},
-				"package-x",
-			),
-			mh.attention(
-				_("Past visits still marked planned"),
-				VISIT,
-				{"status": "Planned", "visit_date": ["<", today]},
-				"calendar-x",
-			),
-			mh.attention(
-				_("Visits needing follow-up with no task"),
-				VISIT,
-				{"status": "Completed", "outcome": "Follow-up Needed", "follow_up_task": ["is", "not set"]},
-				"phone-forwarded",
-			),
-			mh.attention(
-				_("Completed visits with no outcome"),
-				VISIT,
-				{"status": "Completed", "outcome": ["is", "not set"]},
-				"circle-help",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_road_ahead(),
 			_support_goals(),
@@ -162,6 +113,61 @@ def get_home() -> dict:
 			_presentations(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Deputation, for this home and the Overview."""
+	today = mh.today()
+	return [
+		mh.attention(
+			_("Churches to follow up with today"),
+			REQUEST,
+			{"status": ["in", WAITING], "next_follow_up": ["<=", today]},
+			"phone-forwarded",
+		),
+		mh.attention(
+			_("Churches that said yes, with no visit booked"),
+			REQUEST,
+			{"status": "Accepted", "church_visit": ["is", "not set"]},
+			"calendar-plus",
+		),
+		mh.attention(
+			_("Conference applications due in the next two weeks"),
+			CONFERENCE,
+			{"status": "Considering", "application_deadline": ["between", [today, mh.days_ahead(14)]]},
+			"megaphone",
+		),
+		mh.attention(
+			_("Love offerings with no thank-you sent"),
+			OFFERING,
+			{"thank_you_sent": 0},
+			"mail",
+		),
+		mh.attention(
+			_("Materials run out"),
+			MATERIAL,
+			{"status": "Active", "on_hand": ["<=", 0]},
+			"package-x",
+		),
+		mh.attention(
+			_("Past visits still marked planned"),
+			VISIT,
+			{"status": "Planned", "visit_date": ["<", today]},
+			"calendar-x",
+		),
+		mh.attention(
+			_("Visits needing follow-up with no task"),
+			VISIT,
+			{"status": "Completed", "outcome": "Follow-up Needed", "follow_up_task": ["is", "not set"]},
+			"phone-forwarded",
+		),
+		mh.attention(
+			_("Completed visits with no outcome"),
+			VISIT,
+			{"status": "Completed", "outcome": ["is", "not set"]},
+			"circle-help",
+		),
+	]
 
 
 def _road_ahead() -> dict:

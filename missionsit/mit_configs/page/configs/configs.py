@@ -104,9 +104,9 @@ def get_home() -> dict:
 		actions=[
 			mh.action(_("New partnership stage"), STAGE, "layers"),
 			mh.action(_("New gift page"), PAGE, "globe"),
-			mh.action(_("New question"), FAQ, "message-circle-question-mark"),
+			mh.action(_("New question"), FAQ, "message-circle-question"),
 		],
-		attention_rows=_help_to_finish(),
+		attention_rows=get_attention(),
 		sections=[
 			mh.section("checklist", "setup", _("First-run checklist"), rows=steps),
 			_daily_jobs(),
@@ -319,7 +319,7 @@ def _pages() -> dict:
 	)
 
 
-def _help_to_finish() -> list:
+def get_attention() -> list:
 	"""Questions and articles still to answer or publish, for the people who write them."""
 	rows = []
 	if frappe.has_permission(FAQ, "write"):
@@ -329,7 +329,7 @@ def _help_to_finish() -> list:
 				_("Published questions with no answer"),
 				FAQ,
 				{"is_published": 1, "answer": ["is", "not set"]},
-				"message-circle-question-mark",
+				"message-circle-question",
 			),
 		]
 	if mh.can_read(ARTICLE) and frappe.has_permission(ARTICLE, "write"):

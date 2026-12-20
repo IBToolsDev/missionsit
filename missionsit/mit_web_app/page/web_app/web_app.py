@@ -132,54 +132,7 @@ def get_home() -> dict:
 			mh.copy_action(_("Copy link"), address),
 			mh.action(_("New campaign"), CAMPAIGN, "megaphone"),
 		],
-		attention_rows=[
-			_without_profile(),
-			mh.attention(
-				_("Published profiles without a photo"),
-				PROFILE,
-				{"is_published": 1, "profile_image": ["is", "not set"]},
-				"image-off",
-			),
-			mh.attention(
-				_("Active gift pages without a link"),
-				GIFT_PAGE,
-				{"is_active": 1, "slug": ["is", "not set"]},
-				"link-2-off",
-			),
-			mh.attention(
-				_("Open trips without a description"),
-				TRIP,
-				{"status": "Open", "description": ["is", "not set"]},
-				"file-pen",
-			),
-			mh.attention(
-				_("Trip applications to review"),
-				APPLICATION,
-				{"status": ["in", ["Submitted", "Under Review"]]},
-				"file-check",
-			),
-			mh.attention(
-				_("Prayer requests to review for the wall"),
-				PRAYER,
-				{"wall_status": "Waiting for review"},
-				"hand-heart",
-			),
-			mh.attention(
-				_("Marketplace posts to review"),
-				LISTING,
-				{"status": "Pending Review"},
-				"store",
-			),
-			mh.attention(_("Contact messages to answer"), MESSAGE, {"status": "New", "is_spam": 0}, "mail"),
-			mh.attention(_("Endorsements to approve"), ENDORSEMENT, {"status": "Received"}, "quote"),
-			mh.attention(
-				_("Stories waiting for the people in them to agree"),
-				STORY,
-				{"is_published": 0, "has_consent": 0},
-				"book-open",
-			),
-			mh.attention(_("Campaign matches met and not yet paid"), MATCH, {"status": "Met"}, "badge-check"),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_switches(portal),
 			_giving(),
@@ -191,6 +144,58 @@ def get_home() -> dict:
 			_trend(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Web App, for this home and the Overview."""
+	return [
+		_without_profile(),
+		mh.attention(
+			_("Published profiles without a photo"),
+			PROFILE,
+			{"is_published": 1, "profile_image": ["is", "not set"]},
+			"image-off",
+		),
+		mh.attention(
+			_("Active gift pages without a link"),
+			GIFT_PAGE,
+			{"is_active": 1, "slug": ["is", "not set"]},
+			"link-2-off",
+		),
+		mh.attention(
+			_("Open trips without a description"),
+			TRIP,
+			{"status": "Open", "description": ["is", "not set"]},
+			"file-pen",
+		),
+		mh.attention(
+			_("Trip applications to review"),
+			APPLICATION,
+			{"status": ["in", ["Submitted", "Under Review"]]},
+			"file-check",
+		),
+		mh.attention(
+			_("Prayer requests to review for the wall"),
+			PRAYER,
+			{"wall_status": "Waiting for review"},
+			"hand-heart",
+		),
+		mh.attention(
+			_("Marketplace posts to review"),
+			LISTING,
+			{"status": "Pending Review"},
+			"store",
+		),
+		mh.attention(_("Contact messages to answer"), MESSAGE, {"status": "New", "is_spam": 0}, "mail"),
+		mh.attention(_("Endorsements to approve"), ENDORSEMENT, {"status": "Received"}, "quote"),
+		mh.attention(
+			_("Stories waiting for the people in them to agree"),
+			STORY,
+			{"is_published": 0, "has_consent": 0},
+			"book-open",
+		),
+		mh.attention(_("Campaign matches met and not yet paid"), MATCH, {"status": "Met"}, "badge-check"),
+	]
 
 
 @frappe.whitelist(methods=["POST"])

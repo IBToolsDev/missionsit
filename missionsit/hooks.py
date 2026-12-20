@@ -40,7 +40,10 @@ fixtures = [
 
 # The letter editor (the Editor tab of Configs Settings): a loader on every desk page mounts it on each doctype that has it,
 # and the boot tells the loader which doctypes those are.
-app_include_js = ["/assets/missionsit/js/letter_editor.js"]
+app_include_js = [
+	"/assets/missionsit/js/letter_editor.js",
+	"/assets/missionsit/js/overview_menu.js",
+]
 extend_bootinfo = "missionsit.mit_configs.editor.api.extend_bootinfo"
 # PDF links in letters sent before the editor moved out of its doctype folder.
 override_whitelisted_methods = {

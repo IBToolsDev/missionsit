@@ -54,31 +54,7 @@ APPLICATION_TONE = {
 def get_home() -> dict:
 	today = mh.today()
 	upcoming_filters = {"status": ["in", UPCOMING]}
-	trips = _upcoming(
-		mh.rows(
-			TRIP,
-			upcoming_filters,
-			[
-				"name",
-				"trip_name",
-				"status",
-				"destination",
-				"start_date",
-				"end_date",
-				"total_goal",
-				"currency",
-			],
-		)
-	)
-	team = (
-		mh.rows(
-			PARTICIPANT,
-			{"trip": ["in", [t.name for t in trips]], "status": ["in", ON_TEAM]},
-			["name", "trip", "full_name", "supporter", "status", "fundraising_goal", "amount_raised"],
-		)
-		if trips
-		else []
-	)
+	trips, team = _trips_and_team()
 	to_review = {"status": ["in", ["Submitted", "Under Review"]]}
 
 	away = [t for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= today]
@@ -136,47 +112,7 @@ def get_home() -> dict:
 			mh.action(_("Add a participant"), PARTICIPANT, "user-plus"),
 			mh.action(_("Record an expense"), EXPENSE, "receipt"),
 		],
-		attention_rows=[
-			mh.attention(_("Applications to review"), APPLICATION, to_review, "file-check"),
-			mh.attention(
-				_("Serious incidents not closed"),
-				INCIDENT,
-				{"status": ["!=", "Closed"], "severity": ["in", ["High", "Critical"]]},
-				"siren",
-			),
-			mh.attention(
-				_("Incidents to follow up"), INCIDENT, {"status": ["!=", "Closed"]}, "triangle-alert"
-			),
-			_no_emergency_plan(trips),
-			mh.attention(
-				_("Held flights to ticket this week"),
-				FLIGHT,
-				{"status": "Held", "ticketing_deadline": ["<=", mh.days_ahead(7)]},
-				"plane-takeoff",
-			),
-			mh.attention(
-				_("Activities in the next two weeks not ready"),
-				ACTIVITY,
-				{"status": "Planned", "activity_date": ["between", [mh.today(), mh.days_ahead(14)]]},
-				"list-todo",
-			),
-			_underfunded(trips, team),
-			_not_ready(trips, team),
-			_behind_on_payments(trips, team),
-			_no_prayer_partner(trips, team),
-			mh.attention(
-				_("Open trips with no description"),
-				TRIP,
-				{"status": "Open", "description": ["is", "not set"]},
-				"file-pen",
-			),
-			mh.attention(
-				_("Trips past their end date still open"),
-				TRIP,
-				{"status": ["in", UPCOMING], "end_date": ["<", today]},
-				"calendar-x",
-			),
-		],
+		attention_rows=get_attention(trips, team),
 		sections=[
 			_trips(trips, team),
 			_team(team, trips),
@@ -186,6 +122,84 @@ def get_home() -> dict:
 			_expenses(),
 		],
 	)
+
+
+def get_attention(trips: list | None = None, team: list | None = None) -> list:
+	"""The work waiting on the reader in Trips, for this home and the Overview. *trips* and *team* are the
+	upcoming trips and their team, when the caller has them already."""
+	if trips is None:
+		trips, team = _trips_and_team()
+	today = mh.today()
+	to_review = {"status": ["in", ["Submitted", "Under Review"]]}
+	return [
+		mh.attention(_("Applications to review"), APPLICATION, to_review, "file-check"),
+		mh.attention(
+			_("Serious incidents not closed"),
+			INCIDENT,
+			{"status": ["!=", "Closed"], "severity": ["in", ["High", "Critical"]]},
+			"siren",
+		),
+		mh.attention(_("Incidents to follow up"), INCIDENT, {"status": ["!=", "Closed"]}, "triangle-alert"),
+		_no_emergency_plan(trips),
+		mh.attention(
+			_("Held flights to ticket this week"),
+			FLIGHT,
+			{"status": "Held", "ticketing_deadline": ["<=", mh.days_ahead(7)]},
+			"plane-takeoff",
+		),
+		mh.attention(
+			_("Activities in the next two weeks not ready"),
+			ACTIVITY,
+			{"status": "Planned", "activity_date": ["between", [mh.today(), mh.days_ahead(14)]]},
+			"list-todo",
+		),
+		_underfunded(trips, team),
+		_not_ready(trips, team),
+		_behind_on_payments(trips, team),
+		_no_prayer_partner(trips, team),
+		mh.attention(
+			_("Open trips with no description"),
+			TRIP,
+			{"status": "Open", "description": ["is", "not set"]},
+			"file-pen",
+		),
+		mh.attention(
+			_("Trips past their end date still open"),
+			TRIP,
+			{"status": ["in", UPCOMING], "end_date": ["<", today]},
+			"calendar-x",
+		),
+	]
+
+
+def _trips_and_team() -> tuple[list, list]:
+	"""The trips not yet over, soonest first, and the people on their teams."""
+	trips = _upcoming(
+		mh.rows(
+			TRIP,
+			{"status": ["in", UPCOMING]},
+			[
+				"name",
+				"trip_name",
+				"status",
+				"destination",
+				"start_date",
+				"end_date",
+				"total_goal",
+				"currency",
+			],
+		)
+	)
+	team = (
+		mh.rows(
+			PARTICIPANT,
+			{"trip": ["in", [t.name for t in trips]], "status": ["in", ON_TEAM]},
+			["name", "trip", "full_name", "supporter", "status", "fundraising_goal", "amount_raised"],
+		)
+		if trips
+		else []
+	)
+	return trips, team
 
 
 def _count_soon(trips) -> int:

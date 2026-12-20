@@ -1,7 +1,7 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 //
-// Overview — a Vue 3 "island" mounted into the Overview desk page.
+// Overview: a Vue 3 "island" mounted into the Overview desk page.
 // Vue is pulled from esm.sh so no build step is needed.
 //
 // The page reads like airmail from the field: a dispatch at the top (greeting, what is
@@ -43,9 +43,13 @@ function icon(name, size = "sm") {
 function openList(doctype, filters) {
 	if (!doctype) return;
 	if (filters && Object.keys(filters).length) {
-		// A list filter takes `value` for equality and `[operator, value]` otherwise.
+		// A list filter takes `value` for equality and `[operator, value]` otherwise. The filter bar
+		// knows a date range only as "Between"; spelled "between", the pair lands in one date box.
 		frappe.route_options = Object.fromEntries(
-			Object.entries(filters).map(([field, value]) => [field, value]),
+			Object.entries(filters).map(([field, value]) => [
+				field,
+				Array.isArray(value) && value[0] === "between" ? ["Between", value[1]] : value,
+			]),
 		);
 	}
 	frappe.set_route("List", doctype);
@@ -535,6 +539,9 @@ const Dispatch = {
 	},
 };
 
+// The most all-clear checks the page names one by one; past this it counts them.
+const CLEAR_NAMED = 5;
+
 const WaitingRow = {
 	props: { item: Object },
 	setup(props) {
@@ -552,7 +559,10 @@ const WaitingRow = {
 					},
 					[
 						h("span", { class: "ov-wait__count" }, formatNumber(item.count)),
-						h("span", { class: "ov-wait__label" }, item.label),
+						h("span", { class: "ov-wait__label" }, [
+							item.label,
+							item.module ? h("span", { class: "ov-wait__module" }, item.module) : null,
+						]),
 						h("span", { class: "ov-wait__icon", innerHTML: icon(item.icon, "sm") }),
 					],
 				),
@@ -749,7 +759,8 @@ const App = {
 		const waiting = computed(() =>
 			state.attention.reduce((sum, item) => sum + (Number(item.count) || 0), 0),
 		);
-		// Rows with work keep the order the server gave; the all-clear ones fold into one line.
+		// Rows with work keep the order the server gave; the all-clear ones fold into one line, named when
+		// there are few and counted when there are many.
 		const attention = computed(() => state.attention.filter((i) => i.count));
 		const clear = computed(() => state.attention.filter((i) => !i.count).map((i) => i.label));
 		const web = computed(() => [
@@ -793,11 +804,13 @@ const App = {
 												h(
 													"span",
 													{},
-													__("All clear: {0}.", [
-														clear.value
-															.map((label, i) => (i ? label.toLowerCase() : label))
-															.join(", "),
-													]),
+													clear.value.length > CLEAR_NAMED
+														? __("All clear on {0} other checks.", [clear.value.length])
+														: __("All clear: {0}.", [
+																clear.value
+																	.map((label, i) => (i ? label.toLowerCase() : label))
+																	.join(", "),
+														  ]),
 												),
 										  ])
 										: null,
