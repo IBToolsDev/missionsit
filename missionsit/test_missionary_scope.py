@@ -19,6 +19,10 @@ CONTACT_DOCTYPES = (
 	"Mit Contacts Tentmakers",
 	"Mit Contacts Outreach",
 	"Mit Contacts Missionaries",
+	"Mit Contacts Home Team",
+	"Mit Contacts Reference",
+	"Mit Contacts Household Staff",
+	"Mit Contacts Guest",
 )
 
 # The Missionary module's own lists, with the fields each needs, owned through `missionary`.
@@ -40,6 +44,8 @@ MISSIONARY_DOCTYPES = {
 		"bill_type": "Rent",
 		"next_due_date": "2026-03-01",
 	},
+	"Mit Contacts Gift in Kind": {"gift": "Scope Gift"},
+	"Mit Contacts Household": {"household_name": "Scope Household"},
 	"Mit Prayer Request": {"request_title": "Scope Request"},
 	"Mit Prayer Update": {"update_title": "Scope Update"},
 	"Mit Prayer Praise Report": {"praise_title": "Scope Praise", "story": "Scope story."},

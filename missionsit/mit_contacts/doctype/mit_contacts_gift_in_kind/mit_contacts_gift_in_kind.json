@@ -1,0 +1,184 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-20 16:41:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "naming_series",
+  "gift",
+  "missionary",
+  "gift_type",
+  "column_break_1",
+  "giver",
+  "giver_name",
+  "received_on",
+  "section_break_2",
+  "estimated_value",
+  "currency",
+  "column_break_3",
+  "is_thanked",
+  "thanked_on",
+  "notes_tab",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "GIK-.#####"
+  },
+  {
+   "fieldname": "gift",
+   "fieldtype": "Data",
+   "label": "Gift",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "What was given, such as a care package or the use of a house."
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "gift_type",
+   "fieldtype": "Select",
+   "label": "Gift Type",
+   "in_standard_filter": 1,
+   "options": "Care Package\nEquipment\nClothing\nFood\nHousing\nVehicle Use\nService\nOther"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "giver",
+   "fieldtype": "Link",
+   "label": "Given By",
+   "options": "Mit Contacts All",
+   "link_filters": "[[\"Mit Contacts All\", \"missionary\", \"=\", \"eval: doc.missionary\"]]"
+  },
+  {
+   "fieldname": "giver_name",
+   "fieldtype": "Data",
+   "label": "Giver Name",
+   "fetch_from": "giver.contact_name",
+   "fetch_if_empty": 1,
+   "in_list_view": 1,
+   "description": "Filled from Given By. Type a name when the giver is not a contact."
+  },
+  {
+   "fieldname": "received_on",
+   "fieldtype": "Date",
+   "label": "Received On",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "estimated_value",
+   "fieldtype": "Currency",
+   "label": "Estimated Value",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_thanked",
+   "fieldtype": "Check",
+   "label": "Thank-you Sent",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "thanked_on",
+   "fieldtype": "Date",
+   "label": "Thanked On",
+   "depends_on": "eval:doc.is_thanked"
+  },
+  {
+   "fieldname": "notes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-20 16:41:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Contacts",
+ "name": "Mit Contacts Gift in Kind",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Missionary",
+   "share": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "gift,giver_name,missionary",
+ "show_title_field_in_link": 1,
+ "sort_field": "received_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "gift",
+ "track_changes": 1
+}
