@@ -129,56 +129,7 @@ def get_home() -> dict:
 			mh.action(_("Book a church visit"), VISIT, "calendar-plus"),
 			mh.action(_("Start a checklist"), CHECKLIST, "list-checks"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Furloughs ending in the next {0} days").format(SETTINGS.ending_days),
-				FURLOUGH,
-				{
-					"status": "On Furlough",
-					"end_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
-				},
-				"plane-takeoff",
-			),
-			mh.attention(
-				_("Planned furloughs that should have started"),
-				FURLOUGH,
-				{"status": "Planned", "start_date": mh.before(today)},
-				"calendar-x",
-			),
-			mh.attention(
-				_("Furloughs past their end date"),
-				FURLOUGH,
-				{"status": "On Furlough", "end_date": mh.before(today)},
-				"calendar-check",
-			),
-			mh.attention(
-				_("Planned furloughs with no home base"),
-				FURLOUGH,
-				{"status": "Planned", "home_base": ["is", "not set"]},
-				"house",
-			),
-			mh.attention(
-				_("Checklists past their due date"),
-				CHECKLIST,
-				{"status": "Open", "due_date": mh.before(today)},
-				"list-checks",
-			),
-			mh.attention(
-				_("Travel in the next {0} days not yet booked").format(SETTINGS.ending_days),
-				TRAVEL,
-				{
-					"status": "Planning",
-					"travel_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
-				},
-				"plane",
-			),
-			mh.attention(
-				_("Checkups that need a follow up"),
-				MEDICAL,
-				{"status": "Follow Up Needed"},
-				"stethoscope",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_home_now(current, names),
 			_coming(planned, names),
@@ -186,6 +137,61 @@ def get_home() -> dict:
 			_past(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Furlough, for this home and the Overview."""
+	today = mh.today()
+	return [
+		mh.attention(
+			_("Furloughs ending in the next {0} days").format(SETTINGS.ending_days),
+			FURLOUGH,
+			{
+				"status": "On Furlough",
+				"end_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
+			},
+			"plane-takeoff",
+		),
+		mh.attention(
+			_("Planned furloughs that should have started"),
+			FURLOUGH,
+			{"status": "Planned", "start_date": mh.before(today)},
+			"calendar-x",
+		),
+		mh.attention(
+			_("Furloughs past their end date"),
+			FURLOUGH,
+			{"status": "On Furlough", "end_date": mh.before(today)},
+			"calendar-check",
+		),
+		mh.attention(
+			_("Planned furloughs with no home base"),
+			FURLOUGH,
+			{"status": "Planned", "home_base": ["is", "not set"]},
+			"house",
+		),
+		mh.attention(
+			_("Checklists past their due date"),
+			CHECKLIST,
+			{"status": "Open", "due_date": mh.before(today)},
+			"list-checks",
+		),
+		mh.attention(
+			_("Travel in the next {0} days not yet booked").format(SETTINGS.ending_days),
+			TRAVEL,
+			{
+				"status": "Planning",
+				"travel_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
+			},
+			"plane",
+		),
+		mh.attention(
+			_("Checkups that need a follow up"),
+			MEDICAL,
+			{"status": "Follow Up Needed"},
+			"stethoscope",
+		),
+	]
 
 
 def _span(f) -> str:

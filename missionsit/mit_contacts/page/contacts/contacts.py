@@ -83,31 +83,36 @@ def get_home() -> dict:
 			mh.action(_("New supporter"), SUPPORTER, "user-plus", primary=True),
 			mh.action(_("New contact"), ALL, "user-round-plus"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Active supporters with no partnership stage"),
-				SUPPORTER,
-				{"status": "Active", "partnership_stage": ["is", "not set"]},
-				"layers",
-			),
-			mh.attention(
-				_("Active supporters with no email or phone"),
-				SUPPORTER,
-				{
-					"status": "Active",
-					"email": ["is", "not set"],
-					"phone": ["is", "not set"],
-					"mobile_no": ["is", "not set"],
-				},
-				"phone-off",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_funnel(),
 			_occasions(),
 			_new_supporters(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Contacts, for this home and the Overview."""
+	return [
+		mh.attention(
+			_("Active supporters with no partnership stage"),
+			SUPPORTER,
+			{"status": "Active", "partnership_stage": ["is", "not set"]},
+			"layers",
+		),
+		mh.attention(
+			_("Active supporters with no email or phone"),
+			SUPPORTER,
+			{
+				"status": "Active",
+				"email": ["is", "not set"],
+				"phone": ["is", "not set"],
+				"mobile_no": ["is", "not set"],
+			},
+			"phone-off",
+		),
+	]
 
 
 def _partner_stages() -> list[str]:

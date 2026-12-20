@@ -122,7 +122,7 @@
 - A Missionary sees only their own outreach records, and links only their own projects, groups and campaigns; admins see every missionary's
 
 ### Marketplace
-- Listings posted by churches, organizations and missionaries — ministry opportunities, resources, short-term housing — with map location and host church
+- Listings posted by churches, organizations and missionaries: ministry opportunities, resources and short-term housing, with map location and host church
 - Providers kept once (church, agency, business or person) and linked from their listings, goods, events, volunteers and vouchers
 - Requests: a missionary asks to use a listing, claim a good or join an event; the provider who posted it reads and answers them, and an event counts its places left
 - Reviews read by every member, which give each listing its average rating; flags for listings that are closed, wrong or unsafe
@@ -235,7 +235,7 @@ The sample data also adds two Missionary logins, with the email as the password:
 
 ## 🏠 Module homes
 
-Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/trips`, `/desk/web-app` and so on). Each one shows the work waiting on you, the module's own lists, progress and trends, and every list in the module with its count. One Vue 3 island draws all fourteen: `missionsit/public/js/module_home.island.js` and `missionsit/public/css/module_home.css`. Each module's page has a `get_home` method that builds what it shows from the helpers in `missionsit/module_home.py`. The Overview, which spans every module, keeps its own island.
+Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/trips`, `/desk/web-app` and so on). Each one shows the work waiting on you, the module's own lists, progress and trends, and every list in the module with its count. One Vue 3 island draws all fourteen: `missionsit/public/js/module_home.island.js` and `missionsit/public/css/module_home.css`. Each module's page has a `get_home` method that builds what it shows from the helpers in `missionsit/module_home.py`. The Overview, which spans every module, keeps its own island. Each page also has a `get_attention` method that returns its Waiting on you rows. The Overview gathers them from every home, so its Waiting on you list and the Needs Attention section of its menu leave nothing out. That menu section is filled in the browser by `missionsit/public/js/overview_menu.js`, shows only what has something waiting, and drops an item once its work is done.
 
 ## ⚙️ Stripe setup
 

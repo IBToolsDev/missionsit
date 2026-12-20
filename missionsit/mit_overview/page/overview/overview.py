@@ -10,6 +10,7 @@ cards and web app counts), what is coming up in the next fortnight, trends, modu
 import frappe
 from frappe.desk.doctype.number_card.number_card import get_result as get_card_result
 
+from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
 
 INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
@@ -32,76 +33,53 @@ COMING_UP_DAYS = 14
 CARD_LEAD_DAYS = 3
 FOLLOW_UP_AFTER_DAYS = 2
 LATER_DAYS = 180
-# The windows that the Stewardship, Correspondence and Prayer Wall homes use too.
-STEWARDSHIP = ModuleSettings("Mit Configs Stewardship Settings")
-CORRESPONDENCE = ModuleSettings("Mit Configs Correspondence Settings")
+# The window that the Prayer Wall home uses too.
 PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
+# Each module home's get_attention, in dock order. The Overview lists them all, so a row added to a home
+# shows here and in the Overview menu without a second copy.
+ATTENTION_SOURCES = (
+	("Missionary", "missionsit.mit_missionary.page.missionary.missionary"),
+	("Contacts", "missionsit.mit_contacts.page.contacts.contacts"),
+	("Directory", "missionsit.mit_directory.page.directory.directory"),
+	("Prayer Wall", "missionsit.mit_prayer_wall.page.prayer_wall.prayer_wall"),
+	("Correspondence", "missionsit.mit_correspondence.page.correspondence.correspondence"),
+	("Trips", "missionsit.mit_trips.page.trips.trips"),
+	("Deputation", "missionsit.mit_deputation.page.deputation.deputation"),
+	("Furlough", "missionsit.mit_furlough.page.furlough.furlough"),
+	("Tentmaker", "missionsit.mit_tentmaker.page.tentmaker.tentmaker"),
+	("Marketplace", "missionsit.mit_marketplace.page.marketplace.marketplace"),
+	("Outreach", "missionsit.mit_outreach.page.outreach.outreach"),
+	("Stewardship", "missionsit.mit_stewardship.page.stewardship.stewardship"),
+	("Web App", "missionsit.mit_web_app.page.web_app.web_app"),
+	("Configs", "missionsit.mit_configs.page.configs.configs"),
+)
+# The homes mark what cannot wait with this icon; the Overview puts those rows first.
+URGENT_ICON = "siren"
 
 # How many of each frequency fall in a month, for turning commitments into a monthly figure.
 # A one-time pledge is not ongoing support, so it does not count.
 PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
 
 
-def attention_rows(user: str) -> list[tuple]:
-	"""Work waiting on the reader: label, doctype, filters, lucide icon.
-
-	Only things someone has to act on. Status counts, such as active recurring gifts, belong
-	in the ledger. First gifts are not listed: recording one creates a Thank You task, which
-	the task rows already count.
-	"""
+def get_own_attention(user: str) -> list[dict]:
+	"""The reader's own assignments and ministry tasks, which no module home lists."""
 	today = frappe.utils.today()
-	add = frappe.utils.add_days
 	return [
-		(frappe._("My assignments"), "ToDo", {"allocated_to": user, "status": "Open"}, "list-todo"),
-		(
+		mh.attention(
+			frappe._("My assignments"), "ToDo", {"allocated_to": user, "status": "Open"}, "list-todo"
+		),
+		mh.attention(
 			frappe._("Overdue tasks"),
 			"Mit Correspondence Ministry Task",
-			{"status": "Open", "due_date": ["<", today]},
+			{"status": "Open", "due_date": mh.before(today)},
 			"alarm-clock",
 		),
-		(
+		mh.attention(
 			frappe._("Tasks due this week"),
 			"Mit Correspondence Ministry Task",
-			{"status": "Open", "due_date": ["between", [today, add(today, 6)]]},
+			{"status": "Open", "due_date": ["between", [today, frappe.utils.add_days(today, 6)]]},
 			"clipboard-list",
 		),
-		(
-			frappe._("Follow-ups due"),
-			"Mit Correspondence Log",
-			{"follow_up_date": ["between", [add(today, -CORRESPONDENCE.follow_up_window_days), today]]},
-			"message-circle-reply",
-		),
-		(
-			frappe._("Receipts to send"),
-			"Mit Stewardship Donation",
-			{"receipt_sent": 0, "donation_date": [">=", add(today, -STEWARDSHIP.receipt_window_days)]},
-			"receipt",
-		),
-		(
-			frappe._("Trip applications to review"),
-			"Mit Trips Application",
-			{"status": ["in", ["Submitted", "Under Review"]]},
-			"file-check",
-		),
-		(
-			frappe._("Church submissions to review"),
-			"Mit Directory Church Submission",
-			{"status": "Pending Review"},
-			"building-2",
-		),
-		(
-			frappe._("Directory access requests"),
-			"Mit Directory Access Request",
-			{"status": "Pending"},
-			"key-round",
-		),
-		(
-			frappe._("Prayer letters in draft"),
-			"Mit Correspondence Prayer Letter",
-			{"status": "Draft"},
-			"mail",
-		),
-		(frappe._("Prayer updates in draft"), "Mit Prayer Update", {"status": "Draft"}, "hand-heart"),
 	]
 
 
@@ -221,22 +199,35 @@ def get_shortcuts() -> list[dict]:
 	return tiles
 
 
+@frappe.whitelist(methods=["GET"])
 def get_attention() -> list[dict]:
-	"""Work waiting on the reader, each with its count and the filters that open it as a list."""
-	items = []
-	for label, doctype, filters, icon in attention_rows(frappe.session.user):
-		if not frappe.db.exists("DocType", doctype):
+	"""Everything waiting on the reader: their own tasks, then every module home's rows, urgent ones first.
+
+	Each row has its count, the filters that open it as a list, its module, and that module's sidebar and
+	page. A row two homes share, such as trip applications on the Trips and Web App homes, is listed once.
+	Only the reader's own records count, as on each home. Rows with nothing waiting are kept, so the page
+	can say what is clear.
+	"""
+	rows = [
+		dict(row, module=frappe._("Overview"), sidebar="Overview", page="overview")
+		for row in get_own_attention(frappe.session.user)
+		if row
+	]
+	for module, path in ATTENTION_SOURCES:
+		try:
+			found = frappe.get_attr(f"{path}.get_attention")()
+		except Exception:
+			frappe.log_error(title=f"Overview attention {module}")
 			continue
-		items.append(
-			{
-				"label": label,
-				"doctype": doctype,
-				"count": _count(doctype, filters, title=f"Overview attention {doctype}"),
-				"icon": icon,
-				"filters": filters,
-			}
-		)
-	return items
+		page = frappe.scrub(module).replace("_", "-")
+		rows += [dict(row, module=frappe._(module), sidebar=module, page=page) for row in found if row]
+	seen, unique = set(), []
+	for row in rows:
+		key = (row["doctype"], frappe.as_json(row.get("filters") or {}))
+		if key not in seen:
+			seen.add(key)
+			unique.append(row)
+	return sorted(unique, key=lambda row: row.get("icon") != URGENT_ICON)
 
 
 def get_support() -> dict | None:

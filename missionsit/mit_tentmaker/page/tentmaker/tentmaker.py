@@ -57,7 +57,6 @@ COMING_UP = (
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
-	today = mh.today()
 	active = mh.count(JOB, {"status": "Active"})
 	applications = mh.count(APPLICATION, {"status": ["in", OPEN_APPLICATION]})
 	permits = mh.rows(PERMIT, {"status": "Active"}, ["name", "expiry_date"], order_by="expiry_date asc")
@@ -125,56 +124,7 @@ def get_home() -> dict:
 			mh.action(_("Apply for a job"), APPLICATION, "send"),
 			mh.action(_("Record income"), INCOME, "banknote"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Work permits to renew now"),
-				PERMIT,
-				{"status": "Active", "renew_by_date": mh.on_or_before(today)},
-				"stamp",
-			),
-			mh.attention(
-				_("Credentials running out in the next {0} days").format(SETTINGS.ending_days),
-				CREDENTIAL,
-				{
-					"status": "Active",
-					"expiry_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
-				},
-				"graduation-cap",
-			),
-			mh.attention(
-				_("Tax returns due in the next {0} days").format(SETTINGS.tax_days),
-				TAX,
-				{
-					"status": ["in", ["Not Started", "Gathering"]],
-					"due_date": mh.on_or_before(mh.days_ahead(SETTINGS.tax_days)),
-				},
-				"receipt",
-			),
-			mh.attention(
-				_("Applications past their answer date"),
-				APPLICATION,
-				{"status": ["in", OPEN_APPLICATION], "answer_by_date": mh.before(today)},
-				"send",
-			),
-			mh.attention(
-				_("Jobs ending in the next {0} days").format(SETTINGS.ending_days),
-				JOB,
-				{"status": "Active", "end_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]]},
-				"calendar-clock",
-			),
-			mh.attention(
-				_("Active jobs past their end date"),
-				JOB,
-				{"status": "Active", "end_date": mh.before(today)},
-				"calendar-x",
-			),
-			mh.attention(
-				_("Security plans past their review"),
-				SECURITY,
-				{"status": "Active", "next_review_date": mh.before(today)},
-				"shield",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_jobs(),
 			_coming_up(),
@@ -184,6 +134,61 @@ def get_home() -> dict:
 			_skills(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Tentmaker, for this home and the Overview."""
+	today = mh.today()
+	return [
+		mh.attention(
+			_("Work permits to renew now"),
+			PERMIT,
+			{"status": "Active", "renew_by_date": mh.on_or_before(today)},
+			"stamp",
+		),
+		mh.attention(
+			_("Credentials running out in the next {0} days").format(SETTINGS.ending_days),
+			CREDENTIAL,
+			{
+				"status": "Active",
+				"expiry_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
+			},
+			"graduation-cap",
+		),
+		mh.attention(
+			_("Tax returns due in the next {0} days").format(SETTINGS.tax_days),
+			TAX,
+			{
+				"status": ["in", ["Not Started", "Gathering"]],
+				"due_date": mh.on_or_before(mh.days_ahead(SETTINGS.tax_days)),
+			},
+			"receipt",
+		),
+		mh.attention(
+			_("Applications past their answer date"),
+			APPLICATION,
+			{"status": ["in", OPEN_APPLICATION], "answer_by_date": mh.before(today)},
+			"send",
+		),
+		mh.attention(
+			_("Jobs ending in the next {0} days").format(SETTINGS.ending_days),
+			JOB,
+			{"status": "Active", "end_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]]},
+			"calendar-clock",
+		),
+		mh.attention(
+			_("Active jobs past their end date"),
+			JOB,
+			{"status": "Active", "end_date": mh.before(today)},
+			"calendar-x",
+		),
+		mh.attention(
+			_("Security plans past their review"),
+			SECURITY,
+			{"status": "Active", "next_review_date": mh.before(today)},
+			"shield",
+		),
+	]
 
 
 def _permit_hint(permits) -> str:

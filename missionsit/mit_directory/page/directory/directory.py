@@ -83,25 +83,7 @@ def get_home() -> dict:
 			mh.action(_("Record a verification"), VERIFICATION, "badge-check"),
 			mh.link_action(_("Open the public map"), "/missions/directory", "map"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Church submissions to review"), SUBMISSION, {"status": "Pending Review"}, "file-plus"
-			),
-			mh.attention(_("Directory access requests"), ACCESS, {"status": "Pending"}, "key-round"),
-			mh.attention(
-				_("Active churches never verified"),
-				CHURCH,
-				{"status": "Active", "last_verified": ["is", "not set"]},
-				"badge-alert",
-			),
-			mh.attention(
-				_("Active churches not on the map"),
-				CHURCH,
-				{"status": "Active", "has_location": 0},
-				"map-pin-off",
-			),
-			mh.attention(_("Churches with an unknown status"), CHURCH, {"status": "Unknown"}, "circle-help"),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_freshness(active),
 			_submissions(),
@@ -109,6 +91,23 @@ def get_home() -> dict:
 			_by_country(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Directory, for this home and the Overview."""
+	return [
+		mh.attention(
+			_("Church submissions to review"), SUBMISSION, {"status": "Pending Review"}, "file-plus"
+		),
+		mh.attention(_("Directory access requests"), ACCESS, {"status": "Pending"}, "key-round"),
+		mh.attention(
+			_("Active churches not on the map"),
+			CHURCH,
+			{"status": "Active", "has_location": 0},
+			"map-pin-off",
+		),
+		mh.attention(_("Churches with an unknown status"), CHURCH, {"status": "Unknown"}, "circle-help"),
+	]
 
 
 def _freshness(active: int) -> dict:

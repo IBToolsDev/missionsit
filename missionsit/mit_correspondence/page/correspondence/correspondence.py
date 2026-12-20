@@ -97,27 +97,7 @@ def get_home() -> dict:
 			mh.action(_("New email campaign"), CAMPAIGN, "megaphone"),
 			mh.action(_("Log an interaction"), INTERACTION, "message-square"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Gifts not thanked within {0} days").format(SETTINGS.thank_days),
-				THANKS,
-				{"status": "To Thank", "due_date": ["<", today]},
-				"heart-handshake",
-			),
-			_gone_quiet(),
-			mh.attention(
-				_("Follow-ups due"),
-				LOG,
-				{"follow_up_date": ["between", [mh.days_ago(SETTINGS.follow_up_window_days), today]]},
-				"message-circle-reply",
-			),
-			mh.attention(_("Prayer letters in draft"), LETTER, {"status": "Draft"}, "mail"),
-			mh.attention(_("Newsletters in draft"), NEWSLETTER, {"status": "Draft"}, "newspaper"),
-			mh.attention(_("Bulletin inserts in draft"), INSERT, {"status": "Draft"}, "file-text"),
-			mh.attention(_("Postal mailings in draft"), MAILING, {"status": "Draft"}, "mailbox"),
-			mh.attention(_("Email campaigns in draft"), CAMPAIGN, {"status": "Draft"}, "megaphone"),
-			mh.attention(_("Emails that failed to send"), EMAIL, {"status": "Failed"}, "mail-x"),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_gifts_to_thank(to_thank),
 			_scheduled(),
@@ -129,6 +109,32 @@ def get_home() -> dict:
 			_recent_interactions(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Correspondence, for this home and the Overview."""
+	today = mh.today()
+	return [
+		mh.attention(
+			_("Gifts not thanked within {0} days").format(SETTINGS.thank_days),
+			THANKS,
+			{"status": "To Thank", "due_date": ["<", today]},
+			"heart-handshake",
+		),
+		_gone_quiet(),
+		mh.attention(
+			_("Follow-ups due"),
+			LOG,
+			{"follow_up_date": ["between", [mh.days_ago(SETTINGS.follow_up_window_days), today]]},
+			"message-circle-reply",
+		),
+		mh.attention(_("Prayer letters in draft"), LETTER, {"status": "Draft"}, "mail"),
+		mh.attention(_("Newsletters in draft"), NEWSLETTER, {"status": "Draft"}, "newspaper"),
+		mh.attention(_("Bulletin inserts in draft"), INSERT, {"status": "Draft"}, "file-text"),
+		mh.attention(_("Postal mailings in draft"), MAILING, {"status": "Draft"}, "mailbox"),
+		mh.attention(_("Email campaigns in draft"), CAMPAIGN, {"status": "Draft"}, "megaphone"),
+		mh.attention(_("Emails that failed to send"), EMAIL, {"status": "Failed"}, "mail-x"),
+	]
 
 
 def _to_thank_stat(to_thank: int) -> dict:

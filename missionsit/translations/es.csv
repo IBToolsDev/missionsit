@@ -196,7 +196,6 @@ Active,Activo
 Active campaigns,Campañas activas
 Active churches,Iglesias activas
 active churches,iglesias activas
-Active churches never verified,Iglesias activas nunca verificadas
 Active churches not on the map,Iglesias activas que no están en el mapa
 Active funds,Fondos activos
 Active gift pages without a link,Páginas de ofrendas activas sin enlace
@@ -261,6 +260,7 @@ All applications,Todas las solicitudes
 All articles,Todos los artículos
 All budget lines,Todas las partidas del presupuesto
 All churches,Todas las iglesias
+All clear on {0} other checks.,Todo en orden en otras {0} revisiones.
 All clear: {0}.,Todo en orden: {0}.
 All commitments,Todos los compromisos
 All completed,Todos completados
@@ -652,6 +652,7 @@ Coming home soon,Vuelven a casa pronto
 Coming home today: {0}.,Regresa a casa hoy: {0}.
 Coming home tomorrow: {0}.,Regresa a casa mañana: {0}.
 Coming up,Próximamente
+Coming Up,Próximamente
 Coming Up (Days),Próximos (días)
 Coming up could not load: {0},No se pudo cargar Próximamente: {0}
 Coming up covers {0} days.,Próximamente abarca {0} días.
@@ -831,7 +832,7 @@ Document,Documento
 Document Number,Número de documento
 Document Type,Tipo de documento
 Documents,Documentos
-Documents expire within 90 days,Documentos que vencen en 90 días
+Documents that expire within {0} days,Documentos que vencen dentro de {0} días
 donated for missionaries,donados para misioneros
 "Donated goods for missionaries to claim, such as books, clothes or supplies.","Artículos donados para que los misioneros los reclamen, como libros, ropa o útiles."
 Donation,Donación
@@ -1499,7 +1500,7 @@ Learning,Aprendiendo
 Lease,Arrendamiento
 Lease End Date,Fin del arrendamiento
 Leased,Arrendado
-Leases end within 90 days,Arrendamientos que terminan en 90 días
+Leases that end within {0} days,Arrendamientos que terminan dentro de {0} días
 Leave blank to keep the commitment open.,Déjelo en blanco para mantener el compromiso abierto.
 Leave empty for no button,Déjelo vacío para no mostrar botón
 Leave empty to show it until it is switched off.,Déjelo vacío para mostrarlo hasta que se desactive.
@@ -2216,6 +2217,7 @@ Nothing on the trips calendar in the next {0} days.,Nada en el calendario de via
 "Nothing published yet. Add a story, a gallery or a page.","Aún no hay nada publicado. Agregue una historia, una galería o una página."
 Nothing recorded yet.,Aún no hay nada registrado.
 Nothing scheduled to send.,No hay nada programado para enviar.
+Nothing waiting,Nada pendiente
 Notice,Aviso
 Notification Email,Correo de notificación
 Number,Número
@@ -2526,6 +2528,7 @@ Prayed this week,Oraciones esta semana
 Prayer,Oración
 Prayer Alert,Alerta de oración
 Prayer alert SMS failed,Falló el SMS de la alerta de oración
+Prayer Alerts,Alertas de oración
 Prayer Calendar,Calendario de oración
 Prayer Calendar Day,Día del calendario de oración
 "Prayer calendar, {0}","Calendario de oración, {0}"
@@ -3571,7 +3574,7 @@ Value,Valor
 Vehicle,Vehículo
 Vehicle Details,Datos del vehículo
 Vehicle papers,Documentos del vehículo
-Vehicle papers expire within 90 days,Documentos de vehículos que vencen en 90 días
+Vehicle papers that expire within {0} days,Documentos de vehículos que vencen dentro de {0} días
 Vehicle Repair,Reparación del vehículo
 Vehicles,Vehículos
 Verified,Verificada

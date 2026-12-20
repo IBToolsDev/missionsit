@@ -31,7 +31,6 @@ SETTINGS = ModuleSettings("Mit Configs Stewardship Settings")
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
-	today = mh.today()
 	months = mh.month_keys()
 	gifts = mh.rows(
 		DONATION,
@@ -98,43 +97,7 @@ def get_home() -> dict:
 			mh.action(_("New pledge"), PLEDGE, "handshake"),
 			mh.action(_("Record an expense"), EXPENSE, "receipt"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Receipts to send"),
-				DONATION,
-				{"receipt_sent": 0, "donation_date": [">=", mh.days_ago(SETTINGS.receipt_window_days)]},
-				"receipt",
-			),
-			mh.attention(
-				_("Recurring gifts past their payment date"),
-				RECURRING,
-				{"status": "Active", "next_payment_date": ["<", today]},
-				"repeat",
-			),
-			mh.attention(
-				_("Pledges promised but not yet giving"), PLEDGE, {"status": "Promised"}, "hourglass"
-			),
-			mh.attention(_("Paused pledges"), PLEDGE, {"status": "Paused"}, "circle-pause"),
-			mh.attention(
-				_("Reimbursement claims sent and not yet paid"),
-				REIMBURSEMENT,
-				{"status": "Sent"},
-				"receipt-text",
-			),
-			mh.attention(
-				_("Reimbursement claims still in draft"), REIMBURSEMENT, {"status": "Draft"}, "file-pen"
-			),
-			mh.attention(_("Giving statements to send"), GIVING_STATEMENT, {"status": "Draft"}, "file-text"),
-			mh.attention(
-				_("Agency statements to check"), AGENCY_STATEMENT, {"status": "Received"}, "file-check"
-			),
-			mh.attention(
-				_("Agency statements in question"),
-				AGENCY_STATEMENT,
-				{"status": "Questioned"},
-				"circle-help",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_trend(gifts, months, currency),
 			_recent(),
@@ -145,6 +108,44 @@ def get_home() -> dict:
 			_renewals(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Stewardship, for this home and the Overview."""
+	today = mh.today()
+	return [
+		mh.attention(
+			_("Receipts to send"),
+			DONATION,
+			{"receipt_sent": 0, "donation_date": [">=", mh.days_ago(SETTINGS.receipt_window_days)]},
+			"receipt",
+		),
+		mh.attention(
+			_("Recurring gifts past their payment date"),
+			RECURRING,
+			{"status": "Active", "next_payment_date": ["<", today]},
+			"repeat",
+		),
+		mh.attention(_("Pledges promised but not yet giving"), PLEDGE, {"status": "Promised"}, "hourglass"),
+		mh.attention(_("Paused pledges"), PLEDGE, {"status": "Paused"}, "circle-pause"),
+		mh.attention(
+			_("Reimbursement claims sent and not yet paid"),
+			REIMBURSEMENT,
+			{"status": "Sent"},
+			"receipt-text",
+		),
+		mh.attention(
+			_("Reimbursement claims still in draft"), REIMBURSEMENT, {"status": "Draft"}, "file-pen"
+		),
+		mh.attention(_("Giving statements to send"), GIVING_STATEMENT, {"status": "Draft"}, "file-text"),
+		mh.attention(_("Agency statements to check"), AGENCY_STATEMENT, {"status": "Received"}, "file-check"),
+		mh.attention(
+			_("Agency statements in question"),
+			AGENCY_STATEMENT,
+			{"status": "Questioned"},
+			"circle-help",
+		),
+	]
 
 
 def _spent_this_month(since) -> dict:

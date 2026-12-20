@@ -85,28 +85,7 @@ def get_home() -> dict:
 			mh.action(_("Post an update"), UPDATE, "bell"),
 			mh.action(_("Send an urgent alert"), ALERT, "siren"),
 		],
-		attention_rows=[
-			mh.attention(_("Urgent alerts not resolved yet"), ALERT, {"status": "Sent"}, "siren"),
-			mh.attention(
-				_("Requests from the web app to review"),
-				REQUEST,
-				{"wall_status": "Waiting for review"},
-				"inbox",
-			),
-			mh.attention(_("Prayer updates in draft"), UPDATE, {"status": "Draft"}, "file-pen"),
-			mh.attention(
-				_("Requests in prayer over {0} days").format(SETTINGS.long_days),
-				REQUEST,
-				{"status": "Active", "date_requested": ["<", mh.days_ago(SETTINGS.long_days)]},
-				"hourglass",
-			),
-			mh.attention(
-				_("Requests not shared with a team"),
-				REQUEST,
-				{"status": "Active", "share_with_prayer_team": 0, "from_web": 0},
-				"users",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_praying(praying),
 			_praying_today(),
@@ -116,6 +95,32 @@ def get_home() -> dict:
 			_updates(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Prayer Wall, for this home and the Overview."""
+	return [
+		mh.attention(_("Urgent alerts not resolved yet"), ALERT, {"status": "Sent"}, "siren"),
+		mh.attention(
+			_("Requests from the web app to review"),
+			REQUEST,
+			{"wall_status": "Waiting for review"},
+			"inbox",
+		),
+		mh.attention(_("Prayer updates in draft"), UPDATE, {"status": "Draft"}, "file-pen"),
+		mh.attention(
+			_("Requests in prayer over {0} days").format(SETTINGS.long_days),
+			REQUEST,
+			{"status": "Active", "date_requested": ["<", mh.days_ago(SETTINGS.long_days)]},
+			"hourglass",
+		),
+		mh.attention(
+			_("Requests not shared with a team"),
+			REQUEST,
+			{"status": "Active", "share_with_prayer_team": 0, "from_web": 0},
+			"users",
+		),
+	]
 
 
 def _intercessors(teams: list[str]) -> int:

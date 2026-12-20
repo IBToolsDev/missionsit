@@ -1,7 +1,7 @@
 /* This source code is freely given for the sake of the gospel (Matthew 10:8)
  * and is licensed under MIT No Attribution (MIT-0).
  *
- * Overview island — airmail from the field.
+ * Overview island: airmail from the field.
  *
  * One bold thing: the airmail chevron border around the dispatch at the top. Everything
  * else stays quiet: the desk's own surfaces, sentence-case headings, a ledger with dotted
@@ -250,6 +250,13 @@
 .ov-wait__label {
 	font-size: 15px;
 	font-weight: 500;
+}
+
+.ov-wait__module {
+	color: var(--ov-muted);
+	font-size: 12px;
+	font-weight: 400;
+	margin-left: 8px;
 }
 
 .ov-wait__icon {
