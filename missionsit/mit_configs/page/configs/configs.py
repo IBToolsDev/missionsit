@@ -3,14 +3,16 @@
 
 """Server side of the Configs home, read by the shared module home island.
 
-A first-run checklist that ticks itself off as the site is set up, then the shared settings a
-missions office keeps: partnership stages, funds and gift pages.
+A first-run checklist that ticks itself off as the site is set up, and the daily jobs that the module
+settings pages switch on and off. Then the shared lists a missions office keeps: partnership stages, funds and gift pages. Last, the help for everyone using
+MissionsIT: the questions people ask, answered and searchable, and the longer how-to articles.
 """
 
 import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 MISSIONARY = "Mit Directory Missionaries"
 SUPPORTER = "Mit Contacts Supporter"
@@ -19,6 +21,36 @@ FUND = "Mit Stewardship Fund"
 PAGE = "Mit Stewardship Donation Page"
 SETTINGS = "Mit Configs Web App Settings"
 GATEWAY = "Payment Gateway Account"
+FAQ = "Mit Configs Faq"
+ARTICLE = "Help Article"
+JOB_API = "missionsit.mit_configs.page.configs.configs.set_daily_job"
+# key: (settings page, switch, label, hint)
+DAILY_JOBS = {
+	"trip_reminders": (
+		"Mit Configs Trips Settings",
+		"send_reminders",
+		"Trip reminders",
+		"Requirements, payments due and feedback, emailed to trip teams.",
+	),
+	"prayer_reminders": (
+		"Mit Configs Prayer Wall Settings",
+		"send_reminders",
+		"Prayer reminders",
+		"An email to each person on the day they pray.",
+	),
+	"email_campaigns": (
+		"Mit Configs Correspondence Settings",
+		"send_campaigns",
+		"Email campaigns",
+		"Scheduled campaigns go out when their time comes.",
+	),
+	"recurring_gifts": (
+		"Mit Configs Stewardship Settings",
+		"advance_recurring",
+		"Recurring gifts",
+		"Each recurring gift moves on to its next date.",
+	),
+}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -39,7 +71,10 @@ def get_home() -> dict:
 		title=_("Configs"),
 		icon="settings",
 		sidebar="Configs",
-		lede=_("The settings every module shares, and a checklist that ticks itself off as you set up."),
+		lede=_(
+			"A settings page for every module, a checklist that ticks itself off as you set up, "
+			"and answers to the questions people ask."
+		),
 		headline=headline,
 		stats=[
 			mh.stat(_("Setup steps done"), f"{done}/{len(steps)}", hint=_("to get started")),
@@ -69,12 +104,17 @@ def get_home() -> dict:
 		actions=[
 			mh.action(_("New partnership stage"), STAGE, "layers"),
 			mh.action(_("New gift page"), PAGE, "globe"),
+			mh.action(_("New question"), FAQ, "message-circle-question-mark"),
 		],
+		attention_rows=_help_to_finish(),
 		sections=[
 			mh.section("checklist", "setup", _("First-run checklist"), rows=steps),
+			_daily_jobs(),
 			_stages(),
 			_funds(),
 			_pages(),
+			_faq(),
+			_articles(),
 		],
 	)
 
@@ -155,6 +195,41 @@ def _checklist() -> list[dict]:
 			"doctype": SUPPORTER,
 		},
 	]
+
+
+def _daily_jobs() -> dict | None:
+	"""The daily jobs, each switched on or off on its module's settings page."""
+	jobs = {key: job for key, job in DAILY_JOBS.items() if mh.can_read(job[0])}
+	if not jobs:
+		return None
+	can_edit = all(frappe.has_permission(job[0], "write") for job in jobs.values())
+	return mh.section(
+		"switches",
+		"daily_jobs",
+		_("Daily jobs"),
+		area="side",
+		rows=[
+			{"field": key, "label": _(label), "hint": _(hint), "on": getattr(ModuleSettings(doctype), field)}
+			for key, (doctype, field, label, hint) in jobs.items()
+		],
+		method=JOB_API,
+		can_edit=can_edit,
+		note=None if can_edit else _("Only people who can edit the settings pages can change these."),
+		card=True,
+	)
+
+
+@frappe.whitelist(methods=["POST"])
+def set_daily_job(field: str, on: int | str | bool) -> dict:
+	"""Turn one daily job on or off on its module's settings page, as the reader."""
+	if field not in DAILY_JOBS:
+		frappe.throw(_("{0} is not a daily job.").format(field))
+	doctype, fieldname = DAILY_JOBS[field][:2]
+	settings = frappe.get_doc(doctype)
+	settings.check_permission("write")
+	settings.set(fieldname, 1 if frappe.utils.cint(on) else 0)
+	settings.save()
+	return {"field": field, "on": bool(settings.get(fieldname))}
 
 
 def _stages() -> dict:
@@ -241,4 +316,78 @@ def _pages() -> dict:
 		],
 		empty=_("No gift pages yet."),
 		more=mh.more(_("All gift pages"), PAGE),
+	)
+
+
+def _help_to_finish() -> list:
+	"""Questions and articles still to answer or publish, for the people who write them."""
+	rows = []
+	if frappe.has_permission(FAQ, "write"):
+		rows += [
+			mh.attention(_("Questions not yet published"), FAQ, {"is_published": 0}, "eye-off"),
+			mh.attention(
+				_("Published questions with no answer"),
+				FAQ,
+				{"is_published": 1, "answer": ["is", "not set"]},
+				"message-circle-question-mark",
+			),
+		]
+	if mh.can_read(ARTICLE) and frappe.has_permission(ARTICLE, "write"):
+		rows.append(mh.attention(_("Articles not yet published"), ARTICLE, {"published": 0}, "file-pen"))
+	return rows
+
+
+def _faq() -> dict:
+	faqs = mh.rows(
+		FAQ,
+		{"is_published": 1},
+		["name", "question", "answer", "category", "sort_order"],
+		order_by="sort_order asc, creation asc",
+	)
+	return mh.section(
+		"faq",
+		"faq",
+		_("Questions and answers"),
+		area="full",
+		rows=[
+			{
+				"name": f.name,
+				"doctype": FAQ,
+				"question": f.question,
+				"answer": f.answer or "",
+				"text": mh.excerpt(f.answer, 2000),
+				"category": f.category,
+			}
+			for f in faqs
+			if f.question
+		],
+		empty=_("No questions are published yet."),
+	)
+
+
+def _articles() -> dict:
+	found = mh.rows(
+		ARTICLE,
+		{"published": 1},
+		["name", "title", "category", "level", "modified"],
+		order_by="modified desc",
+		limit=8,
+	)
+	return mh.section(
+		"list",
+		"articles",
+		_("How-to articles"),
+		area="full",
+		rows=[
+			mh.row(
+				a.title,
+				ARTICLE,
+				a.name,
+				meta=mh.join(a.category, _(a.level) if a.level else ""),
+				date=mh.iso(a.modified),
+			)
+			for a in found
+		],
+		empty=_("No how-to articles are published yet."),
+		more=mh.more(_("All articles"), ARTICLE),
 	)

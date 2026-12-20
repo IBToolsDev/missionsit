@@ -1,0 +1,87 @@
+{
+ "actions": [],
+ "creation": "2026-12-20 09:49:00.457822",
+ "description": "what the Stewardship home warns about, and whether recurring gifts move on by themselves.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "receipt_window_days",
+  "column_break_1",
+  "renew_days",
+  "section_break_2",
+  "advance_recurring"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Home"
+  },
+  {
+   "default": "90",
+   "description": "A gift of the last this many days with no receipt sent shows as waiting. The Overview uses this too.",
+   "fieldname": "receipt_window_days",
+   "fieldtype": "Int",
+   "label": "Receipts Due For (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "description": "The home lists the recurring gifts due this far ahead.",
+   "fieldname": "renew_days",
+   "fieldtype": "Int",
+   "label": "Recurring Gifts Ahead (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Recurring Gifts"
+  },
+  {
+   "default": "1",
+   "description": "Each day, move every active recurring gift whose date has passed to its next date.",
+   "fieldname": "advance_recurring",
+   "fieldtype": "Check",
+   "label": "Move Recurring Gifts On Each Day"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-20 09:49:00.457822",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Stewardship Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

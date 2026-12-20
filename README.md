@@ -81,7 +81,7 @@
 
 ### Correspondence
 - Prayer letters written in the desk for a missionary's supporters, in one shared Editor: Layout, Edit (type on the page itself) and Preview, with 20 block types (photos, prayer and praise lists, quotes, buttons, progress bars, video, HTML and more)
-- Saved blocks and block groups on the Editor's Blocks tab, offered when you add a block; each missionary can have their own style (name, logo, colors, signature, give link)
+- Saved blocks and block groups in the Blocks section of the Editor tab (Configs, Settings), offered when you add a block; each missionary can have their own style (name, logo, colors, signature, give link)
 - One letter goes out as email, PDF, print, SMS or a web page. Publish on Web gives the letter a lasting link of its own (/letter/<id>), with a QR code and a share link for printed cards and social media
 - Newsletters: numbered issues of a missionary's news, sent by an Email Campaign and published on the web at their own link (/newsletter/<id>)
 - Bulletin inserts: a half page for a supporting church's Sunday bulletin, printed two to a letter sheet to cut in half
@@ -145,10 +145,11 @@
 - An accepted trip application promotes the applicant to a trip participant
 - A paid payment request records a donation (and a recurring donation on renewals) by itself
 - The daily scheduler advances recurring donations that are due, sends scheduled email campaigns, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
+- The Configs menu has a settings page for each module, with that module's daily jobs and the number of days its home looks ahead or back (receipts due, trips leaving soon, permits to renew and more). Each starts at the number the app has always used
 
 ### Privacy and AI
 - Each missionary sees only their own supporters, contacts, trips, funds, campaigns and other records; missionaries share only church profiles
-- AI is off until an admin turns it on in AI Settings; while it is off, Flow (Frappe's AI agents) and AI apps such as Claude or ChatGPT cannot reach the site
+- AI is off until an admin turns it on, on the AI tab of Settings in Configs; while it is off, Flow (Frappe's AI agents) and AI apps such as Claude or ChatGPT cannot reach the site
 - Flow is kept safe for missions data: a chat asks before each change, chats and agents are not opened to everyone or to guests, AI memories stay with their user, and no Flow knowledge source copies missionary data
 - Only System Managers, Organization Admins and people with the Missions AI User role can connect an AI app over MCP, and System Managers hear of every new connection
 - Each Flow model carries a privacy label that says what its provider may do with the data sent to it

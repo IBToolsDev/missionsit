@@ -16,6 +16,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant import (
 	get_open_requirements,
 	get_payment_progress,
@@ -38,7 +39,7 @@ REQUIREMENT_ROW = "Mit Trips Participant Requirement"
 
 UPCOMING = ["Planning", "Open", "Full"]
 ON_TEAM = ["Accepted", "Confirmed"]
-SOON_DAYS = 60
+SETTINGS = ModuleSettings("Mit Configs Trips Settings")
 
 APPLICATION_TONE = {
 	"Submitted": "accent",
@@ -111,7 +112,7 @@ def get_home() -> dict:
 				len(trips),
 				TRIP,
 				upcoming_filters,
-				hint=_("{0} leaving in the next {1} days").format(_count_soon(trips), SOON_DAYS),
+				hint=_("{0} leaving in the next {1} days").format(_count_soon(trips), SETTINGS.soon_days),
 			),
 			mh.stat(
 				_("On the teams"),
@@ -190,7 +191,9 @@ def get_home() -> dict:
 def _count_soon(trips) -> int:
 	"""How many of *trips* leave in the next sixty days."""
 	return sum(
-		1 for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SOON_DAYS)
+		1
+		for t in trips
+		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SETTINGS.soon_days)
 	)
 
 
@@ -247,7 +250,7 @@ def _underfunded(trips, team) -> dict | None:
 	soon = {
 		t.name
 		for t in trips
-		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SOON_DAYS)
+		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SETTINGS.soon_days)
 	}
 	short = [
 		p.name
@@ -255,7 +258,7 @@ def _underfunded(trips, team) -> dict | None:
 		if p.trip in soon and p.fundraising_goal and (p.amount_raised or 0) < p.fundraising_goal / 2
 	]
 	return {
-		"label": _("Leaving within {0} days and under half funded").format(SOON_DAYS),
+		"label": _("Leaving within {0} days and under half funded").format(SETTINGS.soon_days),
 		"doctype": PARTICIPANT,
 		"filters": {"name": ["in", short]} if short else {},
 		"icon": "trending-down",
@@ -397,7 +400,7 @@ def _no_prayer_partner(trips, team) -> dict | None:
 	soon = {
 		t.name
 		for t in trips
-		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SOON_DAYS)
+		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SETTINGS.soon_days)
 	}
 	members = [p.name for p in team if p.trip in soon]
 	# The team was read with the reader's permissions, so its rows may be read directly.
@@ -410,7 +413,7 @@ def _no_prayer_partner(trips, team) -> dict | None:
 	)
 	alone = [name for name in members if name not in covered]
 	return {
-		"label": _("Leaving within {0} days with no prayer partner").format(SOON_DAYS),
+		"label": _("Leaving within {0} days with no prayer partner").format(SETTINGS.soon_days),
 		"doctype": PARTICIPANT,
 		"filters": {"name": ["in", alone]} if alone else {},
 		"icon": "hand-heart",
@@ -421,7 +424,7 @@ def _no_prayer_partner(trips, team) -> dict | None:
 def _coming_up(trips) -> dict:
 	"""What happens on each of the next sixty days: trips leaving and coming home, meetings, activities
 	and flights."""
-	start, until = mh.today(), mh.days_ahead(SOON_DAYS)
+	start, until = mh.today(), mh.days_ahead(SETTINGS.soon_days)
 	window = ["between", [start, until]]
 	found = []
 
@@ -485,9 +488,9 @@ def _coming_up(trips) -> dict:
 		"coming",
 		_("Coming up"),
 		area="side",
-		note=_("The next {0} days.").format(SOON_DAYS),
+		note=_("The next {0} days.").format(SETTINGS.soon_days),
 		rows=found[:12],
-		empty=_("Nothing on the trips calendar in the next {0} days.").format(SOON_DAYS),
+		empty=_("Nothing on the trips calendar in the next {0} days.").format(SETTINGS.soon_days),
 	)
 
 

@@ -14,6 +14,7 @@ from frappe import _
 from frappe.utils import getdate
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 JOB = "Mit Tentmaker Job"
 APPLICATION = "Mit Tentmaker Job Application"
@@ -26,9 +27,7 @@ SECURITY = "Mit Tentmaker Security Plan"
 SKILL = "Mit Tentmaker Skills Services"
 TENTMAKER = "Mit Directory Tentmakers"
 
-ENDING_DAYS = 90
-TAX_DAYS = 30
-INCOME_DAYS = 30
+SETTINGS = ModuleSettings("Mit Configs Tentmaker Settings")
 OPEN_APPLICATION = ["Preparing", "Applied", "Interview", "Offer"]
 JOB_TONE = {"Active": "green", "Seeking": "accent", "On Hold": "orange", "Ended": "gray"}
 APPLICATION_TONE = {"Preparing": "gray", "Applied": "accent", "Interview": "orange", "Offer": "green"}
@@ -62,7 +61,7 @@ def get_home() -> dict:
 	active = mh.count(JOB, {"status": "Active"})
 	applications = mh.count(APPLICATION, {"status": ["in", OPEN_APPLICATION]})
 	permits = mh.rows(PERMIT, {"status": "Active"}, ["name", "expiry_date"], order_by="expiry_date asc")
-	earned_filters = {"income_date": [">=", mh.days_ago(INCOME_DAYS)]}
+	earned_filters = {"income_date": [">=", mh.days_ago(SETTINGS.income_days)]}
 	earned = mh.rows(INCOME, earned_filters, ["name", "amount", "currency"])
 
 	if active:
@@ -111,7 +110,7 @@ def get_home() -> dict:
 				earned_filters,
 				money=True,
 				currency=mh.one_currency(earned),
-				hint=_("in the last {0} days").format(INCOME_DAYS),
+				hint=_("in the last {0} days").format(SETTINGS.income_days),
 			),
 			mh.stat(
 				_("Active contracts"),
@@ -134,17 +133,20 @@ def get_home() -> dict:
 				"stamp",
 			),
 			mh.attention(
-				_("Credentials running out in the next {0} days").format(ENDING_DAYS),
+				_("Credentials running out in the next {0} days").format(SETTINGS.ending_days),
 				CREDENTIAL,
-				{"status": "Active", "expiry_date": ["between", [today, mh.days_ahead(ENDING_DAYS)]]},
+				{
+					"status": "Active",
+					"expiry_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
+				},
 				"graduation-cap",
 			),
 			mh.attention(
-				_("Tax returns due in the next {0} days").format(TAX_DAYS),
+				_("Tax returns due in the next {0} days").format(SETTINGS.tax_days),
 				TAX,
 				{
 					"status": ["in", ["Not Started", "Gathering"]],
-					"due_date": mh.on_or_before(mh.days_ahead(TAX_DAYS)),
+					"due_date": mh.on_or_before(mh.days_ahead(SETTINGS.tax_days)),
 				},
 				"receipt",
 			),
@@ -155,9 +157,9 @@ def get_home() -> dict:
 				"send",
 			),
 			mh.attention(
-				_("Jobs ending in the next {0} days").format(ENDING_DAYS),
+				_("Jobs ending in the next {0} days").format(SETTINGS.ending_days),
 				JOB,
-				{"status": "Active", "end_date": ["between", [today, mh.days_ahead(ENDING_DAYS)]]},
+				{"status": "Active", "end_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]]},
 				"calendar-clock",
 			),
 			mh.attention(
@@ -241,7 +243,7 @@ def _jobs() -> dict:
 
 def _coming_up() -> dict:
 	"""Renewals, expiries, tax returns, interviews and job ends in the next 90 days, and any already past."""
-	until = mh.days_ahead(ENDING_DAYS)
+	until = mh.days_ahead(SETTINGS.ending_days)
 	found = []
 	for doctype, field, title_field, filters, icon, kind in COMING_UP:
 		for r in mh.rows(
@@ -255,7 +257,7 @@ def _coming_up() -> dict:
 		"days",
 		"coming_up",
 		_("Coming up"),
-		note=_("Dates in the next {0} days, and any already past.").format(ENDING_DAYS),
+		note=_("Dates in the next {0} days, and any already past.").format(SETTINGS.ending_days),
 		rows=[
 			{
 				"date": mh.iso(date),
@@ -267,7 +269,7 @@ def _coming_up() -> dict:
 			}
 			for date, doctype, r, title, icon, kind in found[:12]
 		],
-		empty=_("Nothing comes due in the next {0} days.").format(ENDING_DAYS),
+		empty=_("Nothing comes due in the next {0} days.").format(SETTINGS.ending_days),
 	)
 
 

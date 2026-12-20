@@ -8,9 +8,10 @@ The job or company that sponsors it is kept with it, and its renewal date is fil
 
 from frappe.utils import add_days
 
+from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_tentmaker.tentmaker_record import TentmakerRecord
 
-RENEW_DAYS = 60
+SETTINGS = ModuleSettings("Mit Configs Tentmaker Settings")
 
 
 class MitTentmakerWorkPermit(TentmakerRecord):
@@ -22,4 +23,4 @@ class MitTentmakerWorkPermit(TentmakerRecord):
 	def validate(self):
 		super().validate()
 		if self.expiry_date and not self.renew_by_date:
-			self.renew_by_date = add_days(self.expiry_date, -RENEW_DAYS)
+			self.renew_by_date = add_days(self.expiry_date, -SETTINGS.renew_days)

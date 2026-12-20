@@ -10,6 +10,8 @@ cards and web app counts), what is coming up in the next fortnight, trends, modu
 import frappe
 from frappe.desk.doctype.number_card.number_card import get_result as get_card_result
 
+from missionsit.mit_configs.settings import ModuleSettings
+
 INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
 
 CARDS = [
@@ -30,8 +32,10 @@ COMING_UP_DAYS = 14
 CARD_LEAD_DAYS = 3
 FOLLOW_UP_AFTER_DAYS = 2
 LATER_DAYS = 180
-RECEIPT_WINDOW_DAYS = 90
-FOLLOW_UP_WINDOW_DAYS = 14
+# The windows that the Stewardship, Correspondence and Prayer Wall homes use too.
+STEWARDSHIP = ModuleSettings("Mit Configs Stewardship Settings")
+CORRESPONDENCE = ModuleSettings("Mit Configs Correspondence Settings")
+PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
 
 # How many of each frequency fall in a month, for turning commitments into a monthly figure.
 # A one-time pledge is not ongoing support, so it does not count.
@@ -64,13 +68,13 @@ def attention_rows(user: str) -> list[tuple]:
 		(
 			frappe._("Follow-ups due"),
 			"Mit Correspondence Log",
-			{"follow_up_date": ["between", [add(today, -FOLLOW_UP_WINDOW_DAYS), today]]},
+			{"follow_up_date": ["between", [add(today, -CORRESPONDENCE.follow_up_window_days), today]]},
 			"message-circle-reply",
 		),
 		(
 			frappe._("Receipts to send"),
 			"Mit Stewardship Donation",
-			{"receipt_sent": 0, "donation_date": [">=", add(today, -RECEIPT_WINDOW_DAYS)]},
+			{"receipt_sent": 0, "donation_date": [">=", add(today, -STEWARDSHIP.receipt_window_days)]},
 			"receipt",
 		),
 		(
@@ -122,7 +126,6 @@ def get_dashboard() -> dict:
 
 
 PRAYERS_SHOWN = 3
-ANSWERED_WINDOW_DAYS = 90
 
 
 def get_prayers() -> dict:
@@ -146,7 +149,7 @@ def get_prayers() -> dict:
 		"Mit Prayer Request",
 		{
 			"status": "Answered",
-			"date_answered": [">=", frappe.utils.add_days(today, -ANSWERED_WINDOW_DAYS)],
+			"date_answered": [">=", frappe.utils.add_days(today, -PRAYER_WALL.answered_days)],
 		},
 		fields,
 		order_by="date_answered desc, creation desc",

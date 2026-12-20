@@ -111,10 +111,10 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		self.assertEqual(
 			(doc.supporter_name, doc.missionary, doc.status), ("Letters Supporter 2", self.a, "To Thank")
 		)
-		self.assertEqual(getdate(doc.due_date), getdate(add_days(today(), thanks.THANK_DAYS - 2)))
+		self.assertEqual(getdate(doc.due_date), getdate(add_days(today(), thanks.SETTINGS.thank_days - 2)))
 		later = give(self.email, is_recurring=1)
 		self.assertFalse(frappe.db.exists(THANKS, {"donation": later}))
-		old = give(self.email, days_ago=thanks.THANK_WINDOW_DAYS + 5)
+		old = give(self.email, days_ago=thanks.SETTINGS.thank_window_days + 5)
 		self.assertFalse(frappe.db.exists(THANKS, {"donation": old}))
 		frappe.delete_doc(DONATION, gift)
 		self.assertFalse(frappe.db.exists(THANKS, {"donation": gift}))

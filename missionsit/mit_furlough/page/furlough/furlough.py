@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 FURLOUGH = "Mit Furlough"
 VISIT = "Mit Deputation Church Visit"
@@ -21,8 +22,7 @@ CHECKLIST = "Mit Furlough Checklist"
 TRAVEL = "Mit Furlough Travel"
 MEDICAL = "Mit Furlough Medical Visit"
 
-SOON_DAYS = 90
-ENDING_DAYS = 30
+SETTINGS = ModuleSettings("Mit Configs Furlough Settings")
 
 
 @frappe.whitelist(methods=["GET"])
@@ -83,7 +83,7 @@ def get_home() -> dict:
 	else:
 		headline = _("No furlough planned. Plan the time home well before it comes.")
 
-	coming = {"status": "Planned", "start_date": ["between", [mh.today(), mh.days_ahead(SOON_DAYS)]]}
+	coming = {"status": "Planned", "start_date": ["between", [mh.today(), mh.days_ahead(SETTINGS.soon_days)]]}
 	return mh.home(
 		module="furlough",
 		title=_("Furlough"),
@@ -103,7 +103,7 @@ def get_home() -> dict:
 				mh.count(FURLOUGH, coming),
 				FURLOUGH,
 				coming,
-				hint=_("in the next {0} days").format(SOON_DAYS),
+				hint=_("in the next {0} days").format(SETTINGS.soon_days),
 			),
 			mh.stat(
 				_("Extra support needed"),
@@ -131,9 +131,12 @@ def get_home() -> dict:
 		],
 		attention_rows=[
 			mh.attention(
-				_("Furloughs ending in the next {0} days").format(ENDING_DAYS),
+				_("Furloughs ending in the next {0} days").format(SETTINGS.ending_days),
 				FURLOUGH,
-				{"status": "On Furlough", "end_date": ["between", [today, mh.days_ahead(ENDING_DAYS)]]},
+				{
+					"status": "On Furlough",
+					"end_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
+				},
 				"plane-takeoff",
 			),
 			mh.attention(
@@ -161,9 +164,12 @@ def get_home() -> dict:
 				"list-checks",
 			),
 			mh.attention(
-				_("Travel in the next {0} days not yet booked").format(ENDING_DAYS),
+				_("Travel in the next {0} days not yet booked").format(SETTINGS.ending_days),
 				TRAVEL,
-				{"status": "Planning", "travel_date": ["between", [today, mh.days_ahead(ENDING_DAYS)]]},
+				{
+					"status": "Planning",
+					"travel_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
+				},
 				"plane",
 			),
 			mh.attention(

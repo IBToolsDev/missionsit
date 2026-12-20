@@ -5,7 +5,7 @@
 
 Flow's defaults suit a business, not missions data: a chat approves its own changes, a chat can be
 opened to every Flow user, a public agent lets guests run tools, and a knowledge source copies records
-without checking who may read them. Mit Configs AI Settings holds the master switch (switch.py), and
+without checking who may read them. Mit Configs Settings holds the master switch (switch.py), and
 flow_switch.py tightens each default. flow_models.py adds a privacy label to each Flow Model. On a
 Frappe without Flow none of the Flow hooks ever run.
 """

@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 DONATION = "Mit Stewardship Donation"
 RECURRING = "Mit Stewardship Recurring Donation"
@@ -25,8 +26,7 @@ REIMBURSEMENT = "Mit Stewardship Reimbursement"
 GIVING_STATEMENT = "Mit Stewardship Giving Statement"
 AGENCY_STATEMENT = "Mit Stewardship Agency Statement"
 
-RECEIPT_WINDOW_DAYS = 90
-RENEW_DAYS = 14
+SETTINGS = ModuleSettings("Mit Configs Stewardship Settings")
 
 
 @frappe.whitelist(methods=["GET"])
@@ -102,7 +102,7 @@ def get_home() -> dict:
 			mh.attention(
 				_("Receipts to send"),
 				DONATION,
-				{"receipt_sent": 0, "donation_date": [">=", mh.days_ago(RECEIPT_WINDOW_DAYS)]},
+				{"receipt_sent": 0, "donation_date": [">=", mh.days_ago(SETTINGS.receipt_window_days)]},
 				"receipt",
 			),
 			mh.attention(
@@ -390,7 +390,10 @@ def _renewals() -> dict:
 	"""Recurring gifts due in the next fortnight."""
 	found = mh.rows(
 		RECURRING,
-		{"status": "Active", "next_payment_date": ["between", [mh.today(), mh.days_ahead(RENEW_DAYS - 1)]]},
+		{
+			"status": "Active",
+			"next_payment_date": ["between", [mh.today(), mh.days_ahead(SETTINGS.renew_days - 1)]],
+		},
 		["name", "supporter", "amount", "currency", "frequency", "next_payment_date"],
 		order_by="next_payment_date asc",
 		limit=10,
@@ -401,7 +404,7 @@ def _renewals() -> dict:
 		"renewals",
 		_("Recurring gifts due"),
 		area="side",
-		note=_("The next {0} days.").format(RENEW_DAYS),
+		note=_("The next {0} days.").format(SETTINGS.renew_days),
 		rows=[
 			{
 				"date": mh.iso(r.next_payment_date),
@@ -418,5 +421,5 @@ def _renewals() -> dict:
 			}
 			for r in found
 		],
-		empty=_("No recurring gifts due in the next {0} days.").format(RENEW_DAYS),
+		empty=_("No recurring gifts due in the next {0} days.").format(SETTINGS.renew_days),
 	)

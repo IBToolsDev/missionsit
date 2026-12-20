@@ -19,6 +19,9 @@ from frappe.model.document import Document
 from frappe.utils import escape_html, getdate, today
 
 from missionsit.missionary_scope import check_contact_in_reach
+from missionsit.mit_configs.settings import ModuleSettings
+
+SETTINGS = ModuleSettings("Mit Configs Prayer Wall Settings")
 
 COMMITMENT = "Mit Prayer Commitment"
 REQUEST = "Mit Prayer Request"
@@ -115,7 +118,10 @@ def get_praying_on(day: date | str | None = None, ignore_permissions: bool = Fal
 
 
 def send_reminders() -> int:
-	"""Email each person who prays today, once a day, and return how many were reminded. Run daily."""
+	"""Email each person who prays today, once a day, and return how many were reminded. Run daily, unless
+	the Prayer Wall settings turn reminders off."""
+	if not SETTINGS.send_reminders:
+		return 0
 	day = getdate(today())
 	sent = 0
 	for row in get_praying_on(day, ignore_permissions=True):

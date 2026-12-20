@@ -14,6 +14,7 @@ from frappe import _
 from frappe.utils import add_days, getdate, today
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 MISSIONARY = "Mit Directory Missionaries"
 SUPPORTER = "Mit Contacts Supporter"
@@ -26,8 +27,7 @@ GOAL = "Mit Missionary Ministry Goal"
 MARK_SENT_API = "missionsit.mit_missionary.page.missionary.missionary.mark_report_sent"
 VERIFY_API = "missionsit.mit_missionary.page.missionary.missionary.verify_missionary"
 
-# Visas and passports take weeks to renew, so the home warns this many days ahead.
-EXPIRY_WARNING_DAYS = 90
+SETTINGS = ModuleSettings("Mit Configs Missionary Settings")
 # Before any real expiry date, so the warnings also count what has already expired.
 EARLIEST = "2000-01-01"
 # How many times a month each pledge frequency gives. One-time gifts are not monthly support.
@@ -247,7 +247,7 @@ def _expiring_by(days: int) -> list:
 
 
 def _papers_attention(scope: dict) -> list:
-	soon = _expiring_by(EXPIRY_WARNING_DAYS)
+	soon = _expiring_by(SETTINGS.expiry_warning_days)
 	return [
 		mh.attention(
 			_("Documents expire within 90 days"), DOCUMENT, {**scope, "expiry_date": soon}, "file-badge"
@@ -367,7 +367,7 @@ def _unverified() -> dict | None:
 
 def _coming_up(scope: dict, show_missionary: bool) -> dict:
 	"""Documents, leases and vehicle papers that end within 90 days or already have, soonest first."""
-	soon = _expiring_by(EXPIRY_WARNING_DAYS)
+	soon = _expiring_by(SETTINGS.expiry_warning_days)
 	found = []
 	for doctype, field, title_field, icon, kind in EXPIRING:
 		filters = {**scope, **STILL_IN_USE.get(doctype, {}), field: soon}
@@ -381,7 +381,7 @@ def _coming_up(scope: dict, show_missionary: bool) -> dict:
 		"coming_up",
 		_("Coming up"),
 		note=_("Papers and leases that end in the next {0} days, and any already past.").format(
-			EXPIRY_WARNING_DAYS
+			SETTINGS.expiry_warning_days
 		),
 		rows=[
 			{
@@ -394,7 +394,7 @@ def _coming_up(scope: dict, show_missionary: bool) -> dict:
 			}
 			for date, doctype, r, title, icon, kind in found[:12]
 		],
-		empty=_("Nothing ends in the next {0} days.").format(EXPIRY_WARNING_DAYS),
+		empty=_("Nothing ends in the next {0} days.").format(SETTINGS.expiry_warning_days),
 	)
 
 

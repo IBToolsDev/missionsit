@@ -38,10 +38,16 @@ fixtures = [
 	},
 ]
 
-# The letter editor (Configs Editor): a loader on every desk page mounts it on each doctype that has it,
+# The letter editor (the Editor tab of Configs Settings): a loader on every desk page mounts it on each doctype that has it,
 # and the boot tells the loader which doctypes those are.
 app_include_js = ["/assets/missionsit/js/letter_editor.js"]
-extend_bootinfo = "missionsit.mit_configs.doctype.mit_configs_editor.mit_configs_editor.extend_bootinfo"
+extend_bootinfo = "missionsit.mit_configs.editor.api.extend_bootinfo"
+# PDF links in letters sent before the editor moved out of its doctype folder.
+override_whitelisted_methods = {
+	"missionsit.mit_configs.doctype.mit_configs_editor.mit_configs_editor.download_pdf": (
+		"missionsit.mit_configs.editor.api.download_pdf"
+	),
+}
 
 # Any doctype can have the letter editor, from this app or another, e.g.
 # mit_letter_editor = [{"doctype": "My Letter", "blocks_field": "blocks", "title_field": "title", "outputs": ["email", "pdf"]}]
@@ -107,7 +113,7 @@ website_route_rules = [
 	{"from_route": "/apply/<trip>", "to_route": "apply"},
 	# A team member's feedback after a trip; the key is their own (mit_trips_feedback.py).
 	{"from_route": "/trip-feedback/<key>", "to_route": "trip_feedback"},
-	# A published prayer letter or newsletter (Configs Editor).
+	# A published prayer letter or newsletter (missionsit.mit_configs.editor).
 	{"from_route": "/letter/<name>", "to_route": "letter"},
 	{"from_route": "/newsletter/<name>", "to_route": "letter"},
 	{"from_route": "/trip-update/<name>", "to_route": "letter"},

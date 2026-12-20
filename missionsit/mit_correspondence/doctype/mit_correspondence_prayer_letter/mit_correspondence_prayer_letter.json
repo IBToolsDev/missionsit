@@ -155,7 +155,7 @@
    "label": "Notes"
   },
   {
-   "depends_on": "eval:frappe.model.can_read(\"Mit Configs Editor\")",
+   "depends_on": "eval:frappe.model.can_read(\"Mit Configs Settings\")",
    "fieldname": "section_editor",
    "fieldtype": "Section Break",
    "label": "Configs"
@@ -164,11 +164,11 @@
    "fieldname": "editor_link",
    "fieldtype": "HTML",
    "label": "Editor",
-   "options": "<a class=\"btn btn-default btn-sm\" href=\"/desk/mit-configs-editor\">Editor</a>"
+   "options": "<a class=\"btn btn-default btn-sm\" href=\"/desk/mit-configs-settings#tab_editor\">Editor</a>"
   }
  ],
  "links": [],
- "modified": "2026-12-18 07:14:19.123555",
+ "modified": "2026-12-20 09:46:24.634109",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Prayer Letter",

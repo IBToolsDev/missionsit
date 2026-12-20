@@ -7,6 +7,10 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import add_months, getdate, today
 
+from missionsit.mit_configs.settings import ModuleSettings
+
+SETTINGS = ModuleSettings("Mit Configs Stewardship Settings")
+
 
 FREQUENCY_TO_MONTHS = {"Monthly": 1, "Quarterly": 3, "Annual": 12}
 
@@ -37,7 +41,10 @@ class MitStewardshipRecurringDonation(Document):
 
 
 def advance_due_recurring_donations():
-	"""Scheduled daily job: nudge Recurring Donations whose next_payment_date has passed."""
+	"""Scheduled daily job: nudge Recurring Donations whose next_payment_date has passed, unless the
+	Stewardship settings turn it off."""
+	if not SETTINGS.advance_recurring:
+		return
 	due = frappe.get_all(
 		"Mit Stewardship Recurring Donation",
 		filters={"status": "Active", "next_payment_date": ["<=", today()]},

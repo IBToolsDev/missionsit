@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "creation": "2026-12-20 09:49:00.457822",
+ "description": "when a project or a decision shows on the Outreach home.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "quiet_days",
+  "column_break_1",
+  "follow_up_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "90",
+   "description": "An active project with nothing logged in this many days shows as quiet.",
+   "fieldname": "quiet_days",
+   "fieldtype": "Int",
+   "label": "Quiet Project After (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "description": "A decision with no follow up after this many days shows on the home.",
+   "fieldname": "follow_up_days",
+   "fieldtype": "Int",
+   "label": "Decision Follow Up (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-20 09:49:00.457822",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Outreach Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

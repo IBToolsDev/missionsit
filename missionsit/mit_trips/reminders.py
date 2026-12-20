@@ -7,13 +7,15 @@
 - 7 days before a payment is due: the amount still short, when their gifts do not cover it.
 - After the trip ends: their own link to give feedback, once, within 30 days of the end.
 
-Only trips with Send Reminders on, and team members with an email who are not marked Do Not Contact.
+Only trips with Send Reminders on, and team members with an email who are not marked Do Not Contact. The days
+above are the standard ones: the Trips settings change them, and can turn every reminder off.
 """
 
 import frappe
 from frappe import _
 from frappe.utils import add_days, escape_html, fmt_money, getdate
 
+from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_trips.doctype.mit_trips_feedback.mit_trips_feedback import get_feedback_link
 from missionsit.mit_trips.doctype.mit_trips_packing_list.mit_trips_packing_list import get_packing_items
 from missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant import (
@@ -25,13 +27,14 @@ from missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant im
 TRIP = "Mit Trips"
 PARTICIPANT = "Mit Trips Participant"
 ON_TEAM = ("Accepted", "Confirmed", "Completed")
-DAYS_BEFORE = (30, 7)
-PAYMENT_NOTICE_DAYS = 7
-FEEDBACK_WITHIN_DAYS = 30
+SETTINGS = ModuleSettings("Mit Configs Trips Settings")
 
 
 def send_reminders(on=None) -> int:
-	"""Send the day's trip reminders and return how many emails went out. Run daily."""
+	"""Send the day's trip reminders and return how many emails went out. Run daily, unless the Trips
+	settings turn reminders off."""
+	if not SETTINGS.send_reminders:
+		return 0
 	day = getdate(on or frappe.utils.today())
 	sent = 0
 	for trip in frappe.get_all(
@@ -63,9 +66,12 @@ def _may_contact(participant) -> bool:
 
 
 def _requirements(trip, team, day) -> int:
-	"""Remind each team member of what they have not met, 30 and 7 days before the trip."""
+	"""Remind each team member of what they have not met, at the first and second reminder before the trip."""
 	days_out = (getdate(trip.start_date) - day).days
-	if days_out not in DAYS_BEFORE or trip.status == "Completed":
+	if (
+		days_out not in (SETTINGS.first_reminder_days, SETTINGS.second_reminder_days)
+		or trip.status == "Completed"
+	):
 		return 0
 	packing = get_packing_items(trip.packing_list, for_team=False)
 	sent = 0
@@ -85,7 +91,7 @@ def _requirements(trip, team, day) -> int:
 
 def _payments(trip, team, day) -> int:
 	"""Remind each team member whose gifts will not cover a payment due in 7 days."""
-	due_on = add_days(day, PAYMENT_NOTICE_DAYS)
+	due_on = add_days(day, SETTINGS.payment_notice_days)
 	schedule = get_payment_schedule(trip.name)
 	if not any(getdate(row.due_date) == getdate(due_on) for row in schedule):
 		return 0
@@ -110,7 +116,7 @@ def _payments(trip, team, day) -> int:
 def _feedback(trip, team, day) -> int:
 	"""Ask each team member, once, how the trip went, after it ends."""
 	end = getdate(trip.end_date or trip.start_date)
-	if not end < day <= add_days(end, FEEDBACK_WITHIN_DAYS):
+	if not end < day <= add_days(end, SETTINGS.feedback_within_days):
 		return 0
 	sent = 0
 	for participant in team:

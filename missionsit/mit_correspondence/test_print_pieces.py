@@ -9,10 +9,8 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.mit_configs.doctype.mit_configs_editor import (
-	mit_configs_editor as editor,
-)
-from missionsit.mit_configs.doctype.mit_configs_editor import paper, renderer
+from missionsit.mit_configs.editor import api as editor
+from missionsit.mit_configs.editor import paper, renderer
 from missionsit.mit_correspondence.page.correspondence.correspondence import get_home
 from missionsit.mit_correspondence.test_correspondence_records import make_missionary
 

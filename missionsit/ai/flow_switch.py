@@ -11,9 +11,9 @@ tools and triggers that apps ship.
 While AI is on:
 - a person's new chat asks before each change, instead of letting a second model approve it;
 - a chat opened to Everyone stays with its owner, the people it is shared with and System Managers,
-  unless AI Settings allows chats open to Everyone;
+  unless the AI settings allow chats open to Everyone;
 - nobody who is not signed in can chat with a public agent, and no agent can be made public, unless
-  AI Settings allows public agents;
+  the AI settings allow public agents;
 - an enabled trigger that watches what guests write, or runs as Administrator, saves with a warning;
 - a memory that the AI writes is kept for its user only;
 - no save or resync makes Flow copy a doctype that is blocked from Flow knowledge, and a source on other
@@ -85,7 +85,7 @@ FLOW_DATA_DOCTYPES = (
 # missionary's place and work can put them in danger.
 PUBLIC_AND_SETUP_DOCTYPES = (
 	"Mit Deputation Partnership Stage",
-	"Mit Helps Faq",
+	"Mit Configs Faq",
 	"Mit Stewardship Financial Period",
 )
 # What a knowledge source reads. Flow reads the source again when one of them changes.
@@ -115,7 +115,7 @@ def refuse_because_ai_is_off(exception: type[Exception] = frappe.ValidationError
 
 def has_agent_permission(doc, ptype=None, user=None) -> bool:
 	"""Flow Agent has_permission: nobody uses an agent while AI is off, and a guest uses a public agent
-	only when Mit Configs AI Settings allows public agents.
+	only when Mit Configs Settings allows public agents.
 
 	Flow checks that the person may read the agent when a chat starts and at every turn.
 	"""
@@ -133,7 +133,7 @@ def agent_query_conditions(user=None, doctype=None) -> str:
 
 
 def check_agent(doc, method=None) -> None:
-	"""Flow Agent validate: refuse a public agent unless Mit Configs AI Settings allows public agents,
+	"""Flow Agent validate: refuse a public agent unless Mit Configs Settings allows public agents,
 	and warn about an agent that every Flow User may use.
 
 	A guest's chat with a public agent runs its tools as Guest and approves every change by itself. An
@@ -142,7 +142,7 @@ def check_agent(doc, method=None) -> None:
 	if doc.get("public") and not get_setting("allow_public_agents"):
 		frappe.throw(
 			_(
-				"AI Settings does not allow public agents. A public agent lets people who are "
+				"The AI settings in Configs do not allow public agents. A public agent lets people who are "
 				"not signed in chat with it, and its tools run without asking."
 			),
 			title=_("Public Agents Are Off"),
@@ -181,8 +181,8 @@ def has_session_permission(doc, ptype=None, user=None) -> bool:
 
 
 def is_open_only_through_everyone(doc, user: str) -> bool:
-	"""True when *user* may read the chat only because its owner opened it to Everyone, and Mit Configs
-	AI Settings does not allow that.
+	"""True when *user* may read the chat only because its owner opened it to Everyone, and the AI
+	settings do not allow that.
 
 	Flow opens a chat to Everyone with db_set, which runs no hook, so the read is the place to refuse.
 	The owner, a person it is shared with and a System Manager still read it.
@@ -304,7 +304,7 @@ def check_knowledge_source(doc, method=None) -> None:
 	if reads_doctype and doc.reference_doctype in get_blocked_knowledge_doctypes():
 		frappe.throw(
 			_(
-				"AI Settings blocks {0} from Flow knowledge, because Flow copies its records "
+				"The AI settings in Configs block {0} from Flow knowledge, because Flow copies its records "
 				"without checking who may read them."
 			).format(_(doc.reference_doctype)),
 			title=_("Blocked from Flow Knowledge"),
@@ -343,7 +343,7 @@ def has_knowledge_source_permission(doc, ptype=None, user=None) -> bool:
 		doc.get("source_type") == "DocType"
 		and doc.get("reference_doctype") in get_blocked_knowledge_doctypes()
 	):
-		push_perm_check_log(_("AI Settings blocks this doctype from Flow knowledge."))
+		push_perm_check_log(_("The AI settings in Configs block this doctype from Flow knowledge."))
 		return False
 	return True
 
@@ -364,7 +364,7 @@ def pause_knowledge_sync() -> int:
 
 
 def get_blocked_knowledge_doctypes() -> set[str]:
-	"""The doctypes in Blocked from Flow Knowledge on AI Settings, and every missionsit doctype that holds
+	"""The doctypes in Blocked from Flow Knowledge in the AI settings, and every missionsit doctype that holds
 	missionary data, so that a doctype of a later release is blocked before anyone adds it."""
 	return frappe.get_single(SETTINGS).blocked_doctypes | get_missions_data_doctypes()
 
@@ -452,7 +452,7 @@ def add_recommended_knowledge_doctypes(settings) -> int:
 
 def forget_missing_blocked_doctypes(app_name: str | None = None) -> None:
 	"""after_migrate, and after_app_uninstall: delete each Blocked from Flow Knowledge row whose doctype
-	is gone, because such a row fails every save of Mit Configs AI Settings."""
+	is gone, because such a row fails every save of Mit Configs Settings."""
 	if not frappe.db.table_exists("Mit Configs AI Blocked DocType"):
 		return
 	frappe.db.delete(

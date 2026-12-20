@@ -1,0 +1,280 @@
+{
+ "actions": [],
+ "creation": "2026-12-20 09:47:02.737551",
+ "description": "The settings that belong to no one module: AI, the letter editor, and the help everyone reads.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_ai",
+  "switch_section",
+  "enabled",
+  "column_break_stamp",
+  "enabled_by",
+  "enabled_on",
+  "mcp_section",
+  "connected_apps_html",
+  "sharing_section",
+  "allow_public_agents",
+  "allow_chats_for_everyone",
+  "knowledge_section",
+  "blocked_knowledge_doctypes",
+  "use_recommended_list",
+  "tab_editor",
+  "section_look",
+  "logo",
+  "display_name",
+  "primary_color",
+  "accent_color",
+  "column_break_1",
+  "give_url",
+  "give_label",
+  "footer",
+  "section_styles",
+  "styles",
+  "section_blocks",
+  "blocks_board",
+  "palette",
+  "section_doctypes",
+  "doctypes",
+  "tab_faq",
+  "faq_html",
+  "tab_help_articles",
+  "help_articles_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_ai",
+   "fieldtype": "Tab Break",
+   "label": "AI"
+  },
+  {
+   "fieldname": "switch_section",
+   "fieldtype": "Section Break",
+   "label": "AI Switch"
+  },
+  {
+   "default": "0",
+   "description": "While this is off, nobody can start or continue a Flow chat or connect an AI app over MCP, and no Flow knowledge source reads. Turning it off closes MCP and turns off Auto Sync on every knowledge source that reads a doctype. A Flow trigger that an app ships stays enabled, and each time it fires it fails and leaves an Error Log.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "AI Is On"
+  },
+  {
+   "fieldname": "column_break_stamp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enabled_by",
+   "fieldtype": "Link",
+   "label": "Switched By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "enabled_on",
+   "fieldtype": "Datetime",
+   "label": "Switched On",
+   "read_only": 1
+  },
+  {
+   "description": "AI apps such as Claude or ChatGPT connect through Frappe's MCP server and work with their user's permissions. MCP stays closed while AI is off. Only System Managers, Organization Admins and people with the Missions AI User role can connect one.",
+   "fieldname": "mcp_section",
+   "fieldtype": "Section Break",
+   "label": "AI Apps (MCP)"
+  },
+  {
+   "fieldname": "connected_apps_html",
+   "fieldtype": "HTML",
+   "label": "Connected AI Apps"
+  },
+  {
+   "fieldname": "sharing_section",
+   "fieldtype": "Section Break",
+   "label": "Sharing"
+  },
+  {
+   "default": "0",
+   "description": "A public agent lets people who are not signed in chat with it, and its tools run without asking. Leave this off unless an agent has only tools and knowledge that are safe for anyone.",
+   "fieldname": "allow_public_agents",
+   "fieldtype": "Check",
+   "label": "Allow Public Agents"
+  },
+  {
+   "default": "0",
+   "description": "A chat holds the records its owner read. With this off, a chat opened to Everyone stays visible only to its owner, the people it is shared with and System Managers.",
+   "fieldname": "allow_chats_for_everyone",
+   "fieldtype": "Check",
+   "label": "Allow Chats Open to Everyone"
+  },
+  {
+   "fieldname": "knowledge_section",
+   "fieldtype": "Section Break",
+   "label": "Flow Knowledge"
+  },
+  {
+   "description": "Flow copies the records of a knowledge source without checking who may read them, and every user of an agent with that knowledge can read the copy. No knowledge source can read these doctypes, or any MissionsIT doctype that holds missionary data.",
+   "fieldname": "blocked_knowledge_doctypes",
+   "fieldtype": "Table MultiSelect",
+   "label": "Blocked from Flow Knowledge",
+   "options": "Mit Configs AI Blocked DocType"
+  },
+  {
+   "fieldname": "use_recommended_list",
+   "fieldtype": "Button",
+   "label": "Add Recommended Doctypes"
+  },
+  {
+   "fieldname": "tab_editor",
+   "fieldtype": "Tab Break",
+   "label": "Editor"
+  },
+  {
+   "fieldname": "section_look",
+   "fieldtype": "Section Break",
+   "label": "Look",
+   "collapsible": 1,
+   "description": "Used by every letter unless the missionary has a style below."
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo"
+  },
+  {
+   "fieldname": "display_name",
+   "fieldtype": "Data",
+   "label": "Display Name"
+  },
+  {
+   "fieldname": "primary_color",
+   "fieldtype": "Color",
+   "label": "Primary Color",
+   "default": "#2b6cb0"
+  },
+  {
+   "fieldname": "accent_color",
+   "fieldtype": "Color",
+   "label": "Accent Color",
+   "default": "#2f855a"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "give_url",
+   "fieldtype": "Data",
+   "label": "Give URL",
+   "options": "URL"
+  },
+  {
+   "fieldname": "give_label",
+   "fieldtype": "Data",
+   "label": "Give Button Label",
+   "default": "Support our ministry"
+  },
+  {
+   "fieldname": "footer",
+   "fieldtype": "Small Text",
+   "label": "Footer"
+  },
+  {
+   "fieldname": "section_styles",
+   "fieldtype": "Section Break",
+   "label": "Styles",
+   "collapsible": 1,
+   "description": "Each missionary can have one style, used on their letters in place of the look above."
+  },
+  {
+   "fieldname": "styles",
+   "fieldtype": "Table",
+   "label": "Styles",
+   "options": "Mit Configs Editor Style"
+  },
+  {
+   "fieldname": "section_blocks",
+   "fieldtype": "Section Break",
+   "label": "Blocks",
+   "collapsible": 1,
+   "description": "Active blocks are offered in the editor, in this order. New blocks start inactive: drag one into Active to offer it."
+  },
+  {
+   "fieldname": "blocks_board",
+   "fieldtype": "HTML",
+   "label": "Blocks Board"
+  },
+  {
+   "fieldname": "palette",
+   "fieldtype": "Table",
+   "label": "Blocks",
+   "options": "Mit Configs Editor Palette Block",
+   "hidden": 1
+  },
+  {
+   "fieldname": "section_doctypes",
+   "fieldtype": "Section Break",
+   "label": "Doctypes",
+   "collapsible": 1,
+   "description": "Prayer Letter and Email Campaign always have the editor. Add a row to give another doctype the editor. After you add or change a doctype, reload the desk so its forms get the editor."
+  },
+  {
+   "fieldname": "doctypes",
+   "fieldtype": "Table",
+   "label": "Doctypes",
+   "options": "Mit Configs Editor Doctype"
+  },
+  {
+   "fieldname": "tab_faq",
+   "fieldtype": "Tab Break",
+   "label": "FAQ"
+  },
+  {
+   "fieldname": "faq_html",
+   "fieldtype": "HTML",
+   "label": "Questions"
+  },
+  {
+   "fieldname": "tab_help_articles",
+   "fieldtype": "Tab Break",
+   "label": "Help Articles"
+  },
+  {
+   "fieldname": "help_articles_html",
+   "fieldtype": "HTML",
+   "label": "Articles"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-20 09:47:02.737551",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

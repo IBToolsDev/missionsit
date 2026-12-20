@@ -14,7 +14,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import escape_html
 
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import renderer
 
 PARTNER = "Mit Trips Prayer Partner"
 SUPPORTER = "Mit Contacts Supporter"

@@ -15,7 +15,7 @@
 
 import { createApp, h, reactive, ref, nextTick, onMounted, onUpdated, onBeforeUnmount, watch } from "vue";
 
-const API = "missionsit.mit_configs.doctype.mit_configs_editor.mit_configs_editor";
+const API = "missionsit.mit_configs.editor.api";
 const FIELDS = [
 	"block_type", "heading", "content", "html", "image", "image_2", "image_3", "align", "caption", "items", "percent",
 	"button_label", "button_url",
@@ -1505,7 +1505,7 @@ const Editor = {
 						look.display_name || "",
 					]),
 					h("button", { type: "button", class: "btn btn-xs btn-default mle-gap",
-						onClick: () => frappe.set_route("Form", "Mit Configs Editor") }, __("Change the look")),
+						onClick: () => frappe.set_route("Form", "Mit Configs Settings") }, __("Change the look")),
 				])),
 				hint(__("Click a block on the letter to change it here.")),
 			];

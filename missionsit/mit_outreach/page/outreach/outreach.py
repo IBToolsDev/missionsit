@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 PROJECT = "Mit Outreach Project"
 ACTIVITY = "Mit Outreach Activity"
@@ -25,8 +26,7 @@ DISCIPLESHIP = "Mit Outreach Discipleship"
 TRAINING = "Mit Outreach Training Session"
 AREA = "Mit Outreach Target Area"
 
-QUIET_DAYS = 90
-FOLLOW_UP_DAYS = 14
+SETTINGS = ModuleSettings("Mit Configs Outreach Settings")
 MEETING_GROUPS = ["Starting", "Meeting"]
 WAITING = ["Not Yet", "Following Up"]
 AREA_ORDER = ["Unreached", "Engaged", "Group Started", "Church Planted"]
@@ -111,9 +111,9 @@ def get_home() -> dict:
 		],
 		attention_rows=[
 			mh.attention(
-				_("Decisions with no follow up after {0} days").format(FOLLOW_UP_DAYS),
+				_("Decisions with no follow up after {0} days").format(SETTINGS.follow_up_days),
 				DECISION,
-				{"status": "Not Yet", "decision_date": mh.before(mh.days_ago(FOLLOW_UP_DAYS))},
+				{"status": "Not Yet", "decision_date": mh.before(mh.days_ago(SETTINGS.follow_up_days))},
 				"heart",
 			),
 			mh.attention(
@@ -171,7 +171,7 @@ def _quiet_projects(active) -> dict | None:
 			a.project
 			for a in mh.rows(
 				ACTIVITY,
-				{"project": ["in", names], "activity_date": [">=", mh.days_ago(QUIET_DAYS)]},
+				{"project": ["in", names], "activity_date": [">=", mh.days_ago(SETTINGS.quiet_days)]},
 				["name", "project"],
 			)
 		}
@@ -180,7 +180,7 @@ def _quiet_projects(active) -> dict | None:
 	)
 	quiet = [n for n in names if n not in busy]
 	return {
-		"label": _("Active projects with nothing logged in {0} days").format(QUIET_DAYS),
+		"label": _("Active projects with nothing logged in {0} days").format(SETTINGS.quiet_days),
 		"doctype": PROJECT,
 		"filters": {"name": ["in", quiet]} if quiet else {},
 		"icon": "activity",

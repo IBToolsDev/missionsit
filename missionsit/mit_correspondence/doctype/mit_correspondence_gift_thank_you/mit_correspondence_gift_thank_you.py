@@ -4,10 +4,10 @@
 """Gift Thank You: one gift that needs thanks, how the supporter was thanked, and when.
 
 A thank-you is made for each gift as it is recorded: a one-time gift, or the first gift of a recurring
-schedule. A gift entered more than THANK_WINDOW_DAYS after its date, as an import of old gifts is, and a gift
-from a supporter marked Do Not Contact get none. The first time it is marked Thanked it writes one
-Correspondence Log entry, and for a supporter's first gift it completes the "Thank them for their first
-gift" task, so the two do not ask twice. The thank-you belongs to the missionary of its gift
+schedule. A gift entered long after its date (Skip Gifts Older Than in the Correspondence settings), as an
+import of old gifts is, and a gift from a supporter marked Do Not Contact get none. The first time it is
+marked Thanked it writes one Correspondence Log entry, and for a supporter's first gift it completes the
+"Thank them for their first gift" task, so the two do not ask twice. The thank-you belongs to the missionary of its gift
 (missionsit.missionary_scope).
 """
 
@@ -17,14 +17,14 @@ from frappe.model.document import Document
 from frappe.utils import add_days, date_diff, escape_html, getdate, now_datetime, today
 
 from missionsit.missionary_scope import missionary_for
+from missionsit.mit_configs.settings import ModuleSettings
 
 THANKS = "Mit Correspondence Gift Thank You"
 DONATION = "Mit Stewardship Donation"
 SUPPORTER = "Mit Contacts Supporter"
 LOG = "Mit Correspondence Log"
 TASK = "Mit Correspondence Ministry Task"
-THANK_DAYS = 7
-THANK_WINDOW_DAYS = 30
+SETTINGS = ModuleSettings("Mit Configs Correspondence Settings")
 LOG_TYPE = {
 	"Email": "Email",
 	"Card": "Thank You Card",
@@ -47,7 +47,7 @@ class MitCorrespondenceGiftThankYou(Document):
 		if gift:
 			self.update(gift)
 			self.supporter_name = frappe.db.get_value(SUPPORTER, gift.supporter, "full_name")
-			self.due_date = self.due_date or add_days(gift.donation_date or today(), THANK_DAYS)
+			self.due_date = self.due_date or add_days(gift.donation_date or today(), SETTINGS.thank_days)
 
 	def validate(self):
 		own = missionary_for(frappe.session.user)
@@ -123,7 +123,7 @@ def make_for_gift(doc, method=None) -> None:
 	was entered long after its date, or comes from a supporter marked Do Not Contact."""
 	if not doc.supporter or (doc.is_recurring and not _starts_schedule(doc)):
 		return
-	if doc.donation_date and date_diff(today(), doc.donation_date) > THANK_WINDOW_DAYS:
+	if doc.donation_date and date_diff(today(), doc.donation_date) > SETTINGS.thank_window_days:
 		return
 	if frappe.db.get_value(SUPPORTER, doc.supporter, "status") == "Do Not Contact":
 		return
