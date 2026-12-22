@@ -61,7 +61,8 @@
   },
   {
    "fieldname": "section_info_sources",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "permlevel": 1
   },
   {
    "description": "The contact details from the original church directory list. No one can change them: add updates below.",
@@ -69,31 +70,36 @@
    "fieldtype": "Small Text",
    "hidden": 1,
    "label": "Info & Sources",
+   "permlevel": 1,
    "read_only": 1
   },
   {
    "fieldname": "info_sources_view",
    "fieldtype": "HTML",
-   "label": "Shared by missionaries, for missionaries"
+   "label": "Shared by missionaries, for missionaries",
+   "permlevel": 1
   },
   {
    "collapsible": 1,
    "fieldname": "section_break_info_changes",
    "fieldtype": "Section Break",
-   "label": "Edit updates and notes"
+   "label": "Edit updates and notes",
+   "permlevel": 1
   },
   {
    "description": "Add updated contact details and where they came from. They never change Info & Sources, which keeps the original list.",
    "fieldname": "info_changes",
    "fieldtype": "Table",
    "label": "Updates",
-   "options": "Mit Directory Church Info Change"
+   "options": "Mit Directory Church Info Change",
+   "permlevel": 1
   },
   {
    "fieldname": "public_notes",
    "fieldtype": "Table",
    "label": "Notes from Missionaries",
-   "options": "Mit Directory Church Note"
+   "options": "Mit Directory Church Note",
+   "permlevel": 1
   },
   {
    "fieldname": "section_break_5",
@@ -102,7 +108,7 @@
   },
   {
    "default": "Public",
-   "description": "Public churches show on the web app's church directory. Private churches show only in the desk and the member portal. A church in a Tier 1 country is always Private.",
+   "description": "Public churches show on the web app's church directory. Private churches show only in the desk and the member portal. A church in a Tier 1 country is always Private. Members who are not missionaries, church or agency accounts or admins see only Active Public churches, without their email, phone, notes, updates or places to stay.",
    "fieldname": "visibility",
    "fieldtype": "Select",
    "in_standard_filter": 1,
@@ -152,6 +158,7 @@
    "fieldtype": "Link",
    "label": "Verified By",
    "options": "User",
+   "permlevel": 1,
    "read_only": 1
   },
   {
@@ -220,13 +227,15 @@
    "fieldname": "email",
    "fieldtype": "Data",
    "label": "Email",
-   "options": "Email"
+   "options": "Email",
+   "permlevel": 1
   },
   {
    "fieldname": "phone",
    "fieldtype": "Data",
    "label": "Phone",
-   "options": "Phone"
+   "options": "Phone",
+   "permlevel": 1
   },
   {
    "fieldname": "website",
@@ -306,22 +315,26 @@
   {
    "fieldname": "tab_accommodations",
    "fieldtype": "Tab Break",
-   "label": "Accommodations"
+   "label": "Accommodations",
+   "permlevel": 1
   },
   {
    "fieldname": "section_break_7",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "permlevel": 1
   },
   {
    "fieldname": "accommodations",
    "fieldtype": "Table",
    "label": "Accommodations",
-   "options": "Mit Directory Church Accommodation"
+   "options": "Mit Directory Church Accommodation",
+   "permlevel": 1
   },
   {
    "fieldname": "notes",
    "fieldtype": "Text Editor",
-   "label": "Notes about Staying"
+   "label": "Notes about Staying",
+   "permlevel": 1
   },
   {
    "fieldname": "tab_connections",
@@ -372,7 +385,7 @@
    "link_fieldname": "church"
   }
  ],
- "modified": "2026-12-18 17:05:12.574117",
+ "modified": "2026-12-22 07:50:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Church",
@@ -447,6 +460,71 @@
    "print": 1,
    "read": 1,
    "report": 1,
+   "role": "Agency User",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "permlevel": 1,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "System Manager",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "permlevel": 1,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "permlevel": 1,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "permlevel": 1,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "Church User",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "permlevel": 1,
+   "print": 0,
+   "read": 1,
+   "report": 0,
    "role": "Agency User",
    "share": 0,
    "write": 1

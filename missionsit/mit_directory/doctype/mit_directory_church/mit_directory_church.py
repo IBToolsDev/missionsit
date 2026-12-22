@@ -167,27 +167,46 @@ def has_full_directory_access(user):
 	)
 
 
+def reads_only_public(user: str) -> bool:
+	"""True when *user* reads churches only through the All row, as every signed-in user does. They list
+	the Active Public churches, and only the fields at permission level 0: no email, phone, notes, updates
+	or places to stay."""
+	roles = set(frappe.get_roles(user)) - {"All"}
+	return not any(
+		perm.role in roles and perm.read and not perm.permlevel
+		for perm in frappe.get_meta("Mit Directory Church").permissions
+	)
+
+
 def get_permission_query_conditions(user):
 	if not user:
 		user = frappe.session.user
 	if has_full_directory_access(user):
 		return ""
-	if "Missionary" not in frappe.get_roles(user):
-		# Church and agency accounts are scoped by User Permissions
-		# naming their church or their organization's churches.
-		return ""
-	own = own_church_names(user)
-	if not own:
-		return "1=0"
-	quoted = ", ".join(frappe.db.escape(name) for name in own)
-	return f"`tabMit Directory Church`.`name` in ({quoted})"
+	if "Missionary" in frappe.get_roles(user):
+		own = own_church_names(user)
+		if not own:
+			return "1=0"
+		quoted = ", ".join(frappe.db.escape(name) for name in own)
+		return f"`tabMit Directory Church`.`name` in ({quoted})"
+	if reads_only_public(user):
+		return (
+			"`tabMit Directory Church`.`status` = 'Active' "
+			"and `tabMit Directory Church`.`visibility` = 'Public'"
+		)
+	# Church and agency accounts are scoped by User Permissions
+	# naming their church or their organization's churches.
+	return ""
 
 
-def has_permission(doc, user=None, permission_type=None):
+def has_permission(doc, ptype=None, user=None):
+	"""The same rules as the list, but a user who reads only public churches opens none: the form's
+	history and timeline show the values of the fields they cannot read. Frappe refuses when a hook
+	returns a falsy value, so a rule that does not apply returns True."""
 	if not user:
 		user = frappe.session.user
 	if has_full_directory_access(user):
 		return True
-	if "Missionary" not in frappe.get_roles(user):
-		return None
-	return doc.name in own_church_names(user)
+	if "Missionary" in frappe.get_roles(user):
+		return doc.name in own_church_names(user)
+	return not reads_only_public(user)

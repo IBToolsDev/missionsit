@@ -42,6 +42,8 @@
 
 ### Directory
 - Churches, with submissions, verifications and access requests
+- Admins and approved missionaries read every church. Another missionary reads their own sending church and church plants, and a church or agency account reads the churches that its User Permissions allow. Every other member sees only Active Public churches in lists and reports, without their email, phone, notes, updates or places to stay. They cannot open a church, because its history shows those details
+- A verification is open to those who read its church in full, and to the missionary who recorded it
 - Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
 - Submissions, verifications and access requests are reached from the Directory home and the Church form, not the menu
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
@@ -73,7 +75,7 @@
 - Stripe checkout donation pages with a fund picker and an optional recurring-gift toggle
 - Payment Request paid creates the Donation (and the Recurring Donation on renewals) itself, with the gateway subscription id for later changes
 - Themed campaigns (peer-to-peer, special project, matching) with their own goal and running total
-- Publishable missionary profile pages with a headline, photo, field summary and bio
+- Publishable missionary profile pages with a headline, photo, field summary and bio. Until a page is published, only admins and its own missionary see it
 - A member portal with signups, donations and trip applications that each sending organization can turn on
 
 ### Trips
