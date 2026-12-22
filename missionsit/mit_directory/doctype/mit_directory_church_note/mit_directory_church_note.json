@@ -14,26 +14,29 @@
    "fieldname": "note",
    "fieldtype": "Text",
    "in_list_view": 1,
-   "label": "Note"
+   "label": "Note",
+   "permlevel": 1
   },
   {
    "fieldname": "added_by",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Added By",
-   "options": "User"
+   "options": "User",
+   "permlevel": 1
   },
   {
    "default": "Today",
    "fieldname": "note_date",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Date"
+   "label": "Date",
+   "permlevel": 1
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-19 23:55:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Church Note",
