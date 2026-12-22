@@ -891,3 +891,7 @@ flow_agents = ["missionsit.ai.flow.agents"]
 # EvangelizeIT's church finder: the Active Public churches nearest a point (missionsit.mit_directory.api).
 # A site without EvangelizeIT never reads this hook.
 ibt_church_finder = "missionsit.mit_directory.api.get_nearby_churches"
+
+# The Outreach page reads ibt_outreach_totals; this route tells EvangelizeIT that the page is on the
+# site, so that its leaders see the Outreach connection switch.
+ibt_outreach_page = "/desk/outreach"
