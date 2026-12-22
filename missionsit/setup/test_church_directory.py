@@ -190,3 +190,30 @@ class TestChurchDirectory(IntegrationTestCase):
 		counts = directory.update_churches(self.path, save=1)
 		self.assertEqual((counts["location"], counts["address_line"], counts["held"]), (0, 0, 1))
 		self.assertEqual(frappe.db.get_value(CHURCH, name, "address_line"), "1 Old Road")
+
+	def test_import_takes_each_rows_status(self):
+		path = self.path
+		with open(path, "w", newline="", encoding="utf-8") as f:
+			writer = csv.DictWriter(f, fieldnames=(*COLUMNS, "status"))
+			writer.writeheader()
+			writer.writerow(self.row("Test Closed Baptist", status="Closed"))
+			writer.writerow(self.row("Test Open Baptist", city="Opentown", status="Active"))
+			writer.writerow(self.row("Test Odd Baptist", city="Oddtown", status="Moved"))
+		self.assertEqual(directory.import_churches(path)["created"], 3)
+		status = dict(
+			frappe.get_all(
+				CHURCH,
+				filters={"church_name": ["like", "Test % Baptist"]},
+				fields=["church_name", "status"],
+				as_list=True,
+			)
+		)
+		self.assertEqual(
+			status,
+			{"Test Closed Baptist": "Closed", "Test Open Baptist": "Active", "Test Odd Baptist": "Active"},
+		)
+
+	def test_location_may_be_lng_lat_text(self):
+		for raw in ("-96.8 33.1", "POINT(-96.8 33.1)", "point (-96.8, 33.1)"):
+			self.assertEqual(json.loads(directory._point(raw)), json.loads(pin(-96.8, 33.1)), raw)
+		self.assertIsNone(directory._point("33.1 -196.8"))

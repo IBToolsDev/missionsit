@@ -1,0 +1,320 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-21 08:50:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "naming_series",
+  "place_name",
+  "place_type",
+  "column_break_1",
+  "status",
+  "section_break_details",
+  "is_tested",
+  "tested_on",
+  "caution",
+  "section_break_access",
+  "access",
+  "access_hours",
+  "location_tab",
+  "address",
+  "city",
+  "state_province",
+  "postal_code",
+  "column_break_location",
+  "country",
+  "latitude",
+  "longitude",
+  "contact_tab",
+  "contact_name",
+  "phone",
+  "column_break_contact",
+  "email",
+  "website",
+  "notes_tab",
+  "notes",
+  "section_break_source",
+  "source",
+  "source_url",
+  "column_break_source",
+  "listed_on",
+  "also_called",
+  "locations"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "default": "SPW-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "SPW-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "place_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "in_list_view": 1,
+   "reqd": 1,
+   "length": 255
+  },
+  {
+   "fieldname": "place_type",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "options": "Public Drinking Spring\nPrivate Drinking Spring\nFree Hot Spring\nPaid Hot Spring\nSwimming Spring\nOther",
+   "default": "Other",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nClosed",
+   "default": "Active",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_break_details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_tested",
+   "fieldtype": "Check",
+   "label": "Tested Safe to Drink"
+  },
+  {
+   "fieldname": "tested_on",
+   "fieldtype": "Date",
+   "label": "Last Tested",
+   "depends_on": "eval:doc.is_tested"
+  },
+  {
+   "fieldname": "caution",
+   "fieldtype": "Small Text",
+   "label": "Caution",
+   "description": "Anything a traveler should know before drinking or reaching it."
+  },
+  {
+   "fieldname": "section_break_access",
+   "fieldtype": "Section Break",
+   "label": "Getting There"
+  },
+  {
+   "fieldname": "access",
+   "fieldtype": "Small Text",
+   "label": "How to Reach It"
+  },
+  {
+   "fieldname": "access_hours",
+   "fieldtype": "Data",
+   "label": "Open Hours"
+  },
+  {
+   "fieldname": "location_tab",
+   "fieldtype": "Tab Break",
+   "label": "Location"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "state_province",
+   "fieldtype": "Data",
+   "label": "State or Province",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "postal_code",
+   "fieldtype": "Data",
+   "label": "Postal Code"
+  },
+  {
+   "fieldname": "column_break_location",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude",
+   "precision": "6",
+   "description": "Decimal degrees, such as 35.0844. The map pins only places with both numbers."
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude",
+   "precision": "6",
+   "description": "Decimal degrees, such as -106.6504."
+  },
+  {
+   "fieldname": "contact_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contact"
+  },
+  {
+   "fieldname": "contact_name",
+   "fieldtype": "Data",
+   "label": "Contact Name"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "website",
+   "fieldtype": "Data",
+   "label": "Website",
+   "options": "URL",
+   "length": 500
+  },
+  {
+   "fieldname": "notes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "section_break_source",
+   "fieldtype": "Section Break",
+   "label": "Source"
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Data",
+   "label": "Source",
+   "description": "The list this place came from."
+  },
+  {
+   "fieldname": "source_url",
+   "fieldtype": "Data",
+   "label": "Source Link",
+   "options": "URL",
+   "length": 500
+  },
+  {
+   "fieldname": "column_break_source",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "listed_on",
+   "fieldtype": "Date",
+   "label": "Listed On"
+  },
+  {
+   "fieldname": "also_called",
+   "fieldtype": "Data",
+   "label": "Also Called"
+  },
+  {
+   "fieldname": "locations",
+   "fieldtype": "Small Text",
+   "label": "Locations"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-21 10:13:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Directory",
+ "name": "Mit Directory Spring Water",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0
+  },
+  {
+   "delete": 1,
+   "if_owner": 1,
+   "read": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "place_name,city,state_province",
+ "show_title_field_in_link": 1,
+ "sort_field": "place_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "place_name",
+ "track_changes": 1
+}

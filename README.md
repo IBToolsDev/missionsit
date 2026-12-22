@@ -43,6 +43,7 @@
 ### Directory
 - Churches, with submissions, verifications and access requests
 - Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
+- Submissions, verifications and access requests are reached from the Directory home and the Church form, not the menu
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
 - A missionary sees and changes only their own record; an organization admin sees their organization's missionaries, and a System Manager sees them all
 - Missionary Teams: missionaries who serve together on one field, with a leader, the members' roles and the dates they joined and left. An organization admin manages their organization's teams, and a missionary reads the teams they lead or belong to
@@ -50,7 +51,12 @@
 - Training Institutions: Bible colleges, seminaries, language schools and missionary training centers. Missionary training and languages link to them
 - Member Care: counselors, doctors, dentists, lawyers, accountants and travel agents who serve missionaries, with their specialty, place and any missionary discount
 - Tentmakers: one record for each tentmaker, with trade, employer, field, visa and organization, which their jobs and skills name. A Tentmaker logs in with the Tentmaker role and sees only their own record. A tentmaker who is also a missionary links to their Missionary record
-- Every missionary reads Training Institutions and Member Care and may add to them, and changes only the entries they added; admins change any
+- The Directory home shows the submissions waiting, the latest verifications, where the churches are, and how many entries each list of People, Ministries and On the Road holds, each bar opening its list. Its five figures are active churches, those checked this year, those on the map, the active places on the road, and submissions waiting for review
+- The menu groups the lists in three: People (Missionaries, Missionary Teams, Tentmakers, Organizations, Embassies), Ministries (Churches, Christian Camps, Training Institutions, Member Care, Hospitals) and On the Road (Camping RV, Spring Water, Food Pantries, Laundromats, Rest Areas)
+- Embassies, Christian Camps and Hospitals: embassies and consulates with the country they represent and their services, camps and retreat centers that may host missionaries, and hospitals and clinics at home or on the field. Each keeps its own address and pin
+- Camping RV, Spring Water, Food Pantries, Laundromats and Rest Areas: places on the road that are not at a church, each with its own address, latitude and longitude, loaded from their own CSV files (springs.csv, camping-rv.csv and food-pantries.csv, see missionsit/setup/resource_lists.py). Food Pantries also covers food banks, mobile pantries, soup kitchens and community fridges, with their hours, last verified date and what they ask of a visitor. On the church map, the Resources drop-down pins one of the five as squares, a colour for each
+- The church map, on the desk and in the Member Portal, has four drop-downs in this order: Show, My Visits, Accommodation and Resources. Each is a layer of its own, and None leaves it off. Show pins churches as circles, My Visits your visits as diamonds coloured by visit, Accommodation the churches that offer one as triangles, and Resources as squares. Pick one for a single layer, or several to lay them over each other, each in clusters of its own. The map frames the churches when it opens; after that, changing a drop-down keeps the map where it is and only redraws the layers
+- Every missionary reads Training Institutions, Member Care and the place lists and may add to them, and changes only the entries they added; admins change any
 
 ### Contacts
 - A record for each kind of person a missionary knows: supporters, family, friends, associates, fellow missionaries, partners, business contacts, tentmakers and the people they reach, each kept to that missionary

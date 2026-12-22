@@ -3,9 +3,9 @@
 
 """Server side of the Directory home, read by the shared module home island.
 
-The directory is only as good as its last check, so the page leads with how fresh it is: what
-was verified lately, what has never been, what is waiting to come in, and who is asking to see
-the full profiles.
+It leads with how many churches are active and checked this year, what is waiting to come in,
+what was verified lately, and who is asking to see the full profiles. Then, following the menu's
+groups, how many entries each list of People, Ministries and On the Road holds.
 """
 
 import frappe
@@ -13,6 +13,7 @@ from frappe import _
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_directory.resources import RESOURCES
 
 CHURCH = "Mit Directory Church"
 SUBMISSION = "Mit Directory Church Submission"
@@ -21,12 +22,31 @@ ACCESS = "Mit Directory Access Request"
 
 SETTINGS = ModuleSettings("Mit Configs Directory Settings")
 
+# The menu's groups, each list by its menu label. Places on the road count only while Active.
+PEOPLE = {
+	"Missionaries": "Mit Directory Missionaries",
+	"Missionary Teams": "Mit Directory Missionary Team",
+	"Tentmakers": "Mit Directory Tentmakers",
+	"Organizations": "Mit Directory Organizations",
+	"Embassies": "Mit Directory Embassies",
+}
+MINISTRIES = {
+	"Churches": CHURCH,
+	"Christian Camps": "Mit Directory Christian Camps",
+	"Training Institutions": "Mit Directory Training Institution",
+	"Member Care": "Mit Directory Member Care Provider",
+	"Hospitals": "Mit Directory Hospitals",
+}
+ACTIVE = {"status": "Active"}
+GROUP_COLORS = {"people": "#2d4e9c", "ministries": "#3e7a5c", "road": "#8a5a2b"}
+
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
 	active = mh.count(CHURCH, {"status": "Active"})
 	fresh = mh.count(CHURCH, {"status": "Active", "last_verified": [">=", mh.days_ago(SETTINGS.fresh_days)]})
 	pct = round(fresh / active * 100) if active else 0
+	on_the_road = _counts(RESOURCES, ACTIVE)
 
 	if active:
 		headline = _("{0} active churches, {1}% checked in the last year.").format(active, pct)
@@ -39,7 +59,8 @@ def get_home() -> dict:
 		icon="book-user",
 		sidebar="Directory",
 		lede=_(
-			"A shared church directory kept up by every missionary who uses it. The public map in the "
+			"A shared directory kept up by every missionary who uses it: the people in the work, the "
+			"churches and ministries around it, and places to stop on the road. The public map in the "
 			"web app shows every active church; approved missionaries also see the full profiles."
 		),
 		headline=headline,
@@ -60,15 +81,9 @@ def get_home() -> dict:
 				hint=_("with a pin to find them"),
 			),
 			mh.stat(
-				_("Countries"),
-				len(
-					{
-						r.country
-						for r in mh.rows(CHURCH, {"status": "Active"}, ["name", "country"])
-						if r.country
-					}
-				),
-				hint=_("with an active church"),
+				_("On the road"),
+				sum(on_the_road.values()),
+				hint=_("places to camp, fill up, wash and rest"),
 			),
 			mh.stat(
 				_("Waiting for review"),
@@ -85,10 +100,12 @@ def get_home() -> dict:
 		],
 		attention_rows=get_attention(),
 		sections=[
-			_freshness(active),
 			_submissions(),
 			_verifications(),
+			_group("people", _("People"), PEOPLE, _counts(PEOPLE)),
+			_group("ministries", _("Ministries"), MINISTRIES, _counts(MINISTRIES)),
 			_by_country(),
+			_group("road", _("On the Road"), RESOURCES, on_the_road, ACTIVE, area="side"),
 		],
 	)
 
@@ -108,39 +125,6 @@ def get_attention() -> list:
 		),
 		mh.attention(_("Churches with an unknown status"), CHURCH, {"status": "Unknown"}, "circle-help"),
 	]
-
-
-def _freshness(active: int) -> dict:
-	"""Active churches by how long ago they were last checked."""
-	six = mh.days_ago(182)
-	year = mh.days_ago(SETTINGS.fresh_days)
-	bands = [
-		(_("Within six months"), {"last_verified": [">=", six]}, "#3e7a5c"),
-		(_("Six to twelve months"), {"last_verified": ["between", [year, six]]}, "#a8741c"),
-		(_("Over a year ago"), {"last_verified": ["<", year]}, "#c33a3a"),
-		(_("Never verified"), {"last_verified": ["is", "not set"]}, "#9ca3af"),
-	]
-	rows = []
-	for label, extra, color in bands:
-		filters = {"status": "Active", **extra}
-		rows.append(
-			{
-				"label": label,
-				"value": mh.count(CHURCH, filters),
-				"color": color,
-				"doctype": CHURCH,
-				"filters": filters,
-			}
-		)
-	return mh.section(
-		"bars",
-		"freshness",
-		_("How fresh is the directory"),
-		rows=rows,
-		total_label=_("active churches"),
-		empty=_("No active churches yet."),
-		card=True,
-	)
 
 
 def _submissions() -> dict:
@@ -219,4 +203,36 @@ def _by_country() -> dict:
 		area="side",
 		rows=mh.bar_rows(CHURCH, "country", {"status": "Active"}, limit=8),
 		empty=_("No active churches yet."),
+	)
+
+
+def _counts(lists: dict, filters: dict | None = None) -> dict:
+	"""How many entries the reader may see in each of *lists* they can open, by menu label."""
+	return {label: mh.count(doctype, filters) for label, doctype in lists.items() if mh.can_read(doctype)}
+
+
+def _group(
+	key: str, title: str, lists: dict, counts: dict, filters: dict | None = None, area: str = "main"
+) -> dict:
+	"""How many entries each list in one of the menu's groups holds, each bar opening its list.
+
+	*counts* is by menu label, from _counts; a list the reader cannot open has none and is left out."""
+	rows = [
+		{
+			"label": _(label),
+			"value": counts[label],
+			"color": GROUP_COLORS[key],
+			"doctype": lists[label],
+			"filters": filters or {},
+		}
+		for label in counts
+	]
+	return mh.section(
+		"bars",
+		key,
+		title,
+		area=area,
+		rows=rows,
+		total_label=_("entries"),
+		empty=_("Nothing here yet."),
 	)

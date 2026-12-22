@@ -1258,6 +1258,34 @@ _LIST_RECORDS = [
 		{"missionary": "Timothy Judean",    "contact_name": "Lois of Lystra",      "guest_type": "Family",     "status": "Left",     "arrival_date": -60, "departure_date": -45, "number_of_people": 2, "notes": "Came with his mother Eunice."},
 		{"missionary": "Philip Evangelist", "contact_name": "Paul and his company", "guest_type": "Missionary", "status": "Expected", "arrival_date": 40,  "departure_date": 50,  "number_of_people": 8, "room": "The whole house", "dietary_needs": "Agabus eats no meat."},
 	]),
+	# Resources on the road: places of their own, not at a church, that the church map can pin.
+	("Mit Directory Camping RV", "place_name", [
+		{"place_name": "Elim Springs RV Park", "place_type": "RV Park",     "city": "Amarillo",   "state_province": "TX", "country": "United States", "latitude": 35.2220, "longitude": -101.8313, "sites": 40, "max_length": 45, "cost_per_night": 35, "electric_hookup": 1, "water_hookup": 1, "sewer_hookup": 1, "dump_station": 1},
+		{"place_name": "Mamre Oaks Camp",      "place_type": "Public Land", "city": "Quartzsite", "state_province": "AZ", "country": "United States", "latitude": 33.6639, "longitude": -114.2299, "max_length": 40, "dump_station": 1, "notes": "Free camping for up to 14 days."},
+	]),
+	("Mit Directory Spring Water", "place_name", [
+		{"place_name": "Marah Spring",           "place_type": "Public Drinking Spring", "city": "Asheville",         "state_province": "NC", "country": "United States", "latitude": 35.5951, "longitude": -82.5515, "is_tested": 1, "tested_on": -30, "access": "Pull off on the right past the bridge. The pipe runs all year."},
+		{"place_name": "Beersheba Artesian Well", "place_type": "Public Drinking Spring", "city": "Saratoga Springs", "state_province": "NY", "country": "United States", "latitude": 43.0831, "longitude": -73.7846, "access_hours": "Dawn to dusk"},
+	]),
+	("Mit Directory Food Pantries", "place_name", [
+		{"place_name": "Bread of Life Food Pantry", "run_by": "Bread of Life Ministries", "city": "Springfield", "state_province": "MO", "country": "United States", "latitude": 37.2090, "longitude": -93.2923, "open_hours": "Tuesday and Thursday, 9 to 12", "eligibility": "Anyone in need"},
+		{"place_name": "Manna House Food Bank",     "run_by": "Manna House",              "city": "Knoxville",   "state_province": "TN", "country": "United States", "latitude": 35.9606, "longitude": -83.9207, "open_hours": "Saturday, 8 to 11", "eligibility": "Families in the county and travelers passing through", "requires_id": 1},
+	]),
+	("Mit Directory Embassies", "place_name", [
+		{"place_name": "United States Embassy Athens", "place_type": "Embassy", "country_represented": "United States", "city": "Athens", "country": "Greece", "latitude": 37.9757, "longitude": 23.7505, "services": "Passports, visas and help for citizens in an emergency", "appointment_required": 1},
+	]),
+	("Mit Directory Christian Camps", "place_name", [
+		{"place_name": "Mount Hermon Bible Camp", "place_type": "Bible Camp", "affiliation": "Independent Baptist", "city": "Asheville", "state_province": "NC", "country": "United States", "latitude": 35.6310, "longitude": -82.4710, "capacity": 220, "season": "Summer, and retreats all year", "hosts_missionaries": 1, "missionary_discount": 1},
+	]),
+	("Mit Directory Hospitals", "place_name", [
+		{"place_name": "Good Samaritan Mission Hospital", "place_type": "Mission Hospital", "city": "Meroe", "country": "Ethiopia", "has_emergency_room": 1, "languages": "Amharic, English", "missionary_discount": 1},
+	]),
+	("Mit Directory Laundromats", "place_name", [
+		{"place_name": "Siloam Wash and Fold", "city": "Amarillo", "state_province": "TX", "country": "United States", "latitude": 35.1990, "longitude": -101.8450, "open_hours": "Every day, 6 to 10", "washers": 30, "dryers": 24, "cost_per_load": 3, "accepts_cards": 1, "has_wifi": 1},
+	]),
+	("Mit Directory Rest Areas", "place_name", [
+		{"place_name": "Bethel Hill Rest Area", "place_type": "Rest Area", "highway": "I-40", "direction": "Eastbound", "city": "Conway", "state_province": "AR", "country": "United States", "latitude": 35.0887, "longitude": -92.4421, "restrooms": 1, "potable_water": 1, "overnight_parking": 1},
+	]),
 ]
 
 # The outreach of Paul in Corinth and Philip in Meroe, in the order the records link to each other.
