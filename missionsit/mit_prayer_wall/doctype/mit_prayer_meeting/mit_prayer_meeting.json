@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 06:55:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-22 06:55:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Prayer Wall",
+ "owner": "Administrator",
+ "states": [],
+ "autoname": "naming_series:",
+ "field_order": [
+  "naming_series",
+  "meeting_title",
+  "missionary",
+  "prayer_team",
+  "column_break_1",
+  "starts_on",
+  "repeats",
+  "status",
+  "section_break_1",
+  "place",
+  "column_break_2",
+  "video_link",
+  "section_break_2",
+  "agenda",
+  "attendees",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "PMEET-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "PMEET-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "meeting_title",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "label": "Meeting"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary"
+  },
+  {
+   "fieldname": "prayer_team",
+   "fieldtype": "Link",
+   "options": "Mit Prayer Team",
+   "in_standard_filter": 1,
+   "label": "Prayer Team"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "starts_on",
+   "fieldtype": "Datetime",
+   "reqd": 1,
+   "in_list_view": 1,
+   "label": "Starts"
+  },
+  {
+   "fieldname": "repeats",
+   "fieldtype": "Select",
+   "label": "Repeats",
+   "options": "Once\nWeekly\nMonthly",
+   "default": "Once"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planned\nHeld\nCancelled",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Planned"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Where"
+  },
+  {
+   "fieldname": "place",
+   "fieldtype": "Data",
+   "description": "A home, a church or a room. Leave empty for a video call only.",
+   "label": "Place"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "video_link",
+   "fieldtype": "Data",
+   "options": "URL",
+   "length": 500,
+   "label": "Video Call Link"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Prayer"
+  },
+  {
+   "fieldname": "agenda",
+   "fieldtype": "Small Text",
+   "label": "What to Pray For"
+  },
+  {
+   "fieldname": "attendees",
+   "fieldtype": "Table",
+   "options": "Mit Prayer Meeting Attendee",
+   "label": "Who Came"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "name": "Mit Prayer Meeting",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 0,
+   "write": 0,
+   "role": "Organization Admin"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "meeting_title,missionary",
+ "show_title_field_in_link": 1,
+ "sort_field": "starts_on",
+ "sort_order": "DESC",
+ "title_field": "meeting_title",
+ "track_changes": 1
+}

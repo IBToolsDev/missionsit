@@ -122,6 +122,12 @@
 - Prayer commitments: a supporter or user prays for a missionary every day, on one day each week, or on one day each month. The Prayer Wall home shows who prays today, and each person gets an email reminder on their day
 - Prayer calendars give a month of daily focus (a request, a person, a city or a ministry), print as a month grid, and can be emailed to the prayer team
 - Urgent prayer alerts go at once to a prayer team by email, or email and SMS, and record who answered "I am praying". Email needs an outgoing Email Account; SMS needs a gateway in SMS Settings
+- The menu groups the lists in three: Prayers (Prayer Requests, Urgent Alerts, Prayer Updates, Praise Reports, Prayer Points), Intercessors (Prayer Teams, Prayer Commitments, Prayer Calendars, Prayer Log, Prayer Meetings) and The Nations (People Groups, Countries, Persecuted Church, Prayer Days, Fasting Days)
+- Prayer points are short lines a supporter can pray as they stand, each with a category and an optional Scripture and request
+- Prayer meetings meet once, weekly or monthly, in a place or on a video call, with who came. Fasting days set a fast for one need, with who joins. The supporters named must be the missionary's own
+- People Groups, Countries and Prayer Days are shared like the Directory's lists: every missionary reads them and adds to them, and each changes only what they added. A country's profile says how open it is to missionaries and lists the missionaries whose field it is. A prayer day can come back each year
+- Persecuted Church records are kept private: only their missionary and the admins read them, and they name a believer by a first name or an alias and a region, never by a full name or a town
+- The Prayer Wall home also shows the prayer meetings, fasts and prayer days in the next 30 days, and how many entries each list of The Nations holds
 
 ### Missionary life
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home

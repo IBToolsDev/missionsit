@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 06:55:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-22 06:55:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Prayer Wall",
+ "owner": "Administrator",
+ "states": [],
+ "autoname": "field:country",
+ "field_order": [
+  "country",
+  "restriction",
+  "column_break_1",
+  "population",
+  "main_religion",
+  "percent_evangelical",
+  "section_break_1",
+  "needs",
+  "section_break_2",
+  "missionaries_html",
+  "section_break_source",
+  "source",
+  "column_break_source",
+  "source_url"
+ ],
+ "fields": [
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "options": "Country",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "label": "Country"
+  },
+  {
+   "fieldname": "restriction",
+   "fieldtype": "Select",
+   "label": "Access for Missionaries",
+   "options": "Open\nLimited\nRestricted\nClosed",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Open: missionaries serve openly. Limited: only with a work visa or a trade. Restricted: mission work is against the law or watched. Closed: missionaries cannot live there.",
+   "default": "Open"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "population",
+   "fieldtype": "Int",
+   "label": "Population"
+  },
+  {
+   "fieldname": "main_religion",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Main Religion"
+  },
+  {
+   "fieldname": "percent_evangelical",
+   "fieldtype": "Float",
+   "precision": "2",
+   "label": "Percent Evangelical"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Needs"
+  },
+  {
+   "fieldname": "needs",
+   "fieldtype": "Text Editor",
+   "label": "How to Pray"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Missionaries There"
+  },
+  {
+   "fieldname": "missionaries_html",
+   "fieldtype": "HTML",
+   "label": "Missionaries There"
+  },
+  {
+   "fieldname": "section_break_source",
+   "fieldtype": "Section Break",
+   "label": "Source"
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Data",
+   "description": "Where this profile came from, such as a mission agency or a prayer guide.",
+   "label": "Source"
+  },
+  {
+   "fieldname": "column_break_source",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "source_url",
+   "fieldtype": "Data",
+   "options": "URL",
+   "length": 500,
+   "label": "Source Link"
+  }
+ ],
+ "name": "Mit Prayer Country",
+ "naming_rule": "By fieldname",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 0,
+   "write": 1,
+   "role": "Organization Admin"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0
+  },
+  {
+   "delete": 1,
+   "if_owner": 1,
+   "read": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "restriction",
+ "show_title_field_in_link": 0,
+ "sort_field": "country",
+ "sort_order": "ASC",
+ "title_field": "country",
+ "track_changes": 1
+}

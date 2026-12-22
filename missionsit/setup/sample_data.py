@@ -1228,6 +1228,37 @@ _LIST_RECORDS = [
 		{"missionary": "Paul of Tarsus", "update_title": "Corinth: a door opened", "update_date": -6, "status": "Sent",  "prayer_team": "Corinth prayer team", "body": "<p>Crispus, the chief ruler of the synagogue, believed with all his house. Pray for the new believers.</p>"},
 		{"missionary": "Paul of Tarsus", "update_title": "Pray for the new believers", "update_date": 0, "status": "Draft", "prayer_team": "Corinth prayer team", "body": "<p>A draft for next week.</p>"},
 	]),
+	("Mit Prayer Point", "point_title", [
+		{"missionary": "Paul of Tarsus",  "point_title": "An open door for the word", "category": "Field Work", "point_text": "That God would open a door for the word, to speak the mystery of Christ.", "scripture": "Colossians 4:3"},
+		{"missionary": "Paul of Tarsus",  "point_title": "Boldness to speak",         "category": "Personal",   "point_text": "That utterance may be given, to open my mouth boldly.", "scripture": "Ephesians 6:19"},
+		{"missionary": "Silas Antiochan", "point_title": "Bible studies in Berea",    "category": "Field Work", "point_text": "Wisdom for the three families who asked to study the Scriptures.", "prayer_request": "Open doors in Berea"},
+	]),
+	("Mit Prayer Meeting", "meeting_title", [
+		{"missionary": "Paul of Tarsus", "meeting_title": "Tuesday prayer at the house of Justus", "prayer_team": "Corinth prayer team", "starts_on": -6, "repeats": "Weekly", "status": "Planned", "place": "House of Justus", "agenda": "The new believers, and the visa renewal.",
+		 "attendees": [{"supporter": "Lydia of Thyatira", "attended": 1}, {"supporter": "Aquila ben Pontus", "attended": 1}]},
+		{"missionary": "Timothy Judean", "meeting_title": "Prayer call for the church at Ephesus", "starts_on": 10, "repeats": "Monthly", "status": "Planned", "video_link": "https://meet.example.com/ephesus", "agenda": "The elders, and the young believers."},
+	]),
+	("Mit Prayer Fasting Day", "fast_title", [
+		{"missionary": "Paul of Tarsus", "fast_title": "Fasting for the visa", "prayer_request": "Visa renewal before the new year", "fast_date": 3, "kind": "One Meal", "status": "Planned", "need": "That the residency office approves the renewal before January.", "scripture": "Ezra 8:23",
+		 "participants": [{"supporter": "Aquila ben Pontus", "confirmed": 1}, {"participant_name": "Priscilla", "confirmed": 0}]},
+	]),
+	("Mit Prayer Persecuted Church", "alias", [
+		{"missionary": "Paul of Tarsus",    "alias": "The church in Thessalonica", "kind": "Church",   "country": "Greece",  "region": "Macedonia", "situation": "Under Pressure", "since_date": -300, "how_to_pray": "<p>They received the word in much affliction. Pray they stand fast.</p>"},
+		{"missionary": "Philip Evangelist", "alias": "Brother K.",                 "kind": "Believer", "country": "Eritrea", "situation": "Imprisoned", "since_date": -400, "last_news": "Still held, and singing hymns with the others.", "last_news_on": -30},
+	]),
+	("Mit Prayer People Group", "people_name", [
+		{"people_name": "Somali",  "country": "Somalia",      "language": "Somali",  "religion": "Islam", "population": 16000000, "is_unreached": 1, "percent_evangelical": 0.1, "bible_status": "Full Bible", "how_to_pray": "<p>For believers to meet safely, and for the Scriptures to be heard on radio and phones.</p>"},
+		{"people_name": "Turkmen", "country": "Turkmenistan", "language": "Turkmen", "religion": "Islam", "population": 5000000,  "is_unreached": 1, "percent_evangelical": 0.1, "bible_status": "Unknown"},
+	]),
+	("Mit Prayer Country", "country", [
+		{"country": "Greece",   "restriction": "Open",   "main_religion": "Orthodox Christianity", "percent_evangelical": 0.4, "needs": "<p>For the churches Paul and Timothy serve, and for the new believers in Corinth.</p>"},
+		{"country": "Ethiopia", "restriction": "Open",   "main_religion": "Orthodox Christianity", "percent_evangelical": 20,  "needs": "<p>For the Bible institute in Meroe.</p>"},
+		{"country": "Somalia",  "restriction": "Closed", "main_religion": "Islam",                 "percent_evangelical": 0.1, "needs": "<p>For the few believers, who meet in secret.</p>"},
+	]),
+	("Mit Prayer Day", "day_title", [
+		{"day_title": "A day for Somalia",        "prayer_date": 12, "repeats_yearly": 1, "focus": "Country",      "country": "Somalia", "prayer_points": "Peace, and a church that meets without fear.", "scripture": "Psalm 67:3"},
+		{"day_title": "A day for the Somali people", "prayer_date": 40, "repeats_yearly": 1, "focus": "People Group", "people_group": "Somali", "prayer_points": "That the Scriptures they hear on the radio bear fruit."},
+	]),
 	# The Contacts lists that are not a kind of contact on their own. A giver and the members of a
 	# household are names in All Contacts.
 	("Mit Contacts Home Team", "contact_name", [
@@ -3314,6 +3345,10 @@ def _ensure_list_records() -> None:
 		"church": _church_name,
 		"project": lambda name: frappe.db.get_value("Mit Outreach Project", {"project_name": name}),
 		"prayer_team": lambda name: frappe.db.get_value("Mit Prayer Team", {"team_name": name}),
+		"prayer_request": lambda title: frappe.db.get_value("Mit Prayer Request", {"request_title": title}),
+		"people_group": lambda name: frappe.db.get_value("Mit Prayer People Group", {"people_name": name}),
+		"attendees": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
+		"participants": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
 		"schedule": lambda name: frappe.db.get_value("Mit Deputation Schedule", {"schedule_name": name}),
 		"furlough": lambda name: frappe.db.get_value("Mit Furlough", {"missionary": _missionary(name)}),
 		"care_provider": lambda name: frappe.db.get_value(
