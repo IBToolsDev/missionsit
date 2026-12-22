@@ -1260,6 +1260,22 @@ _LIST_RECORDS = [
 		{"day_title": "A day for the Somali people", "prayer_date": 40, "repeats_yearly": 1, "focus": "People Group", "people_group": "Somali", "prayer_points": "That the Scriptures they hear on the radio bear fruit."},
 	]),
 	# The occasion dates of birthdays come from the supporters (_OCCASIONS); each card is found by its message.
+	# Silas answered Corinth's questionnaire; Ephesus asks two of the same questions, so Fill from Past Answers
+	# has something to copy.
+	("Mit Deputation Questionnaire", "questionnaire_title", [
+		{"missionary": "Silas Antiochan", "church": "Corinth Baptist Church", "questionnaire_title": "Corinth doctrinal questionnaire", "status": "Approved", "received_on": -40, "due_on": -26, "sent_on": -28,
+		 "questions": [
+			{"topic": "Salvation", "question": "How is a person saved?", "answer": "By grace through faith in Christ alone, not of works (Ephesians 2:8-9)."},
+			{"topic": "The Bible", "question": "What do you believe about the Bible?", "answer": "It is the inspired, inerrant Word of God, our only rule of faith and practice (2 Timothy 3:16)."},
+			{"topic": "Missions", "question": "Who will you report to?", "answer": "To the sending church in Antioch, and to every supporting church by a monthly prayer letter."},
+		 ]},
+		{"missionary": "Silas Antiochan", "church": "Ephesus Baptist Church", "questionnaire_title": "Ephesus missions committee questions", "status": "Answering", "received_on": -6, "due_on": 4,
+		 "questions": [
+			{"topic": "Salvation", "question": "How is a person saved?"},
+			{"topic": "The Bible", "question": "What do you believe about the Bible?"},
+			{"topic": "Finances", "question": "How will support gifts be handled?"},
+		 ]},
+	]),
 	# Local contacts for the trips, found by name; the host and the translator print on the Macedonia Emergency Card.
 	("Mit Trips Local Contact", "full_name", [
 		{"trip": "Macedonia Call 2026", "full_name": "Pastor Jason Petrou", "contact_role": "Host",       "organization": "Thessalonica Baptist Church", "phone": "+30 2310 000 101", "has_whatsapp": 1, "languages": "Greek and English", "on_emergency_card": 1, "available": "Any time, day or night."},

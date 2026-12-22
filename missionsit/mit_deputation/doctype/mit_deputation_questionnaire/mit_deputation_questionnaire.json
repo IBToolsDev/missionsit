@@ -1,0 +1,198 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 10:11:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-22 10:11:00",
+ "modified_by": "Administrator",
+ "module": "Mit Deputation",
+ "owner": "Administrator",
+ "states": [],
+ "autoname": "naming_series:",
+ "field_order": [
+  "naming_series",
+  "questionnaire_title",
+  "church",
+  "missionary",
+  "meeting_request",
+  "column_break_1",
+  "status",
+  "received_on",
+  "due_on",
+  "sent_on",
+  "section_break_1",
+  "their_file",
+  "column_break_2",
+  "answers_file",
+  "section_break_2",
+  "questions",
+  "section_break_3",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "QUEST-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "QUEST-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "questionnaire_title",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "description": "Such as Doctrinal Questionnaire or Missions Committee Questions.",
+   "label": "Questionnaire"
+  },
+  {
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "options": "Mit Directory Church",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Church"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary"
+  },
+  {
+   "fieldname": "meeting_request",
+   "fieldtype": "Link",
+   "options": "Mit Deputation Meeting Request",
+   "label": "Meeting Request"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Received\nAnswering\nSent\nApproved\nDeclined",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Received"
+  },
+  {
+   "fieldname": "received_on",
+   "fieldtype": "Date",
+   "default": "Today",
+   "label": "Received"
+  },
+  {
+   "fieldname": "due_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Due"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "depends_on": "eval:doc.sent_on",
+   "label": "Sent Back"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Files"
+  },
+  {
+   "fieldname": "their_file",
+   "fieldtype": "Attach",
+   "description": "The form the church sent, if any.",
+   "label": "Their Questionnaire"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "answers_file",
+   "fieldtype": "Attach",
+   "description": "The file you sent back, if you answered on their form.",
+   "label": "Your Answers"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Questions"
+  },
+  {
+   "fieldname": "questions",
+   "fieldtype": "Table",
+   "options": "Mit Deputation Questionnaire Question",
+   "description": "Fill from Past Answers copies your latest answer to the same question in another questionnaire.",
+   "label": "Questions and Answers"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "name": "Mit Deputation Questionnaire",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Missionary"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "Organization Admin"
+  }
+ ],
+ "search_fields": "questionnaire_title,church,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "received_on",
+ "sort_order": "DESC",
+ "title_field": "questionnaire_title",
+ "track_changes": 1
+}
