@@ -1447,6 +1447,12 @@ _OUTREACH_RECORDS = [
 	]),
 ]
 
+# The missionaries' own funds: (fund, missionary). The install makes the shared General Support fund.
+_FUNDS = [
+	("Field Fund",   "Paul of Tarsus"),
+	("Vehicle Fund", "Philip Evangelist"),
+]
+
 # This year's financial periods, a budget for each missionary line, and ledger entries: (category, amount)
 _BUDGETS = [
 	("Paul of Tarsus",    "General Support", "Housing",  3600),
@@ -1523,8 +1529,8 @@ _WEB_APP_RECORDS = [
 		{"missionary": "Silas Antiochan", "full_name": "Sopater of Berea",   "email": "sopater@example.com", "status": "Confirmed"},
 	]),
 	("Mit Web App Story", "story_title", [
-		{"missionary": "Paul of Tarsus",    "testimony_title": "A household baptized in Corinth", "testimony_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "testimony": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
-		{"missionary": "Philip Evangelist", "testimony_title": "The first Bible class in Meroe",  "testimony_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "testimony": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
+		{"missionary": "Paul of Tarsus",    "story_title": "A household baptized in Corinth", "story_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "story": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
+		{"missionary": "Philip Evangelist", "story_title": "The first Bible class in Meroe",  "story_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "story": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
 	]),
 	("Mit Web App Gallery", "gallery_title", [
 		{"missionary": "Paul of Tarsus",  "gallery_title": "Corinth, this autumn", "gallery_date": -14, "is_published": 1, "description": "The city, the harbour and the market where Paul teaches.", "photos": [("harbour", "The harbour at Cenchreae"), ("market", "The market in Corinth"), ("hills", "The hills above the city")]},
@@ -1641,6 +1647,7 @@ def load_sample_data() -> None:
 	_ensure_missionary_records()
 	_ensure_list_records()
 	_ensure_outreach_records()
+	_ensure_funds()
 	_ensure_stewardship_plans()
 	_ensure_stewardship_records()
 	_ensure_web_app_records()
@@ -3530,6 +3537,18 @@ def _ensure_web_app_records() -> None:
 			if frappe.db.exists(doctype, filters):
 				continue
 			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+
+
+def _ensure_funds() -> None:
+	for fund_name, missionary in _FUNDS:
+		if not frappe.db.exists("Mit Stewardship Fund", fund_name):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Stewardship Fund",
+					"fund_name": fund_name,
+					"missionary": _missionary(missionary),
+				}
+			).insert(ignore_permissions=True)
 
 
 def _ensure_stewardship_plans() -> None:
