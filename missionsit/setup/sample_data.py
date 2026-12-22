@@ -967,6 +967,13 @@ _TENTMAKER_RECORDS = [
 		{"tentmaker": "Aquila of Pontus", "plan_name": "Corinth", "country": "Greece", "risk_level": "Low", "status": "Active", "reviewed_on": -100, "next_review_date": 265, "public_identity": "We make and sell tents and awnings.", "safe_channels": "Letters carried by friends", "emergency_contact": "Gaius", "check_in": "Weekly"},
 		{"tentmaker": "Aquila of Pontus", "plan_name": "Ephesus", "country": "Türkiye", "risk_level": "Medium", "status": "Draft", "public_identity": "We run a stall in the market.", "words_to_avoid": "Church, mission, convert", "check_in": "Daily"},
 	]),
+	# Weeks of hours, each found by its notes: Aquila logged the last three weeks, Priscilla not last week.
+	("Mit Tentmaker Time Log", "notes", [
+		{"tentmaker": "Aquila of Pontus",     "week_start_date": -7,  "job": "Tent and awning maker", "job_hours": 38, "ministry_hours": 12, "language_hours": 3, "other_hours": 2, "notes": "Awnings for the market; the church met twice in our house."},
+		{"tentmaker": "Aquila of Pontus",     "week_start_date": -14, "job": "Tent and awning maker", "job_hours": 42, "ministry_hours": 9,  "language_hours": 4, "notes": "A busy week at the shop; one new man came to the study."},
+		{"tentmaker": "Aquila of Pontus",     "week_start_date": -21, "job": "Tent and awning maker", "job_hours": 35, "ministry_hours": 14, "language_hours": 2, "other_hours": 4, "notes": "Wrote the autumn report."},
+		{"tentmaker": "Priscilla of Corinth", "week_start_date": -21, "job": "Weaving teacher at the guild", "job_hours": 30, "ministry_hours": 10, "language_hours": 5, "notes": "Guild classes, and the women's study on the first day."},
+	]),
 	("Mit Tentmaker Report", "report_name", [
 		{"tentmaker": "Aquila of Pontus", "report_name": "Autumn at the tent shop", "period": "Quarterly", "status": "Draft", "report_date": -3, "sent_to": "First Baptist Church of Antioch", "blocks": [
 			{"block_type": "Heading", "heading": "The shop and the church in our house"},
