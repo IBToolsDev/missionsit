@@ -229,9 +229,12 @@ function drawsFast() {
     const attrs = { failIfMajorPerformanceCaveat: true }
     const gl = canvas.getContext('webgl2', attrs) || canvas.getContext('webgl', attrs)
     if (!gl) return false
-    // Not every browser counts a software renderer as a caveat, so check its name as well.
-    const info = gl.getExtension('WEBGL_debug_renderer_info')
-    const renderer = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))
+    // Not every browser counts a software renderer as a caveat, so check its name as well. Firefox
+    // gives it as RENDERER (and warns that the debug extension is going away); Chromium gives only
+    // "WebKit WebGL" there and the real name through the extension.
+    const plain = String(gl.getParameter(gl.RENDERER))
+    const info = /webkit webgl/i.test(plain) ? gl.getExtension('WEBGL_debug_renderer_info') : null
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : plain
     gl.getExtension('WEBGL_lose_context')?.loseContext()
     return !SOFTWARE_RENDERER.test(renderer)
   } catch {
@@ -339,13 +342,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <!-- Leaflet draws in the inner box. A page may bind a class to this outer one, and Vue sets a bound
+       class by rewriting the whole class list, which would drop the classes Leaflet adds; without
+       them the tiles shrink to nothing under the pins. -->
   <div
-    ref="el"
     class="isolate z-0 w-full overflow-hidden rounded-7 border border-ink/10 bg-[#F2F3F0]"
     :style="{ height }"
     role="region"
     :aria-label="plural(churches.length, __('Map of 1 church'), __('Map of {0} churches'))"
-  />
+  >
+    <div ref="el" class="h-full w-full bg-[#F2F3F0]" />
+  </div>
 </template>
 
 <style>
