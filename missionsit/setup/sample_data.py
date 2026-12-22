@@ -844,6 +844,11 @@ _MARKETPLACE_RECORDS = [
 		{"kind": "Groceries", "value": 100, "currency": "USD", "provider": "Grace Baptist Church", "missionary": "Barnabas Levi", "given_on": -10, "expires_on": 80, "code": "GRACE-0100"},
 		{"kind": "Fuel", "value": 50, "currency": "USD", "provider": "The Harmon family", "expires_on": 120, "code": "FUEL-0050"},
 	]),
+	("Mit Marketplace Loan", "item_name", [
+		{"item_name": "Minivan for a deputation tour", "kind": "Vehicle",   "provider": "The Harmon family",    "listing": "A minivan to borrow on deputation", "missionary": "Silas Antiochan", "status": "Out",      "out_on": -20, "due_on": -3, "condition_out": "Full tank, 84,000 miles.", "handover": "Collect from and return to the Harmons' driveway."},
+		{"item_name": "Projector and screen",          "kind": "Equipment", "provider": "Grace Baptist Church", "missionary": "Barnabas Levi",   "status": "Out",      "out_on": -6,  "due_on": 24, "handover": "From the church office, weekdays 9 to 4."},
+		{"item_name": "Pack and play crib",            "kind": "Baby Gear", "provider": "The Harmon family",    "missionary": "Paul of Tarsus",  "status": "Returned", "out_on": -90, "due_on": -30, "returned_on": -32, "condition_back": "Clean and complete."},
+	]),
 	("Mit Marketplace Classified", "classified_title", [
 		{"missionary": "Paul of Tarsus",  "classified_title": "Washing machine, 220 V", "kind": "For Sale", "price": 150, "currency": "USD", "status": "Available", "country": "Greece", "city": "Corinth", "description": "Five years old and working well. Yours when I leave for furlough."},
 		{"missionary": "Silas Antiochan", "classified_title": "Greek grammar books", "kind": "Give Away", "status": "Available", "country": "Greece", "city": "Berea"},
