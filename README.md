@@ -143,6 +143,9 @@
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home
 - Furlough lists for the time home, each tied to one furlough: checklists for each stage, travel home and back, housing, loaned vehicles, insurance, medical visits, schooling for the children, supporter visits, debriefs, reviews with the sending church or board, rest, shipments back to the field, and a next term plan written in the letter editor
 - A Missionary sees only their own furloughs and the records of them; admins see every missionary's
+- The menu has three groups of five lists: Plan, Living at Home, and Care and Connection
+- Field supplies: each thing to buy, or each gift received, while home to take back to the field, with its cost or giver, when it is needed, the shipment it goes in, and whether the giver was thanked
+- The Furlough home shows which parts of the next furlough are in place (somewhere to stay, travel, a car, insurance, checkups, rest, a debrief and the next term plan), what is still to buy for the field and what it comes to, and counts supplies needed within two weeks and gifts not thanked
 - Tentmaker jobs: part-time or full-time work a tentmaker takes abroad, with employer, country, hours, and whether the job provides a visa
 - Skills and services that tentmakers offer
 - Tentmaker lists for the work behind the visa: job applications, work permits (with a renewal date), credentials, contracts, companies, income, tax filings in each country, security plans, and resumes and reports written in the letter editor

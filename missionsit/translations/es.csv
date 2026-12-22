@@ -23,6 +23,7 @@
 1 decision,1 decisión
 1 expense,1 gasto
 1 gift is waiting for thanks.,1 ofrenda espera agradecimiento.
+1 gift to thank.,1 regalo por agradecer.
 1 job is holding the door open.,1 empleo mantiene la puerta abierta.
 1 listing is open to missionaries.,1 anuncio está disponible para misioneros.
 1 member,1 miembro
@@ -62,11 +63,13 @@ A business a tentmaker owns or runs in the field country.,Un negocio que un hace
 "A call to the church, its website, a visit, a bulletin.","Una llamada a la iglesia, su sitio web, una visita, un boletín."
 A caller cannot call themselves in the phone tree.,En la cadena de llamadas nadie se llama a sí mismo.
 "A car lent, rented or bought for the time home.","Un auto prestado, alquilado o comprado para el tiempo en casa."
+A car to drive,Un coche que usar
 A checkup or treatment for the family while home.,Un chequeo o tratamiento para la familia mientras está en casa.
 A church or supporter who gave the place or paid for it.,Una iglesia o un colaborador que dio el lugar o lo pagó.
 A church verified in this many days counts as up to date.,Una iglesia verificada en esta cantidad de días cuenta como actualizada.
 "A church, agency, business or person who offers resources to missionaries.","Una iglesia, agencia, negocio o persona que ofrece recursos a los misioneros."
 a claim to the agency or a church to pay back a missionary's expenses.,un reclamo a la agencia o a una iglesia para que devuelva los gastos de un misionero.
+A debrief,Una sesión de revisión
 A decision with no follow up after this many days shows on the home.,Una decisión sin seguimiento después de esta cantidad de días aparece en el inicio.
 "A degree, certificate or licence a tentmaker needs for their work.","Un título, certificado o licencia que un hacedor de tiendas necesita para su trabajo."
 A first name is enough.,Basta con un nombre de pila.
@@ -277,6 +280,7 @@ All Contacts,Todos los contactos
 All decisions,Todas las decisiones
 All donations,Todas las donaciones
 All field reports,Todos los informes de campo
+All field supplies,Todos los suministros para el campo
 All funds,Todos los fondos
 All gift pages,Todas las páginas de ofrendas
 all gifts,todas las ofrendas
@@ -515,6 +519,8 @@ Booster Due Date,Fecha del refuerzo
 Boosters due within {0} days,Refuerzos que vencen en {0} días
 Borrowed,Prestado
 Both,Ambos
+Bought,Comprado
+Bought or Given,Comprado o regalado
 Branch of a Foreign Company,Sucursal de una empresa extranjera
 "Bring them in one by one, or import a list from Supporters.",Agréguelos uno por uno o importe una lista desde Sostenedores.
 "Bring what is on your heart, and pray for what our missionaries ask.",Traiga lo que hay en su corazón y ore por lo que piden nuestros misioneros.
@@ -538,6 +544,7 @@ Button text,Texto del botón
 Button text (optional),Texto del botón (opcional)
 "Button text, e.g. Give","Texto del botón, p. ej. Ofrendar"
 Button URL,URL del botón
+Buy,Comprar
 Buying,Comprando
 "by fund, the last 12 months","por fondo, últimos 12 meses"
 By Hand,En mano
@@ -576,6 +583,7 @@ Card Name,Nombre de la tarjeta
 Card planned,Tarjeta planificada
 Card Size,Tamaño de la tarjeta
 Care,Cuidado
+Care and Connection,Cuidado y relaciones
 Care Package,Paquete de ayuda
 Cared For By,A cargo de
 Carried By,Lo lleva
@@ -608,6 +616,7 @@ Checked {0},Revisada {0}
 Checked {0} by {1},Revisada {0} por {1}
 Checklists,Listas de tareas
 Checklists past their due date,Listas de tareas vencidas
+Checkups booked,Revisiones médicas reservadas
 Checkups that need a follow up,Chequeos que necesitan seguimiento
 Child,Hijo o hija
 Childcare,Cuidado de niños
@@ -624,6 +633,7 @@ Choose a newsletter of the same missionary.,Elija un boletín del mismo misioner
 Choose a prayer letter of the same missionary.,Elija una carta de oración del mismo misionero.
 Choose a prayer request of the same missionary.,Elija una petición de oración del mismo misionero.
 Choose a prayer team of the same missionary.,Elija un equipo de oración del mismo misionero.
+Choose a shipment of the same furlough.,Elija un envío de la misma licencia.
 "Choose a supporter or a user, or enter the name of the person who prays.","Elija un sostenedor o un usuario, o escriba el nombre de la persona que ora."
 "Choose a supporter, or type a name and email below for someone who is not one yet.","Elija un sostenedor, o escriba abajo un nombre y un correo para alguien que todavía no lo es."
 "Choose a supporter, or write who the visit is with.","Elija un colaborador, o escriba con quién es la visita."
@@ -776,6 +786,7 @@ Correspondence Log,Registro de correspondencia
 Correspondence log,Registro de correspondencia
 Cost,Costo
 Cost Each,Costo unitario
+Cost or Gift,Costo o regalo
 Cost per Load,Costo por carga
 Cost per Night,Costo por noche
 Cost per Person,Costo por persona
@@ -1139,6 +1150,9 @@ Field reports not sent yet,Informes de campo aún sin enviar
 Field reports this year,Informes de campo este año
 Field reports to send,Informes de campo por enviar
 Field Summary,Resumen del campo
+Field Supplies,Suministros para el campo
+Field supplies needed within two weeks not bought,Suministros necesarios en dos semanas sin comprar
+Field Supply,Suministro para el campo
 Field Work,Trabajo de campo
 Figures,Cifras
 File,Archivo
@@ -1162,6 +1176,7 @@ Filled in from the supporter for a birthday or an anniversary.,Se toma del simpa
 Filled in from the supporter or the user.,Se llena a partir del sostenedor o del usuario.
 Filled in from the supporter or user.,Se completa con el simpatizante o el usuario.
 "Filled in from the supporter's gifts to this missionary in the period, until the statement is sent.","Se completa con las ofrendas del colaborador a este misionero en el período, hasta que se envía el estado."
+"Filled in from the supporter, or type the name of a church or a friend.","Se toma del simpatizante, o escriba el nombre de una iglesia o de un amigo."
 Filled in from the supporter. Write a name for someone who is not a supporter yet.,Se llena con el colaborador. Escriba un nombre para alguien que aún no es colaborador.
 Filled in from the trip's requirements. Mark each one as it comes in.,Se llena con los requisitos del viaje. Marque cada uno cuando llegue.
 Filled in from what is asked for.,Se llena con lo que se pide.
@@ -1295,6 +1310,7 @@ from giving pledges,de los compromisos que dan
 From missionaries' reviews.,De las reseñas de los misioneros.
 From Recurring Gift,De ofrenda recurrente
 from the field,desde el campo
+From the furlough.,De la licencia.
 From the original church directory list. It never changes: what has changed since is in the updates.,De la lista original del directorio de iglesias. Nunca cambia: lo que ha cambiado desde entonces está en las actualizaciones.
 From the web app,Desde la aplicación web
 From the Work,De la obra
@@ -1354,6 +1370,7 @@ Gift to {0},Ofrenda para {0}
 Gift Type,Tipo de regalo
 Gifts,Ofrendas
 Gifts for Hosts,Regalos para los anfitriones
+Gifts for the field not thanked,Regalos para el campo sin agradecer
 Gifts in Kind,Regalos en especie
 Gifts in kind not thanked yet,Regalos en especie sin agradecer
 Gifts not thanked within {0} days,Ofrendas no agradecidas en {0} días
@@ -1373,6 +1390,7 @@ Given,Dado
 Given At,Aplicada en
 Given By,Dado por
 Given by fund,Ofrendado por fondo
+Given By Name,Nombre de quien lo dio
 Given by payment method,Ofrendado por método de pago
 Given each month,Ofrendado cada mes
 given in the last 12 months,ofrendado en los últimos 12 meses
@@ -1458,6 +1476,7 @@ Header,Encabezado
 Heading (optional),Título (opcional)
 Headline,Titular
 Health,Salud
+Health insurance,Seguro médico
 Health Profiles,Perfiles de salud
 Health profiles not reviewed in a year,Perfiles de salud sin revisar en un año
 "Health, travel or car cover for the time home.","Cobertura de salud, viaje o auto para el tiempo en casa."
@@ -1772,6 +1791,7 @@ Listings with an unknown status,Anuncios con estado desconocido
 Live,En línea
 Live gift pages,Páginas de ofrendas publicadas
 Living,Vida diaria
+Living at Home,La vida en casa
 Loading the church map…,Cargando el mapa de iglesias…
 Loading the route…,Cargando la ruta…
 Loading the trips map…,Cargando el mapa de viajes…
@@ -2251,6 +2271,7 @@ Native,Nativo
 Near me,Cerca de mí
 Nearest Hospital,Hospital más cercano
 Need,Necesidad
+Need By,Se necesita para
 Needed for Public. They agreed that the testimony may be told.,Necesario para Público. Aceptaron que se cuente el testimonio.
 Needs,Necesidades
 Needs a Copy,Necesita una copia
@@ -2485,6 +2506,7 @@ Nothing has been posted yet.,Aún no se ha publicado nada.
 Nothing here for your account.,No hay nada aquí para su cuenta.
 Nothing here yet.,Aún no hay nada aquí.
 Nothing is waiting on you today.,Hoy no hay nada esperándole.
+Nothing left to buy. Add what you want to take back to the field.,No queda nada por comprar. Añada lo que quiera llevar al campo.
 "Nothing logged yet. Every letter, call and card you record shows here.","Aún no hay registros. Cada carta, llamada y tarjeta que registre aparece aquí."
 Nothing matches that name.,Nada coincide con ese nombre.
 Nothing matches.,Nada coincide.
@@ -3008,6 +3030,7 @@ Read it online,Léala en línea
 Read more,Leer más
 "Read where each one serves and what they are working on, then pray for them or give to their support.","Lea dónde sirve cada uno y en qué está trabajando, luego ore por ellos u ofrende para su sostén."
 Ready,Listo
+Ready for the time home,Listos para el tiempo en casa
 Ready to send 1 church.,Lista para enviar 1 iglesia.
 Ready to send {0} churches.,Lista para enviar {0} iglesias.
 Reason,Motivo
@@ -3325,6 +3348,7 @@ Shared,Compartido
 "Shared by missionaries, for missionaries","Compartido por misioneros, para misioneros"
 Sharing,Compartir
 Ship Date,Fecha de envío
+Shipment,Envío
 Shipments,Envíos
 Shipped,Enviado
 Shipping Cost,Costo de envío
@@ -3399,6 +3423,7 @@ Sole Trader,Trabajador autónomo
 Some Days,Algunos días
 Someone,Alguien
 Someone visiting,Alguien de visita
+Somewhere to stay,Un lugar donde quedarse
 Son,Hijo
 Sort Order,Orden de clasificación
 Soup Kitchen,Comedor social
@@ -3523,6 +3548,7 @@ Tagline,Lema
 Take this letter off the web? Its link and QR code stop working.,¿Retirar esta carta de la web? Su enlace y su código QR dejarán de funcionar.
 Taken off the web,Retirada de la web
 Takes Cards,Acepta tarjetas
+Taking back to the field,Para llevar al campo
 taking gifts online,reciben ofrendas en línea
 Talk,Charla
 Tap to open it,Toque para abrirlo
@@ -3611,6 +3637,7 @@ Thank you. Your feedback on this trip is already in.,Gracias. Ya recibimos su op
 Thank you. {0} churches are waiting for review.,Gracias. {0} iglesias esperan revisión.
 Thank {0} for their first gift,Agradecer a {0} por su primera ofrenda
 Thank-you Sent,Agradecimiento enviado
+Thank-You Sent,Agradecimiento enviado
 "Thank-yous, follow-up tasks, letters, newsletters, print pieces, emails and post: everything you send to supporters.","Agradecimientos, tareas de seguimiento, cartas, boletines, piezas impresas, correos y envíos postales: todo lo que envía a sus sostenedores."
 "Thank-yous, letters, newsletters, print pieces, emails and post: everything you send to supporters.","Agradecimientos, cartas, boletines, piezas impresas, correos y envíos postales: todo lo que envía a sus sostenedores."
 Thanked,Agradecido
@@ -3732,6 +3759,7 @@ The name at the top of the web app.,El nombre en la parte superior de la aplicac
 The Nations,Las naciones
 "The newsletter's own link is /newsletter/ and this ID. Made the first time it is published, and kept, so shared links and QR codes keep working.","El enlace propio del boletín es /newsletter/ y este ID. Se crea la primera vez que se publica y se conserva, para que los enlaces compartidos y los códigos QR sigan funcionando."
 The Next Check-in Date must be after the Check-in Date.,La fecha del próximo seguimiento debe ser posterior a la fecha del seguimiento.
+The next term plan shared,El plan del próximo período compartido
 The next {0} days.,Los próximos {0} días.
 The Offer,La oferta
 The opening balance and every ledger line for this account since.,El saldo inicial y cada línea del libro mayor de esta cuenta desde entonces.
@@ -3769,6 +3797,7 @@ The road ahead,El camino por delante
 The route map could not load: {0},No se pudo cargar el mapa de la ruta: {0}
 The sending church or agency that receives this report.,La iglesia que envía o la agencia que recibe este informe.
 "The settings that belong to no one module: AI, the letter editor, and the help everyone reads.","La configuración que no pertenece a ningún módulo: la IA, el editor de cartas y la ayuda que todos leen."
+The shipment or the bags it goes back in.,El envío o las maletas en que vuelve.
 The standard block {0} is listed twice.,El bloque estándar {0} aparece dos veces.
 The Statement,El estado
 The Stewardship home could not load: {0},No se pudo cargar el inicio de Mayordomía: {0}
@@ -3851,6 +3880,7 @@ Ticket By,Emitir antes de
 Ticket Number,Número de boleto
 Ticketed,Emitido
 Time set apart for rest.,Tiempo apartado para descansar.
+Time to rest,Tiempo para descansar
 Times Prayed For,Veces que se oró
 Times Refused,Veces rechazado
 Title,Título
@@ -3858,6 +3888,7 @@ To,Para
 to,a
 To Account,A la cuenta
 To Book,Por reservar
+To Buy,Por comprar
 To Do,Por hacer
 To do,Por hacer
 To Fund,Al fondo
@@ -3907,6 +3938,7 @@ Transfers,Transferencias
 Translator,Traductor
 Travel,Viaje
 Travel Agent,Agente de viajes
+Travel booked,Viaje reservado
 Travel Date,Fecha del viaje
 Travel Details,Detalles del viaje
 Travel Disruption,Problema de viaje
@@ -4184,6 +4216,7 @@ when a project or a decision shows on the Outreach home.,cuándo un proyecto o u
 "when church information counts as up to date, and how many churches one web app submission can send.","cuándo la información de una iglesia cuenta como actualizada, y cuántas iglesias puede enviar un envío de la aplicación web."
 When It Happened,Cuándo pasó
 When it is available,Cuándo está disponible
+"When it must be in hand, such as the packing day.","Cuándo debe estar a mano, por ejemplo el día de hacer las maletas."
 When Reminded,Cuando se le recuerda
 When the accountant is in the Member Care Providers list.,Cuando el contador está en la lista de proveedores de cuidado.
 When the doctor is in the Member Care Providers list.,Cuando el médico está en la lista de proveedores de cuidado.
@@ -4361,6 +4394,7 @@ delete its tokens,elimine sus tokens
 {0} expenses,{0} gastos
 "{0} gatherings in the last year, reaching {1} people.","{0} reuniones en el último año, alcanzando a {1} personas."
 {0} gifts are waiting for thanks.,{0} ofrendas esperan agradecimiento.
+{0} gifts to thank.,{0} regalos por agradecer.
 {0} given,{0} ofrendado
 "{0} given in the last 12 months, from {1} givers.","{0} ofrendado en los últimos 12 meses, de {1} dadores."
 {0} given: {1},{0} ofrendado: {1}
@@ -4401,6 +4435,7 @@ delete its tokens,elimine sus tokens
 {0} more churches booked.,{0} iglesias más reservadas.
 {0} must be from 0 to 100.,{0} debe estar entre 0 y 100.
 {0} of 5,{0} de 5
+{0} of them,{0} unidades
 {0} of {1},{0} de {1}
 {0} of {1} a month,{0} de {1} al mes
 {0} of {1} answered,{0} de {1} respondidas
@@ -4429,6 +4464,7 @@ delete its tokens,elimine sus tokens
 "{0} tasks are open, and none is late.",{0} tareas están abiertas y ninguna está atrasada.
 {0} tasks are overdue.,{0} tareas están atrasadas.
 {0} things are waiting on you.,{0} cosas le esperan.
+"{0} to buy, about {1}.","{0} por comprar, unos {1}."
 {0} to {1},{0} a {1}
 {0} trips,{0} viajes
 {0} trips without a map location,{0} viajes sin ubicación en el mapa
