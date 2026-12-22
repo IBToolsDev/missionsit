@@ -421,6 +421,18 @@ doc_events = {
 	"Mit Prayer Calendar": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	"Mit Prayer Point": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Prayer Meeting": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Prayer Fasting Day": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Prayer Persecuted Church": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Marketplace Request": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -637,6 +649,10 @@ permission_query_conditions = {
 	"Mit Prayer Alert": "missionsit.missionary_scope.own_conditions",
 	"Mit Prayer Commitment": "missionsit.missionary_scope.own_conditions",
 	"Mit Prayer Calendar": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Point": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Meeting": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Fasting Day": "missionsit.missionary_scope.own_conditions",
+	"Mit Prayer Persecuted Church": "missionsit.missionary_scope.own_conditions",
 	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Tentmaker Job Application": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Tentmaker Work Permit": "missionsit.tentmaker_scope.own_conditions",
@@ -790,6 +806,10 @@ has_permission = {
 	"Mit Prayer Alert": "missionsit.missionary_scope.has_own_permission",
 	"Mit Prayer Commitment": "missionsit.missionary_scope.has_own_permission",
 	"Mit Prayer Calendar": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Point": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Meeting": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Fasting Day": "missionsit.missionary_scope.has_own_permission",
+	"Mit Prayer Persecuted Church": "missionsit.missionary_scope.has_own_permission",
 	"Mit Tentmaker Skills Services": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Tentmaker Job Application": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Tentmaker Work Permit": "missionsit.tentmaker_scope.has_own_permission",
