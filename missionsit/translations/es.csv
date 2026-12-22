@@ -62,6 +62,7 @@
 A business a tentmaker owns or runs in the field country.,Un negocio que un hacedor de tiendas posee o dirige en el país del campo.
 "A call to the church, its website, a visit, a bulletin.","Una llamada a la iglesia, su sitio web, una visita, un boletín."
 A caller cannot call themselves in the phone tree.,En la cadena de llamadas nadie se llama a sí mismo.
+"A car for a missionary's time home is kept in Furlough, under Vehicles.","Un auto para el tiempo en casa de un misionero se guarda en Licencia, en Vehículos."
 "A car lent, rented or bought for the time home.","Un auto prestado, alquilado o comprado para el tiempo en casa."
 A car to drive,Un coche que usar
 A checkup or treatment for the family while home.,Un chequeo o tratamiento para la familia mientras está en casa.
@@ -293,6 +294,7 @@ All interactions,Todas las interacciones
 All itineraries,Todos los itinerarios
 All jobs,Todos los empleos
 All listings,Todos los anuncios
+All loans,Todos los préstamos
 All messages,Todos los mensajes
 All missionaries,Todos los misioneros
 All missionaries not verified,Todos los misioneros sin verificar
@@ -423,6 +425,7 @@ Ask First,Preguntar antes
 Ask for Feedback Within (Days),Pedir comentarios dentro de (días)
 Ask for prayer,Pedir oración
 Ask the office if you think there should be.,Pregunte a la oficina si cree que debería haber algo.
+Asked,Pedido
 Asked today,Pedida hoy
 Asked {0},Pedida {0}
 Asking For,Pide
@@ -445,6 +448,7 @@ Availability,Disponibilidad
 Available,Disponible
 Average Rating,Calificación media
 Awaiting Reply,Esperando respuesta
+Baby Gear,Artículos para bebé
 Back,Atrás
 Back to the Field,De vuelta al campo
 Baggage,Equipaje
@@ -575,6 +579,7 @@ Campaigns Ahead (Days),Campañas por delante (días)
 Campaigns coming up,Campañas que vienen
 campaigns waiting to go out,campañas por enviar
 Campground,Campamento
+Camping Gear,Equipo de campamento
 Camping RV,Camping y casas rodantes
 Cancelled,Cancelado
 Capacity,Capacidad
@@ -955,6 +960,7 @@ Driver's Licence,Licencia de conducir
 Dropped,Abandonado
 Dryers,Secadoras
 Due,Vence
+Due Back,Fecha de devolución
 Due by the sending plan,Toca según el plan de envíos
 Due Date,Fecha de vencimiento
 Due soon,Vence pronto
@@ -1312,6 +1318,7 @@ From Churches,De iglesias
 from field reports,de los informes de campo
 From Fund,Desde el fondo
 from giving pledges,de los compromisos que dan
+From Listing,Del anuncio
 From missionaries' reviews.,De las reseñas de los misioneros.
 From Recurring Gift,De ofrenda recurrente
 from the field,desde el campo
@@ -1758,7 +1765,10 @@ Legal,Legal
 Legal Form,Forma jurídica
 Lender,Prestador
 Lender Phone,Teléfono del prestador
+Lent By,Prestado por
 Lent By Church,Prestado por la iglesia
+Lent On,Fecha del préstamo
+Lent To,Prestado a
 Lesson,Lección
 Lessons,Lecciones
 Lessons Done,Lecciones hechas
@@ -1809,6 +1819,9 @@ Loading the church map…,Cargando el mapa de iglesias…
 Loading the route…,Cargando la ruta…
 Loading the trips map…,Cargando el mapa de viajes…
 Loading…,Cargando…
+Loan,Préstamo
+Loans,Préstamos
+Loans past their return date,Préstamos con la fecha de devolución vencida
 Local,Local
 Local Contact,Contacto local
 Local Contacts,Contactos locales
@@ -2115,6 +2128,7 @@ Mit Marketplace Flag,Aviso
 Mit Marketplace Good,Artículo
 Mit Marketplace Listing,Anuncio
 Mit Directory Missionaries,Misioneros
+Mit Marketplace Loan,Préstamo del mercado
 Mit Marketplace Need,Necesidad
 Mit Marketplace Provider,Proveedor
 Mit Marketplace Request,Solicitud del mercado
@@ -2523,6 +2537,7 @@ Nothing ends in the next {0} days.,Nada termina en los próximos {0} días.
 Nothing has been posted yet.,Aún no se ha publicado nada.
 Nothing here for your account.,No hay nada aquí para su cuenta.
 Nothing here yet.,Aún no hay nada aquí.
+Nothing is out on loan.,No hay nada prestado.
 Nothing is waiting on you today.,Hoy no hay nada esperándole.
 Nothing left to buy. Add what you want to take back to the field.,No queda nada por comprar. Añada lo que quiera llevar al campo.
 "Nothing logged yet. Every letter, call and card you record shows here.","Aún no hay registros. Cada carta, llamada y tarjeta que registre aparece aquí."
@@ -2684,6 +2699,8 @@ Other ways to help,Otras formas de ayudar
 Other Work,Otro trabajo
 Other work,Otro trabajo
 Our missionaries,Nuestros misioneros
+Out,Prestado
+Out on loan,Prestado ahora
 Outbound,Ida
 "Outbound flights give the team their arrival, and return flights their departure.","Los vuelos de ida dan al equipo su llegada, y los de regreso su salida."
 Outcome,Resultado
@@ -2760,6 +2777,7 @@ Peer-to-Peer,Entre pares
 Pending,Pendiente
 Pending Review,Pendiente de revisión
 People,Personas
+People and Trust,Personas y confianza
 people at activities and campaigns in the last 12 months,personas en actividades y campañas en los últimos 12 meses
 People Discipled,Personas discipuladas
 people gave in the last 12 months,personas ofrendaron en los últimos 12 meses
@@ -2794,6 +2812,7 @@ Photo side,Lado de la foto
 Photo Side,Lado de la foto
 Photos,Fotos
 Pick Up,Recoger
+Pickup and Return,Recogida y devolución
 Pieces,Piezas
 "Pin over {0} km from the church of the same name",Ubicación a más de {0} km de la iglesia del mismo nombre
 Place,Lugar
@@ -3192,6 +3211,7 @@ Retreat,Retiro
 Retreat Center,Centro de retiros
 Return,Regreso
 Returned,Devuelto
+Returned On,Devuelto el
 Review,Revisión
 Review due,Revisión pendiente
 Review Notes,Notas de revisión
@@ -3359,6 +3379,7 @@ Set the Missionary before you send the campaign.,Indique el Misionero antes de e
 Set up,Configurar
 Set up a default Stripe Payment Gateway Account before taking online gifts.,Configure una Cuenta de Pasarela de Pago de Stripe predeterminada antes de recibir ofrendas en línea.
 Set up an email account for outgoing mail,Configurar una cuenta de correo para el envío
+Set when the loan is marked Returned.,Se llena cuando el préstamo se marca como devuelto.
 Setting it marks the reference Received.,"Al llenarla, la referencia queda como Recibida."
 Settings,Configuración
 Setup steps done,Pasos de configuración hechos
@@ -3739,6 +3760,7 @@ The latitude must be between -90 and 90.,La latitud debe estar entre -90 y 90.
 "The lesson, the work to do or the order of the day.","La clase, el trabajo que hacer o el orden del día."
 "The letter's own link is /letter/ and this ID. Made the first time the letter is published, and kept, so shared links and QR codes keep working.","El enlace propio de la carta es /letter/ y este ID. Se crea la primera vez que se publica la carta y se conserva, para que los enlaces compartidos y los códigos QR sigan funcionando."
 The list this place came from.,La lista de la que proviene este lugar.
+"The listing it was offered on, when there is one.","El anuncio en que se ofreció, si lo hay."
 The login that keeps this record. A Tentmaker sees only their own.,El usuario que lleva este registro. Un hacedor de tiendas ve solo el suyo.
 The longitude must be between -180 and 180.,La longitud debe estar entre -180 y 180.
 The Match,La igualación
@@ -3780,6 +3802,7 @@ The Missionary home warns when a profile has not been reviewed in a year.,El ini
 The missionary preaches or teaches in this language.,El misionero predica o enseña en este idioma.
 "The missionary whose request it is, filled in from the request.","El misionero de la petición, tomado de la petición."
 The missionary will see that you are praying.,El misionero verá que está orando.
+"The missionary's request that this loan answers, when there is one.","La petición del misionero que este préstamo responde, si la hay."
 "the monthly statement from a missionary's agency, checked against the gifts recorded here.","el estado mensual de la agencia de un misionero, comparado con las ofrendas registradas aquí."
 The Moved Out On date must be after the Moved In On date.,La fecha de salida debe ser posterior a la fecha de llegada.
 The name at the top of the web app.,El nombre en la parte superior de la aplicación web.
@@ -3817,6 +3840,7 @@ The public Prayer Wall shows answered prayers and praise reports of this many da
 The ratio and the limit must be more than 0.,La proporción y el límite deben ser mayores que 0.
 "The report, written in blocks. Print it or save it as a PDF for the sending church or the agency.","El informe, escrito en bloques. Imprímalo o guárdelo como PDF para la iglesia que envía o la agencia."
 The request could not be sent. Try again.,No se pudo enviar la petición. Inténtelo de nuevo.
+"The request is from another missionary. Choose their request, or none.","La petición es de otro misionero. Elija la petición de este misionero, o ninguna."
 "The request this praise answers, if any. Saving marks it Answered.","La petición que responde esta alabanza, si la hay. Al guardar se marca como respondida."
 The requirements a team member has not met are emailed this many days before the trip.,Los requisitos que un miembro del equipo no ha cumplido se envían por correo esta cantidad de días antes del viaje.
 "The resume, written in blocks: your name, experience, education and skills. Print it or save it as a PDF. It prints without the mission's name or logo.","El currículum, escrito en bloques: su nombre, experiencia, estudios y habilidades. Imprímalo o guárdelo como PDF. Se imprime sin el nombre ni el logo de la misión."
@@ -4247,7 +4271,9 @@ when a project or a decision shows on the Outreach home.,cuándo un proyecto o u
 When It Happened,Cuándo pasó
 When it is available,Cuándo está disponible
 "When it must be in hand, such as the packing day.","Cuándo debe estar a mano, por ejemplo el día de hacer las maletas."
+When Lent,Al prestarlo
 When Reminded,Cuando se le recuerda
+When Returned,Al devolverlo
 When the accountant is in the Member Care Providers list.,Cuando el contador está en la lista de proveedores de cuidado.
 When the doctor is in the Member Care Providers list.,Cuando el médico está en la lista de proveedores de cuidado.
 "When the first one is due, if none has gone out yet.","Cuándo toca el primero, si aún no se ha enviado ninguno."
@@ -4264,6 +4290,7 @@ Where,Dónde
 Where a child goes to school while home.,Dónde estudia un hijo mientras están en casa.
 "where a missionary's money is kept: a bank, cash, an agency account, a card or mobile money.","dónde se guarda el dinero de un misionero: un banco, efectivo, una cuenta de la agencia, una tarjeta o dinero móvil."
 Where and When,Dónde y cuándo
+Where and when to collect it and bring it back.,Dónde y cuándo recogerlo y devolverlo.
 "Where and when to collect it, or that it ships.","Dónde y cuándo recogerlo, o que se envía."
 Where it came from,De dónde vino
 Where It Counts,Dónde vale
