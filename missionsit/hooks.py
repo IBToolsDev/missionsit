@@ -556,6 +556,7 @@ permission_query_conditions = {
 	"Mit Deputation Missions Conference": "missionsit.mit_deputation.doctype.mit_deputation_missions_conference.mit_deputation_missions_conference.get_permission_query_conditions",
 	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.get_permission_query_conditions",
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.get_permission_query_conditions",
+	"Mit Deputation Questionnaire": "missionsit.mit_deputation.doctype.mit_deputation_questionnaire.mit_deputation_questionnaire.get_permission_query_conditions",
 	# A Missionary reads only their own records of these; only church profiles stay shared (missionsit.missionary_scope).
 	"Mit Trips": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Newsletter": "missionsit.missionary_scope.own_conditions",
@@ -718,6 +719,7 @@ has_permission = {
 	"Mit Deputation Missions Conference": "missionsit.mit_deputation.doctype.mit_deputation_missions_conference.mit_deputation_missions_conference.has_permission",
 	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.has_permission",
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.has_permission",
+	"Mit Deputation Questionnaire": "missionsit.mit_deputation.doctype.mit_deputation_questionnaire.mit_deputation_questionnaire.has_permission",
 	# A Missionary reads only their own records of these (missionsit.missionary_scope).
 	"Mit Trips": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Newsletter": "missionsit.missionary_scope.has_own_permission",

@@ -303,6 +303,7 @@ All praise,Toda la alabanza
 All prayer letters,Todas las cartas de oración
 All presentations,Todas las presentaciones
 All projects,Todos los proyectos
+All questionnaires,Todos los cuestionarios
 All questions,Todas las preguntas
 All references,Todas las referencias
 All reimbursements,Todos los reembolsos
@@ -363,6 +364,7 @@ Answered Prayer Shown For (Days),Oración contestada visible durante (días)
 Answered the same day,Respondida el mismo día
 Answered {0},Respondida el {0}
 Answered. Praise God!,Respondida. ¡Gloria a Dios!
+Answering,Respondiendo
 Answers,Respuestas
 Answers Request,Responde a la petición
 Any,Cualquiera
@@ -444,6 +446,7 @@ Bank or Agency,Banco o agencia
 Bank Transfer,Transferencia bancaria
 Banner,Pancarta
 Baptism,Bautismo
+Baptism and the Lord's Supper,El bautismo y la Cena del Señor
 Baptisms,Bautismos
 Baptized,Bautizado
 Baptized By,Bautizado por
@@ -615,6 +618,7 @@ Children's Lesson,Clase para niños
 Cholera,Cólera
 Choose a contact type.,Elija un tipo de contacto.
 Choose a mailing list of the same missionary.,Elija una lista de correo del mismo misionero.
+Choose a meeting request with the same church and missionary.,Elija una solicitud de reunión con la misma iglesia y el mismo misionero.
 "Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.","Elija un misionero o un proyecto. Las ofrendas se procesan de forma segura, recibe un recibo por correo y puede dar una vez o cada mes."
 Choose a newsletter of the same missionary.,Elija un boletín del mismo misionero.
 Choose a prayer letter of the same missionary.,Elija una carta de oración del mismo misionero.
@@ -937,6 +941,7 @@ Dryers,Secadoras
 Due,Vence
 Due by the sending plan,Toca según el plan de envíos
 Due Date,Fecha de vencimiento
+Due soon,Vence pronto
 due {0},vence {0}
 Dump Station,Estación de descarga
 Duplicate,Duplicado
@@ -1139,7 +1144,10 @@ Figures,Cifras
 File,Archivo
 Filed,Presentada
 Filed On,Presentada el
+Files,Archivos
 Filing,Declaración
+Fill from Past Answers,Rellenar con respuestas anteriores
+Fill from Past Answers copies your latest answer to the same question in another questionnaire.,Rellenar con respuestas anteriores copia su última respuesta a la misma pregunta de otro cuestionario.
 Fill from requests,Llenar con peticiones
 Fill in {0} before marking the emergency plan Ready.,Llene {0} antes de marcar el plan de emergencia Listo.
 Fill in {0} to name this partner.,Complete {0} para nombrar a este socio.
@@ -1394,6 +1402,7 @@ Goal,Meta
 Goal Amount,Monto de la meta
 Goal: {0} {1},Meta: {0} {1}
 Goals,Metas
+God,Dios
 Goes To,Lleva a
 Going Back,Regreso
 Going out,Salen
@@ -1662,6 +1671,7 @@ Last Reminded On,Último recordatorio el
 Last Sent,Último envío
 Last Tested,Última prueba
 Last Tested On,Última evaluación
+Last Things,Las últimas cosas
 Last Used,Último uso
 Last Verified,Última verificación
 Last visit {0},Última visita {0}
@@ -2400,6 +2410,7 @@ No open needs. A missionary can post one with Post a need.,No hay necesidades ab
 No open tasks.,No hay tareas abiertas.
 No outreach recorded yet. Add the work your support makes possible.,Aún no hay alcance registrado. Agregue la obra que su sostén hace posible.
 No partnership stages yet.,Aún no hay etapas de colaboración.
+No past answers match these questions.,Ninguna respuesta anterior coincide con estas preguntas.
 No photo,Sin foto
 No postal mailings yet.,Aún no hay envíos postales.
 No praise reports yet. Tell what God has done.,Aún no hay informes de alabanza. Cuente lo que Dios ha hecho.
@@ -2410,7 +2421,9 @@ No prayer updates yet. Post one when there is news or an answer to share.,Aún n
 "No projects yet. A church plant, a school or a camp: add the work the support goes to.","Aún no hay proyectos. Una plantación de iglesia, una escuela o un campamento: agregue la obra a la que va el sostén."
 "No prophet's chamber list at {0}. Put the CSV there, or pass path=...",No hay lista de cuartos del profeta en {0}. Ponga el CSV allí o indique path=...
 No question matches “{0}”.,Ninguna pregunta coincide con “{0}”.
+"No questionnaires waiting. When a church sends one, add it here.","No hay cuestionarios pendientes. Cuando una iglesia le envíe uno, añádalo aquí."
 No questions are published yet.,Aún no hay preguntas publicadas.
+No questions entered,Sin preguntas todavía
 No questions yet.,Aún no hay preguntas.
 No recurring gifts due in the next {0} days.,No hay ofrendas recurrentes que venzan en los próximos {0} días.
 No references waiting to come in.,No hay referencias por recibir.
@@ -2967,8 +2980,13 @@ Quantity,Cantidad
 Quarterly,Trimestral
 Question,Pregunta
 Questioned,Cuestionado
+Questionnaire,Cuestionario
+Questionnaires,Cuestionarios
+Questionnaires due within a week,Cuestionarios que vencen en una semana
+Questionnaires to answer,Cuestionarios por responder
 Questions,Preguntas
 Questions and answers,Preguntas y respuestas
+Questions and Answers,Preguntas y respuestas
 Questions not yet published,Preguntas aún no publicadas
 Quiet Project After (Days),Proyecto inactivo después de (días)
 Quiet Supporter After (Days),Simpatizante sin contacto después de (días)
@@ -3262,6 +3280,7 @@ Sending plans that are late,Planes de envío atrasados
 Sending…,Enviando…
 Sent,Enviado
 Sent At,Enviado el
+Sent Back,Devuelto
 Sent By,Enviado por
 Sent Date,Fecha de envío
 Sent from the Web App,Enviado desde la aplicación web
@@ -3270,6 +3289,7 @@ Sent On,Enviada el
 Sent To,Enviado a
 Sent to Prayer Partners,Enviada a los compañeros de oración
 Sent to {0} people.,Enviada a {0} personas.
+Separation,Separación
 Serial Number,Número de serie
 Series,Serie
 Serious incidents not closed,Incidentes graves sin cerrar
@@ -3460,6 +3480,7 @@ Subscriptions,Suscripciones
 Success Message,Mensaje de éxito
 Such as Colossians 4:3.,"Por ejemplo, Colosenses 4:3."
 "Such as Deposit, Second payment or Balance.","Como Depósito, Segundo pago o Saldo."
+Such as Doctrinal Questionnaire or Missions Committee Questions.,"Por ejemplo, Cuestionario doctrinal o Preguntas del comité de misiones."
 "Such as every day from 8 to 6, or only the first week.","Por ejemplo, todos los días de 8 a 6, o solo la primera semana."
 Such as Ezra 8:23.,"Por ejemplo, Esdras 8:23."
 Such as Psalm 67:3.,"Por ejemplo, Salmo 67:3."
@@ -3613,7 +3634,9 @@ The airline drops held seats after this day.,La aerolínea libera los asientos r
 "The amount is for each person, such as a flight. It is multiplied by the team size.","El monto es por persona, como un vuelo. Se multiplica por el tamaño del equipo."
 The amount must be more than zero.,El monto debe ser mayor que cero.
 "The answer to give officials, neighbours and coworkers.","La respuesta que dar a funcionarios, vecinos y compañeros de trabajo."
+The Bible,La Biblia
 The Booster Due Date must be after the date the shot was given.,La fecha del refuerzo debe ser posterior a la fecha de la vacuna.
+The Church,La iglesia
 "The church this conversation was with, or the trip was for.","La iglesia con la que fue esta conversación, o para la que fue el viaje."
 "The church, fellowship or mission it belongs to.","La iglesia, confraternidad o misión a la que pertenece."
 The clinic or doctor.,La clínica o el médico.
@@ -3622,15 +3645,18 @@ The Contacts home warns a week before this date until the reference is received.
 The date of the latest one marked sent. Updated each day.,La fecha del último marcado como enviado. Se actualiza cada día.
 The day of the month must be from 1 to 31.,El día del mes debe ser del 1 al 31.
 The Departure Date must be after the Arrival Date.,La fecha de salida debe ser posterior a la fecha de llegada.
+The Due date is before the Received date.,La fecha de vencimiento es anterior a la fecha de recepción.
 The Due Date must be after the date the reference was requested.,La fecha límite debe ser posterior a la fecha en que se solicitó la referencia.
 The earliest of the three dates. Set on save.,La primera de las tres fechas. Se calcula al guardar.
 "The employer, school or office that stands behind it.","El empleador, la escuela o la oficina que lo respalda."
 The End Date must be after the Start Date.,La fecha de fin debe ser posterior a la fecha de inicio.
 The Expiry Date must be after the Issue Date.,La fecha de vencimiento debe ser posterior a la fecha de emisión.
 The field report figure that counts toward this goal.,La cifra del informe de campo que cuenta para esta meta.
+"The file you sent back, if you answered on their form.","El archivo que devolvió, si respondió en su formulario."
 the first expires {0},el primero vence el {0}
 "The first photo, when left empty.","La primera foto, si se deja vacío."
 "The flight, bus or ship that brings them to the trip.","El vuelo, autobús o barco que los lleva al viaje."
+"The form the church sent, if any.","El formulario que envió la iglesia, si lo hay."
 "The gifts to the campaign since the start, times the ratio, up to the limit.","Las ofrendas a la campaña desde el inicio, por la proporción, hasta el límite."
 The gifts to this missionary recorded in the period.,Las ofrendas a este misionero registradas en el período.
 The home counts and lists the answered prayers and praise reports of this many days. The Overview uses this too.,El inicio cuenta y muestra las oraciones contestadas y los testimonios de alabanza de esta cantidad de días. El Resumen también lo usa.
@@ -3779,6 +3805,7 @@ The whole Prayer Wall,Todo el Muro de Oración
 The Work,La obra
 "The work that keeps a tentmaker on the field: jobs, resumes, permits, credentials, contracts, companies, income and taxes.","El trabajo que mantiene a un hacedor de tiendas en el campo: empleos, currículums, permisos, credenciales, contratos, compañías, ingresos e impuestos."
 Their Prayer Requests,Sus peticiones de oración
+Their Questionnaire,Su cuestionario
 Their Stay,Su estadía
 Theme,Tema
 There is no {0} trend called {1}.,No hay una tendencia de {0} llamada {1}.
@@ -4271,6 +4298,8 @@ You may not create prayer letters.,No puede crear cartas de oración.
 You may not write letters for {0}.,No puede escribir cartas para {0}.
 You prayed,Oró
 You prayed for this. {0} prayed in all.,Oró por esto. {0} oraron en total.
+Your Answer,Su respuesta
+Your Answers,Sus respuestas
 Your Missionary record must keep your own user.,Su registro de misionero debe conservar su propio usuario.
 Your account does not have access to it. Ask the office if you think it should.,Su cuenta no tiene acceso. Pregunte a la oficina si cree que debería tenerlo.
 Your email,Su correo
@@ -4306,6 +4335,7 @@ delete its tokens,elimine sus tokens
 {0} and {1},{0} y {1}
 {0} and {1} in the last year.,{0} y {1} en el último año.
 {0} answers,{0} respuestas
+{0} answers filled in.,{0} respuestas rellenadas.
 {0} applications are waiting on an answer.,{0} solicitudes esperan respuesta.
 {0} asks for urgent prayer.,{0} pide oración urgente.
 {0} attended,{0} asistieron
@@ -4373,6 +4403,7 @@ delete its tokens,elimine sus tokens
 {0} of 5,{0} de 5
 {0} of {1},{0} de {1}
 {0} of {1} a month,{0} de {1} al mes
+{0} of {1} answered,{0} de {1} respondidas
 {0} of {1} missionaries,{0} de {1} misioneros
 {0} on the team,{0} en el equipo
 {0} people,{0} personas
