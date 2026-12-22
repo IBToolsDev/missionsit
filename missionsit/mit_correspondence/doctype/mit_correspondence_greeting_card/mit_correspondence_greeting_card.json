@@ -1,0 +1,178 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 09:24:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-22 09:24:00",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "owner": "Administrator",
+ "states": [],
+ "autoname": "naming_series:",
+ "field_order": [
+  "naming_series",
+  "supporter",
+  "supporter_name",
+  "missionary",
+  "occasion",
+  "column_break_1",
+  "occasion_date",
+  "send_by",
+  "send_as",
+  "status",
+  "sent_on",
+  "section_break_1",
+  "message",
+  "correspondence_log"
+ ],
+ "fields": [
+  {
+   "default": "GCARD-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "GCARD-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "options": "Mit Contacts Supporter",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "label": "Supporter"
+  },
+  {
+   "fieldname": "supporter_name",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1,
+   "fetch_from": "supporter.full_name",
+   "label": "Name"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary"
+  },
+  {
+   "fieldname": "occasion",
+   "fieldtype": "Select",
+   "label": "Occasion",
+   "options": "Birthday\nAnniversary\nChristmas\nEaster\nSympathy\nGet Well\nNew Baby\nWelcome\nOther",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Birthday"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "occasion_date",
+   "fieldtype": "Date",
+   "description": "Filled in from the supporter for a birthday or an anniversary.",
+   "label": "Occasion Date"
+  },
+  {
+   "fieldname": "send_by",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "description": "Leave empty to send a few days before the occasion, so a posted card arrives in time.",
+   "label": "Send By Date"
+  },
+  {
+   "fieldname": "send_as",
+   "fieldtype": "Select",
+   "label": "Send As",
+   "options": "Card by Post\nEmail\nBy Hand",
+   "default": "Card by Post"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "To Send\nSent\nSkipped",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "To Send"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "depends_on": "eval:doc.status=='Sent'",
+   "label": "Sent On"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Message"
+  },
+  {
+   "fieldname": "message",
+   "fieldtype": "Small Text",
+   "label": "Message"
+  },
+  {
+   "fieldname": "correspondence_log",
+   "fieldtype": "Link",
+   "options": "Mit Correspondence Log",
+   "read_only": 1,
+   "label": "Correspondence Log"
+  }
+ ],
+ "name": "Mit Correspondence Greeting Card",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 0,
+   "write": 0,
+   "role": "Organization Admin"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "supporter_name,occasion",
+ "show_title_field_in_link": 1,
+ "sort_field": "send_by",
+ "sort_order": "ASC",
+ "title_field": "supporter_name",
+ "track_changes": 1
+}

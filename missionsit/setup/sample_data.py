@@ -1259,6 +1259,30 @@ _LIST_RECORDS = [
 		{"day_title": "A day for Somalia",        "prayer_date": 12, "repeats_yearly": 1, "focus": "Country",      "country": "Somalia", "prayer_points": "Peace, and a church that meets without fear.", "scripture": "Psalm 67:3"},
 		{"day_title": "A day for the Somali people", "prayer_date": 40, "repeats_yearly": 1, "focus": "People Group", "people_group": "Somali", "prayer_points": "That the Scriptures they hear on the radio bear fruit."},
 	]),
+	# The occasion dates of birthdays come from the supporters (_OCCASIONS); each card is found by its message.
+	("Mit Correspondence Greeting Card", "message", [
+		{"missionary": "Paul of Tarsus",  "supporter": "Lydia of Thyatira",  "occasion": "Birthday", "send_as": "Card by Post", "status": "To Send", "message": "Happy birthday, Lydia. We thank God for you every time we pray."},
+		{"missionary": "Timothy Judean",  "supporter": "Phoebe of Cenchrea", "occasion": "Birthday", "send_as": "Email",        "status": "To Send", "message": "Happy birthday, Phoebe, from all of us in Ephesus."},
+		{"missionary": "Silas Antiochan", "supporter": "Crispus of Corinth", "occasion": "Get Well", "occasion_date": -4, "send_as": "Card by Post", "status": "Sent", "message": "We heard you were ill, and we are praying for you to be well soon."},
+	]),
+	("Mit Correspondence Text Message", "message_title", [
+		{"missionary": "Paul of Tarsus", "message_title": "Landed in Corinth", "mailing_list": "Christmas cards", "status": "Sent", "sent_on": -10, "message": "We landed safely in Corinth. Thank you for praying for the trip. Paul"},
+		{"missionary": "Paul of Tarsus", "message_title": "Pray for the visa office", "mailing_list": "Christmas cards", "status": "Scheduled", "send_on": 2, "message": "The visa office decides tomorrow. Please pray for favour. Paul"},
+	]),
+	("Mit Correspondence Testimonies", "testimony_title", [
+		{"missionary": "Paul of Tarsus", "testimony_title": "Lydia's household believed", "kind": "Testimony", "testimony_date": -200, "place": "Philippi", "can_share": "Public", "has_consent": 1,
+		 "testimony": "<p>By the river on the sabbath, a seller of purple heard the gospel. The Lord opened her heart, and her whole household was baptized.</p>",
+		 "uses": [{"used_on": -14, "piece": "Prayer Letter", "used_in": "Greetings from Greece"}]},
+		{"missionary": "Paul of Tarsus", "testimony_title": "The ruler of the synagogue", "kind": "Testimony", "testimony_date": -40, "place": "Corinth", "can_share": "Ask First",
+		 "testimony": "<p>Crispus, the ruler of the synagogue, believed on the Lord with all his house.</p>"},
+		{"missionary": "Timothy Judean", "testimony_title": "A boy who read the Gospel of John", "kind": "Answered Prayer", "testimony_date": -20, "can_share": "Supporters Only",
+		 "testimony": "<p>A boy found a Gospel of John on the bus, read it twice, and came to the Bible study to ask about it.</p>"},
+	]),
+	("Mit Correspondence Sending Plan", "plan_title", [
+		{"missionary": "Paul of Tarsus", "plan_title": "Monthly prayer letter",   "piece": "Prayer Letter",  "frequency": "Monthly",   "start_on": -60},
+		{"missionary": "Paul of Tarsus", "plan_title": "Christmas cards",         "piece": "Greeting Cards", "occasion": "Christmas", "frequency": "Yearly", "start_on": 3, "mailing_list": "Christmas cards"},
+		{"missionary": "Timothy Judean", "plan_title": "Quarterly newsletter",    "piece": "Newsletter",     "frequency": "Quarterly", "start_on": -10},
+	]),
 	# The Contacts lists that are not a kind of contact on their own. A giver and the members of a
 	# household are names in All Contacts.
 	("Mit Contacts Home Team", "contact_name", [
@@ -1461,8 +1485,8 @@ _WEB_APP_RECORDS = [
 		{"missionary": "Silas Antiochan", "full_name": "Sopater of Berea",   "email": "sopater@example.com", "status": "Confirmed"},
 	]),
 	("Mit Web App Story", "story_title", [
-		{"missionary": "Paul of Tarsus",    "story_title": "A household baptized in Corinth", "story_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "story": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
-		{"missionary": "Philip Evangelist", "story_title": "The first Bible class in Meroe",  "story_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "story": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
+		{"missionary": "Paul of Tarsus",    "testimony_title": "A household baptized in Corinth", "testimony_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "testimony": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
+		{"missionary": "Philip Evangelist", "testimony_title": "The first Bible class in Meroe",  "testimony_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "testimony": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
 	]),
 	("Mit Web App Gallery", "gallery_title", [
 		{"missionary": "Paul of Tarsus",  "gallery_title": "Corinth, this autumn", "gallery_date": -14, "is_published": 1, "description": "The city, the harbour and the market where Paul teaches.", "photos": [("harbour", "The harbour at Cenchreae"), ("market", "The market in Corinth"), ("hills", "The hills above the city")]},
@@ -3349,6 +3373,8 @@ def _ensure_list_records() -> None:
 		"people_group": lambda name: frappe.db.get_value("Mit Prayer People Group", {"people_name": name}),
 		"attendees": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
 		"participants": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
+		"mailing_list": lambda name: frappe.db.get_value("Mit Correspondence Mailing List", {"list_name": name}),
+		"uses": lambda rows: [{field: _day(field, value) for field, value in row.items()} for row in rows],
 		"schedule": lambda name: frappe.db.get_value("Mit Deputation Schedule", {"schedule_name": name}),
 		"furlough": lambda name: frappe.db.get_value("Mit Furlough", {"missionary": _missionary(name)}),
 		"care_provider": lambda name: frappe.db.get_value(

@@ -112,6 +112,12 @@
 - Postal mailings: a batch of paper letters or cards to a list, or to the supporters who prefer paper, with postage, a sheet of address labels to print, and a log entry for each supporter when it is sent
 - Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners, each for a supporter or a contact of any other kind
 - Interactions on each supporter (calls, emails, meetings, gifts), so anyone looking at the record sees the whole relationship, and a list of active supporters no one has heard from in 90 days
+- The menu has three groups of five lists: Keep in Touch, Letters and Print, and Sending
+- Greeting cards to one supporter for a birthday, an anniversary, Christmas or another occasion. A birthday or anniversary comes from the supporter, a card by post is due five days before, and a card marked sent is logged
+- Text messages to a mailing list, by text or WhatsApp, with the characters, the texts each person gets, and how many on the list have a mobile number and may be contacted. Missionsit does not send them yet: send from your phone and mark the message sent
+- Testimonies: testimonies, answered prayers, stories and quotes from the field, each with who may read it and where it was used. A public testimony needs the agreement of the people in it
+- Sending plan: what goes out and how often, such as a prayer letter each month. It finds the last one sent from the missionary's own pieces and shows the next one due; a daily job keeps the dates current
+- The home shows the texts, cards and planned pieces going out next, the newest testimonies, and the cards, texts and plans that are late
 
 ### Prayer
 - Prayer requests from a missionary, with a category and a status so answered prayer can be marked

@@ -3,10 +3,10 @@
 
 """Server side of the Correspondence home, read by the shared module home island.
 
-Everything that goes out to supporters: the gifts to thank and how quickly they are thanked, the emails
-scheduled to send, the prayer letters, newsletters, print pieces and postal mailings, the log of what was
-sent and received, the interactions logged lately, and the supporters no one has heard from in a while.
-Ministry tasks are on the Overview home.
+Everything that goes out to supporters: the gifts to thank and how quickly they are thanked, what is going
+out soon (emails, texts, greeting cards and the sending plan), the prayer letters, newsletters, print pieces and
+postal mailings, the testimonies kept for them, the log of what was sent and received, the interactions logged
+lately, and the supporters no one has heard from in a while. Ministry tasks are on the Overview home.
 """
 
 import frappe
@@ -29,6 +29,11 @@ INTERACTION = "Mit Correspondence Interaction"
 SUPPORTER = "Mit Contacts Supporter"
 THANKS = "Mit Correspondence Gift Thank You"
 MAILING = "Mit Correspondence Postal Mailing"
+GREETING = "Mit Correspondence Greeting Card"
+TEXT = "Mit Correspondence Text Message"
+TESTIMONY = "Mit Correspondence Testimonies"
+PLAN = "Mit Correspondence Sending Plan"
+GOING_OUT_ROWS = 10
 
 SETTINGS = ModuleSettings("Mit Configs Correspondence Settings")
 
@@ -104,6 +109,7 @@ def get_home() -> dict:
 			_letters(),
 			_newsletters(),
 			_print_pieces(),
+			_testimonies(),
 			_mailings(),
 			_log(),
 			_recent_interactions(),
@@ -134,6 +140,24 @@ def get_attention() -> list:
 		mh.attention(_("Postal mailings in draft"), MAILING, {"status": "Draft"}, "mailbox"),
 		mh.attention(_("Email campaigns in draft"), CAMPAIGN, {"status": "Draft"}, "megaphone"),
 		mh.attention(_("Emails that failed to send"), EMAIL, {"status": "Failed"}, "mail-x"),
+		mh.attention(
+			_("Greeting cards past their Send By Date"),
+			GREETING,
+			{"status": "To Send", "send_by": ["<", today]},
+			"cake",
+		),
+		mh.attention(
+			_("Text messages past their send time"),
+			TEXT,
+			{"status": "Scheduled", "send_on": ["<", frappe.utils.now_datetime()]},
+			"smartphone",
+		),
+		mh.attention(
+			_("Sending plans that are late"),
+			PLAN,
+			{"is_active": 1, "next_due_on": ["<", today]},
+			"calendar-sync",
+		),
 	]
 
 
@@ -250,38 +274,151 @@ def _recent_interactions() -> dict:
 
 
 def _scheduled() -> dict:
-	"""Email campaigns due to send in the next sixty days."""
-	found = mh.rows(
-		CAMPAIGN,
-		{
-			"status": "Scheduled",
-			"scheduled_date": ["between", [mh.today(), mh.days_ahead(SETTINGS.send_days)]],
-		},
-		["name", "title", "missionary", "scheduled_date"],
-		order_by="scheduled_date asc",
-		limit=8,
-	)
-	mh.with_names(found, "missionary")
+	"""What goes out in the next sixty days: email campaigns, text messages, greeting cards and the next piece
+	each sending plan asks for. Soonest first."""
+	window = ["between", [mh.today(), mh.days_ahead(SETTINGS.send_days)]]
+	found = [
+		*_campaigns_going_out(window),
+		*_texts_going_out(),
+		*_cards_going_out(window),
+		*_plans_due(window),
+	]
+	found.sort(key=lambda r: r["date"])
 	return mh.section(
 		"days",
 		"scheduled",
 		_("Going out"),
 		area="side",
-		note=_("Email campaigns scheduled in the next {0} days.").format(SETTINGS.send_days),
+		note=_("Emails, texts, greeting cards and planned pieces due in the next {0} days.").format(
+			SETTINGS.send_days
+		),
+		rows=found[:GOING_OUT_ROWS],
+		empty=_("Nothing scheduled to send."),
+	)
+
+
+def _going_out(date, title: str, meta: str, icon: str, doctype: str, name: str) -> dict:
+	return {
+		"date": mh.iso(date),
+		"title": title,
+		"meta": meta,
+		"icon": icon,
+		"doctype": doctype,
+		"name": name,
+	}
+
+
+def _campaigns_going_out(window) -> list:
+	found = mh.rows(
+		CAMPAIGN,
+		{"status": "Scheduled", "scheduled_date": window},
+		["name", "title", "missionary", "scheduled_date"],
+		order_by="scheduled_date asc",
+		limit=GOING_OUT_ROWS,
+	)
+	mh.with_names(found, "missionary")
+	return [
+		_going_out(
+			r.scheduled_date,
+			r.title or r.name,
+			_("To the supporters of {0}").format(r.missionary) if r.missionary else _("Email campaign"),
+			"send",
+			CAMPAIGN,
+			r.name,
+		)
+		for r in found
+	]
+
+
+def _texts_going_out() -> list:
+	"""Scheduled texts, from today on: one whose time has passed is in the work waiting."""
+	found = mh.rows(
+		TEXT,
+		{
+			"status": "Scheduled",
+			"send_on": ["between", [frappe.utils.now_datetime(), mh.days_ahead(SETTINGS.send_days + 1)]],
+		},
+		["name", "message_title", "recipient_count", "send_on"],
+		order_by="send_on asc",
+		limit=GOING_OUT_ROWS,
+	)
+	return [
+		_going_out(
+			r.send_on,
+			r.message_title,
+			mh.plural(r.recipient_count, _("Text to 1 person"), _("Text to {0} people")),
+			"smartphone",
+			TEXT,
+			r.name,
+		)
+		for r in found
+	]
+
+
+def _cards_going_out(window) -> list:
+	found = mh.rows(
+		GREETING,
+		{"status": "To Send", "send_by": window},
+		["name", "supporter_name", "occasion", "send_by"],
+		order_by="send_by asc",
+		limit=GOING_OUT_ROWS,
+	)
+	return [
+		_going_out(
+			r.send_by,
+			r.supporter_name,
+			_("Greeting card: {0}").format(_(r.occasion)),
+			"cake",
+			GREETING,
+			r.name,
+		)
+		for r in found
+	]
+
+
+def _plans_due(window) -> list:
+	found = mh.rows(
+		PLAN,
+		{"is_active": 1, "next_due_on": window},
+		["name", "plan_title", "piece", "next_due_on"],
+		order_by="next_due_on asc",
+		limit=GOING_OUT_ROWS,
+	)
+	return [
+		_going_out(r.next_due_on, r.plan_title, _("Due by the sending plan"), "calendar-sync", PLAN, r.name)
+		for r in found
+	]
+
+
+def _testimonies() -> dict:
+	"""The newest testimonies, with when each was last used."""
+	found = mh.rows(
+		TESTIMONY,
+		{"can_share": ["!=", "Not to Share"]},
+		["name", "testimony_title", "kind", "can_share", "last_used_on", "testimony_date"],
+		order_by="creation desc",
+		limit=5,
+	)
+	return mh.section(
+		"list",
+		"testimonies",
+		_("Testimonies"),
+		area="side",
+		note=_("Testimonies kept for letters, newsletters and talks."),
 		rows=[
-			{
-				"date": mh.iso(r.scheduled_date),
-				"title": r.title or r.name,
-				"meta": _("To the supporters of {0}").format(r.missionary)
-				if r.missionary
-				else _("Email campaign"),
-				"icon": "send",
-				"doctype": CAMPAIGN,
-				"name": r.name,
-			}
+			mh.row(
+				r.testimony_title,
+				TESTIMONY,
+				r.name,
+				meta=mh.join(_(r.kind) if r.kind else "", _(r.can_share) if r.can_share else ""),
+				badge=None if r.last_used_on else _("Not used yet"),
+				tone="accent",
+				date=mh.iso(r.last_used_on or r.testimony_date),
+			)
 			for r in found
 		],
-		empty=_("Nothing scheduled to send."),
+		empty=_("No testimonies kept yet. Write down the next one you would tell a supporter."),
+		more=mh.more(_("All testimonies"), TESTIMONY),
 	)
 
 

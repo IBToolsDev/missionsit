@@ -496,6 +496,18 @@ doc_events = {
 	"Mit Correspondence Postal Mailing": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	"Mit Correspondence Greeting Card": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Text Message": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Testimonies": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Sending Plan": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Stewardship Fund": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -669,6 +681,10 @@ permission_query_conditions = {
 	"Mit Correspondence Mailing List": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Postal Mailing": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Log": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Greeting Card": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Text Message": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Testimonies": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Sending Plan": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.fund_conditions",
 	"Mit Trips Application": "missionsit.missionary_scope.trip_conditions",
 	"Mit Trips Participant": "missionsit.missionary_scope.trip_conditions",
@@ -826,6 +842,10 @@ has_permission = {
 	"Mit Correspondence Mailing List": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Postal Mailing": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Log": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Greeting Card": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Text Message": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Testimonies": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Sending Plan": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Fund": "missionsit.missionary_scope.has_fund_permission",
 	"Mit Trips Application": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Trips Participant": "missionsit.missionary_scope.has_trip_permission",
@@ -844,6 +864,7 @@ scheduler_events = {
 	"daily": [
 		"missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.advance_due_recurring_donations",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
+		"missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_correspondence_sending_plan.refresh_sending_plans",
 		"missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment.send_reminders",
 		"missionsit.mit_trips.reminders.send_reminders",
 	],
