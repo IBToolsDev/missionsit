@@ -1440,6 +1440,12 @@ _OUTREACH_RECORDS = [
 	]),
 ]
 
+# The missionaries' own funds: (fund, missionary). The install makes the shared General Support fund.
+_FUNDS = [
+	("Field Fund",   "Paul of Tarsus"),
+	("Vehicle Fund", "Philip Evangelist"),
+]
+
 # This year's financial periods, a budget for each missionary line, and ledger entries: (category, amount)
 _BUDGETS = [
 	("Paul of Tarsus",    "General Support", "Housing",  3600),
@@ -1634,6 +1640,7 @@ def load_sample_data() -> None:
 	_ensure_missionary_records()
 	_ensure_list_records()
 	_ensure_outreach_records()
+	_ensure_funds()
 	_ensure_stewardship_plans()
 	_ensure_stewardship_records()
 	_ensure_web_app_records()
@@ -3523,6 +3530,18 @@ def _ensure_web_app_records() -> None:
 			if frappe.db.exists(doctype, filters):
 				continue
 			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+
+
+def _ensure_funds() -> None:
+	for fund_name, missionary in _FUNDS:
+		if not frappe.db.exists("Mit Stewardship Fund", fund_name):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Stewardship Fund",
+					"fund_name": fund_name,
+					"missionary": _missionary(missionary),
+				}
+			).insert(ignore_permissions=True)
 
 
 def _ensure_stewardship_plans() -> None:
