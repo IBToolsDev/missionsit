@@ -1522,8 +1522,8 @@ _WEB_APP_RECORDS = [
 		{"missionary": "Silas Antiochan", "full_name": "Sopater of Berea",   "email": "sopater@example.com", "status": "Confirmed"},
 	]),
 	("Mit Web App Story", "story_title", [
-		{"missionary": "Paul of Tarsus",    "testimony_title": "A household baptized in Corinth", "testimony_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "testimony": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
-		{"missionary": "Philip Evangelist", "testimony_title": "The first Bible class in Meroe",  "testimony_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "testimony": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
+		{"missionary": "Paul of Tarsus",    "story_title": "A household baptized in Corinth", "story_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "story": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
+		{"missionary": "Philip Evangelist", "story_title": "The first Bible class in Meroe",  "story_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "story": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
 	]),
 	("Mit Web App Gallery", "gallery_title", [
 		{"missionary": "Paul of Tarsus",  "gallery_title": "Corinth, this autumn", "gallery_date": -14, "is_published": 1, "description": "The city, the harbour and the market where Paul teaches.", "photos": [("harbour", "The harbour at Cenchreae"), ("market", "The market in Corinth"), ("hills", "The hills above the city")]},
