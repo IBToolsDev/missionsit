@@ -29,7 +29,7 @@ fixtures = [
 					"Tentmaker",
 					"Organization Admin",
 					"Trip Leader",
-					"Church User",
+					"Missions Church User",
 					"Agency User",
 					"Missions AI User",
 					"Member Care",

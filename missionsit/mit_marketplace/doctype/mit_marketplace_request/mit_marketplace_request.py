@@ -4,9 +4,9 @@
 """Request: a missionary asks to use a listing, claim a good or join an event.
 
 Only the one record asked for is kept, and the request takes its title from it. The user who posted that
-record is kept as its provider user, so a Church User or Agency User reads and answers the requests for
-what they posted (missionsit.mit_marketplace.permissions). An approved request for an event takes its
-people from the event's places left.
+record is kept as its provider user, so a Missions Church User or Agency User reads and answers the
+requests for what they posted (missionsit.mit_marketplace.permissions). An approved request for an event
+takes its people from the event's places left.
 """
 
 import frappe

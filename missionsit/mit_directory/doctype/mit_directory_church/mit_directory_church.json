@@ -385,7 +385,7 @@
    "link_fieldname": "church"
   }
  ],
- "modified": "2026-12-22 07:50:00.000000",
+ "modified": "2026-12-22 08:10:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Church",
@@ -448,7 +448,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Church User",
+   "role": "Missions Church User",
    "share": 0,
    "write": 1
   },
@@ -512,7 +512,7 @@
    "print": 0,
    "read": 1,
    "report": 0,
-   "role": "Church User",
+   "role": "Missions Church User",
    "share": 0,
    "write": 1
   },

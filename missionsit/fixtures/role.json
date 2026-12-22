@@ -59,9 +59,9 @@
   "home_page": "/door",
   "is_custom": 0,
   "modified": "2026-11-23 00:00:00.000000",
-  "name": "Church User",
+  "name": "Missions Church User",
   "restrict_to_domain": null,
-  "role_name": "Church User",
+  "role_name": "Missions Church User",
   "two_factor_auth": 0
  },
  {

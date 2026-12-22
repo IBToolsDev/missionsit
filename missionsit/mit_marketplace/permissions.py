@@ -7,8 +7,8 @@ Two kinds of record need more than a role:
 
 - Shared records a missionary writes for others to read (needs, reviews, classifieds): every member reads
   them, but only the missionary they name changes them (has_shared_permission).
-- Requests: the missionary who asks reads their own, and a Church User or Agency User reads the requests
-  for the listings, goods and events they posted, so they can answer them (request_conditions and
+- Requests: the missionary who asks reads their own, and a Missions Church User or Agency User reads the
+  requests for the listings, goods and events they posted, so they can answer them (request_conditions and
   has_request_permission).
 
 - Listings: a member reads the Active listings and their own, so a post from the web app waiting for
@@ -24,7 +24,7 @@ import frappe
 
 from missionsit.missionary_scope import UNLIMITED_ROLES, has_own_permission, missionary_for
 
-PROVIDER_ROLES = ("Church User", "Agency User")
+PROVIDER_ROLES = ("Missions Church User", "Agency User")
 READ_TYPES = ("read", "select", "print", "report", "export", "email")
 
 

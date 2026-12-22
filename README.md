@@ -164,6 +164,7 @@
 - Listings posted by churches, organizations and missionaries: ministry opportunities, resources and short-term housing, with map location and host church
 - Providers kept once (church, agency, business or person) and linked from their listings, goods, events, volunteers and vouchers
 - Requests: a missionary asks to use a listing, claim a good or join an event; the provider who posted it reads and answers them, and an event counts its places left
+- A church or an agency posts and answers through its own login, with the Missions Church User or Agency User role
 - Reviews read by every member, which give each listing its average rating; flags for listings that are closed, wrong or unsafe
 - Needs a missionary posts for churches and supporters to answer; an accepted response marks the need met
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings

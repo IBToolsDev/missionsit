@@ -68,7 +68,7 @@ class TestChurchAccess(IntegrationTestCase):
 			make_user("access-member@example.com"),
 			make_user("access-desk@example.com", "Website Manager"),
 		]
-		cls.account = make_user("access-account@example.com", "Church User")
+		cls.account = make_user("access-account@example.com", "Missions Church User")
 		add_user_permission(CHURCH, cls.private, cls.account)
 		cls.admin = make_user("access-admin@example.com", "Organization Admin")
 
