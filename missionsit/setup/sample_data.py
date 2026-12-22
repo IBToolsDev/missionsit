@@ -1164,6 +1164,14 @@ _LIST_RECORDS = [
 	("Mit Furlough Shipment", "shipment_name", [
 		{"furlough": "Barnabas Levi", "shipment_name": "Books and school supplies", "method": "Checked Bags", "status": "Buying", "contents": "Greek New Testaments, children's Bibles and school books for Mark.", "weight": 46},
 	]),
+	# What Barnabas takes back to Cyprus: two things still to buy (one needed soon), a gift not yet thanked, and
+	# books already packed in the checked bags.
+	("Mit Furlough Field Supply", "item_name", [
+		{"furlough": "Barnabas Levi", "item_name": "Laptop for the Bible school", "category": "Electronics", "source": "Buy", "status": "To Buy", "need_by": 10, "cost": 800, "currency": "USD"},
+		{"furlough": "Barnabas Levi", "item_name": "School shoes for Mark",        "category": "Clothing",    "source": "Buy", "status": "To Buy", "quantity": 2, "need_by": 100, "cost": 120, "currency": "USD"},
+		{"furlough": "Barnabas Levi", "item_name": "Water filter",                 "category": "Household",   "source": "Gift", "status": "Given", "supporter": "Gaius of Macedonia"},
+		{"furlough": "Barnabas Levi", "item_name": "Greek New Testaments",         "category": "Ministry",    "source": "Buy", "status": "Packed", "quantity": 40, "cost": 200, "currency": "USD", "shipment": "Books and school supplies"},
+	]),
 	("Mit Furlough Next Term Plan", "plan_name", [
 		{"furlough": "Barnabas Levi", "plan_name": "Cyprus, the next four years", "status": "Draft", "term_start_date": 125, "term_end_date": 1585, "support_needed": 4800, "currency": "USD", "blocks": [
 			{"block_type": "Heading", "heading": "Strengthening the churches of Cyprus"},
@@ -3398,6 +3406,8 @@ def _ensure_list_records() -> None:
 		"participants": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
 		"mailing_list": lambda name: frappe.db.get_value("Mit Correspondence Mailing List", {"list_name": name}),
 		"trip": lambda name: frappe.db.exists("Mit Trips", name),
+		"shipment": lambda name: frappe.db.get_value("Mit Furlough Shipment", {"shipment_name": name}),
+		"need_by": lambda days: add_days(today(), days),
 		"uses": lambda rows: [{field: _day(field, value) for field, value in row.items()} for row in rows],
 		"schedule": lambda name: frappe.db.get_value("Mit Deputation Schedule", {"schedule_name": name}),
 		"furlough": lambda name: frappe.db.get_value("Mit Furlough", {"missionary": _missionary(name)}),

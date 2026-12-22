@@ -3,13 +3,15 @@
 
 """Server side of the Furlough home, read by the shared module home island.
 
-Who is home now and how far through their time they are, who is coming home next, the churches
-to see while home, and the furloughs already done. Its attention list also counts the checklists
-past due, travel not yet booked, and checkups that need a follow up.
+Who is home now and how far through their time they are, how ready the next furlough is (housing, travel,
+a car, insurance, checkups, rest, a debrief and the next term plan), who is coming home next, the churches to
+see while home, the supplies to take back to the field, and the furloughs already done. Its attention list
+also counts the checklists past due, travel not yet booked, checkups that need a follow up, supplies needed
+soon and not bought, and gifts for the field not thanked.
 """
 
 import frappe
-from frappe import _
+from frappe import _, _lt
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
@@ -21,6 +23,18 @@ MISSIONARY = "Mit Directory Missionaries"
 CHECKLIST = "Mit Furlough Checklist"
 TRAVEL = "Mit Furlough Travel"
 MEDICAL = "Mit Furlough Medical Visit"
+SUPPLY = "Mit Furlough Field Supply"
+# Each part of a furlough the readiness checklist asks for: (label, list, the statuses that count as in place).
+READY_PARTS = (
+	(_lt("Somewhere to stay"), "Mit Furlough Housing", ("Confirmed", "Moved In", "Moved Out")),
+	(_lt("Travel booked"), "Mit Furlough Travel", ("Booked", "Travelled")),
+	(_lt("A car to drive"), "Mit Furlough Vehicle Loan", ("Confirmed", "In Use", "Returned")),
+	(_lt("Health insurance"), "Mit Furlough Insurance", ("Active",)),
+	(_lt("Checkups booked"), MEDICAL, ("Booked", "Done", "Follow Up Needed")),
+	(_lt("Time to rest"), "Mit Furlough Rest", ("Planned", "Booked", "Done")),
+	(_lt("A debrief"), "Mit Furlough Debrief", ("Planned", "Done")),
+	(_lt("The next term plan shared"), "Mit Furlough Next Term Plan", ("Shared", "Approved")),
+)
 
 SETTINGS = ModuleSettings("Mit Configs Furlough Settings")
 
@@ -132,8 +146,10 @@ def get_home() -> dict:
 		attention_rows=get_attention(),
 		sections=[
 			_home_now(current, names),
+			_ready(current + planned, names),
 			_coming(planned, names),
 			_visits(targets),
+			_supplies(targets),
 			_past(),
 		],
 	)
@@ -184,6 +200,18 @@ def get_attention() -> list:
 				"travel_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
 			},
 			"plane",
+		),
+		mh.attention(
+			_("Field supplies needed within two weeks not bought"),
+			SUPPLY,
+			{"status": "To Buy", "need_by": mh.on_or_before(mh.days_ahead(14))},
+			"shopping-bag",
+		),
+		mh.attention(
+			_("Gifts for the field not thanked"),
+			SUPPLY,
+			{"source": "Gift", "thank_you_sent": 0, "status": ["!=", "Not Needed"]},
+			"heart-handshake",
 		),
 		mh.attention(
 			_("Checkups that need a follow up"),
@@ -317,4 +345,83 @@ def _past() -> dict:
 		],
 		empty=_("No completed furloughs yet."),
 		more=mh.more(_("All completed"), FURLOUGH, {"status": "Completed"}),
+	)
+
+
+def _ready(furloughs, names) -> dict | None:
+	"""For the furlough under way or the next one planned, which parts of the time home are in place."""
+	if not furloughs:
+		return None
+	f = furloughs[0]
+	rows = []
+	for label, doctype, in_place in READY_PARTS:
+		if not mh.can_read(doctype):
+			continue
+		filters = {"furlough": f.name, "status": ["in", list(in_place)]}
+		rows.append(
+			{
+				"label": str(label),
+				"done": bool(mh.count(doctype, filters)),
+				"doctype": doctype,
+				"filters": {"furlough": f.name},
+			}
+		)
+	return mh.section(
+		"checklist",
+		"ready",
+		_("Ready for the time home"),
+		note=mh.join(names.get(f.missionary, f.missionary) or f.name, _span(f)),
+		rows=rows,
+	)
+
+
+def _supplies(furloughs) -> dict | None:
+	"""What is still to buy for the field, the soonest needed first, and how much it comes to."""
+	if not mh.can_read(SUPPLY):
+		return None
+	filters = {"status": "To Buy"}
+	if furloughs:
+		filters["furlough"] = ["in", [f.name for f in furloughs]]
+	to_buy = mh.rows(
+		SUPPLY, filters, ["name", "item_name", "category", "quantity", "need_by", "cost", "currency"]
+	)
+	to_buy.sort(key=lambda r: (r.need_by is None, r.need_by or mh.today()))
+	to_thank = mh.count(SUPPLY, {"source": "Gift", "thank_you_sent": 0, "status": ["!=", "Not Needed"]})
+	total = sum(r.cost or 0 for r in to_buy)
+	currency = mh.one_currency(to_buy)
+	notes = [
+		_("{0} to buy, about {1}.").format(
+			len(to_buy), frappe.format_value(total, {"fieldtype": "Currency", "options": currency})
+		)
+		if to_buy and total
+		else None,
+		mh.plural(to_thank, _("1 gift to thank."), _("{0} gifts to thank.")) if to_thank else None,
+	]
+	today = mh.today()
+	return mh.section(
+		"list",
+		"supplies",
+		_("Taking back to the field"),
+		area="side",
+		count=len(to_buy),
+		note=" ".join(n for n in notes if n) or None,
+		rows=[
+			mh.row(
+				r.item_name,
+				SUPPLY,
+				r.name,
+				meta=mh.join(
+					_(r.category) if r.category else "",
+					_("{0} of them").format(r.quantity) if (r.quantity or 1) > 1 else "",
+				),
+				amount=r.cost or None,
+				currency=r.currency,
+				badge=_("Late") if r.need_by and frappe.utils.getdate(r.need_by) < today else None,
+				tone="red",
+				date=mh.iso(r.need_by),
+			)
+			for r in to_buy[:6]
+		],
+		empty=_("Nothing left to buy. Add what you want to take back to the field."),
+		more=mh.more(_("All field supplies"), SUPPLY, filters) if len(to_buy) > 6 else None,
 	)
