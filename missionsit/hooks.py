@@ -887,3 +887,7 @@ auth_hooks = ["missionsit.ai.switch.refuse_mcp_to_other_users"]
 # Flow's agents from missionsit, written after each migrate and when a chat model is saved
 # (missionsit.ai.flow). A Frappe without Flow never reads this hook.
 flow_agents = ["missionsit.ai.flow.agents"]
+
+# EvangelizeIT's church finder: the Active Public churches nearest a point (missionsit.mit_directory.api).
+# A site without EvangelizeIT never reads this hook.
+ibt_church_finder = "missionsit.mit_directory.api.get_nearby_churches"

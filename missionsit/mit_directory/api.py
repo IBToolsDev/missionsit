@@ -15,8 +15,13 @@ feeds are not the only gate. Churches and agencies reach their
 own churches through the standard permission system (their role
 plus a User Permission naming their church or their
 organization's churches), never through these feeds.
+
+The church finder (get_nearby_churches) is a third level: the few
+Active Public churches nearest a point, with what a visitor needs
+to find one and get in touch.
 """
 
+import heapq
 import json
 
 import frappe
@@ -26,6 +31,10 @@ from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church 
 	has_full_directory_access,
 	own_church_names,
 )
+
+# The most churches the church finder gives at one time.
+NEARBY_LIMIT = 20
+KM_PER_MILE = 1.609344
 
 
 def _lat_lng(location):
@@ -70,7 +79,7 @@ def _resource_pins(filters=None, summary=False):
 	for listing in frappe.get_all(
 		"Mit Marketplace Listing",
 		filters=filters or {},
-		fields=["listing_title", "listing_type", "location"] + fields,
+		fields=["listing_title", "listing_type", "location", *fields],
 	):
 		lat_lng = _lat_lng(listing.location)
 		if not lat_lng:
@@ -176,3 +185,42 @@ def get_church_profile(church):
 		_("You can view names and locations for other churches."),
 		frappe.PermissionError,
 	)
+
+
+def get_nearby_churches(latitude: float, longitude: float, limit: int = 5) -> list[dict]:
+	"""The Active Public churches nearest a point, nearest first, for EvangelizeIT's church finder
+	(the `ibt_church_finder` hook). Not whitelisted: EvangelizeIT calls it from its own rate-limited
+	endpoint. It reads without permission checks, so it gives only these fields, and at most
+	NEARBY_LIMIT churches."""
+	# Imported here because the route plan imports this module.
+	from missionsit.mit_deputation.doctype.mit_deputation_route_plan.mit_deputation_route_plan import (
+		miles_between,
+	)
+
+	point = (float(latitude), float(longitude))
+	if not (-90 <= point[0] <= 90 and -180 <= point[1] <= 180):
+		frappe.throw(_("A latitude is from -90 to 90 and a longitude from -180 to 180."))
+
+	found = []
+	for church in frappe.get_all(
+		"Mit Directory Church",
+		filters={"status": "Active", "visibility": "Public", "location": ["is", "set"]},
+		fields=["name", "church_name", "city", "state_province", "country", "website", "phone", "location"],
+	):
+		if pin := _lat_lng(church.location):
+			found.append((miles_between(point, pin) * KM_PER_MILE, church))
+
+	count = max(0, min(int(limit), NEARBY_LIMIT))
+	return [
+		{
+			"name": church.name,
+			"title": church.church_name,
+			"city": church.city,
+			"region": church.state_province,
+			"country": church.country,
+			"distance_km": round(km, 1),
+			"website": church.website,
+			"phone": church.phone,
+		}
+		for km, church in heapq.nsmallest(count, found, key=lambda pair: pair[0])
+	]
