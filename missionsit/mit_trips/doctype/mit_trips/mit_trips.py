@@ -64,6 +64,10 @@ class MitTrips(Document):
 		"""The team's phones and rooms for the Emergency Card, and more for a reader allowed it."""
 		return emergency.get_team_contacts(self.name)
 
+	def get_local_contacts(self) -> list[dict]:
+		"""The local contacts to print on the Emergency Card."""
+		return emergency.get_local_contacts(self.name)
+
 	def set_budget(self) -> None:
 		"""The planned cost from the budget lines, and the cost for each person on the team."""
 		size = self.team_size or self.team_count

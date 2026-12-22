@@ -1,0 +1,186 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 09:52:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-22 09:52:00",
+ "modified_by": "Administrator",
+ "module": "Mit Trips",
+ "owner": "Administrator",
+ "states": [],
+ "autoname": "hash",
+ "field_order": [
+  "full_name",
+  "trip",
+  "contact_role",
+  "organization",
+  "column_break_1",
+  "phone",
+  "has_whatsapp",
+  "email",
+  "languages",
+  "section_break_1",
+  "on_emergency_card",
+  "available",
+  "column_break_2",
+  "cost",
+  "currency",
+  "section_break_2",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "label": "Name"
+  },
+  {
+   "fieldname": "trip",
+   "fieldtype": "Link",
+   "options": "Mit Trips",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Trip"
+  },
+  {
+   "fieldname": "contact_role",
+   "fieldtype": "Select",
+   "label": "Helps With",
+   "options": "Host\nPastor\nTranslator\nDriver\nGuide\nDoctor\nLodging\nSecurity\nOther",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Host"
+  },
+  {
+   "fieldname": "organization",
+   "fieldtype": "Data",
+   "label": "Church or Company"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "options": "Phone",
+   "in_list_view": 1,
+   "label": "Phone"
+  },
+  {
+   "default": "0",
+   "fieldname": "has_whatsapp",
+   "fieldtype": "Check",
+   "label": "On WhatsApp"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "options": "Email",
+   "label": "Email"
+  },
+  {
+   "fieldname": "languages",
+   "fieldtype": "Data",
+   "description": "Such as Spanish and English.",
+   "label": "Languages"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "On the Trip"
+  },
+  {
+   "default": "0",
+   "fieldname": "on_emergency_card",
+   "fieldtype": "Check",
+   "label": "On the Emergency Card",
+   "in_standard_filter": 1,
+   "description": "Print their name and phone on the trip's Emergency Card."
+  },
+  {
+   "fieldname": "available",
+   "fieldtype": "Small Text",
+   "description": "Such as every day from 8 to 6, or only the first week.",
+   "label": "When They Can Help"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost",
+   "fieldtype": "Currency",
+   "options": "currency",
+   "description": "What they are paid, if anything.",
+   "label": "Cost"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "options": "Currency",
+   "fetch_from": "trip.currency",
+   "label": "Currency"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "name": "Mit Trips Local Contact",
+ "naming_rule": "Random",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trip Leader",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "trip,contact_role,languages",
+ "show_title_field_in_link": 1,
+ "sort_field": "full_name",
+ "sort_order": "ASC",
+ "title_field": "full_name",
+ "track_changes": 1
+}

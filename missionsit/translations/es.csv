@@ -158,6 +158,7 @@ Activity,Actividad
 "Add a link label, so visitors know where the link goes.","Agregue un texto al enlace, para que los visitantes sepan a dónde lleva."
 Add a log,Agregar un registro
 Add a note,Agregar una nota
+Add a phone number to put {0} on the Emergency Card.,Añada un número de teléfono para poner a {0} en la Tarjeta de emergencia.
 Add an update,Agregar una actualización
 Add at least one day before you send the calendar.,Añada al menos un día antes de enviar el calendario.
 Add at least one photo before publishing the gallery.,Agregue al menos una foto antes de publicar la galería.
@@ -642,6 +643,7 @@ Church Map,Mapa de iglesias
 Church map,Mapa de iglesias
 Church Name,Nombre de la iglesia
 Church name,Nombre de la iglesia
+Church or Company,Iglesia o empresa
 Church or place,Iglesia o lugar
 Church Plant,Plantación de iglesia
 Church Planted,Iglesia plantada
@@ -1326,6 +1328,7 @@ General Ledger,Libro mayor
 Get recipients,Obtener destinatarios
 Get recipients takes the list's members. Without a list it takes the supporters who prefer paper.,"Obtener destinatarios toma los miembros de la lista. Sin lista, toma los sostenedores que prefieren papel."
 Get Well,Pronta recuperación
+Getting Ready,Preparativos
 Getting Started,Primeros pasos
 Getting the letter ready to print…,Preparando la carta para imprimir…
 Getting There,Cómo llegar
@@ -1431,6 +1434,7 @@ Guests,Huéspedes
 Guests arriving within {0} days,Huéspedes que llegan en {0} días
 Guests coming,Huéspedes por llegar
 "Guests write {0} records, and their text can hold instructions for the AI. A trigger's chat approves every change by itself, so give its agent only tools that read.","Los visitantes escriben registros de {0}, y su texto puede contener instrucciones para la IA. El chat de un disparador aprueba cada cambio por sí mismo, así que dé a su agente solo herramientas de lectura."
+Guide,Guía
 Handed Out,Entregado
 Has a Later Check-in,Tiene un seguimiento posterior
 "Has a street address: likely the same church listed again",Tiene dirección postal: probablemente la misma iglesia listada otra vez
@@ -1453,6 +1457,7 @@ Held,Realizada
 Held flights to ticket this week,Vuelos reservados por emitir esta semana
 Help Articles,Artículos de ayuda
 Help reach the goal,Ayude a alcanzar la meta
+Helps With,Ayuda con
 Hepatitis A,Hepatitis A
 Hepatitis B,Hepatitis B
 Hidden,Oculta
@@ -1695,6 +1700,7 @@ Leaves,Sale
 Leaving On,Sale en
 Leaving Soon (Days),Salen pronto (días)
 Leaving within 30 days with no emergency plan ready,Salen en menos de 30 días sin plan de emergencia listo
+Leaving within 30 days with no local contact,Salen en menos de 30 días sin contacto local
 Leaving within {0} days and under half funded,Salen en {0} días o menos y con menos de la mitad del sostén
 Leaving within {0} days with no prayer partner,Salen dentro de {0} días sin compañero de oración
 Led By,Dirigida por
@@ -1761,6 +1767,8 @@ Loading the route…,Cargando la ruta…
 Loading the trips map…,Cargando el mapa de viajes…
 Loading…,Cargando…
 Local,Local
+Local Contact,Contacto local
+Local Contacts,Contactos locales
 Local Numbers,Números locales
 Local Partners,Socios locales
 Location,Ubicación
@@ -2512,6 +2520,7 @@ On Hand,Disponible
 on hand in active accounts,disponible en cuentas activas
 On Hold,En espera
 On Loan,Prestado a otro
+On the Emergency Card,En la Tarjeta de emergencia
 On the Field,En el campo
 On the field,En el campo
 On the map,En el mapa
@@ -2520,8 +2529,10 @@ On the Prayer Wall,En el Muro de Oración
 On the Road,En el camino
 On the road,En el camino
 On the teams,En los equipos
+On the Trip,En el viaje
 On the web,En la web
 On track. Next: {0} of {1} by {2}.,Al día. Siguiente: {0} de {1} hasta el {2}.
+On WhatsApp,En WhatsApp
 on {0},el {0}
 Once,Una vez
 One a line. By the Numbers: number | label. Schedule: date | place.,Uno por línea. En números: número | etiqueta. Agenda: fecha | lugar.
@@ -2890,6 +2901,7 @@ Print,Impreso
 "Print it on a bulletin insert or a prayer card, so people can open the letter with a phone.","Imprímalo en un boletín o una tarjeta de oración, para que la gente abra la carta con el teléfono."
 Print the Address Labels print format to get a sheet of labels.,Imprima el formato Etiquetas de dirección para obtener una hoja de etiquetas.
 "Print the letter from the browser, on the writer's own printer.","Imprimir la carta desde el navegador, en la impresora de quien escribe."
+Print their name and phone on the trip's Emergency Card.,Imprimir su nombre y teléfono en la Tarjeta de emergencia del viaje.
 Printing,Impresión
 Prior missions or ministry experience,Experiencia misionera o ministerial previa
 Priority,Prioridad
@@ -3448,8 +3460,10 @@ Subscriptions,Suscripciones
 Success Message,Mensaje de éxito
 Such as Colossians 4:3.,"Por ejemplo, Colosenses 4:3."
 "Such as Deposit, Second payment or Balance.","Como Depósito, Segundo pago o Saldo."
+"Such as every day from 8 to 6, or only the first week.","Por ejemplo, todos los días de 8 a 6, o solo la primera semana."
 Such as Ezra 8:23.,"Por ejemplo, Esdras 8:23."
 Such as Psalm 67:3.,"Por ejemplo, Salmo 67:3."
+Such as Spanish and English.,"Por ejemplo, español e inglés."
 "Such as summer only, or all year.","Como solo en verano, o todo el año."
 "Such as visas, passports, notary or help in an emergency.","Como visas, pasaportes, notaría o ayuda en una emergencia."
 Summary,Resumen
@@ -4108,6 +4122,7 @@ what the Missionary home warns about.,de qué avisa el inicio de Misionero.
 "what the Stewardship home warns about, and whether recurring gifts move on by themselves.","de qué avisa el inicio de Mayordomía, y si las ofrendas recurrentes avanzan solas."
 What the Team Did,Lo que hizo el equipo
 "What the team does in an emergency, and who to call. The Emergency Card prints it on one page.","Qué hace el equipo en una emergencia, y a quién llamar. La Tarjeta de emergencia lo imprime en una página."
+"What they are paid, if anything.","Lo que se les paga, si se les paga algo."
 What they handle for the missionary while they are on the field.,Lo que hacen por el misionero mientras está en el campo.
 What They Offer,Qué ofrecen
 What to add,Qué agregar
@@ -4147,6 +4162,7 @@ When the accountant is in the Member Care Providers list.,Cuando el contador est
 When the doctor is in the Member Care Providers list.,Cuando el médico está en la lista de proveedores de cuidado.
 "When the first one is due, if none has gone out yet.","Cuándo toca el primero, si aún no se ha enviado ninguno."
 "When the trip's prayer partners got it by email. It goes to them once, when it is first marked Sent.","Cuándo la recibieron por correo los compañeros de oración del viaje. Les llega una vez, la primera vez que se marca Enviada."
+When They Can Help,Cuándo pueden ayudar
 When this tentmaker is also a missionary in the app.,Cuando este hacedor de tiendas también es misionero en la aplicación.
 When to try again if you have not heard back.,Cuándo volver a intentar si no ha recibido respuesta.
 When to Use It,Cuándo usarla

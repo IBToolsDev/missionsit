@@ -4,9 +4,9 @@
 """Server side of the Trips home, read by the shared module home island.
 
 Each upcoming trip with how close its team is to fully funded, and who on the team still needs support.
-Work waiting: applications, incidents not closed, trips leaving soon with an emergency plan not ready,
-flights to ticket, activities not ready, and team members who are under funded, behind on payments, short
-of requirements or with no one praying for them. Coming up: a day by day list of the next 60 days (trips
+Work waiting: applications, incidents not closed, trips leaving soon with an emergency plan not ready or no
+local contact, flights to ticket, activities not ready, and team members who are under funded, behind on
+payments, short of requirements or with no one praying for them. Coming up: a day by day list of the next 60 days (trips
 leaving and coming home, team meetings, activities and flights). Then the applications waiting for an
 answer, the latest news from the trips, and where the money went. The trips map sits under the page
 (trips.js).
@@ -35,6 +35,7 @@ FLIGHT = "Mit Trips Flight"
 FLIGHT_LEG = "Mit Trips Flight Leg"
 PARTNER_ROW = "Mit Trips Prayer Partner"
 ACTIVITY = "Mit Trips Activity"
+LOCAL_CONTACT = "Mit Trips Local Contact"
 REQUIREMENT_ROW = "Mit Trips Participant Requirement"
 
 UPCOMING = ["Planning", "Open", "Full"]
@@ -141,6 +142,7 @@ def get_attention(trips: list | None = None, team: list | None = None) -> list:
 		),
 		mh.attention(_("Incidents to follow up"), INCIDENT, {"status": ["!=", "Closed"]}, "triangle-alert"),
 		_no_emergency_plan(trips),
+		_no_local_contact(trips),
 		mh.attention(
 			_("Held flights to ticket this week"),
 			FLIGHT,
@@ -321,6 +323,24 @@ def _no_emergency_plan(trips) -> dict | None:
 		"doctype": TRIP,
 		"filters": {"name": ["in", missing]} if missing else {},
 		"icon": "shield-alert",
+		"count": len(missing),
+	}
+
+
+def _no_local_contact(trips) -> dict | None:
+	"""Trips leaving within 30 days with no local contact."""
+	if not mh.can_read(LOCAL_CONTACT):
+		return None
+	soon = [t.name for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(30)]
+	have = (
+		{r.trip for r in mh.rows(LOCAL_CONTACT, {"trip": ["in", soon]}, ["name", "trip"])} if soon else set()
+	)
+	missing = [name for name in soon if name not in have]
+	return {
+		"label": _("Leaving within 30 days with no local contact"),
+		"doctype": TRIP,
+		"filters": {"name": ["in", missing]} if missing else {},
+		"icon": "contact",
 		"count": len(missing),
 	}
 
