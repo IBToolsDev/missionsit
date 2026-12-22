@@ -487,6 +487,9 @@ doc_events = {
 	"Mit Tentmaker Report": {
 		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
 	},
+	"Mit Tentmaker Time Log": {
+		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
+	},
 	"Mit Correspondence Email Campaign": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -678,6 +681,7 @@ permission_query_conditions = {
 	"Mit Tentmaker Resume": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Tentmaker Security Plan": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Tentmaker Report": "missionsit.tentmaker_scope.own_conditions",
+	"Mit Tentmaker Time Log": "missionsit.tentmaker_scope.own_conditions",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Gift Thank You": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Mailing List": "missionsit.missionary_scope.own_conditions",
@@ -842,6 +846,7 @@ has_permission = {
 	"Mit Tentmaker Resume": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Tentmaker Security Plan": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Tentmaker Report": "missionsit.tentmaker_scope.has_own_permission",
+	"Mit Tentmaker Time Log": "missionsit.tentmaker_scope.has_own_permission",
 	"Mit Correspondence Email Campaign": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Gift Thank You": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Mailing List": "missionsit.missionary_scope.has_own_permission",

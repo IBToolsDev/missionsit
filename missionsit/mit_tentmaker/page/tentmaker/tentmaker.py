@@ -5,12 +5,13 @@
 
 The work that keeps a tentmaker on the field: the jobs held and the applications out, the permits that let
 them stay, the contracts and income the work brings, and the dates that must not slip (permit renewals,
-credentials running out, tax returns, interviews). A Tentmaker sees their own work; an admin sees every
-tentmaker's (missionsit.tentmaker_scope).
+credentials running out, tax returns, interviews), where the hours of the last four weeks went, and the
+security plans and reports. A Tentmaker sees their own work; an admin sees every tentmaker's
+(missionsit.tentmaker_scope).
 """
 
 import frappe
-from frappe import _
+from frappe import _, _lt
 from frappe.utils import getdate
 
 from missionsit import module_home as mh
@@ -26,6 +27,17 @@ TAX = "Mit Tentmaker Tax Filing"
 SECURITY = "Mit Tentmaker Security Plan"
 SKILL = "Mit Tentmaker Skills Services"
 TENTMAKER = "Mit Directory Tentmakers"
+TIME_LOG = "Mit Tentmaker Time Log"
+REPORT = "Mit Tentmaker Report"
+# The weeks the hours section adds up.
+HOUR_WEEKS = 4
+HOUR_FIELDS = (
+	("job_hours", _lt("At the job"), "#2d4e9c"),
+	("ministry_hours", _lt("In ministry"), "#3e7a5c"),
+	("language_hours", _lt("Language study"), "#a8741c"),
+	("other_hours", _lt("Other work"), "#9ca3af"),
+)
+SECURITY_TONE = {"Draft": "orange", "Active": "green", "Under Review": "orange", "Retired": "gray"}
 
 SETTINGS = ModuleSettings("Mit Configs Tentmaker Settings")
 OPEN_APPLICATION = ["Preparing", "Applied", "Interview", "Offer"]
@@ -130,6 +142,8 @@ def get_home() -> dict:
 			_coming_up(),
 			_applications(),
 			_income(),
+			_hours(),
+			_safety(),
 			_countries(),
 			_skills(),
 		],
@@ -182,6 +196,7 @@ def get_attention() -> list:
 			{"status": "Active", "end_date": mh.before(today)},
 			"calendar-x",
 		),
+		_not_logged(),
 		mh.attention(
 			_("Security plans past their review"),
 			SECURITY,
@@ -372,4 +387,126 @@ def _skills() -> dict:
 		],
 		empty=_("No skills recorded. A trade or a language can open a door a visa cannot."),
 		more=mh.more(_("All skills"), SKILL),
+	)
+
+
+def _last_monday():
+	"""The Monday of last week."""
+	today = mh.today()
+	return frappe.utils.add_days(today, -today.weekday() - 7)
+
+
+def _not_logged() -> dict | None:
+	"""Tentmakers with an active job and no time log for last week."""
+	if not mh.can_read(TIME_LOG) or not mh.can_read(JOB):
+		return None
+	working = {r.tentmaker for r in mh.rows(JOB, {"status": "Active"}, ["name", "tentmaker"]) if r.tentmaker}
+	logged = {
+		r.tentmaker
+		for r in mh.rows(TIME_LOG, {"week_start_date": _last_monday()}, ["name", "tentmaker"])
+		if r.tentmaker
+	}
+	missing = sorted(working - logged)
+	return {
+		"label": _("No time logged last week"),
+		"doctype": TENTMAKER,
+		"filters": {"name": ["in", missing]} if missing else {},
+		"icon": "clock",
+		"count": len(missing),
+	}
+
+
+def _hours() -> dict | None:
+	"""Where the hours of the last four weeks went, with the share given to ministry."""
+	if not mh.can_read(TIME_LOG):
+		return None
+	since = frappe.utils.add_days(_last_monday(), -7 * (HOUR_WEEKS - 1))
+	filters = {"week_start_date": [">=", since]}
+	found = mh.rows(TIME_LOG, filters, ["name", *(field for field, _label, _color in HOUR_FIELDS)])
+	totals = {field: sum(r.get(field) or 0 for r in found) for field, _label, _color in HOUR_FIELDS}
+	shared = totals["job_hours"] + totals["ministry_hours"]
+	return mh.section(
+		"bars",
+		"hours",
+		_("Where the hours went"),
+		area="side",
+		note=_("{0}% of job and ministry hours went to ministry.").format(
+			round(100 * totals["ministry_hours"] / shared)
+		)
+		if shared
+		else None,
+		rows=[
+			{
+				"label": str(label),
+				"value": round(totals[field], 1),
+				"color": color,
+				"doctype": TIME_LOG,
+				"filters": filters,
+			}
+			for field, label, color in HOUR_FIELDS
+			if totals[field]
+		],
+		total_label=_("hours in the last {0} weeks").format(HOUR_WEEKS),
+		empty=_("No hours logged in the last {0} weeks. Log a week to see where the time goes.").format(
+			HOUR_WEEKS
+		),
+		card=True,
+	)
+
+
+def _safety() -> dict:
+	"""The security plans in use, then the latest reports."""
+	plans = mh.rows(
+		SECURITY,
+		{"status": ["!=", "Retired"]},
+		["name", "plan_name", "country", "risk_level", "status", "next_review_date"],
+		order_by="next_review_date asc",
+		limit=4,
+	)
+	reports = mh.rows(
+		REPORT,
+		{},
+		["name", "report_name", "period", "status", "report_date"],
+		order_by="report_date desc",
+		limit=3,
+	)
+	today = mh.today()
+	return mh.section(
+		"list",
+		"safety",
+		_("Security plans and reports"),
+		area="side",
+		rows=[
+			mh.row(
+				r.plan_name,
+				SECURITY,
+				r.name,
+				meta=mh.join(
+					_("Security plan"),
+					r.country,
+					_("Risk: {0}").format(_(r.risk_level)) if r.risk_level else "",
+				),
+				badge=_("Review due")
+				if r.next_review_date and frappe.utils.getdate(r.next_review_date) < today
+				else _(r.status),
+				tone="red"
+				if r.next_review_date and frappe.utils.getdate(r.next_review_date) < today
+				else SECURITY_TONE.get(r.status),
+				date=mh.iso(r.next_review_date),
+			)
+			for r in plans
+		]
+		+ [
+			mh.row(
+				r.report_name,
+				REPORT,
+				r.name,
+				meta=mh.join(_("Report"), _(r.period) if r.period else ""),
+				badge=_(r.status) if r.status else None,
+				tone="orange" if r.status == "Draft" else "green",
+				date=mh.iso(r.report_date),
+			)
+			for r in reports
+		],
+		empty=_("No security plan or report yet. Write a security plan before you go."),
 	)

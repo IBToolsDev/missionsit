@@ -137,6 +137,7 @@ A visa or permit that lets a tentmaker live and work in a country.,Una visa o pe
 A visit with a supporter while home.,Una visita a un colaborador mientras está en casa.
 A visitor can send up to this many churches at once from the web app.,Un visitante puede enviar hasta esta cantidad de iglesias a la vez desde la aplicación web.
 "A week after the gift, set when the thank-you is made.",Una semana después de la ofrenda; se fija al crear el agradecimiento.
+A week has only {0} hours.,Una semana tiene solo {0} horas.
 "A whole address, or @ and a domain, such as @spam.example.","Una dirección completa, o @ y un dominio, como @spam.example."
 A word of thanks printed above the gifts.,Unas palabras de agradecimiento impresas antes de las ofrendas.
 "A word to the people praying, shown above the calendar.","Una palabra para quienes oran, que se muestra encima del calendario."
@@ -373,6 +374,7 @@ Answers,Respuestas
 Answers Request,Responde a la petición
 Any,Cualquiera
 Any day of the month. It is saved as the first.,Cualquier día del mes. Se guarda como el primero.
+Any day of the week. It is saved as that week's Monday.,Cualquier día de la semana. Se guarda como el lunes de esa semana.
 "Anyone can read it at its own link, /letter/ and its Web ID, if the missionary's profile is published.","Cualquiera puede leerla en su propio enlace, /letter/ y su ID web, si el perfil del misionero está publicado."
 "Anyone can read it at its own link, /newsletter/ and its Web ID, if the missionary's profile is published.","Cualquiera puede leerlo en su propio enlace, /newsletter/ y su ID web, si el perfil del misionero está publicado."
 "Anyone can read it at its own link, /trip-update/ and its Web ID, if the missionary's profile is published.","Cualquiera puede leerla en su propio enlace, /trip-update/ y su ID web, si el perfil del misionero está publicado."
@@ -431,6 +433,8 @@ Associates,Asociados
 Association,Vínculo
 "at activities and campaigns, the last 12 months","en actividades y campañas, últimos 12 meses"
 At Home,En casa
+At the Job,En el trabajo
+At the job,En el trabajo
 Attachment,Adjunto
 Attendance,Asistencia
 Attended,Asistió
@@ -476,6 +480,7 @@ Bible in Their Language,Biblia en su idioma
 Bible Institute,Instituto Bíblico
 Bible Studies,Estudios bíblicos
 Bible studies and house churches,estudios bíblicos e iglesias en casa
+"Bible studies, church, discipling and visits.","Estudios bíblicos, iglesia, discipulado y visitas."
 Bible Study,Estudio Bíblico
 Bibles given,Biblias entregadas
 Bibles Given,Biblias entregadas
@@ -1352,6 +1357,7 @@ General Ledger,Libro mayor
 Get recipients,Obtener destinatarios
 Get recipients takes the list's members. Without a list it takes the supporters who prefer paper.,"Obtener destinatarios toma los miembros de la lista. Sin lista, toma los sostenedores que prefieren papel."
 Get Well,Pronta recuperación
+Getting Hired,Conseguir trabajo
 Getting Ready,Preparativos
 Getting Started,Primeros pasos
 Getting the letter ready to print…,Preparando la carta para imprimir…
@@ -1533,6 +1539,8 @@ Hosts Missionaries,Recibe misioneros
 Hour,Hora
 Hours,Horario
 Hours a Week,Horas por semana
+Hours cannot be below zero.,Las horas no pueden ser menos de cero.
+hours in the last {0} weeks,horas en las últimas {0} semanas
 Hours per Week,Horas por semana
 House Church,Iglesia en casa
 House Helper,Ayudante de la casa
@@ -1590,6 +1598,8 @@ in 1 account,en 1 cuenta
 In Crisis,En crisis
 In Group,En el grupo
 In Hiding,Escondido
+In Ministry,En el ministerio
+In ministry,En el ministerio
 In Person,En persona
 In Progress,En curso
 In Storage,Guardado
@@ -1661,6 +1671,7 @@ Join a short-term trip and see the work for yourself.,Únase a un viaje de corto
 Joined Date,Fecha de ingreso
 Joined On,Se unió el
 Keep in Touch,Mantener el contacto
+"Keep it safe to read: no names of seekers or believers, and nothing your security plan keeps out.","Que sea seguro de leer: sin nombres de interesados ni de creyentes, y nada que su plan de seguridad excluya."
 Keep it short: it can go out as a text message.,Que sea breve: puede enviarse como mensaje de texto.
 Kept up to date by {0} and {1} others.,Actualizada por {0} y {1} más.
 Kept up to date by {0} and {1}.,Actualizada por {0} y {1}.
@@ -1677,6 +1688,8 @@ Landlord,Arrendador
 Landlord Phone,Teléfono del arrendador
 Language,Idioma
 Language School,Escuela de idiomas
+Language Study,Estudio del idioma
+Language study,Estudio del idioma
 Languages,Idiomas
 Languages Spoken,Idiomas que habla
 Languages Taught,Idiomas que enseña
@@ -1949,8 +1962,10 @@ Ministry,Ministerio
 Ministry Goals,Metas ministeriales
 Ministry goals,Metas ministeriales
 Ministry goals for {0},Metas ministeriales de {0}
+Ministry hours as a share of job and ministry hours.,Las horas de ministerio como parte de las horas de trabajo y de ministerio.
 Ministry Language,Idioma de ministerio
 Ministry Load,Carga ministerial
+Ministry Share,Parte para el ministerio
 Ministry Supplies,Materiales del ministerio
 Ministry Tasks,Tareas ministeriales
 Missing,Falta
@@ -2401,6 +2416,7 @@ No gifts yet.,Aún no hay ofrendas.
 No guests on their way.,No hay huéspedes en camino.
 No health profile yet,Aún sin perfil de salud
 No home team yet. Add the people who act for you while you are on the field.,Aún no hay equipo en casa. Agregue a quienes actúan por usted mientras está en el campo.
+No hours logged in the last {0} weeks. Log a week to see where the time goes.,No hay horas registradas en las últimas {0} semanas. Registre una semana para ver adónde va el tiempo.
 No household bills due in the next {0} days.,Ninguna factura del hogar vence en los próximos {0} días.
 No household members yet. Add a spouse or children under Household.,Aún no hay miembros del hogar. Agregue al cónyuge o a los hijos en Hogar.
 No how-to articles are published yet.,Aún no se han publicado artículos de instrucciones.
@@ -2454,6 +2470,7 @@ No requests on the wall. Add what the field needs prayer for.,No hay peticiones 
 No requests waiting.,No hay solicitudes en espera.
 No Response,Sin respuesta
 No reviews yet. Missionaries review a listing after they use it.,Aún no hay reseñas. Los misioneros reseñan un anuncio después de usarlo.
+No security plan or report yet. Write a security plan before you go.,Aún no hay plan de seguridad ni informe. Escriba un plan de seguridad antes de ir.
 No short links yet. Make one for a prayer card or a slide.,Aún no hay enlaces cortos. Cree uno para una tarjeta de oración o una diapositiva.
 No skills recorded. A trade or a language can open a door a visa cannot.,No hay habilidades registradas. Un oficio o un idioma puede abrir una puerta que una visa no puede.
 No stage,Sin etapa
@@ -2466,6 +2483,7 @@ No supporters yet. Add the first person who said they would pray or give.,Aún n
 No target areas yet. Add the villages or people groups you mean to reach.,Aún no hay zonas objetivo. Agregue las aldeas o grupos étnicos que quiere alcanzar.
 No tentmaking work recorded. Add the job that gives you a reason to be there.,No hay trabajo de hacedor de tiendas registrado. Agregue el empleo que le da una razón para estar allí.
 No testimonies kept yet. Write down the next one you would tell a supporter.,Aún no hay testimonios guardados. Escriba el próximo que le contaría a un simpatizante.
+No time logged last week,Sin horas registradas la semana pasada
 No training,Sin entrenamiento
 No trip expenses recorded this year.,No se registraron gastos de viajes este año.
 No trip updates yet. Write one from a trip to tell supporters how to pray.,Aún no hay noticias de viajes. Escriba una desde un viaje para decir a los sostenedores cómo orar.
@@ -2663,6 +2681,8 @@ Other Deductions,Otras deducciones
 Other Missionaries Attending,Otros misioneros asistentes
 Other Resource,Otro recurso
 Other ways to help,Otras formas de ayudar
+Other Work,Otro trabajo
+Other work,Otro trabajo
 Our missionaries,Nuestros misioneros
 Outbound,Ida
 "Outbound flights give the team their arrival, and return flights their departure.","Los vuelos de ida dan al equipo su llegada, y los de regreso su salida."
@@ -3173,6 +3193,7 @@ Retreat Center,Centro de retiros
 Return,Regreso
 Returned,Devuelto
 Review,Revisión
+Review due,Revisión pendiente
 Review Notes,Notas de revisión
 Review the plan once a year and after any move.,Revise el plan una vez al año y después de cada mudanza.
 Reviewed By,Revisado por
@@ -3183,6 +3204,7 @@ Revoke,Revocar
 Rides,Transporte
 Right photo,Foto derecha
 Risk,Riesgo
+Risk: {0},Riesgo: {0}
 Role,Rol
 Role in Project,Rol en el proyecto
 Room,Cuarto
@@ -3253,7 +3275,9 @@ Seat,Asiento
 Second Reminder (Days Before),Segundo recordatorio (días antes)
 Section heading,Título de sección
 Security,Seguridad
+Security plan,Plan de seguridad
 Security Plans,Planes de seguridad
+Security plans and reports,Planes de seguridad e informes
 Security plans past their review,Planes de seguridad pasados de su revisión
 See all goals,Ver todas las metas
 See all {0},Ver los {0}
@@ -3471,6 +3495,7 @@ Stateside Representative,Representante en el país de origen
 Status,Estado
 Staying,Hospedado
 "Staying now, or arriving in the next {0} days.","Hospedados ahora, o que llegan en los próximos {0} días."
+Staying on the Field,Permanecer en el campo
 Steady,Estable
 Stepped Back,Se retiró
 steps done,pasos hechos
@@ -3503,6 +3528,7 @@ Submitter Name,Nombre del remitente
 Subscribers,Suscriptores
 Subscriptions,Suscripciones
 Success Message,Mensaje de éxito
+"Such as admin, reports and travel.","Por ejemplo, administración, informes y viajes."
 Such as Colossians 4:3.,"Por ejemplo, Colosenses 4:3."
 "Such as Deposit, Second payment or Balance.","Como Depósito, Segundo pago o Saldo."
 Such as Doctrinal Questionnaire or Missions Committee Questions.,"Por ejemplo, Cuestionario doctrinal o Preguntas del comité de misiones."
@@ -3704,6 +3730,7 @@ The home warns about tax returns due this far ahead.,El inicio avisa de las decl
 The home warns about vouchers that expire this far ahead.,El inicio avisa de los vales que vencen con esta anticipación.
 The Hosts,Los anfitriones
 The hosts,Los anfitriones
+"The job these work hours were for, when there is one.","El trabajo al que corresponden estas horas, si lo hay."
 "The job, once the offer is accepted.","El empleo, una vez aceptada la oferta."
 "The journey home, and back to the field.","El viaje a casa, y de vuelta al campo."
 "The kind of block it adds. A saved block starts with the content below, and the writer can change it in the letter.","El tipo de bloque que añade. Un bloque guardado empieza con el contenido de abajo, y quien escribe puede cambiarlo en la carta."
@@ -3864,6 +3891,7 @@ This team is full,Este equipo está completo
 "This testimony is marked Not to Share, so it cannot be marked used.","Este testimonio está marcado como No compartir, así que no se puede marcar como usado."
 This trend could not load: {0},No se pudo cargar esta tendencia: {0}
 "This trigger runs as Administrator, who can read and change everything, every missionary's records included. Set Run As to a user with only the roles that the trigger needs.","Este disparador se ejecuta como Administrator, que puede leer y cambiar todo, incluidos los registros de cada misionero. Defina Ejecutar como con un usuario que tenga solo los roles que el disparador necesita."
+This week already has a time log. Open it and add to it.,Esta semana ya tiene un registro de horas. Ábralo y añada lo que falte.
 "This year, by God's grace","Este año, por la gracia de Dios"
 Three Photos,Tres fotos
 Thriving,Floreciendo
@@ -3879,6 +3907,7 @@ Ticked by itself when the sender is blocked.,Se marca solo cuando el remitente e
 Ticket By,Emitir antes de
 Ticket Number,Número de boleto
 Ticketed,Emitido
+Time Log,Registro de horas
 Time set apart for rest.,Tiempo apartado para descansar.
 Time to rest,Tiempo para descansar
 Times Prayed For,Veces que se oró
@@ -4139,6 +4168,7 @@ Web Form Settings,Configuración de formularios web
 Web ID,ID web
 Website,Sitio web
 Wednesday,Miércoles
+Week Of,Semana del
 "Weekdays, or May to September","Días de semana, o de mayo a septiembre"
 Weekly,Semanal
 Weight (kg),Peso (kg)
@@ -4244,6 +4274,7 @@ Where new contact messages to the mission are sent.,A dónde se envían los mens
 Where the churches are,Dónde están las iglesias
 Where the family stays while home on furlough.,Dónde se queda la familia durante la licencia en casa.
 Where the gifts went,A dónde fueron las ofrendas
+Where the hours went,Adónde fueron las horas
 Where the short address takes a visitor.,A dónde lleva la dirección corta a un visitante.
 Where the team gathers if it is separated.,Dónde se reúne el equipo si se separa.
 Where the Team Stays,Dónde se aloja el equipo
@@ -4477,6 +4508,7 @@ delete its tokens,elimine sus tokens
 {0} {1} belongs to another tentmaker.,{0} {1} pertenece a otro hacedor de tiendas.
 {0}% likely to give,{0}% de probabilidad de ofrendar
 {0}% of active,{0}% de los activos
+{0}% of job and ministry hours went to ministry.,El {0}% de las horas de trabajo y ministerio fue al ministerio.
 {0}% of visits,{0}% de las visitas
 {0}% of {1},{0}% de {1}
 {0}% of {1} a month,{0}% de {1} al mes
