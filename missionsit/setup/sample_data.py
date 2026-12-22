@@ -1260,6 +1260,13 @@ _LIST_RECORDS = [
 		{"day_title": "A day for the Somali people", "prayer_date": 40, "repeats_yearly": 1, "focus": "People Group", "people_group": "Somali", "prayer_points": "That the Scriptures they hear on the radio bear fruit."},
 	]),
 	# The occasion dates of birthdays come from the supporters (_OCCASIONS); each card is found by its message.
+	# Local contacts for the trips, found by name; the host and the translator print on the Macedonia Emergency Card.
+	("Mit Trips Local Contact", "full_name", [
+		{"trip": "Macedonia Call 2026", "full_name": "Pastor Jason Petrou", "contact_role": "Host",       "organization": "Thessalonica Baptist Church", "phone": "+30 2310 000 101", "has_whatsapp": 1, "languages": "Greek and English", "on_emergency_card": 1, "available": "Any time, day or night."},
+		{"trip": "Macedonia Call 2026", "full_name": "Maria Kosta",         "contact_role": "Translator", "phone": "+30 690 000 102", "has_whatsapp": 1, "languages": "Greek, English and Albanian", "on_emergency_card": 1, "available": "Every day from 8 to 6.", "cost": 60},
+		{"trip": "Macedonia Call 2026", "full_name": "Nikos the driver",    "contact_role": "Driver",     "phone": "+30 690 000 103", "languages": "Greek", "available": "Airport runs and Sundays.", "cost": 90},
+		{"trip": "Ephesus Outreach",    "full_name": "Dr. Alexander Demir", "contact_role": "Doctor",     "organization": "Ephesus Family Clinic", "phone": "+90 232 000 104", "languages": "Turkish and English", "on_emergency_card": 1},
+	]),
 	("Mit Correspondence Greeting Card", "message", [
 		{"missionary": "Paul of Tarsus",  "supporter": "Lydia of Thyatira",  "occasion": "Birthday", "send_as": "Card by Post", "status": "To Send", "message": "Happy birthday, Lydia. We thank God for you every time we pray."},
 		{"missionary": "Timothy Judean",  "supporter": "Phoebe of Cenchrea", "occasion": "Birthday", "send_as": "Email",        "status": "To Send", "message": "Happy birthday, Phoebe, from all of us in Ephesus."},
@@ -3374,6 +3381,7 @@ def _ensure_list_records() -> None:
 		"attendees": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
 		"participants": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
 		"mailing_list": lambda name: frappe.db.get_value("Mit Correspondence Mailing List", {"list_name": name}),
+		"trip": lambda name: frappe.db.exists("Mit Trips", name),
 		"uses": lambda rows: [{field: _day(field, value) for field, value in row.items()} for row in rows],
 		"schedule": lambda name: frappe.db.get_value("Mit Deputation Schedule", {"schedule_name": name}),
 		"furlough": lambda name: frappe.db.get_value("Mit Furlough", {"missionary": _missionary(name)}),
