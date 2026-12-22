@@ -7,43 +7,58 @@
  "field_order": [
   "view",
   "column_break_1",
-  "accommodation",
-  "column_break_2",
   "visits",
+  "column_break_2",
+  "accommodation",
+  "column_break_3",
+  "resources",
   "section_break_3",
   "map_html"
  ],
  "fields": [
   {
    "default": "All",
-   "description": "Which churches to pin: every church with a map location, those a missionary has verified, those no one has verified yet, or only Active churches.",
+   "description": "Churches to pin as circles: every church with a map location, those a missionary has verified, those no one has verified yet, or only Active churches.",
    "fieldname": "view",
    "fieldtype": "Select",
    "label": "Show",
-   "options": "All\nVerified\nUnverified\nActive"
+   "options": "All\nVerified\nUnverified\nActive\nNone"
   },
   {
    "fieldname": "column_break_1",
    "fieldtype": "Column Break"
   },
   {
-   "description": "Only churches that offer this to a visiting missionary.",
-   "fieldname": "accommodation",
+   "default": "None",
+   "description": "Your visits, pinned as diamonds: All is every church you have visited or planned a visit to.",
+   "fieldname": "visits",
    "fieldtype": "Select",
-   "label": "Accommodation",
-   "options": "\nProphet's Chamber\nRV Space\nRoom\nMember Home\nOther"
+   "label": "My Visits",
+   "options": "None\nAll\nNot Visited\nPlanned\nVisited"
   },
   {
    "fieldname": "column_break_2",
    "fieldtype": "Column Break"
   },
   {
-   "default": "All",
-   "description": "Churches you have visited, have a visit planned with, or have not been to yet.",
-   "fieldname": "visits",
+   "description": "Churches that offer this to a visiting missionary, pinned as triangles.",
+   "fieldname": "accommodation",
    "fieldtype": "Select",
-   "label": "My Visits",
-   "options": "All\nNot Visited\nPlanned\nVisited"
+   "label": "Accommodation",
+   "options": "None\nProphet's Chamber\nRV Space\nRoom\nMember Home\nOther",
+   "default": "None"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Places that are not at a church, pinned as squares.",
+   "fieldname": "resources",
+   "fieldtype": "Select",
+   "label": "Resources",
+   "options": "None\nCamping RV\nSpring Water\nFood Pantries\nLaundromats\nRest Areas",
+   "default": "None"
   },
   {
    "fieldname": "section_break_3",
@@ -58,7 +73,7 @@
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-04 00:00:00.000000",
+ "modified": "2026-12-21 10:55:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Church Map",

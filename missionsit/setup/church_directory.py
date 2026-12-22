@@ -10,11 +10,13 @@ Put the file at missionsit/setup/data/cd.csv (or pass another path) and run:
 
 The first row names the columns, using Church field names: church_name (required),
 address_line, city, state_province, postal_code, country, location, and optionally
-pastor_name, phone, email, website and info_sources. `location` is the GeoJSON a Geolocation
+pastor_name, phone, email, website, info_sources and status. `location` is the GeoJSON a Geolocation
 field stores. info_sources is the contact details the list gives, kept as they are: no one
 can change them in the desk.
 
-Churches are created Active, so they appear on the public map, where the web app shows only
+Each church is created with the row's status (Active, Closed or Unknown). A row without one, or with
+another word, is created with the status passed to import_churches, Active unless told otherwise.
+Active churches appear on the public map, where the web app shows only
 each church's name and pin (see mit_directory/api.py get_public_map_pins). A church already in
 the directory with the same name, city and state is skipped, so the import is safe to re-run.
 A re-run only fills in a pin, a postal code or info_sources that the church does not have yet.
@@ -66,6 +68,7 @@ FIELDS = (
 	"info_sources",
 )
 COMMIT_EVERY = 200
+STATUSES = ("Active", "Closed", "Unknown")
 
 
 def import_churches(path: str | None = None, status: str = "Active") -> dict:
@@ -86,6 +89,7 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 				continue
 			values["location"] = _point(values["location"])
 			values["country"] = _country(values["country"], countries)
+			row_status = (row.get("status") or "").strip().title()
 
 			kind, match, reason = _classify(values)
 			if kind == "hold":
@@ -121,7 +125,7 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 					{
 						"doctype": "Mit Directory Church",
 						**values,
-						"status": status,
+						"status": row_status if row_status in STATUSES else status,
 						"data_source": os.path.basename(path),
 					}
 				).insert(ignore_permissions=True)
@@ -407,9 +411,15 @@ def _report_held(held: list, path: str) -> None:
 
 
 def _point(raw: str | None) -> str | None:
-	"""The location as GeoJSON if it holds a usable point, else None."""
+	"""The location as GeoJSON if it holds a usable point, else None.
+
+	It may be GeoJSON already, or a point as "lng lat" text, with or without POINT( ) around it."""
 	if not raw:
 		return None
+	text = raw.strip().upper().removeprefix("POINT").strip(" ()")
+	parts = text.replace(",", " ").split()
+	if len(parts) == 2:
+		return _point_from(parts[1], parts[0])
 	try:
 		data = json.loads(raw)
 		lng, lat = data["features"][0]["geometry"]["coordinates"][:2]

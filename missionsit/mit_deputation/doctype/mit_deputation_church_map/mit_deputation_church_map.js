@@ -15,15 +15,17 @@ frappe.ui.form.on("Mit Deputation Church Map", {
 		mountMap(frm);
 	},
 	view: reload,
-	accommodation: reload,
 	visits: reload,
+	accommodation: reload,
+	resources: reload,
 });
 
 function filtersOf(frm) {
 	return {
 		view: frm.doc.view || "All",
-		accommodation: frm.doc.accommodation || "",
-		visits: frm.doc.visits || "All",
+		visits: frm.doc.visits || "None",
+		accommodation: frm.doc.accommodation || "None",
+		resources: frm.doc.resources || "None",
 	};
 }
 
@@ -48,7 +50,7 @@ function mountMap(frm) {
 				filters: filtersOf(frm),
 				onLoad(data) {
 					// Filters only help those the map is for.
-					["view", "accommodation", "visits"].forEach((f) => frm.toggle_display(f, data.access === "ok"));
+					["view", "visits", "accommodation", "resources"].forEach((f) => frm.toggle_display(f, data.access === "ok"));
 				},
 			});
 		})

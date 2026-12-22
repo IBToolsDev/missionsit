@@ -16,12 +16,41 @@ const LEAFLET = "1.9.4";
 const MARKERCLUSTER = "1.5.3";
 const PROFILE = "Mit Directory Church";
 
-// The pin's colour says where the reader stands with the church.
-const TONES = {
-	none: { color: "#2d4e9c", label: __("Not visited") },
+// Each drop-down on the map is a layer with a shape of its own, drawn in this order so a later
+// layer sits on top: Show as circles, My Visits as diamonds, Accommodation as triangles and
+// Resources as squares. The portal's map (frontend/src/components/DeputationChurchMap.vue) uses
+// the same shapes and colours.
+const SHOW_COLOR = "#2d4e9c";
+const VISIT_STATES = {
 	planned: { color: "#a8741c", label: __("Visit planned") },
 	visited: { color: "#3e7a5c", label: __("Visited") },
+	none: { color: "#6b7280", label: __("Not visited") },
 };
+const ACCOMMODATION_COLOR = "#1f7a8c";
+const RESOURCE_COLORS = {
+	"Camping RV": "#8a5a2b",
+	"Spring Water": "#1d7fb8",
+	"Food Pantries": "#7a4e9c",
+	Laundromats: "#b0436e",
+	"Rest Areas": "#5b6b2f",
+};
+const LAYERS = [
+	{ key: "show", shape: "circle", color: () => SHOW_COLOR },
+	{ key: "visits", shape: "diamond", color: (pin) => (VISIT_STATES[pin.visit_state] || VISIT_STATES.none).color },
+	{ key: "accommodation", shape: "triangle", color: () => ACCOMMODATION_COLOR },
+	{ key: "resources", shape: "square", color: (pin) => RESOURCE_COLORS[pin.resource] || "#7a4e9c" },
+];
+const SHAPES = {
+	circle: '<circle cx="7" cy="7" r="5.5"/>',
+	diamond: '<polygon points="7,0.9 13.1,7 7,13.1 0.9,7"/>',
+	triangle: '<polygon points="7,1.2 13.2,12.6 0.8,12.6"/>',
+	square: '<rect x="1.75" y="1.75" width="10.5" height="10.5" rx="1.5"/>',
+};
+
+// A pin's shape in its colour, outlined in white so it shows on any map.
+function shapeSvg(shape, color, size = 14) {
+	return `<svg viewBox="0 0 14 14" width="${size}" height="${size}" aria-hidden="true"><g fill="${color}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">${SHAPES[shape]}</g></svg>`;
+}
 
 const WORLD = [
 	[-60, -180],
@@ -81,10 +110,13 @@ const STYLES = `
 .mit-dcm__tip { line-height: 1.45; }
 .mit-dcm__hint { color: #6b7280; font-size: 11px; }
 .leaflet-interactive { cursor: pointer; }
-.mit-dcm__pin { border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(20, 33, 61, 0.35); cursor: pointer; }
+.mit-dcm__pin { filter: drop-shadow(0 1px 1.5px rgba(20, 33, 61, 0.45)); cursor: pointer; }
+.mit-dcm__pin svg, .mit-dcm__shape svg { display: block; }
+.mit-dcm__shape { display: inline-flex; }
 .mit-dcm__stop { display: grid; place-items: center; border-radius: 50%; background: #2d4e9c; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(20, 33, 61, 0.4); cursor: pointer; }
 .mit-dcm__stop span { color: #fff; font: 700 11px/1 var(--font-stack, system-ui, sans-serif); }
-.mit-dcm__cluster { display: grid; place-items: center; border-radius: 50%; background: rgba(45, 78, 156, 0.25); }
+.mit-dcm__cluster { display: grid; place-items: center; border-radius: 50%; }
+.mit-dcm__cluster--square, .mit-dcm__cluster--square span { border-radius: 6px; }
 .mit-dcm__cluster span { display: grid; place-items: center; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; background: #2d4e9c; color: #fff; font: 600 12px/1 var(--font-stack, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
 `;
 
@@ -118,6 +150,18 @@ function tooltip(c) {
 	return lines.join("<br>");
 }
 
+function resourceTooltip(r) {
+	const lines = [`<strong>${escape(r.name)}</strong>`, escape(__(r.resource))];
+	if (place(r)) lines.push(escape(place(r)));
+	lines.push(`<span class="mit-dcm__hint">${escape(__("Click to open it"))}</span>`);
+	return lines.join("<br>");
+}
+
+function openResource(r, newTab) {
+	if (newTab) window.open(frappe.utils.get_form_link(r.doctype, r.id), "_blank");
+	else frappe.set_route("Form", r.doctype, r.id);
+}
+
 function openProfile(c, newTab) {
 	if (!c.id) return;
 	if (newTab) window.open(frappe.utils.get_form_link(PROFILE, c.id), "_blank");
@@ -128,7 +172,8 @@ function openProfile(c, newTab) {
  * Mount the church map into *target*.
  *
  * options.height    the map's height (CSS), default 32rem
- * options.filters   { view, accommodation, visits } as the form's fields name them
+ * options.filters   { view, visits, accommodation, resources } as the form's fields name them;
+ *                   each is a layer, and None leaves it off
  * options.compact   true on the desk home: hide the whole block unless the map is for the reader
  * options.onLoad    called with the server's reply after each load
  *
@@ -148,10 +193,14 @@ export function mount(target, options = {}) {
 
 	let L = null;
 	let map = null;
-	let layer = null;
+	// The drawn layers, by key, each in its own clusters.
+	let drawn = {};
 	let resize = null;
 	let filters = { ...(options.filters || {}) };
 	let loadId = 0;
+	// The map frames its pins once, when it first draws. After that a change of drop-down only
+	// redraws the layers where the reader is.
+	let framed = false;
 
 	function say(text) {
 		status.hidden = !text;
@@ -179,44 +228,49 @@ export function mount(target, options = {}) {
 		resize.observe(box);
 	}
 
-	function clusterIcon(cluster) {
+	// A cluster in its layer's colour, with how many pins it holds.
+	function clusterIcon(cluster, color, shape) {
 		const count = cluster.getChildCount();
 		const size = count < 10 ? 30 : count < 100 ? 36 : count < 1000 ? 44 : 52;
 		const label = count >= 1000 ? `${(count / 1000).toFixed(count >= 10000 ? 0 : 1)}k` : String(count);
-		return L.divIcon({ html: `<span>${label}</span>`, className: "mit-dcm__cluster", iconSize: [size, size] });
+		return L.divIcon({
+			html: `<span style="background:${color};box-shadow:0 0 0 4px ${color}40">${label}</span>`,
+			className: `mit-dcm__cluster mit-dcm__cluster--${shape}`,
+			iconSize: [size, size],
+		});
 	}
 
-	const pins = {};
-	function pinFor(state) {
-		if (!pins[state]) {
-			const tone = TONES[state] || TONES.none;
-			pins[state] = L.divIcon({
-				className: "mit-dcm__pin",
-				html: `<div style="width:100%;height:100%;border-radius:50%;background:${tone.color}"></div>`,
-				iconSize: [12, 12],
-				iconAnchor: [6, 6],
-			});
-		}
-		return pins[state];
+	const icons = {};
+	function iconFor(shape, color) {
+		const key = `${shape} ${color}`;
+		icons[key] ||= L.divIcon({
+			className: "mit-dcm__pin",
+			html: shapeSvg(shape, color),
+			iconSize: [14, 14],
+			iconAnchor: [7, 7],
+		});
+		return icons[key];
 	}
 
-	function whenClicked(marker, c) {
+	// What a click on a pin opens: a church's profile, or a resource's own record.
+	function whenClicked(marker, pin, isResource) {
 		marker.on("click", (event) => {
 			const e = event.originalEvent || {};
-			openProfile(c, e.metaKey || e.ctrlKey);
+			(isResource ? openResource : openProfile)(pin, e.metaKey || e.ctrlKey);
 		});
 		return marker;
 	}
 
-	// Nearby churches gather into clusters; a click on one flies in two to five levels, centred on
-	// it, so a cluster spread far apart still visibly opens up.
-	function clustered(churches) {
+	// One layer's pins in clusters of its own colour, so layers never merge into each other. A
+	// click on a cluster flies in two to five levels, centred on it, so a cluster spread far apart
+	// still visibly opens up.
+	function clustered(spec, pins, color) {
 		const group = L.markerClusterGroup({
 			chunkedLoading: true,
 			showCoverageOnHover: false,
 			spiderfyOnMaxZoom: true,
 			maxClusterRadius: 50,
-			iconCreateFunction: clusterIcon,
+			iconCreateFunction: (cluster) => clusterIcon(cluster, color, spec.shape),
 			zoomToBoundsOnClick: false,
 		});
 		group.on("clusterclick", (event) => {
@@ -227,73 +281,100 @@ export function mount(target, options = {}) {
 			const fit = map.getBoundsZoom(cluster.getBounds(), false, L.point(48, 48));
 			map.flyTo(cluster.getLatLng(), Math.min(max, zoom + 5, Math.max(zoom + 2, fit)), { duration: 0.6 });
 		});
-		group.addLayers(
-			churches.map((c) =>
-				whenClicked(
-					L.marker([c.lat, c.lng], { icon: pinFor(c.visit_state), alt: c.name, keyboard: false }).bindTooltip(
-						tooltip(c),
-						{ direction: "top", offset: [0, -6], className: "mit-dcm__tip" },
-					),
-					c,
-				),
-			),
-		);
+		group.addLayers(pins.map((pin) => markerFor(spec, pin)));
 		return group;
 	}
 
-	// Without the cluster plugin: every church as a dot on one canvas, which stays quick.
-	function dots(churches) {
+	function markerFor(spec, pin) {
+		const isResource = spec.key === "resources";
+		const marker = L.marker([pin.lat, pin.lng], {
+			icon: iconFor(spec.shape, spec.color(pin)),
+			alt: pin.name,
+			keyboard: false,
+		}).bindTooltip(isResource ? resourceTooltip(pin) : tooltip(pin), {
+			direction: "top",
+			offset: [0, -6],
+			className: "mit-dcm__tip",
+		});
+		return whenClicked(marker, pin, isResource);
+	}
+
+	// Without the cluster plugin: one layer's pins as dots on one canvas, which stays quick.
+	function dots(spec, pins) {
 		const renderer = L.canvas({ padding: 0.5, tolerance: 4 });
 		return L.featureGroup(
-			churches.map((c) =>
+			pins.map((pin) =>
 				whenClicked(
-					L.circleMarker([c.lat, c.lng], {
+					L.circleMarker([pin.lat, pin.lng], {
 						renderer,
-						radius: c.visit_state === "none" ? 5 : 6,
+						radius: 5,
 						weight: 1.5,
 						color: "#ffffff",
-						fillColor: (TONES[c.visit_state] || TONES.none).color,
+						fillColor: spec.color(pin),
 						fillOpacity: 1,
-					}).bindTooltip(tooltip(c), { direction: "top", offset: [0, -6], className: "mit-dcm__tip" }),
-					c,
+					}).bindTooltip(spec.key === "resources" ? resourceTooltip(pin) : tooltip(pin), {
+						direction: "top",
+						offset: [0, -6],
+						className: "mit-dcm__tip",
+					}),
+					pin,
+					spec.key === "resources",
 				),
 			),
 		);
 	}
 
-	function draw(churches) {
-		layer?.remove();
-		layer = null;
+	function drawLayer(spec, pins) {
+		const color = spec.key === "resources" ? RESOURCE_COLORS[filters.resources] || "#7a4e9c" : spec.key === "visits" ? VISIT_STATES.visited.color : spec.color();
 		if (L.markerClusterGroup) {
 			try {
-				layer = clustered(churches).addTo(map);
+				return clustered(spec, pins, color).addTo(map);
 			} catch (err) {
 				// An older Leaflet than the cluster plugin expects: draw plain dots instead.
 				console.warn("Church map: clustering failed, drawing dots", err);
-				layer?.remove();
-				layer = null;
 			}
 		}
-		if (!layer) layer = dots(churches).addTo(map);
-		const bounds = layer.getBounds();
-		if (!churches.length || !bounds.isValid()) map.setView([24, 10], 2);
+		return dots(spec, pins).addTo(map);
+	}
+
+	// keepView leaves the map where it is, as after any change of drop-down: the pins it adds stay
+	// in their clusters until one is clicked. Only the church layers frame the view.
+	function draw(layers, keepView = false) {
+		Object.values(drawn).forEach((group) => group.remove());
+		drawn = {};
+		for (const spec of LAYERS) {
+			const pins = layers[spec.key] || [];
+			if (pins.length) drawn[spec.key] = drawLayer(spec, pins);
+		}
+		if (keepView) return;
+		const bounds = L.latLngBounds([]);
+		for (const key of ["show", "visits", "accommodation"]) if (drawn[key]) bounds.extend(drawn[key].getBounds());
+		if (!bounds.isValid()) map.setView([24, 10], 2);
 		else if (bounds.getEast() - bounds.getWest() > 180) map.setView([24, 10], 2);
 		else map.fitBounds(bounds, { padding: [24, 24], maxZoom: 11 });
 	}
 
-	function drawLegend(data) {
-		const counts = { none: 0, planned: 0, visited: 0 };
-		for (const c of data.churches) counts[c.visit_state] = (counts[c.visit_state] || 0) + 1;
-		legend.hidden = false;
-		legend.innerHTML = [
-			`<span class="mit-dcm__total">${escape(
-				data.churches.length === 1 ? __("1 church") : __("{0} churches", [data.churches.length.toLocaleString()]),
-			)}</span>`,
-			...Object.entries(TONES).map(
-				([key, t]) =>
-					`<span class="mit-dcm__key"><span class="mit-dcm__dot" style="background:${t.color}"></span>${escape(t.label)} <span class="text-muted">${counts[key].toLocaleString()}</span></span>`,
-			),
-		].join("");
+	function key(shape, color, label, count) {
+		return `<span class="mit-dcm__key"><span class="mit-dcm__shape">${shapeSvg(shape, color, 12)}</span>${escape(label)} <span class="text-muted">${count.toLocaleString()}</span></span>`;
+	}
+
+	// One entry for each layer that is on, in its shape, and one for each visit state it shows.
+	function drawLegend(layers) {
+		const entries = [];
+		if (layers.show?.length) {
+			entries.push(key("circle", SHOW_COLOR, filters.view === "All" ? __("All churches") : __(filters.view), layers.show.length));
+		}
+		const states = {};
+		for (const pin of layers.visits || []) states[pin.visit_state] = (states[pin.visit_state] || 0) + 1;
+		for (const [state, t] of Object.entries(VISIT_STATES)) if (states[state]) entries.push(key("diamond", t.color, t.label, states[state]));
+		if (layers.accommodation?.length) {
+			entries.push(key("triangle", ACCOMMODATION_COLOR, __(filters.accommodation), layers.accommodation.length));
+		}
+		if (layers.resources?.length) {
+			entries.push(key("square", RESOURCE_COLORS[filters.resources] || "#7a4e9c", __(filters.resources), layers.resources.length));
+		}
+		legend.hidden = !entries.length;
+		legend.innerHTML = entries.join("");
 	}
 
 	async function load() {
@@ -325,14 +406,15 @@ export function mount(target, options = {}) {
 		el.hidden = false;
 		try {
 			ensureMap();
-			draw(data.churches);
+			draw(data.layers, framed);
+			framed = true;
 		} catch (err) {
 			console.error("Church map", err);
 			say(__("The church map could not draw: {0}", [err.message || err]));
 			return;
 		}
-		drawLegend(data);
-		say(data.churches.length ? "" : __("No church with a map location matches these filters."));
+		drawLegend(data.layers);
+		say(Object.values(data.layers).some((pins) => pins.length) ? "" : __("Nothing to pin: pick a layer, or another choice in one."));
 		// The box may have been laid out while hidden.
 		setTimeout(() => map.invalidateSize(), 0);
 	}

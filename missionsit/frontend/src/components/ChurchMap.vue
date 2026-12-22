@@ -22,6 +22,14 @@ const props = defineProps({
   clustered: { type: Boolean, default: true },
   // A function from a church to its tooltip's HTML; by default the church's name as text.
   tooltip: { type: Function, default: null },
+  // Pins in layers, each in clusters of its own: [{ key, shape, color, pins, frames }], where
+  // shape is circle, diamond, triangle or square, color a function from a pin to its colour, and
+  // frames false for a layer that must not move the view. The deputation map draws this way;
+  // without it, `churches` are drawn as one set.
+  layers: { type: Array, default: null },
+  // Redraw the pins but leave the view where it is, as when the deputation map adds resources:
+  // they stay in their clusters until one is clicked.
+  keepView: { type: Boolean, default: false },
 })
 const emit = defineEmits(['select'])
 
@@ -48,13 +56,14 @@ function label(c) {
   return document.createTextNode(c.name)
 }
 
-function clusterIcon(cluster) {
+function clusterIcon(cluster, color = null, shape = 'circle') {
   const count = cluster.getChildCount()
   const size = count < 10 ? 30 : count < 100 ? 36 : count < 1000 ? 44 : 52
   const label = count >= 1000 ? `${(count / 1000).toFixed(count >= 10000 ? 0 : 1)}k` : String(count)
+  const tint = color ? ` style="background:${color};box-shadow:0 0 0 4px ${color}40"` : ''
   return L.divIcon({
-    html: `<span>${label}</span>`,
-    className: 'church-cluster',
+    html: `<span${tint}>${label}</span>`,
+    className: color ? `church-cluster church-cluster--${shape}` : 'church-cluster',
     iconSize: [size, size],
   })
 }
@@ -62,7 +71,10 @@ function clusterIcon(cluster) {
 function draw() {
   if (!map) return
   clusters?.remove()
+  layerGroups.forEach((group) => group.remove())
+  layerGroups = []
   markers = new Map()
+  if (props.layers) return drawLayers()
   if (!props.clustered) {
     // Every church as a dot on one canvas, which keeps seventeen thousand of them quick.
     const renderer = L.canvas({ padding: 0.5 })
@@ -82,7 +94,7 @@ function draw() {
         return marker
       }),
     ).addTo(map)
-    frame(L.latLngBounds(props.churches.map((c) => [c.lat, c.lng])))
+    frame()
     return
   }
   clusters = L.markerClusterGroup({
@@ -115,12 +127,80 @@ function draw() {
     }),
   )
   map.addLayer(clusters)
-  frame(clusters.getBounds())
+  frame()
+}
+
+// Each layer of `layers` in clusters of its own colour, so layers never merge into each other.
+let layerGroups = []
+function drawLayers() {
+  clusters = null
+  for (const layer of props.layers) {
+    if (!layer.pins?.length) continue
+    const toMarker = (pin) => {
+      const marker = props.clustered
+        ? L.marker([pin.lat, pin.lng], { icon: shapeIcon(layer.shape, layer.color(pin)), title: pin.name, alt: pin.name, keyboard: false })
+        : L.circleMarker([pin.lat, pin.lng], { renderer: canvas(), radius: 4, weight: 1, color: '#FFFFFF', fillColor: layer.color(pin), fillOpacity: 1 })
+      return marker.bindTooltip(label(pin), { direction: 'top', offset: [0, -6] }).on('click', () => emit('select', pin))
+    }
+    let group
+    if (props.clustered) {
+      group = L.markerClusterGroup({
+        chunkedLoading: true,
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        maxClusterRadius: 50,
+        iconCreateFunction: (cluster) => clusterIcon(cluster, layer.clusterColor || layer.color(layer.pins[0]), layer.shape),
+        zoomToBoundsOnClick: false,
+      })
+      group.on('clusterclick', flyIntoCluster)
+      group.addLayers(layer.pins.map(toMarker))
+    } else {
+      group = L.layerGroup(layer.pins.map(toMarker))
+    }
+    map.addLayer(group)
+    layerGroups.push(group)
+  }
+  frame(props.layers.filter((l) => l.frames !== false).flatMap((l) => l.pins || []))
+}
+
+let renderer = null
+function canvas() {
+  renderer ||= L.canvas({ padding: 0.5 })
+  return renderer
+}
+
+const SHAPES = {
+  circle: '<circle cx="7" cy="7" r="5.5"/>',
+  diamond: '<polygon points="7,0.9 13.1,7 7,13.1 0.9,7"/>',
+  triangle: '<polygon points="7,1.2 13.2,12.6 0.8,12.6"/>',
+  square: '<rect x="1.75" y="1.75" width="10.5" height="10.5" rx="1.5"/>',
+}
+const shapeIcons = new Map()
+function shapeIcon(shape, color) {
+  const key = `${shape} ${color}`
+  if (!shapeIcons.has(key)) {
+    const svg = `<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><g fill="${color}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round">${SHAPES[shape]}</g></svg>`
+    shapeIcons.set(key, L.divIcon({ className: 'church-shape', html: svg, iconSize: [14, 14], iconAnchor: [7, 7] }))
+  }
+  return shapeIcons.get(key)
+}
+
+// Two to five levels closer, centred on the cluster: closer when its pins fit, but never one
+// jump from the whole world to a single street.
+function flyIntoCluster(event) {
+  const cluster = event.layer
+  const max = map.getMaxZoom()
+  if (map.getZoom() >= max) return cluster.spiderfy()
+  const zoom = map.getZoom()
+  const fit = map.getBoundsZoom(cluster.getBounds(), false, L.point(48, 48))
+  map.flyTo(cluster.getLatLng(), Math.min(max, zoom + 5, Math.max(zoom + 2, fit)), { duration: 0.6 })
 }
 
 // Churches across the world: show the whole world; otherwise frame where they are.
-function frame(bounds) {
-  if (!props.churches.length || !bounds.isValid()) return
+function frame(pins = props.churches) {
+  if (props.keepView) return
+  const bounds = L.latLngBounds(pins.map((c) => [c.lat, c.lng]))
+  if (!pins.length || !bounds.isValid()) return
   if (bounds.getEast() - bounds.getWest() > 180) map.setView([24, 10], map.getMinZoom())
   else map.fitBounds(bounds, { padding: [24, 24], maxZoom: 9 })
 }
@@ -244,7 +324,7 @@ function flyTo(lat, lng, zoom = 10) {
 
 defineExpose({ focus, flyTo })
 
-watch(() => props.churches, draw)
+watch(() => [props.churches, props.layers], draw)
 // The site settings may arrive after the map is drawn.
 watch(() => site.data?.map_style, setBase)
 onBeforeUnmount(() => {
@@ -282,6 +362,20 @@ onBeforeUnmount(() => {
 
 .church-pin--visited {
   background: #3e7a5c;
+}
+
+/* Layered pins (the deputation map): the shape is an SVG in the layer's colour. */
+.church-shape {
+  filter: drop-shadow(0 1px 1.5px rgba(20, 33, 61, 0.45));
+}
+
+.church-shape svg {
+  display: block;
+}
+
+.church-cluster--square,
+.church-cluster--square span {
+  border-radius: 6px;
 }
 
 /* Clusters: airmail blue with a soft halo, the count in white. */
