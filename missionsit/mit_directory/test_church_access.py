@@ -3,7 +3,7 @@
 
 """Tests for who reads which churches: a member who is not a missionary, a church or agency account or
 an admin lists only the Active Public churches, never their email, phone, notes, updates or places to
-stay, and opens no church."""
+stay, and opens no church. A verification is as closed as the full profile of its church."""
 
 import frappe
 from frappe.client import get as get_church
@@ -12,6 +12,7 @@ from frappe.permissions import add_user_permission
 from frappe.tests import IntegrationTestCase
 
 CHURCH = "Mit Directory Church"
+VERIFICATION = "Mit Directory Church Verification"
 
 
 def make_church(key: str, status: str, visibility: str) -> str:
@@ -133,3 +134,48 @@ class TestChurchAccess(IntegrationTestCase):
 		self.assertEqual(
 			self.child_values("Mit Directory Church Accommodation", "contact_phone"), ["+1 555 0101"]
 		)
+
+	def test_verifications_follow_the_church(self):
+		missionary = make_user("access-missionary@example.com", "Missionary")
+		frappe.get_doc(
+			{
+				"doctype": "Mit Directory Missionaries",
+				"missionary_name": "Access Missionary",
+				"user": missionary,
+				"sending_church": self.open,
+			}
+		).insert(ignore_permissions=True)
+		verifications = {
+			church: frappe.get_doc(
+				{
+					"doctype": VERIFICATION,
+					"church": church,
+					"verified_on": "2026-12-01 10:00:00",
+					"verified_by": self.admin,
+					"outcome": "Confirmed Active",
+					"notes": "Met the pastor at his home.",
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+			for church in (self.open, self.private)
+		}
+		readers = {
+			**{member: [] for member in self.members},
+			self.account: [self.private],
+			missionary: [self.open],
+			self.admin: [self.open, self.private],
+		}
+
+		for reader, churches in readers.items():
+			with self.subTest(reader=reader):
+				frappe.set_user(reader)
+				filters = {"name": ["in", list(verifications.values())]}
+				self.assertEqual(
+					frappe.get_list(VERIFICATION, filters=filters, pluck="church", order_by="church"),
+					sorted(churches),
+				)
+				for church, verification in verifications.items():
+					self.assertEqual(
+						bool(frappe.has_permission(VERIFICATION, "read", verification)), church in churches
+					)
