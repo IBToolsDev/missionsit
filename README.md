@@ -75,7 +75,7 @@
 - Stripe checkout donation pages with a fund picker and an optional recurring-gift toggle
 - Payment Request paid creates the Donation (and the Recurring Donation on renewals) itself, with the gateway subscription id for later changes
 - Themed campaigns (peer-to-peer, special project, matching) with their own goal and running total
-- Publishable missionary profile pages with a headline, photo, field summary and bio
+- Publishable missionary profile pages with a headline, photo, field summary and bio. Until a page is published, only admins and its own missionary see it
 - A member portal with signups, donations and trip applications that each sending organization can turn on
 
 ### Trips

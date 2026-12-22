@@ -3,8 +3,8 @@
 
 """Tests for the Web App lists: pages and short links keep to safe web addresses, a blocked sender's message
 is spam, a confirmed subscription joins the missionary's mailing list, a story needs consent, a gallery
-needs a photo, a match follows the gifts to its campaign, the settings carry the new switches, and a
-missionary reaches only their own web app records."""
+needs a photo, a match follows the gifts to its campaign, the settings carry the new switches, a
+missionary reaches only their own web app records, and a profile page stays closed until it is published."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -219,3 +219,49 @@ class TestWebAppRecords(IntegrationTestCase):
 			}
 		)
 		self.assertRaises(frappe.PermissionError, link.insert)
+
+	def test_a_profile_page_stays_closed_until_it_is_published(self):
+		user, missionary = make_missionary("profile-own")
+		_, second = make_missionary("profile-second")
+		_, third = make_missionary("profile-third")
+		member = make(
+			{
+				"doctype": "User",
+				"email": "profile-member@example.com",
+				"first_name": "Member",
+				"send_welcome_email": 0,
+			}
+		).name
+		own, hidden, published = (
+			make(
+				{
+					"doctype": P + "Missionary Profile Page",
+					"page_title": title,
+					"missionary": owner,
+					"is_published": is_published,
+				}
+			).name
+			for title, owner, is_published in (
+				("Own Draft", missionary, 0),
+				("Their Draft", second, 0),
+				("Their Page", third, 1),
+			)
+		)
+
+		for reader, listed, opened in ((member, [published], []), (user, [own, published], [own])):
+			with self.subTest(reader=reader):
+				frappe.set_user(reader)
+				pages = [own, hidden, published]
+				self.assertEqual(
+					frappe.get_list(
+						P + "Missionary Profile Page",
+						filters={"name": ["in", pages]},
+						pluck="name",
+						order_by="name",
+					),
+					sorted(listed),
+				)
+				self.assertEqual(
+					[p for p in pages if frappe.has_permission(P + "Missionary Profile Page", "read", p)],
+					opened,
+				)
