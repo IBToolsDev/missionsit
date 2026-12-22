@@ -159,6 +159,7 @@
 - Decisions with their follow up, baptisms, Bible distributions, and groups with a table of members
 - Discipleship lesson by lesson from a lesson library, national leaders in training, and training sessions that count the leaders who came
 - A Missionary sees only their own outreach records, and links only their own projects, groups and campaigns; admins see every missionary's
+- The Outreach home shows your own totals for the last 12 months from another app on the site, such as EvangelizeIT, which gives them through the `ibt_outreach_totals` hook
 
 ### Marketplace
 - Listings posted by churches, organizations and missionaries: ministry opportunities, resources and short-term housing, with map location and host church

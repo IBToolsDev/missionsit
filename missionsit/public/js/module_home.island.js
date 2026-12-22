@@ -204,36 +204,39 @@ const Header = {
 				]),
 				d.headline ? h("h1", { class: "mh-headline" }, d.headline) : null,
 				d.lede ? h("p", { class: "mh-lede", innerHTML: d.lede }) : null,
-				d.stats.length
-					? h(
-							"ul",
-							{ class: "mh-stats", style: { "--mh-stat-count": d.stats.length } },
-							d.stats.map((s) =>
-								h(
-									"li",
-									{ key: s.label },
-									h(
-										"button",
-										{
-											type: "button",
-											class: "mh-stat",
-											disabled: !s.doctype,
-											onClick: () => openList(s.doctype, s.filters),
-										},
-										[
-											h("span", { class: "mh-stat__value" }, figure(s.value, s)),
-											h("span", { class: "mh-stat__label" }, s.label),
-											s.hint ? h("span", { class: "mh-stat__hint" }, s.hint) : null,
-										],
-									),
-								),
-							),
-					  )
-					: null,
+				d.stats.length ? statList(d.stats) : null,
 			]);
 		};
 	},
 };
+
+// Figures in one row, each opening the list it counts. The header and a stats section use it.
+function statList(stats) {
+	return h(
+		"ul",
+		{ class: "mh-stats", style: { "--mh-stat-count": stats.length } },
+		stats.map((s) =>
+			h(
+				"li",
+				{ key: s.label },
+				h(
+					"button",
+					{
+						type: "button",
+						class: "mh-stat",
+						disabled: !s.doctype,
+						onClick: () => openList(s.doctype, s.filters),
+					},
+					[
+						h("span", { class: "mh-stat__value" }, figure(s.value, s)),
+						h("span", { class: "mh-stat__label" }, s.label),
+						s.hint ? h("span", { class: "mh-stat__hint" }, s.hint) : null,
+					],
+				),
+			),
+		),
+	);
+}
 
 // --- Needs attention ----------------------------------------------------------------------
 
@@ -661,7 +664,13 @@ async function flip(s, r) {
 	}
 }
 
+// Figures that another app gives, such as the reader's own totals in EvangelizeIT.
+function StatsSection(s) {
+	return [statList(s.rows)];
+}
+
 const SECTIONS = {
+	stats: StatsSection,
 	switches: SwitchesSection,
 	list: ListSection,
 	progress: ProgressSection,
