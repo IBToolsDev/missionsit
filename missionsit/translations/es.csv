@@ -3855,7 +3855,7 @@ The Stewardship home could not load: {0},No se pudo cargar el inicio de Mayordom
 The Story,La historia
 The Sunday or date you asked for.,El domingo o la fecha que pidió.
 "The supporter this person is, or became.","El colaborador que es esta persona, o en quien se convirtió."
-"The supporter's address, filled in on save.","La dirección del sostenedor, que se llena al guardar."
+"The supporter's own address, filled in on save. Empty when the mail goes to their household.","La dirección propia del sostenedor, que se llena al guardar. Queda vacía cuando el correo va a su hogar."
 "The talk or handout, written in blocks. Print it or save it as a PDF.","La charla o el folleto, escrito en bloques. Imprímalo o guárdelo como PDF."
 The Team,El equipo
 "The team member who wrote it, when it is not the trip's missionary.","El miembro del equipo que la escribió, cuando no es el misionero del viaje."
@@ -4595,3 +4595,6 @@ Nobody on the mailing list {0} has an email address and email consent.,Nadie en 
 This campaign was not sent. {0},Esta campaña no se envió. {0}
 There was an error on the site. Ask an admin to look in the Error Log.,Hubo un error en el sitio. Pida a un administrador que mire el registro de errores.
 Email campaigns past their send time,Campañas de correo cuya hora de envío ya pasó
+"One piece goes to the household, at its mailing address. Its members share a label.","Va un solo envío al hogar, a su dirección postal. Sus miembros comparten una etiqueta."
+One for each recipient. A household with a mailing address counts as one.,Uno por cada destinatario. Un hogar con dirección postal cuenta como uno.
+"Mail for its members goes here, one piece for all of them. Leave it empty to write to each member.","El correo de sus miembros llega aquí, un solo envío para todos. Déjelo vacío para escribir a cada miembro."

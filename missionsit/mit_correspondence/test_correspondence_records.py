@@ -398,6 +398,120 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		)
 		self.assertRaises(frappe.ValidationError, doc.get_recipients)
 
+	def make_mailing(self, missionary: str, supporters: list[str], **values):
+		return make(
+			{
+				"doctype": MAILING,
+				"mailing_title": "Letters Mailing",
+				"missionary": missionary,
+				"recipients": [{"supporter": name} for name in supporters],
+				**values,
+			}
+		)
+
+	def make_household(self, missionary: str, supporters: list[str], **values):
+		everyone = "Mit Contacts All"
+		contacts = [frappe.db.get_value(everyone, {"contact": name}, "name") for name in supporters]
+		return make(
+			{
+				"doctype": "Mit Contacts Household",
+				"household_name": "The Letters Family",
+				"missionary": missionary,
+				"members": [{"member": name} for name in contacts],
+				**values,
+			}
+		)
+
+	def test_a_household_gets_one_piece_at_its_mailing_address(self):
+		_user, missionary = make_missionary("household")
+		paper = {"media_preference": "Paper"}
+		john = make_supporter(missionary, 51, address=True, **paper)
+		mary = make_supporter(missionary, 52, **paper)
+		alone = make_supporter(missionary, 53, address=True, **paper)
+		home = self.make_household(
+			missionary, [john, mary], mailing_address="PO Box 9\nOak & 5th", country="Greece"
+		)
+		doc = self.make_mailing(missionary, [], postage_per_piece=2)
+		self.assertEqual(doc.get_recipients(), (3, 0))
+		self.assertEqual((doc.piece_count, doc.total_postage), (2, 4))
+		family = {
+			"name": "The Letters Family",
+			"lines": ["PO Box 9", "Oak &amp; 5th", "Greece"],
+			"font_size": 9,
+		}
+		labels = {label["name"]: label for label in doc.get_labels()}
+		self.assertEqual(sorted(labels), ["Letters Supporter 53", "The Letters Family"])
+		self.assertEqual(labels["The Letters Family"], family)
+		self.assertEqual(doc.mark_sent(), 3)
+		logged = frappe.get_all(LOG, {"missionary": missionary}, pluck="supporter")
+		self.assertCountEqual(logged, [john, mary, alone])
+
+		home.mailing_address = None
+		home.save(ignore_permissions=True)
+		doc = self.make_mailing(missionary, [john, mary])
+		self.assertEqual(doc.piece_count, 2)
+		self.assertEqual([label["name"] for label in doc.get_labels()], ["Letters Supporter 51"])
+
+	def test_a_recipient_follows_a_household_until_the_mailing_is_sent(self):
+		_user, missionary = make_missionary("moves")
+		supporter = make_supporter(missionary, 54, address=True)
+		doc = self.make_mailing(missionary, [supporter])
+		home = self.make_household(
+			missionary, [supporter], mailing_address="PO Box 10, Greece", country="Greece"
+		)
+		doc.save()
+		row = doc.recipients[0]
+		self.assertEqual(
+			(row.recipient_name, row.address_display), ("The Letters Family", "PO Box 10, Greece")
+		)
+		row.recipient_name = "John and Mary"
+		doc.save()
+		self.assertEqual(doc.recipients[0].recipient_name, "John and Mary")
+		doc.mark_sent()
+		home.mailing_address = "PO Box 11"
+		home.save(ignore_permissions=True)
+		doc.save()
+		self.assertEqual(doc.recipients[0].address_display, "PO Box 10, Greece")
+
+	def test_a_label_shows_the_address_as_it_is_and_always_fits(self):
+		_user, missionary = make_missionary("labels")
+		plain, long = (make_supporter(missionary, n, address=True) for n in (55, 56))
+		address = frappe.get_doc("Address", frappe.db.get_value("Mit Contacts Supporter", plain, "address"))
+		address.update({"address_line2": "Oak & 5th", "phone": "555-0142", "email_id": "home@example.com"})
+		address.save(ignore_permissions=True)
+		address = frappe.get_doc("Address", frappe.db.get_value("Mit Contacts Supporter", long, "address"))
+		address.address_line1 = "In care of the harbour master of Cenchrea, second house after the old bridge"
+		address.address_line2 = "Third floor, behind the shop of the tentmakers"
+		address.save(ignore_permissions=True)
+		doc = self.make_mailing(missionary, [plain, long])
+		html = frappe.get_print(MAILING, doc.name, print_format="Mit Postal Mailing Address Labels")
+		self.assertIn("<br>Oak &amp; 5th<br>", html)
+		self.assertNotIn("555-0142", html)
+		self.assertNotIn("home@example.com", html)
+		short_label, long_label = doc.get_labels()
+		self.assertEqual(short_label["font_size"], 9)
+		self.assertLess(long_label["font_size"], 9)
+		address.address_line1 = "東京都千代田区丸の内一丁目一番一号教会会館二十五階二五〇一号室"
+		address.save(ignore_permissions=True)
+		doc.save()
+		wide_label = doc.get_labels()[1]
+		self.assertLess(wide_label["font_size"], 9, "each character is as wide as two letters")
+
+	def test_a_sent_mailing_can_be_saved_after_a_recipient_asks_for_no_contact(self):
+		_user, missionary = make_missionary("nocontact")
+		supporter = make_supporter(missionary, 57, address=True)
+		doc = self.make_mailing(missionary, [supporter])
+		doc.mark_sent()
+		frappe.db.set_value("Mit Contacts Supporter", supporter, "status", "Do Not Contact")
+		doc.notes = "Two came back"
+		doc.save()
+		self.assertEqual(frappe.db.get_value(MAILING, doc.name, "notes"), "Two came back")
+		doc.recipients = []
+		self.assertRaises(frappe.ValidationError, doc.save)
+		draft = make({"doctype": MAILING, "mailing_title": "Letters Late", "missionary": missionary})
+		draft.append("recipients", {"supporter": supporter})
+		self.assertRaises(frappe.ValidationError, draft.save)
+
 	def test_log_entries_belong_to_the_supporters_missionary(self):
 		frappe.set_user(self.user_a)
 		mine = frappe.get_doc({"doctype": LOG, "supporter": self.email, "subject": "Letters Note"}).insert()

@@ -74,7 +74,7 @@
 - A home team: the people at home who act for the missionary on the field, such as a stateside representative, mail forwarder or power of attorney
 - References for agency applications, church candidacy and visas, with when each was requested, is due and came in. The home warns a week before one is due
 - Gifts in kind, such as care packages or the use of a house, with who gave them and whether they were thanked. The home lists every gift not thanked yet
-- Households that gather contacts from any list who live together, with the greeting and mailing address one letter to them uses
+- Households that gather contacts from any list who live together, with a greeting and a mailing address. A postal mailing sends one piece to that address for all of them
 - Household staff on the field, such as a house helper, nanny, driver or guard, with their work days and pay; and guests staying in the home, with their dates, room and dietary needs. The home warns two weeks before a guest arrives
 - The menu shows Home and All Contacts apart, then three groups: Support, Ministry and Personal
 - The home shows gifts to thank, with a Mark thanked button, references still to come in, the home team and guests on their way, beside the partnership funnel, birthdays and the newest supporters
@@ -127,7 +127,7 @@
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
 - Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week. A thank-you that still waits follows its gift when the supporter or the amount is corrected
 - Mailing lists: named groups of a missionary's supporters, filled by how each likes to hear from you. An email campaign can send to one list instead of to every supporter
-- Postal mailings: a batch of paper letters or cards to a list, or to the supporters who prefer paper, with postage, a sheet of address labels to print, and a log entry for each supporter when it is sent
+- Postal mailings: a batch of paper letters or cards to a list, or to the supporters who prefer paper, with postage, a sheet of address labels to print, and a log entry for each supporter when it is sent. A household with a mailing address gets one piece and one label
 - Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners, each for a supporter or a contact of any other kind
 - Interactions on each supporter (calls, emails, meetings, gifts), so anyone looking at the record sees the whole relationship, and a list of active supporters no one has heard from in 90 days
 - The menu has three groups of five lists: Keep in Touch, Letters and Print, and Sending

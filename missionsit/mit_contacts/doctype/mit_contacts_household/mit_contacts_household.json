@@ -64,6 +64,7 @@
    "in_standard_filter": 1
   },
   {
+   "description": "Mail for its members goes here, one piece for all of them. Leave it empty to write to each member.",
    "fieldname": "mailing_address",
    "fieldtype": "Small Text",
    "label": "Mailing Address"
@@ -92,7 +93,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 16:41:00.000000",
+ "modified": "2026-12-23 10:39:24.406584",
  "modified_by": "Administrator",
  "module": "Mit Contacts",
  "name": "Mit Contacts Household",
