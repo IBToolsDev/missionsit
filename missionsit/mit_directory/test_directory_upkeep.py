@@ -14,13 +14,14 @@ from missionsit.mit_deputation.doctype.mit_deputation_church_map.mit_deputation_
 )
 from missionsit.mit_deputation.page.deputation import deputation
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import hide_new_church
-from missionsit.mit_directory.page.directory.directory import get_home
+from missionsit.mit_directory.page.directory.directory import get_attention, get_home
 from missionsit.patches import copy_newest_church_verification
 
 CHURCH = "Mit Directory Church"
 VERIFICATION = "Mit Directory Church Verification"
 MISSIONARY = "Mit Directory Missionaries"
 ACCESS = "Mit Directory Access Request"
+SUBMISSION = "Mit Directory Church Submission"
 
 
 def make(doc: dict):
@@ -139,6 +140,16 @@ class TestDirectoryUpkeep(IntegrationTestCase):
 		doc.status = "Approved"
 		with self.assertRaises(frappe.ValidationError):
 			doc.save()
+
+	def test_only_an_admin_is_told_what_waits_for_a_review(self):
+		make({"doctype": ACCESS, "missionary": self.missionary})
+
+		def is_told() -> bool:
+			return bool({ACCESS, SUBMISSION} & {row["doctype"] for row in get_attention()})
+
+		self.assertTrue(is_told())
+		frappe.set_user(self.user)
+		self.assertFalse(is_told())
 
 	def test_a_login_keeps_one_missionary_record(self):
 		second = {"doctype": MISSIONARY, "missionary_name": "Upkeep Again", "user": self.user}

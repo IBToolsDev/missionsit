@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.missionary_scope import ADMIN_ROLES
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	has_full_directory_access,
@@ -140,12 +141,15 @@ def _needs_access() -> bool:
 
 def get_attention() -> list:
 	"""The work waiting on the reader in Directory, for this home and the Overview."""
-	rows = [
-		mh.attention(
-			_("Church submissions to review"), SUBMISSION, {"status": "Pending Review"}, "file-plus"
-		),
-		mh.attention(_("Directory access requests"), ACCESS, {"status": "Pending"}, "key-round"),
-	]
+	rows = []
+	# A missionary's own request or church waits too, but only an admin reviews them.
+	if set(ADMIN_ROLES) & set(frappe.get_roles()):
+		rows = [
+			mh.attention(
+				_("Church submissions to review"), SUBMISSION, {"status": "Pending Review"}, "file-plus"
+			),
+			mh.attention(_("Directory access requests"), ACCESS, {"status": "Pending"}, "key-round"),
+		]
 	# Whoever reads only the public churches corrects none of them.
 	if reads_only_public(frappe.session.user):
 		return rows
