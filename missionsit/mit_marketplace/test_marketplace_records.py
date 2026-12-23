@@ -8,7 +8,9 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.website.utils import get_home_page
 
+from missionsit.api import web
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_marketplace.page.marketplace import marketplace
 from missionsit.mit_marketplace.page.marketplace.marketplace import get_attention
 from missionsit.test_tentmaker_scope import make_user
 
@@ -43,6 +45,26 @@ class TestMarketplaceRecords(IntegrationTestCase):
 			self.assertEqual(get_home_page(), "desk/marketplace")
 			self.assertTrue(frappe.has_permission(LISTING, "create"))
 			frappe.set_user("Administrator")
+
+	def test_a_listing_names_its_church_only_while_everyone_may_see_it(self):
+		shown = {}
+		for title, status, visibility in (
+			("Open", "Active", "Public"),
+			("Hidden", "Active", "Private"),
+			("Gone", "Closed", "Public"),
+		):
+			church = {"doctype": "Mit Directory Church", "church_name": f"Market {title} Church"}
+			church = make({**church, "status": status, "visibility": visibility}).name
+			listing = make_listing(f"Market {title}")
+			frappe.db.set_value(LISTING, listing, "church", church)
+			shown[listing] = f"Market {title} Church" if title == "Open" else None
+		frappe.set_user("Guest")
+		public = {row["name"]: row["offered_by"] for row in web.get_marketplace()["listings"]}
+		frappe.set_user("Administrator")
+		home = {row["name"]: row["meta"] for row in marketplace._recent()["rows"]}
+		for listing, church in shown.items():
+			self.assertEqual(public[listing], church)
+			self.assertEqual("Church" in home[listing], bool(church))
 
 	def test_requests_reach_their_missionary_and_provider_only(self):
 		provider = make_user("market-provider@example.com", "Missions Church User")

@@ -25,6 +25,8 @@ TRIP = "Mit Trips"
 ORGANIZATION = "Mit Directory Organizations"
 TEAM = "Mit Directory Missionary Team"
 CHURCH = "Mit Directory Church"
+# The churches that everyone may see. A closed church stays out, whatever its visibility.
+PUBLIC_CHURCH = {"status": "Active", "visibility": "Public"}
 ORGANIZATION_ADMIN = "Organization Admin"
 # Who runs a site or an organization. An Organization Admin still reaches only their own missionaries.
 ADMIN_ROLES = ("System Manager", ORGANIZATION_ADMIN)
@@ -409,6 +411,5 @@ def _get_readable(doctype: str, names: set[str], user: str | None = None) -> set
 	named = {"name": ["in", list(names)]}
 	readable = set(frappe.get_list(doctype, filters=named, pluck="name", limit_page_length=0, user=user))
 	if doctype == CHURCH:
-		public = {**named, "status": "Active", "visibility": "Public"}
-		readable |= set(frappe.get_all(CHURCH, filters=public, pluck="name"))
+		readable |= set(frappe.get_all(CHURCH, filters={**named, **PUBLIC_CHURCH}, pluck="name"))
 	return readable
