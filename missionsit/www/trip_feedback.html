@@ -93,7 +93,7 @@
 				method: "POST",
 				headers: {
 					"Content-Type": "application/x-www-form-urlencoded",
-					"X-Frappe-CSRF-Token": window.csrf_token || "",
+					"X-Frappe-CSRF-Token": frappe.csrf_token || "",
 				},
 				body: new URLSearchParams(payload).toString(),
 			});
