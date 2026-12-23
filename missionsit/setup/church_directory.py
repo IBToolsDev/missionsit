@@ -12,7 +12,7 @@ The first row names the columns, using Church field names: church_name (required
 address_line, city, state_province, postal_code, country, location, and optionally
 pastor_name, phone, email, website, info_sources and status. `location` is the GeoJSON a Geolocation
 field stores. info_sources is the contact details the list gives, kept as they are: no one
-can change them in the desk.
+can change them in the desk. A phone number, email or website that cannot be saved as one is kept in the church's notes.
 
 Each church is created with the row's status (Active, Closed or Unknown). A row without one, or with
 another word, is created with the status passed to import_churches, Active unless told otherwise.
@@ -23,8 +23,8 @@ A re-run only fills in a pin, a postal code or info_sources that the church does
 
 Common names repeat: many towns have a Fundamental Baptist Church. So a row whose name, city and state
 match a church but whose pin is more than a kilometre from it is a different church, unless its pin
-looks wrong or it repeats a listing (see _classify). Those rows are held: neither added nor used to
-change a church. A row whose country is not known is held too, since a church in a restricted country
+looks wrong or it repeats a listing (see _classify). So is a row that fits more than one church when its
+pin does not single one out. Held rows are neither added nor used to change a church. A row whose country is not known is held too, since a church in a restricted country
 must never show on the map (missionsit/countries.py has the spellings it knows). A row with no country
 gets the site's own. Each command here lists the held rows, and writes them to <list>-held.csv beside
 the list.
@@ -50,10 +50,17 @@ import csv
 import json
 import math
 import os
+import re
 from collections import Counter, defaultdict
 
 import frappe
 from frappe import _
+from frappe.utils import (
+	escape_html,
+	split_emails,
+	validate_email_address,
+	validate_phone_number,
+)
 
 from missionsit.countries import find_country, get_countries
 
@@ -128,6 +135,11 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 
 			if not values["location"]:
 				counts["no_location"] += 1
+
+			if bad := take_bad_contacts(values):
+				values["notes"] = "<br>".join(
+					f"{field.title()}: {escape_html(value)}" for field, value in bad
+				)
 
 			try:
 				frappe.get_doc(
@@ -220,6 +232,7 @@ def _collect_corrections(path: str) -> tuple[dict, defaultdict, list]:
 			values = {k: (row.get(k) or "").strip() or None for k in FIELDS}
 			if not values["church_name"]:
 				continue
+			values["location"] = _point(values["location"])
 			kind, match, reason = _classify(values)
 			if kind == "hold":
 				held.append(_held_row(line, values, match, reason))
@@ -343,8 +356,10 @@ def _classify(values: dict) -> tuple[str, dict | None, str | None]:
 	candidates = _candidates(values)
 	near = [c for c in candidates if not _is_far(values["location"], c.location)]
 	if near or not candidates:
-		match = _pick(near, values["postal_code"])
-		return ("match", match, None) if match else ("new", None, None)
+		found = _pick(near, values["postal_code"], values["location"])
+		if len(found) > 1:
+			return "hold", found[0], _more_than_one()
+		return ("match", found[0], None) if found else ("new", None, None)
 	nearest = min(candidates, key=lambda c: _metres_apart(values["location"], c.location))
 	km = _metres_apart(values["location"], nearest.location) / 1000
 	nearest.km = round(km, 1)
@@ -375,22 +390,29 @@ def _candidates(values: dict) -> list:
 	)
 
 
-def _pick(candidates: list, postal_code: str | None):
-	"""The one church of *candidates* the row refers to, or None when it is not clear.
+def _pick(candidates: list, postal_code: str | None, location: str | None) -> list:
+	"""The churches of *candidates* that the row may refer to: none for a new church, one, or several
+	when it is not clear.
 
-	With a postal code, prefer the one with the same code, else the one with none (so a fresh code
-	upgrades it instead of making a duplicate). Without, prefer the one with no code."""
-	if not candidates:
-		return None
+	With a postal code, prefer those with the same code, else those with none (so a fresh code
+	upgrades it instead of making a duplicate). Without, prefer those with no code. Among several, the
+	one whose pin is within SAME_CHURCH_METRES of the row's."""
 	blank = [c for c in candidates if not c.postal_code]
 	if postal_code:
-		same = [c for c in candidates if (c.postal_code or "") == postal_code]
-		if same:
-			return same[0] if len(same) == 1 else None
-		return blank[0] if len(blank) == 1 else None
-	if blank:
-		return blank[0] if len(blank) == 1 else None
-	return candidates[0] if len(candidates) == 1 else None
+		found = [c for c in candidates if (c.postal_code or "") == postal_code] or blank
+	else:
+		found = blank or candidates
+	return (len(found) > 1 and _pinned_at(found, location)) or found
+
+
+def _pinned_at(candidates: list, location: str | None) -> list:
+	"""The one church of *candidates* whose pin is where *location* is, as a list, or an empty list."""
+	near = [c for c in candidates if location and _metres_apart(location, c.location) <= SAME_CHURCH_METRES]
+	return near if len(near) == 1 else []
+
+
+def _more_than_one() -> str:
+	return _("Fits more than one church in the directory")
 
 
 def _held_row(line: int, values: dict, church, reason: str) -> dict:
@@ -426,6 +448,33 @@ def _report_held(held: list, path: str) -> None:
 		line, name, city, state = list(row.values())[:4]
 		near = f", {row['km']} km from {row['church']}" if row.get("km") else ""
 		print(f"  line {line}: {', '.join(filter(None, (name, city, state)))}{near}: {row['reason']}")
+
+
+def take_bad_contacts(values: dict) -> list[tuple[str, str]]:
+	"""Blank each email, phone or link of *values* that cannot be saved as one, and return them as (field,
+	value) to keep as a note, so the record still saves. A website without a scheme gets https://."""
+	for field, longest in (("website", 140), ("source_url", 500)):
+		link = f"https://{values.get(field)}"
+		if len(link) <= longest and _is_web_address(link):
+			values[field] = link
+	checks = {
+		"email": lambda v: all(validate_email_address(e) for e in split_emails(v)),
+		"phone": validate_phone_number,
+		"website": _is_web_address,
+		"source_url": _is_web_address,
+	}
+	bad = []
+	for field, is_valid in checks.items():
+		value = values.get(field)
+		if value and not is_valid(value):
+			bad.append((field, value))
+			values[field] = None
+	return bad
+
+
+def _is_web_address(link: str) -> bool:
+	"""Whether readers can follow *link* on the web. Frappe takes any scheme, and "n/a" after https://."""
+	return bool(re.fullmatch(r"https?://[^\s/@]+\.[^\s/@]+(/\S*)?", link, re.IGNORECASE))
 
 
 def _point(raw: str | None) -> str | None:
@@ -504,13 +553,17 @@ def import_prophets_chambers(path: str | None = None) -> dict:
 			if not values["church_name"]:
 				counts["skipped"] += 1
 				continue
-			name = _find_church(values)
+			location = _point_from(row.get("lat"), row.get("lng") or row.get("lon") or row.get("long"))
+			found = _find_church(values, location)
+			if len(found) > 1:
+				held.append(_held_row(line, values, found[0], _more_than_one()))
+				continue
+			name = found[0].name if found else None
 			country = find_country(values["country"], countries)
 			if not name and values["country"] and not country:
 				held.append(_held_row(line, values, None, _unknown_country(values["country"])))
 				continue
 			values["country"] = country
-			location = _point_from(row.get("lat"), row.get("lng") or row.get("lon") or row.get("long"))
 
 			try:
 				written = _mark_prophets_chamber(name, values, location, source, counts)
@@ -571,15 +624,22 @@ def _mark_prophets_chamber(
 	return not name or pinned or marked
 
 
-def _find_church(values: dict) -> str | None:
-	"""The church in the directory this row names, if there is exactly one."""
+def _find_church(values: dict, location: str | None) -> list:
+	"""The churches in the directory that this row may name: none, one, or several when it is not
+	clear."""
 	filters = {"church_name": values["church_name"]}
 	if values["city"]:
 		filters["city"] = values["city"]
 		if values["state_province"]:
 			filters["state_province"] = values["state_province"]
-	found = frappe.get_all("Mit Directory Church", filters=filters, pluck="name", limit=2)
-	return found[0] if len(found) == 1 else None
+	found = frappe.get_all(CHURCH, filters=filters, fields=["name", "location", "postal_code"])
+	if len(found) < 2:
+		return found
+	picked = _pick(found, values["postal_code"], location)
+	# Without a city, a church of the name that has no postal code may be anywhere: only the pin can tell.
+	if not values["city"] and any(not church.postal_code for church in picked):
+		return _pinned_at(found, location) or found
+	return picked
 
 
 def _point_from(lat: str | None, lng: str | None) -> str | None:

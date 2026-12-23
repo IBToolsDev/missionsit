@@ -32,10 +32,15 @@ import os
 
 import frappe
 from frappe import _
-from frappe.utils import getdate, split_emails, validate_email_address, validate_phone_number, validate_url
+from frappe.utils import getdate
 
 from missionsit.countries import find_country, get_countries
-from missionsit.setup.church_directory import COMMIT_EVERY, _report_held, _unknown_country
+from missionsit.setup.church_directory import (
+	COMMIT_EVERY,
+	_report_held,
+	_unknown_country,
+	take_bad_contacts,
+)
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
 
@@ -186,7 +191,9 @@ def _import(doctype: str, columns: dict, path: str, adjust, same_place: tuple = 
 				values[field] = _date(values[field])
 		values["source"] = values.get("source") or source
 		adjust(values)
-		_keep_bad_contacts_in_notes(values)
+		if kept := take_bad_contacts(values):
+			lines = [f"{field.replace('_', ' ').title()}: {value}" for field, value in kept]
+			values["notes"] = "<br>".join(filter(None, [values.get("notes"), *lines]))
 		key = _key(values, same_place)
 		if key in known:
 			counts["already"] += 1
@@ -253,29 +260,10 @@ def _date(raw: str | None):
 	"""*raw* as a date, or None when it is not one."""
 	try:
 		return getdate(raw) if raw else None
-	except (ValueError, OverflowError):
+	except (ValueError, OverflowError, frappe.ValidationError):
+		# getdate throws, which also leaves a message behind.
+		frappe.clear_last_message()
 		return None
-
-
-def _keep_bad_contacts_in_notes(values: dict) -> None:
-	"""Move an email, phone or link the desk would refuse into the notes, so the row still loads."""
-	for field in ("website", "source_url"):
-		if values.get(field) and "://" not in values[field]:
-			values[field] = f"https://{values[field]}"
-	checks = {
-		"email": lambda v: all(validate_email_address(e) for e in split_emails(v)),
-		"phone": validate_phone_number,
-		"website": validate_url,
-		"source_url": validate_url,
-	}
-	kept = []
-	for field, is_valid in checks.items():
-		value = values.get(field)
-		if value and not is_valid(value):
-			kept.append(f"{field.replace('_', ' ').title()}: {value}")
-			values[field] = None
-	if kept:
-		values["notes"] = "<br>".join(filter(None, [values.get("notes"), *kept]))
 
 
 def _known(doctype: str, values: dict) -> dict:
