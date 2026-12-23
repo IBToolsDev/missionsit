@@ -594,6 +594,22 @@ class TestLinksInReach(IntegrationTestCase):
 		):
 			self.assertRaises(frappe.PermissionError, show, **copy)
 
+	def test_a_todo_is_about_a_record_that_its_user_may_open(self):
+		about = {"doctype": "ToDo", "description": "Links ToDo", "reference_type": "Mit Contacts Supporter"}
+		frappe.set_user(self.user_a)
+		self.assert_refused(frappe.get_doc({**about, "reference_name": self.supporters["b"]}))
+		own = frappe.get_doc({**about, "reference_name": self.supporters["a"]}).insert()
+		own.reference_name = self.supporters["b"]
+		self.assert_refused(own)
+
+		frappe.set_user("Administrator")
+		assigned = make({**about, "reference_name": self.supporters["b"], "allocated_to": self.user_a})
+		frappe.set_user(self.user_a)
+		assigned = frappe.get_doc("ToDo", assigned.name)
+		assigned.status = "Closed"
+		assigned.save()
+		self.assertEqual(assigned.status, "Closed")
+
 	def test_code_that_ignores_permissions_is_not_limited(self):
 		frappe.set_user(self.user_a)
 		task = make(

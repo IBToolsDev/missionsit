@@ -313,10 +313,10 @@ def get_fetched_missionaries() -> list[tuple[str, str, str]]:
 def check_links_in_reach(doc, method=None) -> None:
 	"""before_validate for every doctype: refuse a new link to a record that the user may not read, on the
 	record and in its tables. A link field checks only that the record exists, but a record copies or shows
-	something of what it names, and some change it. A link that was there before the save stays, so an older
-	record still saves. System Managers, and code that saves with ignore_permissions, are not limited. The
-	message names only what the user sent."""
-	if not is_ours(doc.doctype) or doc.flags.ignore_permissions or "System Manager" in frappe.get_roles():
+	something of what it names, and some change it. The same holds for a ToDo or an Event about a record of
+	this app. A link that was there before the save stays, so an older record still saves. System Managers, and
+	code that saves with ignore_permissions, are not limited. The message names only what the user sent."""
+	if doc.flags.ignore_permissions or "System Manager" in frappe.get_roles():
 		return
 	for doctype, names in get_closed_links(doc, doc.get_doc_before_save()).items():
 		message = frappe._("You cannot open {0} {1}, so you cannot choose it here.").format(
@@ -330,22 +330,27 @@ def check_links_in_reach(doc, method=None) -> None:
 def get_closed_links(doc, before=None, user: str | None = None) -> dict[str, set[str]]:
 	"""The records, by doctype, that *doc* and its rows name, that *before* did not, and that *user* may not
 	read."""
-	known = _get_guarded_links(before, user) if before else {}
+	found = _get_guarded_links(doc, user)
+	known = _get_guarded_links(before, user) if found and before else {}
 	closed = {}
-	for doctype, names in _get_guarded_links(doc, user).items():
+	for doctype, names in found.items():
 		if added := names - known.get(doctype, set()):
 			closed[doctype] = added - _get_readable(doctype, added, user)
 	return {doctype: names for doctype, names in closed.items() if names}
 
 
 def _get_guarded_links(doc, user: str | None = None) -> dict[str, set[str]]:
-	"""The records that *doc* and its rows name, by doctype, among those that a rule here closes to some."""
+	"""The records that *doc* and its rows name, by doctype, among those that a rule here closes to some. A
+	record of another app names this app's records in its dynamic links."""
 	found: dict[str, set[str]] = {}
+	ours = is_ours(doc.doctype)
 	for row in (doc, *doc.get_all_children()):
-		for field in (*row.meta.get_link_fields(), *row.meta.get_dynamic_link_fields()):
+		for field in (*(row.meta.get_link_fields() if ours else ()), *row.meta.get_dynamic_link_fields()):
 			value = row.get(field.fieldname)
 			doctype = field.options if field.fieldtype == "Link" else row.get(field.options)
-			if value and doctype and _is_guarded(doc, field, doctype, user):
+			if not value or not doctype or not (ours or is_ours(doctype)):
+				continue
+			if _is_guarded(doc, field, doctype, user):
 				found.setdefault(doctype, set()).add(value)
 	return found
 
