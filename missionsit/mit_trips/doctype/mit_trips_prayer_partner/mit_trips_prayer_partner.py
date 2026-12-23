@@ -87,12 +87,12 @@ def get_partners_to_email(trip: str) -> list:
 def send_update_to_partners(update) -> int:
 	"""Email *update* to its trip's prayer partners. Returns how many it went to."""
 	sent = 0
+	fields = renderer.get_config(update.doctype)["merge_fields"]
 	for partner in get_partners_to_email(update.trip):
 		name = partner.partner_name or ""
-		message = renderer.render(
-			update, "email", fragment=True, merge={"first_name": name.split(" ")[0], "full_name": name}
-		)
-		if _send(partner, update.title, message, update):
+		names = {"first_name": name.split(" ")[0], "full_name": name}
+		message = renderer.render(update, "email", fragment=True, merge=names)
+		if _send(partner, renderer.apply_text_merge(update.title, names, fields), message, update):
 			sent += 1
 	return sent
 

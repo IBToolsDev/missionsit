@@ -1699,7 +1699,7 @@ const Editor = {
 					? null
 					: h("p", { class: "mle-muted" }, __("Publish the letter online to add its link.")),
 				config.merge_fields.length
-					? h("p", { class: "mle-muted" }, __("Names in braces, such as {first_name}, are filled in for each recipient."))
+					? h("p", { class: "mle-muted" }, __("A text message says “friend” where the letter has a name, such as {first_name}. Type the person's own name there before you send it."))
 					: null,
 				h("div", { class: "mle-tools mle-sms-tools" }, [
 					h("button", { type: "button", class: "btn btn-sm btn-default",

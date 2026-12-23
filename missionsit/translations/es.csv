@@ -2289,7 +2289,7 @@ name,nombre
 Name or Alias,Nombre o seudónimo
 Name the missionary this letter is from.,Indique el misionero que envía esta carta.
 Names,Nombres
-"Names in braces, such as {first_name}, are filled in for each recipient.","Los nombres entre llaves, como {first_name}, se completan para cada destinatario."
+"A text message says “friend” where the letter has a name, such as {first_name}. Type the person's own name there before you send it.","Un mensaje de texto dice «amigo» donde la carta tiene un nombre, como {first_name}. Escriba ahí el nombre de la persona antes de enviarlo."
 "Names no church, mission or ministry work.","No nombra ninguna iglesia, misión ni trabajo ministerial."
 Nanny,Niñera
 National Leader,Líder nacional

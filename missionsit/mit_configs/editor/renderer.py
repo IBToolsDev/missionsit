@@ -410,23 +410,27 @@ def _date_line(doc, config: dict, date) -> str:
 
 def render(doc, mode: str = "email", fragment: bool = False, merge: dict | None = None) -> str:
 	"""The letter as HTML, or as plain text for sms. *fragment* leaves out <html> and <body> (for
-	frappe.sendmail, which wraps the message itself). *merge* fills in {merge_fields} for one recipient."""
+	frappe.sendmail, which wraps the message itself). *merge* fills in {merge_fields} for one recipient.
+	Without it an email keeps them, for the campaign to fill in, and any other output is for everyone."""
 	if mode not in MODES:
 		frappe.throw(frappe._("Unknown letter output: {0}").format(mode))
 	config = get_config(doc.doctype)
+	fields = config.get("merge_fields") or []
+	if merge is None:
+		merge = {} if mode == "email" else get_merge_for_everyone(config)
 	if mode == "sms":
-		text = sms_text(doc, config)
-		if merge is not None:
-			text = apply_text_merge(text, merge, config.get("merge_fields") or [])
-		return text
+		return apply_text_merge(sms_text(doc, config), merge, fields)
 	context = get_context(doc, mode, config)
 	if mode in PAPER_MODES and paper.is_sheet(doc, config):
-		return _render_sheet(doc, context)
-	context["fragment"] = fragment
-	html = frappe.render_template(TEMPLATE, context)
-	if merge is not None:
-		html = apply_merge(html, merge, config.get("merge_fields") or [])
-	return html
+		html = _render_sheet(doc, context)
+	else:
+		html = frappe.render_template(TEMPLATE, {**context, "fragment": fragment})
+	return apply_merge(html, merge, fields)
+
+
+def get_merge_for_everyone(config: dict) -> dict:
+	"""What stands for each name in a letter that is for no one person, such as a web page: "Dear friend,"."""
+	return dict.fromkeys(config.get("merge_fields") or [], frappe._("friend"))
 
 
 def _render_sheet(doc, context: dict) -> str:

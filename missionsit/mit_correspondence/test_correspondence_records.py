@@ -223,6 +223,28 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		campaign.mailing_list = other_list.name
 		self.assertRaises(frappe.ValidationError, campaign.save)
 
+	def test_campaign_greets_each_supporter_by_name(self):
+		_user, missionary = make_missionary("names")
+		for n, first_name in ((21, "Phebe"), (22, None)):
+			make_supporter(missionary, n, first_name=first_name, consent_email=1)
+		campaign = make(
+			{
+				"doctype": CAMPAIGN,
+				"title": "Letters Names",
+				"subject": "{first_name}, news from Corinth",
+				"missionary": missionary,
+				"blocks": [{"block_type": "Text", "content": "<p>Dear {first_name},</p>"}],
+			}
+		)
+		with patch("frappe.sendmail") as sendmail:
+			campaign.send_now()
+		sent = {c.kwargs["recipients"][0]: c.kwargs for c in sendmail.call_args_list}
+		phebe = sent["letters-supporter-21@example.com"]
+		self.assertEqual(phebe["subject"], "Phebe, news from Corinth")
+		self.assertIn("Dear Phebe,", phebe["message"])
+		# Made from All Contacts, with no First Name: "Letters Supporter 22".
+		self.assertIn("Dear Letters,", sent["letters-supporter-22@example.com"]["message"])
+
 	def test_postal_mailing_from_paper_supporters_to_the_log(self):
 		frappe.set_user(self.user_a)
 		doc = frappe.get_doc(

@@ -108,6 +108,33 @@ class TestConfigsEditor(IntegrationTestCase):
 			renderer.apply_merge("{email} {first_name}", {"email": "x@y"}, allowed), "{email} {first_name}"
 		)
 
+	def test_only_an_email_waits_for_the_name_of_its_reader(self):
+		doc = letter(title="Dear {full_name}", intro="Dear {first_name},")
+		doc.append("blocks", {"block_type": "Text", "content": "<p>Thank you, {first_name}. {other}</p>"})
+		self.assertIn("Thank you, {first_name}.", renderer.render(doc, "email"))
+		self.assertIn("Thank you, Ann.", renderer.render(doc, "email", merge={"first_name": "Ann"}))
+		for mode in ("web", "print", "pdf"):
+			html = renderer.render(doc, mode)
+			self.assertIn("Dear friend", html, mode)
+			self.assertIn("Thank you, friend. {other}", html, mode)
+		self.assertIn("Dear friend\nDear friend,", renderer.render(doc, "sms"))
+
+	def test_web_page_of_a_letter_greets_a_friend(self):
+		from missionsit.mit_correspondence.test_correspondence_records import make_missionary
+		from missionsit.www import letter as page
+
+		_user, missionary = make_missionary("friend")
+		doc = letter(title="Dear {first_name}", intro="Thank you, {first_name}.", missionary=missionary)
+		doc.publish_on_web = 1
+		doc.insert()
+		self.addCleanup(frappe.form_dict.pop, "name", None)
+		frappe.form_dict.name = doc.web_id
+		with patch.object(editor, "_profile_published", return_value=True):
+			context = page.get_context(frappe._dict())
+		self.assertEqual(context.title, "Dear friend")
+		self.assertEqual(context.metatags["description"], "Thank you, friend.")
+		self.assertNotIn("{first_name}", context.letter_html)
+
 	def test_unpublished_letter_has_no_web_link(self):
 		doc = letter()
 		doc.name = "Test Letter"

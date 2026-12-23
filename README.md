@@ -116,7 +116,7 @@
 ### Correspondence
 - Prayer letters written in the desk for a missionary's supporters, in one shared Editor: Layout, Edit (type on the page itself) and Preview, with 20 block types (photos, prayer and praise lists, quotes, buttons, progress bars, video, HTML and more)
 - Saved blocks and block groups in the Blocks section of the Editor tab (Configs, Settings), offered when you add a block; each missionary can have their own style (name, logo, colors, signature, give link)
-- One letter goes out as email, PDF, print, SMS or a web page. Publish on Web gives the letter a lasting link of its own (/letter/<id>), with a QR code and a share link for printed cards and social media
+- One letter goes out as email, PDF, print, SMS or a web page. Publish on Web gives the letter a lasting link of its own (/letter/<id>), with a QR code and a share link for printed cards and social media. An email greets each reader by name; the web page, the print, the PDF and the text message say "friend" in its place
 - Newsletters: numbered issues of a missionary's news, sent by an Email Campaign and published on the web at their own link (/newsletter/<id>)
 - Bulletin inserts: a half page for a supporting church's Sunday bulletin, printed two to a letter sheet to cut in half
 - Prayer cards in three sizes (postcard, wallet and bookmark), with a photo, name and tagline on the front and prayer points on the back, printed several to a letter sheet with crop marks for double-sided printing

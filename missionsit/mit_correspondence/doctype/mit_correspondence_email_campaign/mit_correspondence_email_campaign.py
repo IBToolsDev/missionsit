@@ -53,14 +53,13 @@ class MitCorrespondenceEmailCampaign(Document):
 		recipients = self._collect_recipient_rows()
 		if not recipients:
 			frappe.throw(frappe._("No supporters of {0} have email consent.").format(self.missionary))
-		message = self.get_message()
+		message, fields = self.get_message(), self._merge_fields()
 		for row in recipients:
+			names = {"first_name": row.first_name, "full_name": row.full_name}
 			frappe.sendmail(
 				recipients=[row.email],
-				subject=self.subject or self.title,
-				message=renderer.apply_merge(
-					message, {"first_name": row.first_name, "full_name": row.full_name}, self._merge_fields()
-				),
+				subject=renderer.apply_text_merge(self.subject or self.title, names, fields),
+				message=renderer.apply_merge(message, names, fields),
 				reference_doctype=self.doctype,
 				reference_name=self.name,
 			)
@@ -96,7 +95,8 @@ class MitCorrespondenceEmailCampaign(Document):
 		return [row.email for row in self._collect_recipient_rows()]
 
 	def _collect_recipient_rows(self) -> list[frappe._dict]:
-		"""The same supporters as _collect_recipients, with the names that merge fields fill in."""
+		"""The same supporters as _collect_recipients, with the names that merge fields fill in. A supporter
+		made from All Contacts has only a full name."""
 		if not self.missionary:
 			return []
 		filters = {"missionary": self.missionary, "consent_email": 1, "status": ["!=", "Do Not Contact"]}
@@ -105,4 +105,6 @@ class MitCorrespondenceEmailCampaign(Document):
 		rows = frappe.get_all(
 			"Mit Contacts Supporter", filters=filters, fields=["email", "first_name", "full_name"]
 		)
+		for row in rows:
+			row.first_name = row.first_name or (row.full_name or "").split(" ")[0]
 		return [row for row in rows if row.email]
