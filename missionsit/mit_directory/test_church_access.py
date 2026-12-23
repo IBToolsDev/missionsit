@@ -5,7 +5,7 @@
 an admin lists only the Active Public churches, never their email, phone, notes, updates or places to
 stay, and opens no church. A verification is as closed as the full profile of its church. A missionary
 names a church that is Active and Public, or one that they may open. A church or agency account opens the
-churches that its User Permissions name."""
+churches that its User Permissions name. A church that somebody sends in waits for an admin's review."""
 
 import frappe
 from frappe.client import get as get_church
@@ -14,6 +14,7 @@ from frappe.desk.search import search_widget
 from frappe.permissions import add_user_permission
 from frappe.tests import IntegrationTestCase
 
+from missionsit.api.web import submit_churches
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	is_account,
 	search_churches,
@@ -22,6 +23,7 @@ from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church 
 CHURCH = "Mit Directory Church"
 MISSIONARY = "Mit Directory Missionaries"
 ORGANIZATION = "Mit Directory Organizations"
+SUBMISSION = "Mit Directory Church Submission"
 VERIFICATION = "Mit Directory Church Verification"
 
 
@@ -350,3 +352,50 @@ class TestNamingAChurch(IntegrationTestCase):
 		).insert()
 		route.append("stops", {"church": self.closed_to_them[0]})
 		self.assertRaises(frappe.PermissionError, route.save)
+
+
+class TestChurchSubmission(IntegrationTestCase):
+	"""Every church that somebody sends in waits for the review of an admin."""
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.rollback()
+		super().tearDown()
+
+	def submission(self, **values):
+		return frappe.get_doc({"doctype": SUBMISSION, "church_name": "Submission Test", **values})
+
+	def test_public_form_makes_a_submission_that_waits(self):
+		frappe.set_user("Guest")
+		self.assertEqual(
+			submit_churches([{"church_name": "Submission Test", "status": "Approved"}]), {"received": 1}
+		)
+		self.assertFalse(frappe.has_permission(SUBMISSION, "create"))
+		status = frappe.db.get_value(SUBMISSION, {"church_name": "Submission Test"}, "status")
+		self.assertEqual(status, "Pending Review")
+		self.assertFalse(frappe.db.exists(CHURCH, {"church_name": "Submission Test"}))
+
+	def test_missionary_sends_a_church_and_does_not_review_it(self):
+		frappe.set_user(make_user("submission-missionary@example.com", "Missionary"))
+		for status in ("Approved", "Rejected"):
+			with self.subTest(status=status):
+				self.assertRaises(frappe.PermissionError, self.submission(status=status).insert)
+		self.assertEqual(self.submission().insert().status, "Pending Review")
+		self.assertFalse(frappe.db.exists(CHURCH, {"church_name": "Submission Test"}))
+
+	def test_admin_reviews_and_the_record_names_them(self):
+		admin = make_user("submission-admin@example.com", "Organization Admin")
+		approved, rejected = self.submission().insert(), self.submission().insert()
+		frappe.set_user(admin)
+		approved.status = "Approved"
+		approved.save()
+		self.assertEqual(frappe.db.get_value(CHURCH, approved.church, "church_name"), "Submission Test")
+		approved.review_notes = "Known to our agency."
+		approved.save()
+		self.assertEqual(frappe.db.count(CHURCH, {"church_name": "Submission Test"}), 1)
+		rejected.status = "Rejected"
+		rejected.save()
+		for submission in (approved, rejected):
+			submission.reload()
+			self.assertEqual(submission.reviewed_by, admin)
+			self.assertTrue(submission.reviewed_on)

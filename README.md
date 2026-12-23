@@ -48,6 +48,7 @@
 - A church finder for EvangelizeIT (the `ibt_church_finder` hook): the Active Public churches nearest a map point, nearest first and at most 20 at a time, with their place, website and phone
 - Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
 - Submissions, verifications and access requests are reached from the Directory home and the Church form, not the menu
+- A church that a visitor or a missionary sends in is a submission that waits for review. It becomes a church when an admin approves it, and the submission names who reviewed it
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
 - A missionary sees and changes only their own record; an organization admin sees their organization's missionaries, and a System Manager sees them all. Missionaries choose their own sending church among the churches that are Active and Public; an administrator sets a private one. Only a System Manager sets the organization on a missionary's record
 - One rule holds in every module: an Organization Admin works with the records of the missionaries whose organization names them as its *Admin User*, and with records that name no missionary, such as a post from the web app that waits for review. An Organization Admin whom no organization names sees no missionary's records, so set the Admin User on each organization

@@ -2,11 +2,31 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import now_datetime
 
+from missionsit.missionary_scope import ADMIN_ROLES
+
+PENDING = "Pending Review"
+
 
 class MitDirectoryChurchSubmission(Document):
+	def validate(self):
+		self._stamp_review()
+
+	def _stamp_review(self):
+		"""Every submission waits for a review, and only an admin reviews it."""
+		before = self.get_doc_before_save()
+		self.status = self.status or PENDING
+		if self.status == (before.status if before else PENDING):
+			return
+		if not set(ADMIN_ROLES) & set(frappe.get_roles()):
+			frappe.throw(_("Only an admin can review a church submission."), frappe.PermissionError)
+		is_reviewed = self.status != PENDING
+		self.reviewed_by = frappe.session.user if is_reviewed else None
+		self.reviewed_on = now_datetime() if is_reviewed else None
+
 	def on_update(self):
 		# Nothing reaches the public directory directly: a submission
 		# becomes a Church only when a reviewer marks it Approved.
@@ -34,12 +54,4 @@ class MitDirectoryChurchSubmission(Document):
 				}
 			)
 			church.insert(ignore_permissions=True)
-			frappe.db.set_value(
-				"Mit Directory Church Submission",
-				self.name,
-				{
-					"church": church.name,
-					"reviewed_by": frappe.session.user,
-					"reviewed_on": now_datetime(),
-				},
-			)
+			self.db_set("church", church.name)
