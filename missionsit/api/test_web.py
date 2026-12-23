@@ -95,6 +95,10 @@ class TestWeb(IntegrationTestCase):
 			frappe.db.get_value(CHURCH, church, ["country", "visibility"]), ("Vietnam", "Private")
 		)
 
+	def test_a_phone_with_an_extension_goes_to_the_reviewer(self):
+		listing = self.submit_listing("Web Extension", phone="555-0100 ext. 12")
+		self.assertEqual((listing.phone, listing.review_notes), (None, "Phone given: 555-0100 ext. 12"))
+
 	def test_every_form_drops_what_a_blocked_sender_sends(self):
 		blocked = make({"doctype": "Mit Web App Blocked Sender", "sender": "@web-blocked.example"})
 		sender = "bad@web-blocked.example"

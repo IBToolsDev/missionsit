@@ -343,11 +343,6 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 
 	notes = []
 	_look_up_country(values, notes, get_countries())
-	if values["email"] and not frappe.utils.validate_email_address(values["email"]):
-		notes.append(_("Email given: {0}").format(values["email"]))
-		values["email"] = None
-	if values["website"] and not values["website"].startswith(("http://", "https://")):
-		values["website"] = f"https://{values['website']}"[:140]
 	if not (values["email"] or values["phone"] or values["website"]):
 		frappe.throw(_("Add an email, a phone number or a website, so missionaries can reach you."))
 	submitter_email = _clean(submitter_email)
@@ -355,6 +350,10 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 		frappe.throw(_("{0} is not an email address.").format(submitter_email))
 	if is_blocked(submitter_email) or is_blocked(values["email"]):
 		return {"received": 0}
+	# What cannot be saved as an email, phone or link, such as a number with an extension, goes to the
+	# reviewer, as on the church form.
+	for field, value in take_bad_contacts(values):
+		notes.append(_("{0} given: {1}").format(field.title(), value))
 
 	types = _options(LISTING, "listing_type")
 	frappe.get_doc(
