@@ -7,8 +7,12 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import flt
 
+from missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you import (
+	refresh_thanks,
+)
 from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import fill_fund
 
+DONATION = "Mit Stewardship Donation"
 SUPPORTER = "Mit Contacts Supporter"
 TASK = "Mit Correspondence Ministry Task"
 
@@ -29,9 +33,10 @@ class MitStewardshipDonation(Document):
 
 
 def mark_first_gift(doc, method=None):
-	"""Set is_first_gift when this is the supporter's first donation. Runs on before_insert."""
-	prior = frappe.db.count("Mit Stewardship Donation", {"supporter": doc.supporter})
-	doc.is_first_gift = 1 if prior == 0 else 0
+	"""before_save: set is_first_gift when the supporter, of a new gift or a corrected one, has no other gift."""
+	if doc.has_value_changed("supporter"):
+		others = {"supporter": doc.supporter, "name": ["!=", doc.name]}
+		doc.is_first_gift = 0 if frappe.db.exists(DONATION, others) else 1
 
 
 def create_thank_you_task(doc, method=None):
@@ -63,13 +68,49 @@ def get_first_gift_task(gift) -> dict:
 
 
 def refresh_thank_you_task(doc, method=None) -> None:
-	"""on_update: the open task for a first gift follows it to another supporter or missionary."""
+	"""on_update: when a gift goes to another supporter or missionary, the open task for a first gift goes with
+	it. It stays with the first supporter when another gift of theirs is now the first."""
 	before = doc.get_doc_before_save()
-	if not before or not doc.is_first_gift:
+	if not before or (before.supporter, before.missionary) == (doc.supporter, doc.missionary):
 		return
-	old, new = get_first_gift_task(before), get_first_gift_task(doc)
-	if old == new:
-		return
-	del old["title"]
-	for name in frappe.get_all(TASK, filters={**old, "status": "Open"}, pluck="name"):
-		frappe.get_doc(TASK, name).update(new).save(ignore_permissions=True)
+	is_moved = before.supporter != doc.supporter
+	tasks = []
+	if before.is_first_gift and not (is_moved and pass_on_first_gift(before)):
+		tasks = get_open_tasks(before)
+	if not doc.is_first_gift:
+		cancel_tasks(tasks)
+	elif tasks:
+		for name in tasks:
+			frappe.get_doc(TASK, name).update(get_first_gift_task(doc)).save(ignore_permissions=True)
+	elif is_moved:
+		create_thank_you_task(doc)
+
+
+def drop_first_gift(doc, method=None) -> None:
+	"""after_delete: the supporter's next gift is now the first and keeps the open task. Without one there is
+	nothing left to thank for."""
+	if doc.is_first_gift and not pass_on_first_gift(doc):
+		cancel_tasks(get_open_tasks(doc))
+
+
+def pass_on_first_gift(gift) -> bool:
+	"""Mark the next gift of the supporter whose first *gift* is gone. False when they have none."""
+	left = frappe.get_all(
+		DONATION, filters={"supporter": gift.supporter}, order_by="creation asc", limit=1, pluck="name"
+	)
+	for name in left:
+		frappe.db.set_value(DONATION, name, "is_first_gift", 1, update_modified=False)
+		refresh_thanks(name)
+	return bool(left)
+
+
+def get_open_tasks(gift) -> list[str]:
+	"""The open tasks to thank for the first gift *gift*."""
+	about = get_first_gift_task(gift)
+	del about["title"]
+	return frappe.get_all(TASK, filters={**about, "status": "Open"}, pluck="name")
+
+
+def cancel_tasks(names: list[str]) -> None:
+	for name in names:
+		frappe.db.set_value(TASK, name, "status", "Cancelled")

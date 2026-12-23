@@ -514,3 +514,65 @@ def make_organization() -> str:
 	if not frappe.db.exists("Mit Directory Organizations", name):
 		make({"doctype": "Mit Directory Organizations", "organization_name": name})
 	return name
+
+
+class TestFirstGifts(IntegrationTestCase):
+	"""A supporter has one first gift, and one open task to thank them for it."""
+
+	def setUp(self):
+		_, self.missionary = make_missionary("first-gifts")
+		self.giver, self.other = (make_supporter(self.missionary, f"First Giver {n}") for n in "AB")
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def gift(self, supporter: str):
+		return make(
+			{
+				"doctype": DONATION,
+				"supporter": supporter,
+				"missionary": self.missionary,
+				"amount": 50,
+				"donation_date": today(),
+			}
+		)
+
+	def check(self, supporter: str, first=None, tasks: int = 0) -> None:
+		"""The first gift of *supporter*, also on its thank-you, and their open tasks."""
+		filters = {"supporter": supporter, "is_first_gift": 1}
+		firsts = [first.name] if first else []
+		self.assertEqual(frappe.get_all(DONATION, filters=filters, pluck="name"), firsts)
+		thanks = frappe.get_all("Mit Correspondence Gift Thank You", filters=filters, pluck="donation")
+		self.assertEqual(thanks, firsts)
+		who = frappe.db.get_value("Mit Contacts Supporter", supporter, "full_name")
+		open_tasks = {"supporter": supporter, "tag": "Thank", "status": "Open", "title": ["like", f"%{who}%"]}
+		self.assertEqual(frappe.db.count("Mit Correspondence Ministry Task", open_tasks), tasks)
+
+	def test_the_task_goes_when_the_only_gift_is_deleted(self):
+		gift = self.gift(self.giver)
+		self.check(self.giver, gift, tasks=1)
+		gift.delete()
+		self.check(self.giver)
+		again = self.gift(self.giver)
+		self.check(self.giver, again, tasks=1)
+
+	def test_the_next_gift_is_the_first_when_the_first_is_deleted(self):
+		first, second = self.gift(self.giver), self.gift(self.giver)
+		self.gift(self.giver)
+		first.delete()
+		self.check(self.giver, second, tasks=1)
+
+	def test_first_gifts_are_judged_again_when_the_supporter_is_corrected(self):
+		first, second = self.gift(self.giver), self.gift(self.giver)
+		first.supporter = self.other
+		first.save()
+		self.check(self.giver, second, tasks=1)
+		self.check(self.other, first, tasks=1)
+		second.reload().supporter = self.other
+		second.save()
+		self.check(self.giver)
+		self.check(self.other, first, tasks=1)
+		second.supporter = self.giver
+		second.save()
+		self.check(self.giver, second, tasks=1)
+		self.check(self.other, first, tasks=1)

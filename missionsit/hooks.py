@@ -158,8 +158,8 @@ doc_events = {
 	},
 	"Mit Stewardship Donation": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
-		"before_insert": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.mark_first_gift",
 		"validate": "missionsit.mit_stewardship.ledger.check_accounts",
+		"before_save": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.mark_first_gift",
 		"on_update": [
 			"missionsit.mit_stewardship.ledger.post_donation",
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
@@ -182,6 +182,7 @@ doc_events = {
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
 			"missionsit.mit_stewardship.doctype.mit_stewardship_agency_statement.mit_stewardship_agency_statement.refresh_for_gift",
 			"missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.refresh_for_gift",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.drop_first_gift",
 		],
 	},
 	"Mit Stewardship Pledge": {
