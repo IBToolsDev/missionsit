@@ -14,6 +14,7 @@ from frappe import _
 
 from missionsit import module_home as mh
 from missionsit.api.web import _active_campaigns, _donation_pages
+from missionsit.missionary_scope import missionary_for
 
 SETTINGS = "Mit Configs Web App Settings"
 PROFILE = "Mit Web App Missionary Profile Page"
@@ -74,7 +75,6 @@ def get_home() -> dict:
 	address = frappe.utils.get_url(URL)
 	today = frappe.utils.today()
 	upcoming = {"status": ["in", ["Planning", "Open", "Full"]], "start_date": [">=", today]}
-	profiles = mh.count(PROFILE, {"is_published": 1})
 	missionaries = mh.count(MISSIONARY)
 
 	if on:
@@ -97,10 +97,12 @@ def get_home() -> dict:
 		stats=[
 			mh.stat(
 				_("Missionary profiles"),
-				profiles,
+				mh.count(PROFILE, _published_profiles()),
 				PROFILE,
-				{"is_published": 1},
-				hint=_("of {0} missionaries").format(missionaries) if missionaries else None,
+				_published_profiles(),
+				hint=mh.plural(missionaries, _("of 1 missionary"), _("of {0} missionaries"))
+				if missionaries
+				else None,
 			),
 			mh.stat(
 				_("Active campaigns"),
@@ -153,9 +155,11 @@ def get_attention() -> list:
 		mh.attention(
 			_("Published profiles without a photo"),
 			PROFILE,
-			{"is_published": 1, "profile_image": ["is", "not set"]},
+			{**_published_profiles(), "profile_image": ["is", "not set"]},
 			"image-off",
-		),
+		)
+		if frappe.has_permission(PROFILE, "write")
+		else None,
 		mh.attention(
 			_("Active gift pages without a link"),
 			GIFT_PAGE,
@@ -215,6 +219,12 @@ def _join(labels: list[str]) -> str:
 	if len(labels) < 2:
 		return "".join(labels)
 	return _("{0} and {1}").format(", ".join(labels[:-1]), labels[-1])
+
+
+def _published_profiles() -> dict:
+	"""The filter for published profile pages. Everyone lists them all, but a Missionary looks after one."""
+	own = missionary_for(frappe.session.user)
+	return {"is_published": 1} if own is None else {"is_published": 1, "missionary": own}
 
 
 def _without_profile() -> dict | None:

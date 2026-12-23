@@ -12,6 +12,7 @@ from frappe.utils import add_days, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.patches import give_subscribers_email_consent
+from missionsit.test_tentmaker_scope import make_user
 
 P = "Mit Web App "
 CAMPAIGN, MESSAGE, SUBSCRIPTION = P + "Campaign", P + "Contact Message", P + "Subscription"
@@ -262,6 +263,29 @@ class TestWebAppRecords(IntegrationTestCase):
 		self.assertEqual((is_closed(), *shown()), (0, True, True))
 		self.assertFalse(set_switch("enable_signups", 0)["on"])
 		self.assertEqual((is_closed(), *shown()), (1, False, False))
+
+	def test_the_home_counts_the_profile_pages_that_the_reader_looks_after(self):
+		from missionsit.mit_web_app.page.web_app.web_app import get_home
+
+		def shown() -> tuple:
+			home = get_home()
+			stat = next(row for row in home["stats"] if row["doctype"] == P + "Missionary Profile Page")
+			label = "Published profiles without a photo"
+			photo = next((row["count"] for row in home["attention"] if row["label"] == label), None)
+			return stat["value"], stat["hint"], photo
+
+		user, missionary = make_missionary("web-home")
+		_, other = make_missionary("web-home-other")
+		page = {"doctype": P + "Missionary Profile Page", "page_title": "Web Home", "is_published": 1}
+		make({**page, "missionary": other})
+		frappe.set_user(user)
+		self.assertEqual(shown(), (0, "of 1 missionary", 0))
+		frappe.set_user("Administrator")
+		make({**page, "missionary": missionary})
+		frappe.set_user(user)
+		self.assertEqual(shown(), (1, "of 1 missionary", 1))
+		frappe.set_user(make_user("web-home-leader@example.com", "Trip Leader"))
+		self.assertIsNone(shown()[2])
 
 	def test_missionary_reaches_only_their_own_web_app_records(self):
 		user, missionary = make_missionary("web-own")
