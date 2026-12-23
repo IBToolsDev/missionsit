@@ -234,15 +234,31 @@ def has_stored_permission(doc, ptype=None, user=None) -> bool:
 	until somebody who may change it moves it. Frappe asks about the edited copy that is being saved, so when
 	a link on it differs from the stored one, this asks about the stored record too. A stored record equals
 	its own row, so the second question ends there."""
-	if ptype not in WRITE_TYPES or not is_ours(doc.doctype) or doc.meta.issingle or is_new(doc, ptype):
+	if ptype == "create" or not is_ours(doc.doctype) or doc.meta.issingle:
 		return True
 	if "System Manager" in frappe.get_roles(user):
+		return True
+	if ptype not in WRITE_TYPES:
+		return has_sent_permission(doc, ptype, user)
+	if doc.is_new():
 		return True
 	links = [field.fieldname for field in doc.meta.get_link_fields() if not field.is_virtual]
 	stored = links and frappe.db.get_value(doc.doctype, doc.name, links, as_dict=True)
 	if not stored or all((doc.get(field) or None) == (stored[field] or None) for field in links):
 		return True
 	return frappe.has_permission(doc.doctype, ptype, doc=frappe.get_doc(doc.doctype, doc.name), user=user)
+
+
+def has_sent_permission(doc, ptype=None, user=None) -> bool:
+	"""A reader may also send a copy of a record, as the print view does, and the answer shows the titles of
+	what the copy names. So the stored record must be open to them, and every record that the copy adds."""
+	# Frappe leaves this flag on a document that it read from the database itself, and no request can set it.
+	if "for_update" in doc.flags:
+		return True
+	stored = doc.name and frappe.db.exists(doc.doctype, doc.name)
+	if stored and not frappe.has_permission(doc.doctype, ptype, doc=stored, user=user):
+		return False
+	return not get_closed_links(doc, frappe.get_doc(doc.doctype, stored) if stored else None, user)
 
 
 def keep_row_on_its_record(doc, method=None) -> None:
@@ -292,34 +308,39 @@ def check_links_in_reach(doc, method=None) -> None:
 	message names only what the user sent."""
 	if not is_ours(doc.doctype) or doc.flags.ignore_permissions or "System Manager" in frappe.get_roles():
 		return
-	before = doc.get_doc_before_save()
-	known = _get_guarded_links(before) if before else {}
-	for doctype, names in _get_guarded_links(doc).items():
-		closed = names - known.get(doctype, set())
-		if closed:
-			closed -= _get_readable(doctype, closed)
-		if closed:
-			message = frappe._("You cannot open {0} {1}, so you cannot choose it here.").format(
-				frappe._(doctype), ", ".join(sorted(closed))
-			)
-			if doctype == CHURCH:
-				message += " " + frappe._("Ask an administrator to set it.")
-			frappe.throw(message, frappe.PermissionError)
+	for doctype, names in get_closed_links(doc, doc.get_doc_before_save()).items():
+		message = frappe._("You cannot open {0} {1}, so you cannot choose it here.").format(
+			frappe._(doctype), ", ".join(sorted(names))
+		)
+		if doctype == CHURCH:
+			message += " " + frappe._("Ask an administrator to set it.")
+		frappe.throw(message, frappe.PermissionError)
 
 
-def _get_guarded_links(doc) -> dict[str, set[str]]:
+def get_closed_links(doc, before=None, user: str | None = None) -> dict[str, set[str]]:
+	"""The records, by doctype, that *doc* and its rows name, that *before* did not, and that *user* may not
+	read."""
+	known = _get_guarded_links(before, user) if before else {}
+	closed = {}
+	for doctype, names in _get_guarded_links(doc, user).items():
+		if added := names - known.get(doctype, set()):
+			closed[doctype] = added - _get_readable(doctype, added, user)
+	return {doctype: names for doctype, names in closed.items() if names}
+
+
+def _get_guarded_links(doc, user: str | None = None) -> dict[str, set[str]]:
 	"""The records that *doc* and its rows name, by doctype, among those that a rule here closes to some."""
 	found: dict[str, set[str]] = {}
 	for row in (doc, *doc.get_all_children()):
 		for field in (*row.meta.get_link_fields(), *row.meta.get_dynamic_link_fields()):
 			value = row.get(field.fieldname)
 			doctype = field.options if field.fieldtype == "Link" else row.get(field.options)
-			if value and doctype and _is_guarded(doc, field, doctype):
+			if value and doctype and _is_guarded(doc, field, doctype, user):
 				found.setdefault(doctype, set()).add(value)
 	return found
 
 
-def _is_guarded(doc, field, doctype: str) -> bool:
+def _is_guarded(doc, field, doctype: str, user: str | None = None) -> bool:
 	"""Whether the *field* of *doc*, a link to *doctype*, may name only a record that the user may read."""
 	if doctype == "Address":
 		# A read-only address is filled in from the supporter whose address it is.
@@ -328,18 +349,18 @@ def _is_guarded(doc, field, doctype: str) -> bool:
 		# has_permission has checked whose record this is, and a team has its own rule for its members. A user
 		# whom no reach limits, such as a church that lends a car, may name any missionary.
 		is_checked = field.fieldname == "missionary" or doc.doctype == TEAM
-		return not is_checked and missionaries_for() is not None
+		return not is_checked and missionaries_for(user) is not None
 	# The ID of an Organization is its name, so a link to it shows nothing more.
 	return is_ours(doctype) and doctype != ORGANIZATION and doctype in frappe.get_hooks("has_permission")
 
 
-def _get_readable(doctype: str, names: set[str]) -> set[str]:
+def _get_readable(doctype: str, names: set[str], user: str | None = None) -> set[str]:
 	"""Those of *names* that the user finds in the list of *doctype*, as the search of a link field does, and
 	the Active Public churches, which the web app shows to everyone."""
-	if not frappe.has_permission(doctype, "read"):
+	if not frappe.has_permission(doctype, "read", user=user):
 		return set()
 	named = {"name": ["in", list(names)]}
-	readable = set(frappe.get_list(doctype, filters=named, pluck="name", limit_page_length=0))
+	readable = set(frappe.get_list(doctype, filters=named, pluck="name", limit_page_length=0, user=user))
 	if doctype == CHURCH:
 		public = {**named, "status": "Active", "visibility": "Public"}
 		readable |= set(frappe.get_all(CHURCH, filters=public, pluck="name"))

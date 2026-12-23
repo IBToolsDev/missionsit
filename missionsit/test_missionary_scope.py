@@ -6,6 +6,7 @@ stays shared."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.www.printview import get_html_and_style
 
 from missionsit.ai import flow_switch
 
@@ -567,6 +568,31 @@ class TestLinksInReach(IntegrationTestCase):
 			doc = frappe.get_doc(doc.doctype, doc.name)
 			doc.save()
 			self.assertEqual(doc.supporter, self.supporters["b"])
+
+	def test_a_copy_that_is_sent_to_print_names_only_open_records(self):
+		def show(**values):
+			return get_html_and_style(frappe.as_json({"doctype": "Mit Correspondence Interaction", **values}))
+
+		calls = {
+			key: make(
+				{
+					"doctype": "Mit Correspondence Interaction",
+					"missionary": missionary,
+					"supporter": self.supporters[key],
+				}
+			).name
+			for key, missionary in (("a", self.a), ("b", self.b))
+		}
+		frappe.set_user(self.user_a)
+		own = {"missionary": self.a, "supporter": self.supporters["a"]}
+		for copy in (own, {"name": calls["a"], **own}):
+			self.assertIn("Links Hidden Name a", show(**copy)["html"])
+		for copy in (
+			{"missionary": self.a, "supporter": self.supporters["b"]},
+			{"name": calls["a"], "missionary": self.a, "supporter": self.supporters["b"]},
+			{"name": calls["b"], "missionary": self.a},
+		):
+			self.assertRaises(frappe.PermissionError, show, **copy)
 
 	def test_code_that_ignores_permissions_is_not_limited(self):
 		frappe.set_user(self.user_a)
