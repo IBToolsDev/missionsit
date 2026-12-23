@@ -219,7 +219,10 @@ def _quiet_projects(active) -> dict | None:
 			a.project
 			for a in mh.rows(
 				ACTIVITY,
-				{"project": ["in", names], "activity_date": [">=", mh.days_ago(SETTINGS.quiet_days)]},
+				{
+					"project": ["in", names],
+					"activity_date": ["between", [mh.days_ago(SETTINGS.quiet_days), mh.today()]],
+				},
 				["name", "project"],
 			)
 		}

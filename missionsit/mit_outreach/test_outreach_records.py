@@ -79,11 +79,20 @@ class TestOutreachRecords(IntegrationTestCase):
 				"start_date": add_days(today(), 3),
 			}
 		)
+		project = make(
+			{
+				"doctype": PROJECT,
+				"project_name": "A quiet school",
+				"missionary": missionary,
+				"status": "Active",
+			}
+		).name
 		make(
 			{
 				"doctype": "Mit Outreach Activity",
 				"activity_name": "Next month",
 				"missionary": missionary,
+				"project": project,
 				"activity_date": add_days(today(), 30),
 			}
 		)
@@ -91,8 +100,10 @@ class TestOutreachRecords(IntegrationTestCase):
 		page = home.get_home()
 		sections = {s["key"]: s for s in page["sections"] if s}
 		self.assertEqual([row["title"] for row in sections["campaigns"]["rows"]], ["Tent week"])
-		quiet = [row for row in home.get_attention() if row and "no attendance" in row["label"]]
-		self.assertEqual(quiet[0]["count"], 0)
+		waiting = {row["label"]: row["count"] for row in home.get_attention() if row}
+		self.assertEqual(waiting["Activities with no attendance recorded"], 0)
+		quiet = [count for label, count in waiting.items() if "nothing logged" in label]
+		self.assertEqual(quiet, [1])
 		self.assertNotIn("1 gatherings", page["headline"])
 
 	def test_campaign_counts_its_decisions(self):
