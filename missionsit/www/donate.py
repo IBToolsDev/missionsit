@@ -5,6 +5,7 @@
 
 import frappe
 
+from missionsit.mit_stewardship.doctype.payments.stripe import get_closed_reason
 
 no_cache = 1
 
@@ -24,6 +25,7 @@ def get_context(context):
 		raise frappe.DoesNotExistError(frappe._("Donation page not found."))
 	context.no_cache = 1
 	context.page = page
+	context.closed_reason = get_closed_reason()
 	context.missionary_name = frappe.db.get_value("Mit Directory Missionaries", page.missionary, "missionary_name")
 	context.title = page.title
 	return context

@@ -3376,7 +3376,6 @@ Set by an administrator once the missionary's agency or sending church confirms 
 Set in Editor settings,Se configura en el Editor
 Set the Missionary before you send the campaign.,Indique el Misionero antes de enviar la campaña.
 Set up,Configurar
-Set up a default Stripe Payment Gateway Account before taking online gifts.,Configure una Cuenta de Pasarela de Pago de Stripe predeterminada antes de recibir ofrendas en línea.
 Set up an email account for outgoing mail,Configurar una cuenta de correo para el envío
 Set when the loan is marked Returned.,Se llena cuando el préstamo se marca como devuelto.
 Setting it marks the reference Received.,"Al llenarla, la referencia queda como Recibida."
@@ -4600,3 +4599,4 @@ From {0} to {1},Del {0} al {1}
 Thank you for your gifts.,Gracias por sus ofrendas.
 This gift page is not active.,Esta página de ofrendas no está activa.
 Another gift page already uses the slug {0}. Choose another one.,Otra página de ofrendas ya usa el slug {0}. Elija otro.
+"Online giving is not set up yet. To give, contact the office.","Las ofrendas en línea aún no están configuradas. Para ofrendar, comuníquese con la oficina."

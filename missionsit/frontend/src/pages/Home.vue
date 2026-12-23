@@ -150,7 +150,7 @@ const reach = computed(() => {
           <h3 class="heading t-h3">{{ p.title }}</h3>
           <p v-if="p.missionary_name" class="mt-1 text-sm text-ink-soft">{{ __('For {0}', [p.missionary_name]) }}</p>
           <GoalBar class="mt-5" :raised="p.raised" :goal="p.goal_amount" :currency="p.currency" />
-          <a :href="links.give(p.slug)" class="mt-5 inline-flex self-start rounded-full bg-harvest px-4 py-2 text-sm font-semibold text-white hover:bg-harvest-dark">
+          <a v-if="site.data?.enable_donations !== false" :href="links.give(p.slug)" class="mt-5 inline-flex self-start rounded-full bg-harvest px-4 py-2 text-sm font-semibold text-white hover:bg-harvest-dark">
             {{ __('Give') }}
           </a>
         </article>
