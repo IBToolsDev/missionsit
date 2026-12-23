@@ -19,8 +19,8 @@ FORM = 'id="missionsit-donate-form"'
 
 
 class TestGiftPage(OnlineGivingTestCase):
-	def open_page(self, page=None, status: int = 200, **query) -> str:
-		frappe.set_user("Guest")
+	def open_page(self, page=None, status: int = 200, user: str = "Guest", **query) -> str:
+		frappe.set_user(user)
 		set_request(method="GET", path=f"/donate/{(page or self.page).slug}", query_string=urlencode(query))
 		frappe.local.form_dict = frappe._dict(query)
 		response = get_response()
@@ -99,6 +99,15 @@ class TestGiftPage(OnlineGivingTestCase):
 		checkout = self.start_and_get(page, frequency="Monthly")
 		self.stripe.pay(checkout)
 		self.assertIn("This gift repeats by itself", self.open_page(page, session_id=checkout.session_id))
+
+	def test_names_show_as_they_were_typed(self):
+		title = 'Smith & Sons "Roof" <i>'
+		self.page.db_set("title", title)
+		frappe.db.set_value("User", self.user, "full_name", 'Log "Lydia" <b>')
+		html = self.open_page(user=self.user)
+		self.assertIn("Smith &amp; Sons &#34;Roof&#34; &lt;i&gt;</h1>", html)
+		self.assertNotIn(title, html)
+		self.assertIn('value="Log &#34;Lydia&#34; &lt;b&gt;"', html)
 
 	def test_a_giver_who_paid_does_not_read_that_they_did_not(self):
 		checkout = self.start_and_get()

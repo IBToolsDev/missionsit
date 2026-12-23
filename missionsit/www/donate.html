@@ -1,6 +1,6 @@
 {% extends "templates/web.html" %}
 
-{% block title %}{{ page.title }}{% endblock %}
+{% block title %}{{ page.title | e }}{% endblock %}
 
 {% block page_content %}
 <link rel="stylesheet" href="/assets/missionsit/css/drawings.css">
@@ -9,31 +9,31 @@
 	{% set amount = frappe.utils.fmt_money(checkout.amount, currency=checkout.currency) %}
 	{% if state == "paid" %}
 	<h1 class="mb-3">{{ _("Thank you") }}</h1>
-	<p class="done-line text-success">{% include "missionsit/public/drawings/done.svg" %}{{ _("Your gift of {0} for {1} is in.").format(amount, missionary_name) }}</p>
+	<p class="done-line text-success">{% include "missionsit/public/drawings/done.svg" %}{{ _("Your gift of {0} for {1} is in.").format(amount, missionary_name) | e }}</p>
 	{% if checkout.recurring_donation %}
 		<p>{{ _("This gift repeats by itself. To stop it, sign in to the Member Portal with the email that you gave with, or contact the office.") }}</p>
 	{% endif %}
 	{% if page.thank_you_message %}
-		<div class="my-4">{{ page.thank_you_message | safe }}</div>
+		<div class="my-4">{{ page.thank_you_message }}</div>
 	{% endif %}
 	{% else %}
 	<h1 class="mb-3">{{ _("Your gift is on its way") }}</h1>
-	<p>{{ _("The payment of {0} for {1} is not confirmed yet. If you have paid, there is nothing more to do: we record your gift as soon as the payment is confirmed.").format(amount, missionary_name) }}</p>
+	<p>{{ _("The payment of {0} for {1} is not confirmed yet. If you have paid, there is nothing more to do: we record your gift as soon as the payment is confirmed.").format(amount, missionary_name) | e }}</p>
 	{% endif %}
 	{% if checkout.recurring_donation %}
 	<p class="mt-4"><a href="/missions/portal">{{ _("Open the Member Portal") }}</a></p>
 	{% endif %}
 	<p class="mt-4"><a href="/missions/give">{{ _("See all gift pages") }}</a></p>
 	{% else %}
-	<h1 class="mb-1">{{ page.title }}</h1>
-	<p class="text-muted">{{ _("Supporting {0}").format(missionary_name) }}</p>
+	<h1 class="mb-1">{{ page.title | e }}</h1>
+	<p class="text-muted">{{ _("Supporting {0}").format(missionary_name) | e }}</p>
 
 	{% if page.goal_amount %}
 		<p class="h5 mb-4">{{ _("Goal: {0} {1}").format(frappe.utils.fmt_money(page.goal_amount, currency=page.currency), page.currency or "") }}</p>
 	{% endif %}
 
 	{% if page.description %}
-		<div class="mb-4">{{ page.description | safe }}</div>
+		<div class="mb-4">{{ page.description }}</div>
 	{% endif %}
 
 	{% if closed_reason %}
@@ -44,7 +44,7 @@
 	{% endif %}
 	<form id="missionsit-donate-form" class="card p-4">
 		{% if campaign %}
-			<p class="mb-3">{{ _("Your gift goes to the campaign {0}.").format(campaign.campaign_name) }}</p>
+			<p class="mb-3">{{ _("Your gift goes to the campaign {0}.").format(campaign.campaign_name) | e }}</p>
 		{% endif %}
 		<div class="form-group">
 			<label for="donation-amount">{{ _("Amount ({0})").format(page.currency) }}</label>
@@ -67,11 +67,11 @@
 		{% endif %}
 		<div class="form-group">
 			<label for="donor-name">{{ _("Your name") }}</label>
-			<input type="text" id="donor-name" class="form-control" value="{{ giver.full_name or '' }}" maxlength="140" autocomplete="name" required>
+			<input type="text" id="donor-name" class="form-control" value="{{ (giver.full_name or '') | e }}" maxlength="140" autocomplete="name" required>
 		</div>
 		<div class="form-group">
 			<label for="donor-email">{{ _("Your email") }}</label>
-			<input type="email" id="donor-email" class="form-control" value="{{ giver.email or '' }}" maxlength="140" autocomplete="email" required>
+			<input type="email" id="donor-email" class="form-control" value="{{ (giver.email or '') | e }}" maxlength="140" autocomplete="email" required>
 			<small class="form-text text-muted">{{ _("The receipt goes to this address.") }}</small>
 		</div>
 		<div style="position: absolute; left: -9999px" aria-hidden="true">
