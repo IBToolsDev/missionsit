@@ -80,6 +80,11 @@ class TestRenameChurchUserRole(IntegrationTestCase):
 		self.assertEqual(frappe.get_all("Has Role", filters={"parent": self.profile}, pluck="role"), [NEW])
 		self.assertEqual(frappe.db.get_value("Custom DocPerm", self.custom_perm, "role"), NEW)
 
+	def test_no_doctype_of_this_app_names_the_old_role(self):
+		"""A doctype that names it brings the old role back on each site, with desk access."""
+		filters = {"role": OLD, "parent": ["in", get_own_doctypes()]}
+		self.assertEqual(frappe.get_all("DocPerm", filters=filters, pluck="parent"), [])
+
 	def use_in_another_app(self):
 		# Frappe's Note stands in for a doctype of another app that gives Church User a permission.
 		frappe.get_doc(
