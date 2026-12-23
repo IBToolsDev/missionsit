@@ -26,11 +26,16 @@ class TestSampleData(IntegrationTestCase):
 		self.addCleanup(frappe.db.rollback)
 
 	def test_it_loads_and_a_second_load_adds_nothing(self):
+		# A site that loaded them before keeps its supporters; load these anew.
+		frappe.db.delete("Mit Contacts Supporter", {"full_name": "Lydia of Thyatira"})
 		load_sample_data()
 		records = count_records()
 		load_sample_data()
 
 		self.assertEqual(count_records(), records)
+		# An email campaign goes only to a supporter with an email who agreed to it.
+		reached = {"full_name": "Lydia of Thyatira", "consent_email": 1, "email": ["like", "%@example.com"]}
+		self.assertTrue(frappe.db.exists("Mit Contacts Supporter", reached))
 
 	def test_a_sample_login_finds_its_own_name_on_new_records(self):
 		missionary = frappe.get_doc({"doctype": "Mit Directory Missionaries", "missionary_name": "Login Test"})

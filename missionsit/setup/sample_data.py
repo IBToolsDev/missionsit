@@ -51,6 +51,15 @@ _SUPPORTERS = [
 	("Mnason of Cyprus",     "Mnason",      "of Cyprus",   "Philip Evangelist",  "Presentation",   60),
 ]
 
+# The supporters who agreed to emails, so that a sample email campaign has someone to go to.
+_SUPPORTER_EMAILS = {
+	"Lydia of Thyatira": "lydia@example.com",
+	"Phoebe of Cenchrea": "phoebe@example.com",
+	"Gaius of Macedonia": "gaius.macedonia@example.com",
+	"Crispus of Corinth": "crispus@example.com",
+	"Cornelius Centurion": "cornelius@example.com",
+}
+
 _TRIPS = [
 	{"trip_name": "Macedonia Call 2026",  "status": "Open",      "destination": "Thessalonica", "missionary": "Silas Antiochan",   "total_goal": 12000, "start": 60, "end": 74},
 	{"trip_name": "Ephesus Outreach",     "status": "Planning",  "destination": "Ephesus",      "missionary": "Timothy Judean",    "total_goal":  8500, "start": 90, "end": 97},
@@ -1735,6 +1744,8 @@ def _ensure_supporters(org: str) -> None:
 				"partnership_stage": stage,
 				"status": "Active",
 				"organization": org,
+				"email": _SUPPORTER_EMAILS.get(full),
+				"consent_email": int(full in _SUPPORTER_EMAILS),
 			}
 		).insert(ignore_permissions=True)
 
