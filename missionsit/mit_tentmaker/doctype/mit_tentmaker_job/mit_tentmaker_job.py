@@ -1,8 +1,10 @@
 # Copyright (c) 2026, BaptistMissionsOS and contributors
 # For license information, please see license.txt
 
-from frappe.model.document import Document
+from missionsit.mit_tentmaker.tentmaker_record import TentmakerRecord
 
 
-class MitTentmakerJob(Document):
-	pass
+class MitTentmakerJob(TentmakerRecord):
+	"""A job held or sought."""
+
+	date_range = ("start_date", "end_date")

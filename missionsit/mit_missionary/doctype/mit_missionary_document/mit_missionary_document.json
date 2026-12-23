@@ -13,6 +13,7 @@
   "country",
   "issue_date",
   "expiry_date",
+  "is_replaced",
   "section_break_2",
   "scan",
   "notes"
@@ -72,6 +73,14 @@
    "description": "The Missionary home warns ahead of this date, as far ahead as Expiry warning days in Configs."
   },
   {
+   "fieldname": "is_replaced",
+   "fieldtype": "Check",
+   "label": "Replaced or No Longer Needed",
+   "default": "0",
+   "no_copy": 1,
+   "description": "Tick this when a new one took its place. The Missionary home then stops warning about its expiry."
+  },
+  {
    "fieldname": "section_break_2",
    "fieldtype": "Section Break"
   },
@@ -87,7 +96,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 13:30:00.000000",
+ "modified": "2026-12-23 10:14:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Missionary",
  "name": "Mit Missionary Document",

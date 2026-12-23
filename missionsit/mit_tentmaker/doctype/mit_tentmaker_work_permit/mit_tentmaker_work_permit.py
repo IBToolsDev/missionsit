@@ -22,5 +22,15 @@ class MitTentmakerWorkPermit(TentmakerRecord):
 
 	def validate(self):
 		super().validate()
+		if self.is_expiry_moved():
+			self.renew_by_date = None
 		if self.expiry_date and not self.renew_by_date:
 			self.renew_by_date = add_days(self.expiry_date, -SETTINGS.renew_days)
+
+	def is_expiry_moved(self) -> bool:
+		"""Whether a saved permit got a new expiry date, or lost it, while its renewal date stayed."""
+		return (
+			not self.is_new()
+			and self.has_value_changed("expiry_date")
+			and not self.has_value_changed("renew_by_date")
+		)

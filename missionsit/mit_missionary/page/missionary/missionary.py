@@ -63,6 +63,7 @@ EXPIRING = (
 )
 # Only what is still in use can expire on the missionary, and only a booster not given yet is due.
 STILL_IN_USE = {
+	DOCUMENT: {"is_replaced": 0},
 	RESIDENCE: {"is_current": 1},
 	VEHICLE: {"status": "In Use"},
 	VACCINATION: {"is_booster_done": 0},
@@ -292,7 +293,7 @@ def _papers_attention(scope: dict) -> list:
 		mh.attention(
 			_("Documents that expire within {0} days").format(days),
 			DOCUMENT,
-			{**scope, "expiry_date": soon},
+			{**scope, **STILL_IN_USE[DOCUMENT], "expiry_date": soon},
 			"file-badge",
 		),
 		mh.attention(

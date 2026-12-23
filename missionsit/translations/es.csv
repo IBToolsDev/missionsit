@@ -1176,7 +1176,7 @@ Fill from requests,Llenar con peticiones
 Fill in {0} before marking the emergency plan Ready.,Llene {0} antes de marcar el plan de emergencia Listo.
 Fill in {0} to name this partner.,Complete {0} para nombrar a este socio.
 Filled from Given By. Type a name when the giver is not a contact.,Se llena desde Dado por. Escriba un nombre si quien lo dio no es un contacto.
-"Filled in as 60 days before it expires, when left empty.","Si se deja vacío, se llena con 60 días antes del vencimiento."
+"Filled in as 60 days before it expires, when left empty or when the expiry date changes.","Se llena con 60 días antes del vencimiento si se deja vacío o cuando cambia la fecha de vencimiento."
 Filled in for each recipient (click to copy),Se completa para cada destinatario (clic para copiar)
 Filled in from From and To.,Se llena con Desde y Hasta.
 "Filled in from the church, missionary, organization or supporter below.","Se completa con la iglesia, el misionero, la organización o el colaborador de abajo."
@@ -4584,3 +4584,6 @@ Create your record,Cree su registro
 Country not known: {0},País no reconocido: {0}
 Set the country before you approve this church.,Indique el país antes de aprobar esta iglesia.
 Due Day,Día de vencimiento
+{0} should have come home on {1}.,{0} debía haber regresado a casa el {1}.
+Replaced or No Longer Needed,Reemplazado o ya no se necesita
+Tick this when a new one took its place. The Missionary home then stops warning about its expiry.,Márquelo cuando otro nuevo lo haya reemplazado. La página de Misionero deja entonces de avisar sobre su vencimiento.

@@ -12,7 +12,7 @@ from frappe.utils import add_days, add_months, getdate, today
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_missionary.page.missionary import missionary as home
 from missionsit.module_home import month_keys
-from missionsit.patches import count_report_periods_once
+from missionsit.patches import count_report_periods_once, leave_moved_out_homes
 
 VACCINATION = "Mit Missionary Vaccination"
 CHECK_IN = "Mit Missionary Member Care Check-in"
@@ -57,6 +57,43 @@ class TestMissionaryRecords(IntegrationTestCase):
 		make({**shot, "given_on": today(), "booster_due_date": add_days(today(), 1000)})
 		self.assertEqual(frappe.db.get_value(VACCINATION, first.name, "is_booster_done"), 1)
 		self.assertEqual(frappe.db.get_value(VACCINATION, other.name, "is_booster_done"), 0)
+
+	def test_the_booster_follows_the_newest_shot_of_one_vaccine(self):
+		_, missionary = make_missionary("records-booster-newest")
+		shot = {"doctype": VACCINATION, "missionary": missionary, "vaccine": "Typhoid"}
+
+		def done(name: str) -> int:
+			return frappe.db.get_value(VACCINATION, name, "is_booster_done")
+
+		new = make({**shot, "given_on": add_days(today(), -30)})
+		entered_late = make({**shot, "given_on": add_days(today(), -1200)})
+		self.assertEqual((done(entered_late.name), done(new.name)), (1, 0))
+
+		other = {**shot, "vaccine": "Other"}
+		dengue = make({**other, "given_on": add_days(today(), -500)})
+		make({**other, "given_on": today()})
+		self.assertEqual(done(dengue.name), 0)
+
+		rabies = {**shot, "vaccine": "Rabies"}
+		first = make({**rabies, "given_on": add_days(today(), -100)})
+		make({**rabies, "given_on": today()}).delete()
+		self.assertEqual(done(first.name), 0)
+		later = make({**rabies, "given_on": today()})
+		later.vaccine = "Polio"
+		later.save()
+		self.assertEqual(done(first.name), 0)
+
+		# A shot whose date was typed wrong stops covering the one before it.
+		wrong = make({**rabies, "given_on": today()})
+		self.assertEqual(done(first.name), 1)
+		wrong.given_on = add_days(today(), -200)
+		wrong.save()
+		self.assertEqual((done(first.name), done(wrong.name)), (0, 1))
+
+		# A tick set by hand stays when an older shot goes.
+		frappe.db.set_value(VACCINATION, new.name, "is_booster_done", 1)
+		frappe.get_doc(VACCINATION, entered_late.name).delete()
+		self.assertEqual(done(new.name), 1)
 
 	def test_vaccination_refuses_a_booster_before_the_shot_and_another_household(self):
 		_, missionary = make_missionary("records-shot")
@@ -330,6 +367,44 @@ class TestMissionaryRecords(IntegrationTestCase):
 		self.assertEqual([s["doctype"] for s in data["stats"]], ["Mit Directory Missionaries"] * 2)
 		keys = {s["key"] for s in data["sections"]}
 		self.assertFalse(keys & {"drafts", "bills", "trend", "goals"}, keys)
+
+	def test_replaced_documents_and_left_homes_stop_warning(self):
+		user, missionary = make_missionary("records-replaced")
+		passport = make(
+			{
+				"doctype": "Mit Missionary Document",
+				"missionary": missionary,
+				"document_type": "Passport",
+				"expiry_date": add_days(today(), -10),
+			}
+		)
+		lease = {
+			"doctype": "Mit Missionary Residence",
+			"missionary": missionary,
+			"lease_end_date": add_days(today(), 10),
+		}
+		leaving = make({**lease, "city": "Leaving later", "moved_out_on": add_days(today(), 5)})
+		left = make({**lease, "city": "Left", "moved_out_on": today()})
+		self.assertEqual((leaving.is_current, left.is_current), (1, 0))
+
+		def warnings() -> tuple[int, int]:
+			frappe.set_user(user)
+			counts = {r["doctype"]: r["count"] for r in home.get_attention() if r}
+			frappe.set_user("Administrator")
+			return counts["Mit Missionary Document"], counts["Mit Missionary Residence"]
+
+		self.assertEqual(warnings(), (1, 1))
+		passport.is_replaced = 1
+		passport.save()
+		self.assertEqual(warnings(), (0, 1))
+		# The new passport is often a copy of the old one, and it is in use.
+		self.assertFalse(frappe.copy_doc(passport, ignore_no_copy=False).is_replaced)
+
+		leave_moved_out_homes.execute()
+		self.assertEqual(warnings(), (0, 1))
+		leaving.db_set("moved_out_on", add_days(today(), -1))
+		leave_moved_out_homes.execute()
+		self.assertEqual(warnings(), (0, 0))
 
 	def test_home_shows_family_and_next_check_in(self):
 		user, missionary = make_missionary("records-home")

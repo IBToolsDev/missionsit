@@ -960,6 +960,7 @@ has_permission = {
 
 scheduler_events = {
 	"daily": [
+		"missionsit.mit_missionary.doctype.mit_missionary_residence.mit_missionary_residence.leave_moved_out_homes",
 		"missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.advance_due_recurring_donations",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_correspondence_sending_plan.refresh_sending_plans",
