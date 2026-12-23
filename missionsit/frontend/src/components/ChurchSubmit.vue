@@ -106,7 +106,8 @@ async function submit() {
       submitter_email: you.email,
       website_url: you.website_url,
     })
-    sent.value = res.received
+    // The answer is 0 for what was dropped, and the form thanks everyone.
+    sent.value = res.received || churches.length
     COLUMNS.forEach((c) => (church[c] = ''))
     listText.value = ''
   } catch (err) {
@@ -133,6 +134,7 @@ const input = 'w-full rounded-4 border border-ink/15 bg-white px-3 py-2 text-[15
       v-if="sent"
       class="mt-6 bg-sage-tint"
       :title="plural(sent, __('Thank you. The church is waiting for review.'), __('Thank you. {0} churches are waiting for review.'))"
+      :text="__('It appears on the map once our team has checked it.')"
       :again="__('Add another')"
       @again="sent = 0"
     />

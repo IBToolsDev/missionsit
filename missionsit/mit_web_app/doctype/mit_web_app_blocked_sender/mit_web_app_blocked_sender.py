@@ -3,8 +3,8 @@
 
 """Blocked Sender: an email address, or a whole domain, that the web app's forms refuse.
 
-A contact message from a blocked sender is kept as spam, and a signup for updates is refused
-(is_blocked). Each refusal is counted.
+A contact message from a blocked sender is kept as spam. Every other form drops what they send, and answers
+as if it had arrived (is_blocked). Each refusal is counted.
 """
 
 import frappe
@@ -30,14 +30,14 @@ class MitWebAppBlockedSender(Document):
 
 
 def is_blocked(email: str | None) -> bool:
-	"""True when *email*, or its domain, is blocked. Counts the refusal."""
-	email = (email or "").strip().lower()
-	if "@" not in email:
-		return False
-	found = frappe.get_all(
-		BLOCKED, filters={"sender": ["in", [email, "@" + email.split("@")[-1]]]}, pluck="name"
-	)
-	for name in found:
-		refused = frappe.db.get_value(BLOCKED, name, "refused") or 0
-		frappe.db.set_value(BLOCKED, name, "refused", refused + 1, update_modified=False)
+	"""True when an address in *email*, or its domain, is blocked. Counts the refusal."""
+	addresses = frappe.utils.validate_email_address((email or "").lower()).split(", ")
+	domains = ["@" + address.split("@")[-1] for address in addresses]
+	found = frappe.get_all(BLOCKED, filters={"sender": ["in", addresses + domains]}, pluck="name")
+	if found:
+		# The database adds one, so refusals at the same moment all count.
+		blocked = frappe.qb.DocType(BLOCKED)
+		frappe.qb.update(blocked).set(blocked.refused, blocked.refused + 1).where(
+			blocked.name.isin(found)
+		).run()
 	return bool(found)

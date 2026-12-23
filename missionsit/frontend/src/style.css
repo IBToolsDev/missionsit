@@ -72,6 +72,34 @@
     @apply mt-4;
   }
 
+  /* What an editor adds to plain paragraphs: headings, lists, links and pictures. */
+  .prose-ink :is(h1, h2, h3, h4) {
+    @apply mb-2 mt-8 font-display text-ink;
+    font-size: 1.3rem;
+    font-weight: 620;
+    line-height: 1.25;
+  }
+
+  .prose-ink :is(ul, ol) {
+    @apply my-4 list-decimal pl-6;
+  }
+
+  .prose-ink :is(ul > li, li[data-list='bullet']) {
+    @apply list-disc;
+  }
+
+  .prose-ink a {
+    @apply text-airmail underline underline-offset-2;
+  }
+
+  .prose-ink img {
+    @apply my-6 h-auto max-w-full rounded-6;
+  }
+
+  .prose-ink blockquote {
+    @apply my-4 border-l-2 border-airmail/30 pl-4 italic;
+  }
+
   /* Text fields on the web app's forms. */
   .field {
     @apply w-full rounded-4 border border-ink/15 bg-white px-3 py-2 text-[15px] text-ink placeholder:text-ink-soft/60 focus:border-airmail focus:outline-none focus:ring-2 focus:ring-airmail/20;

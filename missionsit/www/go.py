@@ -12,13 +12,16 @@ no_cache = 1
 
 def get_context(context):
 	slug = (frappe.form_dict.get("slug") or "").strip().lower()
-	link = frappe.db.get_value(
-		SHORT_LINK, {"name": slug, "is_active": 1}, ["name", "target", "clicks"], as_dict=True
-	)
-	if not link or not link.target:
+	name = frappe.db.get_value(SHORT_LINK, {"name": slug, "is_active": 1})
+	# Worked out now: the profile, gift page or page may have a new address since the link was saved.
+	target = frappe.get_doc(SHORT_LINK, name).get_target() if name else None
+	if not target:
 		raise frappe.PageDoesNotExistError
-	frappe.db.set_value(SHORT_LINK, link.name, "clicks", (link.clicks or 0) + 1, update_modified=False)
+	# The database adds one, so clicks at the same moment all count.
+	link = frappe.qb.DocType(SHORT_LINK)
+	frappe.qb.update(link).set(link.clicks, link.clicks + 1).where(link.name == name).run()
 	# The redirect ends the request with an exception, which rolls back anything not committed.
 	frappe.db.commit()
-	frappe.local.flags.redirect_location = link.target
-	raise frappe.Redirect
+	frappe.local.flags.redirect_location = target
+	# Not the permanent redirect that is Frappe's default: the target can change.
+	raise frappe.Redirect(302)

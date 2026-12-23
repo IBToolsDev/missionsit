@@ -3,8 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ _("Missions") }}</title>
-    <meta name="description" content="{{ _('Meet the missionaries we send, pray with them, find a church, offer free resources, and give to the work.') }}" />
+    <title>{{ (page.page_title or _("Missions")) | e }}</title>
+    <meta name="description" content="{{ (page.summary or _('Meet the missionaries we send, pray with them, find a church, offer free resources, and give to the work.')) | e }}" />
+    <meta property="og:title" content="{{ (page.page_title or _('Missions')) | e }}" />
+    <meta property="og:description" content="{{ (page.summary or _('Meet the missionaries we send, pray with them, find a church, offer free resources, and give to the work.')) | e }}" />
   </head>
   <body>
     <div id="app">

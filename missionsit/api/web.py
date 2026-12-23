@@ -15,13 +15,25 @@ Visitors can also send things in: churches for the directory, prayer requests, a
 resources for the Marketplace. Each waits for review before anyone else sees it.
 """
 
+import html
+import re
+
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
+from frappe.utils.html_utils import sanitize_html
 
 from missionsit import module_home as mh
 from missionsit.countries import find_country, get_countries
+from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web_app_settings import (
+	is_signup_open,
+)
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
+from missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page import (
+	get_slug,
+)
+from missionsit.mit_web_app.doctype.mit_web_app_page.mit_web_app_page import is_safe_link
 from missionsit.setup.church_directory import take_bad_contacts
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
@@ -32,6 +44,9 @@ PRAISE = "Mit Prayer Praise Report"
 # "Prayed this week" on the wall counts the prayers logged in this many days.
 PRAYED_WEEK_DAYS = 7
 LISTING = "Mit Marketplace Listing"
+PAGE = "Mit Web App Page"
+MENU_LINK = "Mit Web App Menu Link"
+ANNOUNCEMENT = "Mit Web App Announcement"
 # Answered prayer stays on the wall as long as these settings say, as a record of what God has done.
 PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
 # Who sees how to reach the person offering a Marketplace listing.
@@ -52,7 +67,8 @@ def get_site() -> dict:
 		"title": portal.portal_title or _("Missions"),
 		"welcome": portal.welcome_message or "",
 		"footer": portal.footer_text or "",
-		"enable_signups": bool(portal.enable_signups),
+		"currency": frappe.db.get_default("currency") or "",
+		"enable_signups": is_signup_open(),
 		"enable_donations": bool(portal.enable_donations),
 		"enable_trip_applications": bool(portal.enable_trip_applications),
 		"enable_prayer_requests": _portal_on("enable_prayer_requests"),
@@ -67,6 +83,60 @@ def get_site() -> dict:
 			"countries": len(countries),
 			"trips": len(_upcoming_trips()),
 		},
+		"menu": _menu(),
+		"announcements": _announcements(),
+	}
+
+
+def _menu() -> dict[str, list[dict]]:
+	"""The links an admin added to the header and the footer, in their order. A link to a page that is not
+	published is left out."""
+	menu = {"header": [], "footer": []}
+	names = frappe.get_all(
+		MENU_LINK, filters={"is_active": 1}, order_by="position asc, creation asc", pluck="name"
+	)
+	for name in names:
+		link = frappe.get_doc(MENU_LINK, name)
+		url = link.target
+		if url and is_safe_link(url):
+			menu["footer" if link.location == "Footer" else "header"].append(
+				{"label": link.label, "url": url, "new_tab": bool(link.open_in_new_tab)}
+			)
+	return menu
+
+
+def _announcements() -> list[dict]:
+	"""The banners for today, the newest first."""
+	today = frappe.utils.today()
+	rows = frappe.get_all(
+		ANNOUNCEMENT,
+		filters={"is_active": 1, "starts_on": ["<=", today]},
+		or_filters=[["ends_on", "is", "not set"], ["ends_on", ">=", today]],
+		fields=["name", "message", "tone", "link_label", "link_url"],
+		order_by="starts_on desc, creation desc",
+	)
+	for row in rows:
+		if not (row.link_url and is_safe_link(row.link_url)):
+			row.link_url = None
+	return rows
+
+
+@frappe.whitelist(allow_guest=True)
+def get_page(route: str) -> dict:
+	"""One published page of the mission's own, by its web address."""
+	page = frappe.db.get_value(
+		PAGE,
+		{"route": route, "is_published": 1},
+		["page_title", "summary", "cover_image", "content"],
+		as_dict=True,
+	)
+	if not page:
+		frappe.throw(_("That page is not published."), frappe.DoesNotExistError)
+	return {
+		"title": page.page_title,
+		"summary": page.summary,
+		"image": _public_file(page.cover_image),
+		"content": sanitize_html(page.content or "", always_sanitize=True),
 	}
 
 
@@ -174,7 +244,8 @@ def submit_prayer_request(
 	website_url=None,
 ) -> dict:
 	"""Send a prayer request to the wall. It waits for review, and is shown only once someone on
-	the team sets it to Shown. `website_url` is a honeypot, as on the church form."""
+	the team sets it to Shown. `website_url` is a honeypot, as on the church form, and what a blocked
+	sender sends is dropped in the same way."""
 	if website_url:
 		return {"received": 0}
 	if not _portal_on("enable_prayer_requests"):
@@ -186,11 +257,15 @@ def submit_prayer_request(
 	email = _clean(submitter_email)
 	if email and not frappe.utils.validate_email_address(email):
 		frappe.throw(_("{0} is not an email address.").format(email))
+	if is_blocked(email):
+		return {"received": 0}
 	name = _clean(submitter_name)
 
-	frappe.get_doc(
+	prayer = frappe.get_doc(
 		{
 			"doctype": PRAYER,
+			# Empty and not missing: a missing one gets the user default of a signed-in missionary.
+			"missionary": "",
 			"request_title": title,
 			"request_text": _clean(request_text, 2000),
 			"category": category if category in _options(PRAYER, "category") else None,
@@ -203,7 +278,9 @@ def submit_prayer_request(
 			"submitter_email": email,
 			"show_name": 1 if name and frappe.utils.cint(show_name) else 0,
 		}
-	).insert(ignore_permissions=True)
+	)
+	prayer.flags.from_web = True
+	prayer.insert(ignore_permissions=True)
 	return {"received": 1}
 
 
@@ -275,6 +352,8 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 	submitter_email = _clean(submitter_email)
 	if submitter_email and not frappe.utils.validate_email_address(submitter_email):
 		frappe.throw(_("{0} is not an email address.").format(submitter_email))
+	if is_blocked(submitter_email) or is_blocked(values["email"]):
+		return {"received": 0}
 
 	types = _options(LISTING, "listing_type")
 	frappe.get_doc(
@@ -335,18 +414,35 @@ def get_portal() -> dict:
 	for row in donations:
 		row.fund = funds.get(row.fund)
 
-	year_start = frappe.utils.getdate().replace(month=1, day=1)
 	return {
 		"user": _session_user(),
 		"linked": bool(supporters),
-		"given_this_year": sum(
-			d.amount or 0 for d in donations if d.donation_date and d.donation_date >= year_start
-		),
+		"given_this_year": _given_this_year(supporters),
 		"donations": donations,
 		"recurring": recurring,
 		"pledges": pledges,
 		"applications": applications,
 	}
+
+
+def _given_this_year(supporters: list[str]) -> list[dict]:
+	"""What *supporters* gave since 1 January: one amount for each currency, the site's own first."""
+	site_currency = frappe.db.get_default("currency") or ""
+	totals = {}
+	for gift in frappe.get_all(
+		"Mit Stewardship Donation",
+		filters={
+			"supporter": ["in", supporters],
+			"donation_date": [">=", frappe.utils.getdate().replace(month=1, day=1)],
+		},
+		fields=["amount", "currency"],
+	):
+		currency = gift.currency or site_currency
+		totals[currency] = totals.get(currency, 0) + frappe.utils.flt(gift.amount)
+	return [
+		{"currency": currency, "amount": frappe.utils.flt(totals[currency], 2)}
+		for currency in sorted(totals, key=lambda c: (c != site_currency, c))
+	]
 
 
 # Fields a visitor may fill in on a church submission. Everything else (status, review, the
@@ -393,6 +489,8 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 		)
 	if submitter_email and not frappe.utils.validate_email_address(submitter_email):
 		frappe.throw(_("{0} is not an email address.").format(submitter_email))
+	if is_blocked(submitter_email):
+		return {"received": 0}
 
 	source = "List Upload" if len(churches) > 1 else "Single Submission"
 	batch = frappe.generate_hash(length=10) if len(churches) > 1 else None
@@ -609,7 +707,7 @@ def _shown_praise() -> list[dict]:
 		{
 			"name": r.name,
 			"title": r.praise_title,
-			"story": frappe.utils.strip_html(r.story or "").strip(),
+			"story": _as_text(r.story),
 			"date": str(r.praise_date),
 			"category": r.category,
 			"missionary": r.missionary,
@@ -617,6 +715,13 @@ def _shown_praise() -> list[dict]:
 		}
 		for r in rows
 	]
+
+
+def _as_text(content: str | None) -> str:
+	"""The text of an editor field: the wall prints it as text, so a paragraph ends in a line break and
+	&amp; is an & again."""
+	text = re.sub(r"</p>|</li>|<br\s*/?>", "\n", content or "")
+	return html.unescape(frappe.utils.strip_html(text)).strip()
 
 
 def _wall_praise() -> list[dict]:
@@ -725,7 +830,7 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 		profiles.append(
 			{
 				"name": row.name,
-				"slug": (row.route or row.name).strip("/").split("/")[-1],
+				"slug": get_slug(row.route or row.name),
 				"missionary": row.missionary,
 				"display_name": person.missionary_name or row.page_title,
 				"headline": row.headline,
@@ -786,16 +891,19 @@ def _donation_pages(limit: int | None = None) -> list[dict]:
 		order_by="title asc",
 		limit_page_length=limit or 0,
 	)
-	raised = {}
-	if rows:
-		for gift in frappe.get_all(
-			"Mit Stewardship Donation",
-			filters={"donation_page": ["in", [r.name for r in rows]]},
-			fields=["donation_page", "amount"],
-		):
-			raised[gift.donation_page] = raised.get(gift.donation_page, 0) + (gift.amount or 0)
+	gifts = {}
+	for gift in frappe.get_all(
+		"Mit Stewardship Donation",
+		filters={"donation_page": ["in", [r.name for r in rows]]},
+		fields=["donation_page", "amount", "currency"],
+	):
+		gifts.setdefault(gift.donation_page, []).append((gift.amount, gift.currency))
 	names = _missionary_names([r.missionary for r in rows])
 	return [
-		{**row, "raised": raised.get(row.name, 0), "missionary_name": names.get(row.missionary)}
+		{
+			**row,
+			"raised": mh.sum_in_currency(gifts.get(row.name, []), row.currency)[0],
+			"missionary_name": names.get(row.missionary),
+		}
 		for row in rows
 	]

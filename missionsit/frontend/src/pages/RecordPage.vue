@@ -8,6 +8,7 @@ import { createResource } from 'frappe-ui'
 import PageState from '@/components/PageState.vue'
 import { portalModules, readOnPull } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
+import { useIsMobile } from '@/layouts/useIsMobile'
 import { day } from '@/utils'
 
 // The map loads only on a record that has one.
@@ -27,13 +28,14 @@ const record = createResource({
 readOnPull(record)
 const mod = computed(() => (portalModules.data || []).find((m) => m.slug === props.module))
 usePageTitle(() => record.data?.title)
+const isMobile = useIsMobile()
 const RICH = ['Text Editor', 'HTML Editor']
 </script>
 
 <template>
   <div>
     <!-- On a phone the header has the back button. -->
-    <RouterLink :to="{ path: `/portal/${module}`, query: { type: doctype } }" class="hidden items-center md:inline-flex gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
+    <RouterLink v-if="!isMobile" :to="{ name: 'Module', params: { module }, query: { type: doctype } }" class="inline-flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
       <span class="lucide-chevron-left size-4" aria-hidden="true" />{{ mod?.title || __('Back') }}
     </RouterLink>
 

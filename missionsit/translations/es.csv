@@ -4659,3 +4659,59 @@ Due Day,Día de vencimiento
 {0} should have come home on {1}.,{0} debía haber regresado a casa el {1}.
 Replaced or No Longer Needed,Reemplazado o ya no se necesita
 Tick this when a new one took its place. The Missionary home then stops warning about its expiry.,Márquelo cuando otro nuevo lo haya reemplazado. La página de Misionero deja entonces de avisar sobre su vencimiento.
+Make an account,Crear una cuenta
+of 1 missionary,de 1 misionero
+"The part after /missions/missionaries/, such as paul-silvanus. Letters, numbers and dashes. Leave it empty to take it from the page title.","La parte después de /missions/missionaries/, como paul-silvanus. Letras, números y guiones. Déjela vacía para tomarla del título de la página."
+{0} is already the web address of another profile. Choose another one.,{0} ya es la dirección web de otro perfil. Elija otra.
+That page is not published.,Esa página no está publicada.
+Enter a web address that starts with https:// in {0}.,Escriba en {0} una dirección web que empiece con https://.
+Find out more,Más información
+Contact us,Contáctenos
+"Write to the mission, or to one of our missionaries. The answer comes by email.",Escriba a la misión o a uno de nuestros misioneros. La respuesta llega por correo electrónico.
+The contact form is closed right now.,El formulario de contacto está cerrado en este momento.
+Thank you. We have your message.,Gracias. Tenemos su mensaje.
+"The answer comes by email, to the address you gave.",La respuesta llega por correo electrónico a la dirección que usted dio.
+Send another message,Enviar otro mensaje
+Who is it for?,¿Para quién es?
+The mission,La misión
+Send my message,Enviar mi mensaje
+The message could not be sent. Try again.,No se pudo enviar el mensaje. Inténtelo de nuevo.
+Add your name.,Escriba su nombre.
+Add your email.,Escriba su correo electrónico.
+Write your message.,Escriba su mensaje.
+Message from {0} on the web app,Mensaje de {0} en la aplicación web
+Open the message,Abrir el mensaje
+Write to {0},Escribir a {0}
+Get updates from {0},Reciba noticias de {0}
+News and prayer requests by email. You can stop them at any time.,Noticias y peticiones de oración por correo electrónico. Puede dejar de recibirlas en cualquier momento.
+Sign me up,Inscribirme
+Thank you. Check your email.,Gracias. Revise su correo electrónico.
+We sent a link to {0}. The updates start once you confirm on the page it opens.,Enviamos un enlace a {0}. Las noticias empiezan cuando usted confirme en la página que se abre.
+Use another address,Usar otra dirección
+The signup could not be sent. Try again.,No se pudo enviar la inscripción. Inténtelo de nuevo.
+Signups for updates are closed right now.,Las inscripciones para recibir noticias están cerradas en este momento.
+"We cannot send emails right now, so we cannot sign you up. Try again later.","No podemos enviar correos electrónicos en este momento, así que no podemos inscribirle. Inténtelo más tarde."
+You get updates from {0},Usted recibe noticias de {0}
+Confirm that you want updates from {0},Confirme que desea recibir noticias de {0}
+"Someone signed up this address for updates from {0}. You get them already, so there is nothing to do.","Alguien inscribió esta dirección para recibir noticias de {0}. Usted ya las recibe, así que no tiene que hacer nada."
+"Someone signed up this address for updates from {0}. If it was you, confirm it on this page. If not, do nothing, and you get no updates.","Alguien inscribió esta dirección para recibir noticias de {0}. Si fue usted, confírmelo en esta página. Si no, no haga nada y no recibirá noticias."
+Stop or keep these updates,Dejar o seguir recibiendo estas noticias
+Confirm the signup,Confirmar la inscripción
+Updates by email,Noticias por correo electrónico
+Do you want updates from {0}?,¿Desea recibir noticias de {0}?
+"News and prayer requests, sent to {0}. You can stop them at any time.","Noticias y peticiones de oración, enviadas a {0}. Puede dejar de recibirlas en cualquier momento."
+"Yes, send them","Sí, envíenmelas"
+"No, do not send them","No, no me las envíen"
+They go to {0}.,Llegan a {0}.
+Stop these updates,Dejar de recibir estas noticias
+You get no updates from {0},Usted no recibe noticias de {0}
+Nothing more goes to {0}.,Ya no se envía nada a {0}.
+Get them again,Recibirlas de nuevo
+Your choice is saved.,Su elección quedó guardada.
+This page did not load,Esta página no se cargó
+This link does not work,Este enlace no funciona
+"Open the link in the email again, or sign up on the missionary’s page.",Abra de nuevo el enlace del correo electrónico o inscríbase en la página del misionero.
+This link is not valid. Open the link in the email again.,Este enlace no es válido. Abra de nuevo el enlace del correo electrónico.
+See our missionaries,Ver a nuestros misioneros
+It appears on the map once our team has checked it.,Aparece en el mapa cuando nuestro equipo la ha revisado.
+Set up an outgoing Email Account first. Each signup is confirmed by email.,Configure primero una cuenta de correo saliente. Cada inscripción se confirma por correo electrónico.

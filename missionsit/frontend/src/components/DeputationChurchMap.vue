@@ -144,7 +144,7 @@ function resourceTooltip(r) {
 function open(c) {
   if (!c.id) return
   const doctype = c.resource ? c.doctype : pins.data?.profile_doctype || 'Mit Directory Church'
-  router.push(`/portal/${props.module}/${encodeURIComponent(doctype)}/${encodeURIComponent(c.id)}`)
+  router.push({ name: 'Record', params: { module: props.module, doctype, name: c.id } })
 }
 </script>
 

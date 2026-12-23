@@ -19,7 +19,7 @@ readOnPull(portalModules)
     <Loading v-if="portalModules.loading && !portalModules.data" />
     <ul v-else-if="portalModules.data?.length" class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="m in portalModules.data" :key="m.slug">
-        <RouterLink :to="`/portal/${m.slug}`" class="group flex h-full items-center gap-4 rounded-6 border border-ink/10 p-4 hover:border-airmail">
+        <RouterLink :to="`/portal/work/${m.slug}`" class="group flex h-full items-center gap-4 rounded-6 border border-ink/10 p-4 hover:border-airmail">
           <span class="grid size-11 shrink-0 place-items-center rounded-full bg-airmail-tint text-airmail" aria-hidden="true">
             <span :class="moduleIcon(m)" class="size-5" />
           </span>

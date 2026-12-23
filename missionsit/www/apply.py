@@ -5,6 +5,7 @@
 
 import frappe
 
+from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
 
 no_cache = 1
 
@@ -39,9 +40,12 @@ def submit_application(
 	experience: str = "",
 	emergency_contact: str = "",
 ) -> dict:
-	"""Insert a Trip Application from a public form. Returns *{name}*."""
+	"""Insert a Trip Application from a public form. Returns *{name}*. A blocked sender's application is
+	dropped, and the form thanks them as it thanks everyone."""
 	if not frappe.db.exists("Mit Trips", {"name": trip, "status": ["in", ["Open", "Planning"]]}):
 		frappe.throw(frappe._("Trip {0} is not accepting applications.").format(trip))
+	if is_blocked(email):
+		return {"received": 0}
 	application = frappe.get_doc(
 		{
 			"doctype": "Mit Trips Application",

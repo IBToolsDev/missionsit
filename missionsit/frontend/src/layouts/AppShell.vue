@@ -6,6 +6,7 @@
 // bar, the page, and the footer. The website and the Member Portal share both.
 import { ref, watch } from 'vue'
 import { MobileShell } from 'frappe-ui'
+import Announcements from '@/components/Announcements.vue'
 import SiteFooter from '@/components/SiteFooter.vue'
 import TopBar from '@/components/TopBar.vue'
 import { loadPortalModules, site } from '@/data'
@@ -31,6 +32,7 @@ watch(() => route.fullPath, () => (moreOpen.value = false))
     <MobileShell>
       <PullToRefresh />
       <MobileHeader @account="moreOpen = true" />
+      <Announcements />
       <main id="main">
         <RouterView />
       </main>
@@ -46,6 +48,7 @@ watch(() => route.fullPath, () => (moreOpen.value = false))
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30 focus:rounded focus:bg-white focus:px-3 focus:py-2">
       {{ __('Skip to content') }}
     </a>
+    <Announcements />
     <TopBar />
     <main id="main" class="min-h-[60vh]">
       <RouterView />

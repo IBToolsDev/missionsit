@@ -35,7 +35,7 @@ function daysLeft(end) {
 
 const WAYS = [
   { to: '/prayer-wall', icon: 'lucide-hand-heart', title: __('Pray'), text: __('Pray for what our missionaries are asking God for, and tell us what to pray for you.') },
-  { to: '/portal/trips', icon: 'lucide-plane', title: __('Go'), text: __('Join a short-term trip and see the work for yourself.') },
+  { to: '/trips', icon: 'lucide-plane', title: __('Go'), text: __('Join a short-term trip and see the work for yourself.') },
   { to: '/marketplace', icon: 'lucide-gift', title: __('Offer what you have'), text: __('A room, a car, your professional care or supplies, free to a missionary family.') },
 ]
 // Where a desk user makes a gift page active.

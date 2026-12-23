@@ -11,9 +11,11 @@ links people follow.
 
 import frappe
 from frappe import _
+from frappe.email.doctype.email_account.email_account import EmailAccount
 
 from missionsit import module_home as mh
 from missionsit.api.web import _active_campaigns, _donation_pages
+from missionsit.missionary_scope import missionary_for
 
 SETTINGS = "Mit Configs Web App Settings"
 PROFILE = "Mit Web App Missionary Profile Page"
@@ -69,12 +71,11 @@ APPLICATION_TONE = {
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
-	portal = frappe.get_cached_doc(SETTINGS)
+	portal = frappe.get_doc(SETTINGS)
 	on = [label for field, (label, _hint) in SWITCHES.items() if portal.get(field)]
 	address = frappe.utils.get_url(URL)
 	today = frappe.utils.today()
 	upcoming = {"status": ["in", ["Planning", "Open", "Full"]], "start_date": [">=", today]}
-	profiles = mh.count(PROFILE, {"is_published": 1})
 	missionaries = mh.count(MISSIONARY)
 
 	if on:
@@ -97,10 +98,12 @@ def get_home() -> dict:
 		stats=[
 			mh.stat(
 				_("Missionary profiles"),
-				profiles,
+				mh.count(PROFILE, _published_profiles()),
 				PROFILE,
-				{"is_published": 1},
-				hint=_("of {0} missionaries").format(missionaries) if missionaries else None,
+				_published_profiles(),
+				hint=mh.plural(missionaries, _("of 1 missionary"), _("of {0} missionaries"))
+				if missionaries
+				else None,
 			),
 			mh.stat(
 				_("Active campaigns"),
@@ -153,9 +156,11 @@ def get_attention() -> list:
 		mh.attention(
 			_("Published profiles without a photo"),
 			PROFILE,
-			{"is_published": 1, "profile_image": ["is", "not set"]},
+			{**_published_profiles(), "profile_image": ["is", "not set"]},
 			"image-off",
-		),
+		)
+		if frappe.has_permission(PROFILE, "write")
+		else None,
 		mh.attention(
 			_("Active gift pages without a link"),
 			GIFT_PAGE,
@@ -217,6 +222,12 @@ def _join(labels: list[str]) -> str:
 	return _("{0} and {1}").format(", ".join(labels[:-1]), labels[-1])
 
 
+def _published_profiles() -> dict:
+	"""The filter for published profile pages. Everyone lists them all, but a Missionary looks after one."""
+	own = missionary_for(frappe.session.user)
+	return {"is_published": 1} if own is None else {"is_published": 1, "missionary": own}
+
+
 def _without_profile() -> dict | None:
 	"""Missionaries with no published profile page, so they do not show on the web app."""
 	if not mh.can_read(MISSIONARY) or not mh.can_read(PROFILE):
@@ -234,13 +245,18 @@ def _without_profile() -> dict | None:
 
 def _switches(portal) -> dict:
 	can_edit = bool(frappe.has_permission(SETTINGS, "write"))
+	hints = {field: _(hint) for field, (_label, hint) in SWITCHES.items()}
+	if not EmailAccount.find_default_outgoing():
+		hints["enable_subscriptions"] = _(
+			"Set up an outgoing Email Account first. Each signup is confirmed by email."
+		)
 	return mh.section(
 		"switches",
 		"switches",
 		_("What visitors can do"),
 		rows=[
-			{"field": field, "label": _(label), "hint": _(hint), "on": bool(portal.get(field))}
-			for field, (label, hint) in SWITCHES.items()
+			{"field": field, "label": _(label), "hint": hints[field], "on": bool(portal.get(field))}
+			for field, (label, _hint) in SWITCHES.items()
 		],
 		method=SWITCH_API,
 		can_edit=can_edit,
@@ -252,8 +268,8 @@ def _switches(portal) -> dict:
 def _giving() -> dict:
 	"""Each live gift page and active campaign, with what has come in against its goal. The web API
 	helpers return plain dicts, so their fields are read with get. A campaign carries no currency
-	of its own, so its amounts take the gift pages' currency when they share one."""
-	pages = _donation_pages(limit=4)
+	of its own, because its amounts are in the site's currency."""
+	site_currency = frappe.db.get_default("currency")
 	rows = [
 		{
 			"title": p.get("title"),
@@ -267,9 +283,9 @@ def _giving() -> dict:
 			),
 			"value": p.get("raised") or 0,
 			"target": p.get("goal_amount") or 0,
-			"currency": p.get("currency"),
+			"currency": p.get("currency") or site_currency,
 		}
-		for p in pages
+		for p in _donation_pages(limit=4)
 	] + [
 		{
 			"title": c.get("campaign_name"),
@@ -286,6 +302,7 @@ def _giving() -> dict:
 			),
 			"value": c.get("amount_raised") or 0,
 			"target": c.get("goal_amount") or 0,
+			"currency": site_currency,
 		}
 		for c in _active_campaigns(limit=4)
 	]
@@ -294,7 +311,6 @@ def _giving() -> dict:
 		"giving",
 		_("Giving on the web app"),
 		money=True,
-		currency=mh.one_currency(pages),
 		rows=rows,
 		empty=_("No gift pages or campaigns are live. Make a gift page active to show it on the web app."),
 		more=mh.more(_("All gift pages"), GIFT_PAGE, {"is_active": 1}),
@@ -461,6 +477,8 @@ def _trend() -> dict:
 		{"donation_page": ["is", "set"], "donation_date": [">=", months[0]]},
 		["name", "donation_date", "amount", "currency"],
 	)
+	currency = mh.one_currency(gifts) or frappe.db.get_default("currency")
+	counted = [g for g in gifts if (g.currency or currency) == currency]
 	return mh.section(
 		"chart",
 		"trend",
@@ -468,10 +486,11 @@ def _trend() -> dict:
 		area="full",
 		reads=DONATION,
 		labels=mh.month_labels(months),
-		values=mh.by_month(gifts, "donation_date", months, lambda g: g.amount or 0),
+		values=mh.by_month(counted, "donation_date", months, lambda g: g.amount or 0),
 		type="bar",
 		money=True,
-		currency=mh.one_currency(gifts),
+		currency=currency,
+		note=mh.left_out_text(len(gifts) - len(counted)),
 		total_label=_("given through the web app in the last 12 months"),
 		empty=_("No gifts through the web app in the last 12 months."),
 	)

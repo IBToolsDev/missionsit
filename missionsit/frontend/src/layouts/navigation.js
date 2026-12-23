@@ -15,8 +15,20 @@ export const MISSIONARIES = { key: 'missionaries', label: __('Missionaries'), ic
 export const PRAYER_WALL = { key: 'prayer-wall', label: __('Prayer Wall'), tab: __('Prayer'), icon: 'lucide-hand-heart', route: '/prayer-wall' }
 export const DIRECTORY = { key: 'directory', label: __('Church Directory'), icon: 'lucide-church', route: '/directory' }
 export const MARKETPLACE = { key: 'marketplace', label: __('Marketplace'), icon: 'lucide-store', route: '/marketplace' }
+export const PUBLIC_TRIPS = { key: 'public-trips', label: __('Trips'), icon: 'lucide-plane', route: '/trips' }
 export const GIVE = { key: 'give', label: __('Give'), icon: 'lucide-gift', route: '/give' }
-export const WEBSITE = [HOME, MISSIONARIES, PRAYER_WALL, DIRECTORY, MARKETPLACE, GIVE]
+export const CONTACT = { key: 'contact', label: __('Contact us'), icon: 'lucide-mail', route: '/contact' }
+export const WEBSITE = [HOME, MISSIONARIES, PRAYER_WALL, DIRECTORY, MARKETPLACE, PUBLIC_TRIPS, GIVE]
+
+/** The contact form, while it is open. */
+export const openForms = () => (site.data?.enable_contact_form ? [CONTACT] : [])
+
+/** The links an admin added to the 'header' or the 'footer'. One to a section that the menu has
+ * already in *entries* is not drawn twice. */
+export function addedLinks(place, entries = WEBSITE) {
+  const drawn = entries.map((item) => `/missions${item.route}`.replace(/\/$/, ''))
+  return (site.data?.menu?.[place] || []).filter((link) => link.new_tab || !drawn.includes(link.url))
+}
 
 // The Member Portal.
 export const MY_GIVING = { key: 'portal', label: __('My giving'), icon: 'lucide-heart-handshake', route: '/portal', exact: true }
@@ -60,10 +72,13 @@ export function useNavigation() {
   )
 
   const sections = computed(() => {
-    if (inPortal.value) return [{ label: __('Website'), items: WEBSITE }]
+    // A member has the trips in their portal.
+    const website = [...WEBSITE.filter((item) => item !== PUBLIC_TRIPS || !site.data?.user), ...openForms()]
+    const links = addedLinks('header', [...WEBSITE, ...openForms()])
+    if (inPortal.value) return [{ label: __('Website'), items: website, links }]
     const portal = site.data?.user ? [MY_GIVING, TRIPS, ...(hasWork.value ? [YOUR_WORK] : [])] : []
     return [
-      { label: __('Explore'), items: WEBSITE.filter((item) => !tabs.value.includes(item)) },
+      { label: __('Explore'), items: website.filter((item) => !tabs.value.includes(item)), links },
       { label: __('Member Portal'), items: portal },
     ].filter((section) => section.items.length)
   })
