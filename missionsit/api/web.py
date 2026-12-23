@@ -15,6 +15,9 @@ Visitors can also send things in: churches for the directory, prayer requests, a
 resources for the Marketplace. Each waits for review before anyone else sees it.
 """
 
+import html
+import re
+
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
@@ -195,9 +198,11 @@ def submit_prayer_request(
 		return {"received": 0}
 	name = _clean(submitter_name)
 
-	frappe.get_doc(
+	prayer = frappe.get_doc(
 		{
 			"doctype": PRAYER,
+			# Empty and not missing: a missing one gets the user default of a signed-in missionary.
+			"missionary": "",
 			"request_title": title,
 			"request_text": _clean(request_text, 2000),
 			"category": category if category in _options(PRAYER, "category") else None,
@@ -210,7 +215,9 @@ def submit_prayer_request(
 			"submitter_email": email,
 			"show_name": 1 if name and frappe.utils.cint(show_name) else 0,
 		}
-	).insert(ignore_permissions=True)
+	)
+	prayer.flags.from_web = True
+	prayer.insert(ignore_permissions=True)
 	return {"received": 1}
 
 
@@ -638,7 +645,7 @@ def _shown_praise() -> list[dict]:
 		{
 			"name": r.name,
 			"title": r.praise_title,
-			"story": frappe.utils.strip_html(r.story or "").strip(),
+			"story": _as_text(r.story),
 			"date": str(r.praise_date),
 			"category": r.category,
 			"missionary": r.missionary,
@@ -646,6 +653,13 @@ def _shown_praise() -> list[dict]:
 		}
 		for r in rows
 	]
+
+
+def _as_text(content: str | None) -> str:
+	"""The text of an editor field: the wall prints it as text, so a paragraph ends in a line break and
+	&amp; is an & again."""
+	text = re.sub(r"</p>|</li>|<br\s*/?>", "\n", content or "")
+	return html.unescape(frappe.utils.strip_html(text)).strip()
 
 
 def _wall_praise() -> list[dict]:

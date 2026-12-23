@@ -124,6 +124,36 @@ class TestWeb(IntegrationTestCase):
 		self.assertEqual(now, counts)
 		self.assertEqual(frappe.db.get_value(blocked.doctype, blocked.name, "refused"), 5)
 
+	def test_a_missionary_asks_for_prayer_as_a_visitor(self):
+		user, missionary = make_missionary("web-prayer")
+		self.assertEqual(frappe.defaults.get_user_default("missionary", user), missionary)
+		frappe.set_user(user)
+		with patch.object(web, "_portal_on", return_value=True):
+			web.submit_prayer_request("Web Own Prayer")
+		frappe.set_user("Administrator")
+		request = frappe.get_doc(PRAYER, {"request_title": "Web Own Prayer"})
+		self.assertFalse(request.missionary)
+		request.wall_status = "Shown"
+		request.save()
+		frappe.set_user("Guest")
+		shown = next(r for r in web.get_prayer_wall()["requests"] if r["name"] == request.name)
+		self.assertEqual(shown["from"], {"kind": "visitor", "name": None})
+
+	def test_a_praise_report_keeps_its_paragraphs_and_signs(self):
+		_, missionary = make_missionary("web-praise")
+		praise = make(
+			{
+				"doctype": web.PRAISE,
+				"praise_title": "Web Praise",
+				"missionary": missionary,
+				"praise_date": frappe.utils.today(),
+				"story": "<p>Tom &amp; <strong>Ann</strong> came to Christ.</p><p>They were baptized.<br>Amen</p>",
+				"show_on_wall": 1,
+			}
+		)
+		story = next(p["story"] for p in web._shown_praise() if p["name"] == praise.name)
+		self.assertEqual(story, "Tom & Ann came to Christ.\nThey were baptized.\nAmen")
+
 	def test_a_donor_reads_every_gift_of_the_year_in_its_own_currency(self):
 		use_default(self, "currency", "USD")
 		donor = make_member("web-donor@example.com")
