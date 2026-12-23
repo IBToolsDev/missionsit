@@ -101,6 +101,9 @@ mit_letter_editor = [
 
 after_install = "missionsit.setup.after_install"
 
+# Frappe reads the app's modules from its cache before it clears it, so the patches would not find a new module.
+before_migrate = ["frappe.setup_module_map"]
+
 after_migrate = [
 	# A Frappe patch can turn MCP on directly; keep it closed while AI is off (missionsit.ai.switch).
 	"missionsit.ai.switch.close_mcp_while_ai_off",

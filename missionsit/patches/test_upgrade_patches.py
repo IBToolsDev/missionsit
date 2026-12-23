@@ -1,8 +1,11 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests for the patches that bring an older site up to date: what a corrected gift left behind is put
-right."""
+"""Tests for the patches that bring an older site up to date: moved trip expenses and logs can be used at
+once, migrate finds the app's new modules, and totals, ledger lines and thank-yous left behind by a corrected
+gift are put right."""
+
+from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -12,16 +15,21 @@ from missionsit.api.test_web import use_country
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship.test_stewardship_records import make_account, make_supporter
 from missionsit.patches import (
+	fill_deputation_log_series,
 	gift_records_follow_missionary,
 	look_up_countries_given,
+	merge_deputation_logs,
+	move_trip_expenses_to_stewardship,
 	separate_listing_review_notes,
 	work_out_totals_again,
 )
 from missionsit.test_module_homes import use_currency
 
 DONATION = "Mit Stewardship Donation"
+EXPENSE = "Mit Stewardship Expense"
 LEDGER = "Mit Stewardship General Ledger"
 THANKS = "Mit Correspondence Gift Thank You"
+LOG = "Mit Deputation Log"
 LISTING = "Mit Marketplace Listing"
 CHURCH = "Mit Directory Church"
 SUBMISSION = "Mit Directory Church Submission"
@@ -50,6 +58,56 @@ class TestUpgradePatches(IntegrationTestCase):
 				**values,
 			}
 		)
+
+	def test_migrate_finds_a_module_that_its_cache_does_not_have(self):
+		self.addCleanup(frappe.setup_module_map)
+		self.addCleanup(frappe.clear_cache)
+		frappe.local.module_app = {"core": "frappe"}  # as read from an old cache
+		frappe.clear_cache()
+		for method in frappe.get_hooks("before_migrate", app_name="missionsit"):
+			frappe.get_attr(method)()
+		missing = {frappe.scrub(name) for name in frappe.get_module_list("missionsit")} - set(
+			frappe.local.module_app
+		)
+		self.assertFalse(missing)
+
+	def test_a_trip_expense_moves_before_the_new_fields_exist(self):
+		trip = self.make_trip()
+		row = frappe._dict(
+			name="TEXP-UPGRADE", trip=trip, missionary=self.missionary, expense_date=today(), amount=45
+		)
+		with patch.object(frappe.db, "delete"):  # the old table is gone from this site
+			move_trip_expenses_to_stewardship.move(row)
+		moved = frappe.get_all(EXPENSE, filters={"trip": trip}, fields=["name", "amount", "naming_series"])
+		self.assertEqual([(line.amount, bool(line.naming_series)) for line in moved], [(45, True)])
+		# The hooks of an expense write to fields that the migrate has not made yet.
+		self.assertFalse(frappe.db.exists(LEDGER, {"source_name": moved[0].name}))
+		work_out_totals_again.execute()
+		self.assertEqual(frappe.db.get_value("Mit Trips", trip, "spent"), 45)
+
+	def test_a_moved_log_can_be_saved(self):
+		row = frappe._dict(
+			name="CLOG-UPGRADE",
+			owner="Administrator",
+			missionary=self.missionary,
+			church=make({"doctype": "Mit Directory Church", "church_name": "Upgrade Church"}).name,
+			summary="Called the pastor",
+			direction="Outgoing",
+			contact_date=today(),
+		)
+		with patch.object(frappe.db, "delete"):
+			merge_deputation_logs.move(
+				merge_deputation_logs.CONTACT,
+				row,
+				"Contact",
+				merge_deputation_logs.CONTACT_FIELDS,
+				"contact_date",
+			)
+		frappe.get_doc(LOG, row.name).save()
+		frappe.db.set_value(LOG, row.name, "naming_series", None)
+		self.assertRaises(frappe.MandatoryError, frappe.get_doc(LOG, row.name).save)
+		fill_deputation_log_series.execute()
+		frappe.get_doc(LOG, row.name).save()
 
 	def test_records_of_a_moved_gift_follow_it(self):
 		_, other = make_missionary("upgrade-other")

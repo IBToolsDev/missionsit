@@ -62,10 +62,10 @@ def move(row) -> None:
 			"description": describe(row),
 		}
 	)
-	# A trip with no missionary still keeps its expense; the missionary can be filled in later.
-	doc.flags.ignore_mandatory = True
-	doc.flags.ignore_links = True
-	doc.insert(ignore_permissions=True)
+	# Straight into the table: the hooks of an expense write to fields that this migrate has yet to add. Later
+	# patches post its ledger line and work out what the trip spent. A trip with no missionary still keeps its
+	# expense; the missionary can be filled in later.
+	doc.db_insert()
 	file = frappe.qb.DocType("File")
 	frappe.qb.update(file).set(file.attached_to_doctype, NEW).set(file.attached_to_name, doc.name).where(
 		(file.attached_to_doctype == OLD) & (file.attached_to_name == row.name)
