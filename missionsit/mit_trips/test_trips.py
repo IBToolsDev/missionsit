@@ -396,7 +396,7 @@ class TestTrips(IntegrationTestCase):
 	def test_support_raised_leaves_out_trips_in_another_currency(self):
 		user, missionary = make_missionary("share")
 		ours = trip("Test Share Trip", missionary, currency=frappe.db.get_default("currency"), total_goal=100)
-		trip("Test Share Other Trip", missionary, currency="KES", total_goal=100000)
+		theirs = trip("Test Share Other Trip", missionary, currency="KES", total_goal=100000)
 		goer = make(
 			{"doctype": PARTICIPANT, "trip": ours.name, "full_name": "Test Share Goer", "status": "Confirmed"}
 		)
@@ -407,9 +407,12 @@ class TestTrips(IntegrationTestCase):
 		self.assertEqual(stat["value"], "50%")
 		self.assertIn("1 trip", stat["hint"])
 
-		with patch.object(frappe.db, "get_default", return_value=None):
-			stat = _support_raised(*_trips_and_team())
-		self.assertIn("2 trips", stat["hint"], "no site currency, so the two cannot be added")
+		# With more trips in another currency than in the site's own, the figure is about those.
+		trip("Test Share Third Trip", missionary, currency="KES", total_goal=100000)
+		goer.db_set({"trip": theirs.name, "amount_raised": 50000})
+		stat = _support_raised(*_trips_and_team())
+		self.assertEqual(stat["value"], "25%")
+		self.assertIn("1 trip", stat["hint"])
 
 	def test_home_warns_only_of_trips_it_names(self):
 		user, missionary = make_missionary("warn")

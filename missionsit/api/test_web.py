@@ -199,14 +199,19 @@ class TestWeb(IntegrationTestCase):
 			frappe.get_doc({"doctype": DONATION, "donation_page": page.name, **gift}).db_insert()
 		shown = next(p for p in web.get_give()["pages"] if p["name"] == page.name)
 		self.assertEqual((shown["raised"], shown["currency"]), (5000, "KES"))
-		gifts = [
-			frappe._dict(donation_date=frappe.utils.today(), amount=amount, currency=currency)
-			for amount, currency in ((5000, "KES"), (100, "GBP"), (20, None))
-		]
-		with patch.object(web_app.mh, "rows", return_value=gifts):
-			trend = web_app._trend()
-		self.assertEqual((sum(trend["values"]), trend["currency"]), (120, "GBP"))
-		self.assertEqual(trend["note"], "1 amount in another currency is not counted.")
+		for amounts, total in (
+			(((5000, "KES"), (100, "GBP"), (20, None)), (120, "GBP")),
+			# Without a gift in the site's own currency the chart shows the one that most gifts are in.
+			(((5000, "KES"), (3000, "KES"), (100, "USD")), (8000, "KES")),
+		):
+			gifts = [
+				frappe._dict(donation_date=frappe.utils.today(), amount=amount, currency=currency)
+				for amount, currency in amounts
+			]
+			with patch.object(web_app.mh, "rows", return_value=gifts):
+				trend = web_app._trend()
+			self.assertEqual((sum(trend["values"]), trend["currency"]), total)
+			self.assertEqual(trend["note"], "1 amount in another currency is not counted.")
 
 	def test_visitors_read_published_pages_only(self):
 		page = {"doctype": web.PAGE, "page_title": "Web & Story", "summary": "Who we are"}
