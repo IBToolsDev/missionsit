@@ -1,9 +1,9 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Health profile records in the Missionary module. They are private, like member care check-ins: a
-Missionary reads only the profiles they wrote, the Member Care role reads them all, and an Organization
-Admin reads none."""
+"""Health profile records in the Missionary module. They are private: a Missionary reads and changes the
+profiles about themselves and their household, whoever wrote them, the Member Care role reads them all, and
+an Organization Admin reads none."""
 
 import frappe
 from frappe import _

@@ -105,7 +105,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 17:30:00.000000",
+ "modified": "2026-12-23 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Missionary",
  "name": "Mit Missionary Household",
@@ -147,6 +147,11 @@
    "role": "Organization Admin",
    "share": 0,
    "write": 0
+  },
+  {
+   "read": 1,
+   "role": "Member Care",
+   "select": 1
   }
  ],
  "search_fields": "member_name,relationship,missionary",

@@ -38,7 +38,7 @@
 - Member care check-ins: how a missionary is doing in spirit, family, health and ministry load, with concerns, follow up and the next check-in date. The home and the Overview show check-ins that are overdue, and put first any where someone is in crisis
 - Deployments to the field, the missionary's household, their languages, their training, and an emergency plan with contacts, evacuation plan and insurance
 - The menu groups the lists by how each person uses them: In Use (a record added or changed in the last 90 days, or something waiting on them), Rarely Used (only older records) and Never Used (none yet, closed at first). Each link keeps its place inside its group, and the groups change at most once a day. Until someone has records in three lists, the menu stays as it ships. The 90 days is set under Missionary in Configs
-- A missionary sees only their own entries; the emergency plan is hidden from organization admins. Member care check-ins and health profiles are private: a missionary sees only the ones they wrote, the Member Care role sees them all, and organization admins see none
+- A missionary sees only their own entries; the emergency plan is hidden from organization admins. Member care check-ins and health profiles are private. A missionary sees the health profiles about themselves and their household, only the check-ins they wrote, and the date of their next check-in; the Member Care role sees them all, and organization admins see none
 
 ### Directory
 - Churches, with submissions, verifications and access requests

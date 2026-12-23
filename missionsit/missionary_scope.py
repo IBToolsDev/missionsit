@@ -158,6 +158,31 @@ def is_new(doc, ptype) -> bool:
 	return ptype == "create" or bool(getattr(doc, "is_new", lambda: False)())
 
 
+# --- Health profiles: private to their missionary and Member Care --------------------------------------
+
+
+def health_missionaries_for(user: str | None = None) -> set[str] | None:
+	"""missionaries_for, for health profiles. The Organization Admin role reads none of them, so an
+	Organization Admin who is a missionary too reads only their own."""
+	missionaries = missionaries_for(user)
+	if missionaries is None or "Member Care" in frappe.get_roles(user):
+		return missionaries
+	return set(frappe.get_all(MISSIONARY, filters={"user": user or frappe.session.user}, pluck="name"))
+
+
+def health_conditions(user: str | None = None, doctype: str | None = None) -> str:
+	"""permission_query_conditions: the health profiles of the missionaries whose profiles the user reads."""
+	return reach_conditions(f"`tab{doctype}`.`missionary`", health_missionaries_for(user))
+
+
+def has_health_permission(doc, ptype=None, user=None) -> bool:
+	"""has_permission: the user reads the health profiles of the profile's missionary."""
+	if not doc.get("missionary") and is_new(doc, ptype):
+		return True
+	missionaries = health_missionaries_for(user)
+	return missionaries is None or doc.get("missionary") in missionaries
+
+
 # --- Funds: own, or shared with every missionary ------------------------------------------------------
 
 

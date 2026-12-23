@@ -221,33 +221,115 @@ class TestMissionaryRecords(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			make({"doctype": HEALTH, "missionary": missionary, "household_member": member.name})
 
-	def test_health_profiles_stay_private(self):
+	def test_health_profiles_are_read_by_their_missionary_and_member_care(self):
 		user, missionary = make_missionary("records-health-private")
 		other_user, _ = make_missionary("records-health-private-other")
 		care = make_user("health-care", "Member Care")
 		admin = make_user("health-org-admin", "Organization Admin")
-		by_care = make(
-			{
-				"doctype": HEALTH,
-				"missionary": missionary,
-				"household_member": make(
-					{
-						"doctype": "Mit Missionary Household",
-						"missionary": missionary,
-						"member_name": "Private Child",
-					}
-				).name,
-			}
-		)
+		member = make(
+			{"doctype": "Mit Missionary Household", "missionary": missionary, "member_name": "Private Child"}
+		).name
+
+		frappe.set_user(care)
+		# Member Care finds the household member that the form asks for.
+		self.assertIn(member, frappe.get_list("Mit Missionary Household", pluck="name"))
+		self.assertTrue(frappe.has_permission("Mit Missionary Household", "select", member))
+		self.assertFalse(frappe.has_permission("Mit Missionary Household", "write", member))
+		by_care = frappe.get_doc(
+			{"doctype": HEALTH, "missionary": missionary, "household_member": member}
+		).insert()
+
 		frappe.set_user(user)
 		own = frappe.get_doc({"doctype": HEALTH, "blood_type": "A+"}).insert()
-		self.assertEqual(frappe.get_list(HEALTH, pluck="name"), [own.name])
+		self.assertEqual(set(frappe.get_list(HEALTH, pluck="name")), {own.name, by_care.name})
+		profile = frappe.get_doc(HEALTH, by_care.name)
+		profile.check_permission("read")
+		profile.blood_type = "B+"
+		profile.save()
+		family = next(s for s in home.get_home()["sections"] if s["key"] == "family")
+		self.assertNotIn("No health profile yet", family["rows"][0]["meta"])
+
 		frappe.set_user(other_user)
 		self.assertEqual(frappe.get_list(HEALTH, pluck="name"), [])
+		self.assertFalse(frappe.has_permission(HEALTH, "read", by_care.name))
 		frappe.set_user(care)
 		self.assertTrue({own.name, by_care.name} <= set(frappe.get_list(HEALTH, pluck="name")))
 		frappe.set_user(admin)
 		self.assertFalse(frappe.has_permission(HEALTH, "read"))
+
+	def test_an_organization_admin_who_is_a_missionary_reads_only_their_own_health_profile(self):
+		user, missionary = make_missionary("records-health-both")
+		_, colleague = make_missionary("records-health-colleague")
+		frappe.get_doc("User", user).add_roles("Organization Admin")
+		organization = make(
+			{
+				"doctype": "Mit Directory Organizations",
+				"organization_name": "Records Health",
+				"admin_user": user,
+			}
+		).name
+		for name in (missionary, colleague):
+			frappe.db.set_value("Mit Directory Missionaries", name, "organization", organization)
+		own, private = (
+			make({"doctype": HEALTH, "missionary": name}).name for name in (missionary, colleague)
+		)
+
+		frappe.set_user(user)
+		self.assertTrue(frappe.has_permission("Mit Directory Missionaries", "read", colleague))
+		self.assertEqual(frappe.get_list(HEALTH, pluck="name"), [own])
+		self.assertTrue(frappe.has_permission(HEALTH, "write", own))
+		for ptype in ("read", "write", "delete"):
+			self.assertFalse(frappe.has_permission(HEALTH, ptype, private), ptype)
+
+	def test_missionary_sees_only_the_date_of_a_check_in_by_member_care(self):
+		user, missionary = make_missionary("records-next-date")
+		care = make_user("next-care", "Member Care")
+
+		def next_row() -> dict:
+			frappe.set_user(user)
+			details = next(s for s in home.get_home()["sections"] if s["key"] == "details")
+			frappe.set_user("Administrator")
+			return next(r for r in details["rows"] if r["meta"] == "Next member care check-in")
+
+		frappe.set_user(user)
+		own = frappe.get_doc({"doctype": CHECK_IN, "check_in_date": add_days(today(), -30)}).insert()
+		frappe.set_user(care)
+		date = add_days(today(), 30)
+		by_care = frappe.get_doc(
+			{
+				"doctype": CHECK_IN,
+				"missionary": missionary,
+				"check_in_date": today(),
+				"next_check_in_date": date,
+				"concerns": "Kept from the missionary",
+			}
+		).insert()
+
+		row = next_row()
+		self.assertEqual(row["title"], frappe.format(date, {"fieldtype": "Date"}))
+		self.assertIsNone(row["name"])
+		self.assertNotIn("Kept from the missionary", str(row))
+		frappe.set_user(user)
+		self.assertEqual(frappe.get_list(CHECK_IN, pluck="name"), [own.name])
+		self.assertFalse(frappe.has_permission(CHECK_IN, "read", by_care.name))
+		frappe.set_user("Administrator")
+		by_care.delete()
+		self.assertEqual(next_row()["name"], own.name)
+
+	def test_missionary_record_counts_no_private_care_records(self):
+		links = {link.link_doctype for link in frappe.get_meta("Mit Directory Missionaries").links}
+		self.assertFalse(links & {HEALTH, CHECK_IN})
+
+	def test_member_care_home_says_nothing_about_lists_it_cannot_open(self):
+		make_missionary("records-care-home")
+		care = make_user("care-home", "Member Care")
+		frappe.set_user(care)
+		frappe.clear_messages()
+		data = home.get_home()
+		self.assertEqual(frappe.get_message_log(), [])
+		self.assertEqual([s["doctype"] for s in data["stats"]], ["Mit Directory Missionaries"] * 2)
+		keys = {s["key"] for s in data["sections"]}
+		self.assertFalse(keys & {"drafts", "bills", "trend", "goals"}, keys)
 
 	def test_home_shows_family_and_next_check_in(self):
 		user, missionary = make_missionary("records-home")
