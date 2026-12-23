@@ -203,7 +203,7 @@
 - Each donation waits to be thanked in Gift Thank Yous and credits any linked pledge; a supporter's first gift also makes a task
 - An accepted trip application promotes the applicant to a trip participant
 - A paid payment request records a donation (and a recurring donation on renewals) by itself
-- The daily scheduler advances recurring donations that are due, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
+- The daily scheduler advances recurring donations that are due, and creates follow-up tasks for birthdays, anniversaries and lapsed donors
 - The Configs menu has a settings page for each module, with that module's automatic jobs and the number of days its home looks ahead or back (receipts due, trips leaving soon, permits to renew and more). Each starts at the number the app has always used
 
 ### Privacy and AI
@@ -342,7 +342,7 @@ Every app DocType is prefixed with its module (`Mit <Module> <Name>`), matching 
 
 **After-install data** (`missionsit/setup/__init__.py` → `after_install`) is user-owned starter data applied once on new installs only. Users can modify or delete it freely; it will not be recreated on migration.
 
-**Patches** (`patches.txt`) are versioned, one-time data migrations. Append to `patches.txt`, never insert above existing entries.
+**Patches** (`patches.txt`) are versioned, one-time data migrations. Add a new line directly above the last one, `work_out_totals_again`, which stays last because it works out the totals after every other correction. When a new patch changes amounts, also change the comment behind that last line, so that sites that already ran it run it again.
 
 ## 🔑 License: MIT-0
 
