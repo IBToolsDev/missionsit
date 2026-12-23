@@ -5,8 +5,10 @@
 // from a tablet up the portal's sidebar lists the same modules.
 import Drawing from '@/components/Drawing.vue'
 import Loading from '@/components/Loading.vue'
-import { portalModules } from '@/data'
+import { portalModules, readOnPull } from '@/data'
 import { moduleIcon } from '@/layouts/navigation'
+
+readOnPull(portalModules)
 </script>
 
 <template>

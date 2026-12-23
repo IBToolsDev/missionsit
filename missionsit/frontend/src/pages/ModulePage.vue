@@ -9,7 +9,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { createResource } from 'frappe-ui'
 import Drawing from '@/components/Drawing.vue'
 import Loading from '@/components/Loading.vue'
-import { portalModules } from '@/data'
+import { portalModules, readOnPull } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
 import { day } from '@/utils'
 import { __ } from '@/translation'
@@ -41,6 +41,7 @@ async function load(more = false) {
   })
   rows.value = more ? [...rows.value, ...data.rows] : data.rows
 }
+readOnPull({ reload: () => load() })
 
 let timer
 watch(search, () => {
