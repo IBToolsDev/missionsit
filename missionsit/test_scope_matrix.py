@@ -352,6 +352,14 @@ class TestMissionaryMatrix(ScopeMatrixCase):
 		frappe.set_user(self.users["missionary"])
 		self.assertRaises(frappe.PermissionError, row.save)
 
+		own_trip = frappe.get_doc(TRIP, stops[0].parent)
+		own_trip.append("itinerary", {"name": stops[1].name, "place": "Matrix Stop", "__islocal": 0})
+		self.assertRaises(frappe.PermissionError, own_trip.save)
+		own_trip.reload()
+		own_trip.append("itinerary", {"place": "Matrix Stop"})
+		own_trip.save()
+		self.assertEqual(len(own_trip.itinerary), 2)
+
 	def test_the_missionaries_themselves(self):
 		self.check(MISSIONARY, {name: whose for whose, name in self.people.items() if name})
 

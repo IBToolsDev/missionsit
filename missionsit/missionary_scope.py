@@ -262,13 +262,23 @@ def has_sent_permission(doc, ptype=None, user=None) -> bool:
 
 
 def keep_row_on_its_record(doc, method=None) -> None:
-	"""before_validate for every doctype: a table row saved on its own does not move to another record. Frappe
-	asks only about the record that the row names now."""
-	if not is_ours(doc.doctype) or not doc.meta.istable:
-		return
+	"""before_validate for every doctype: a table row stays on its own record, whether it is saved on its own
+	or in the table of a record. Frappe asks only about the record that the row names now."""
 	before = doc.get_doc_before_save()
-	if before and (before.parenttype, before.parent) != (doc.parenttype, doc.parent):
+	if not before or not is_ours(doc.doctype):
+		return
+	if doc.meta.istable:
+		moved = (before.parenttype, before.parent) != (doc.parenttype, doc.parent)
+	else:
+		sent = [row for row in doc.get_all_children() if row.name and not row.is_new()]
+		moved = any(_is_on_another_record(row, doc) for row in sent if not row.get_doc_before_save())
+	if moved:
 		frappe.throw(frappe._("A row of a table stays on its own record."), frappe.PermissionError)
+
+
+def _is_on_another_record(row, doc) -> bool:
+	stored = frappe.db.get_value(row.doctype, row.name, ["parenttype", "parent"])
+	return bool(stored) and stored != (doc.doctype, str(doc.name))
 
 
 def move_records_along(doc, method=None) -> None:
