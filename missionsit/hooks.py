@@ -128,9 +128,13 @@ website_route_rules = [
 ]
 
 doc_events = {
-	# A table row stays on its own record (missionsit.missionary_scope).
+	# A table row stays on its own record, and a record links only to what its user may read
+	# (missionsit.missionary_scope).
 	"*": {
-		"before_validate": "missionsit.missionary_scope.keep_row_on_its_record",
+		"before_validate": [
+			"missionsit.missionary_scope.keep_row_on_its_record",
+			"missionsit.missionary_scope.check_links_in_reach",
+		],
 	},
 	# Trip money is kept in Stewardship; each trip shows what was spent on it, and a Trip Leader records only
 	# trip expenses (mit_trips.py).

@@ -9,6 +9,7 @@ Church services are Church Visits in Deputation; this is for people one by one.
 import frappe
 from frappe import _
 
+from missionsit.missionary_scope import check_contact_in_reach
 from missionsit.mit_furlough.furlough_record import FurloughRecord
 
 
@@ -17,6 +18,8 @@ class MitFurloughSupporterVisit(FurloughRecord):
 
 	def validate(self):
 		super().validate()
+		if self.has_value_changed("supporter"):
+			check_contact_in_reach(self.missionary, self.supporter)
 		if self.supporter and not self.visit_with:
 			self.visit_with = frappe.db.get_value("Mit Contacts Supporter", self.supporter, "full_name")
 		if not self.visit_with:

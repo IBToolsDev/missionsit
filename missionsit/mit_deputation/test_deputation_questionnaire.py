@@ -47,8 +47,17 @@ class TestDeputationQuestionnaire(IntegrationTestCase):
 		frappe.set_user("Administrator")
 		cls.user_a, cls.a = make_missionary("a")
 		cls.user_b, cls.b = make_missionary("b")
-		cls.church = make({"doctype": "Mit Directory Church", "church_name": "Quest Baptist Church"}).name
-		cls.other_church = make({"doctype": "Mit Directory Church", "church_name": "Quest Bible Church"}).name
+		cls.church, cls.other_church = (
+			make(
+				{
+					"doctype": "Mit Directory Church",
+					"church_name": f"Quest {kind} Church",
+					"status": "Active",
+					"visibility": "Public",
+				}
+			).name
+			for kind in ("Baptist", "Bible")
+		)
 
 	@classmethod
 	def tearDownClass(cls):

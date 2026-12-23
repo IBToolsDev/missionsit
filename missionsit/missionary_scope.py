@@ -22,6 +22,8 @@ import frappe
 MISSIONARY = "Mit Directory Missionaries"
 TRIP = "Mit Trips"
 ORGANIZATION = "Mit Directory Organizations"
+TEAM = "Mit Directory Missionary Team"
+CHURCH = "Mit Directory Church"
 ORGANIZATION_ADMIN = "Organization Admin"
 # Who runs a site or an organization. An Organization Admin still reaches only their own missionaries.
 ADMIN_ROLES = ("System Manager", ORGANIZATION_ADMIN)
@@ -230,3 +232,68 @@ def keep_row_on_its_record(doc, method=None) -> None:
 	before = doc.get_doc_before_save()
 	if before and (before.parenttype, before.parent) != (doc.parenttype, doc.parent):
 		frappe.throw(frappe._("A row of a table stays on its own record."), frappe.PermissionError)
+
+
+# --- A record links only to what its user may read ------------------------------------------------------
+
+
+def check_links_in_reach(doc, method=None) -> None:
+	"""before_validate for every doctype: refuse a new link to a record that the user may not read, on the
+	record and in its tables. A link field checks only that the record exists, but a record copies or shows
+	something of what it names, and some change it. A link that was there before the save stays, so an older
+	record still saves. System Managers, and code that saves with ignore_permissions, are not limited. The
+	message names only what the user sent."""
+	if not is_ours(doc.doctype) or doc.flags.ignore_permissions or "System Manager" in frappe.get_roles():
+		return
+	before = doc.get_doc_before_save()
+	known = _get_guarded_links(before) if before else {}
+	for doctype, names in _get_guarded_links(doc).items():
+		closed = names - known.get(doctype, set())
+		if closed:
+			closed -= _get_readable(doctype, closed)
+		if closed:
+			frappe.throw(
+				frappe._("You cannot open {0} {1}, so you cannot choose it here.").format(
+					frappe._(doctype), ", ".join(sorted(closed))
+				),
+				frappe.PermissionError,
+			)
+
+
+def _get_guarded_links(doc) -> dict[str, set[str]]:
+	"""The records that *doc* and its rows name, by doctype, among those that a rule here closes to some."""
+	found: dict[str, set[str]] = {}
+	for row in (doc, *doc.get_all_children()):
+		for field in (*row.meta.get_link_fields(), *row.meta.get_dynamic_link_fields()):
+			value = row.get(field.fieldname)
+			doctype = field.options if field.fieldtype == "Link" else row.get(field.options)
+			if value and doctype and _is_guarded(doc, field, doctype):
+				found.setdefault(doctype, set()).add(value)
+	return found
+
+
+def _is_guarded(doc, field, doctype: str) -> bool:
+	"""Whether the *field* of *doc*, a link to *doctype*, may name only a record that the user may read."""
+	if doctype == "Address":
+		# A read-only address is filled in from the supporter whose address it is.
+		return not field.read_only
+	if doctype == MISSIONARY:
+		# has_permission has checked whose record this is, and a team has its own rule for its members. A user
+		# whom no reach limits, such as a church that lends a car, may name any missionary.
+		is_checked = field.fieldname == "missionary" or doc.doctype == TEAM
+		return not is_checked and missionaries_for() is not None
+	# The ID of an Organization is its name, so a link to it shows nothing more.
+	return is_ours(doctype) and doctype != ORGANIZATION and doctype in frappe.get_hooks("has_permission")
+
+
+def _get_readable(doctype: str, names: set[str]) -> set[str]:
+	"""Those of *names* that the user finds in the list of *doctype*, as the search of a link field does, and
+	the Active Public churches, which the web app shows to everyone."""
+	if not frappe.has_permission(doctype, "read"):
+		return set()
+	named = {"name": ["in", list(names)]}
+	readable = set(frappe.get_list(doctype, filters=named, pluck="name", limit_page_length=0))
+	if doctype == CHURCH:
+		public = {**named, "status": "Active", "visibility": "Public"}
+		readable |= set(frappe.get_all(CHURCH, filters=public, pluck="name"))
+	return readable

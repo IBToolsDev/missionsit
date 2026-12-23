@@ -4567,3 +4567,5 @@ Outreach totals from {0} failed,No se pudieron leer los totales de alcance de {0
 Your own totals in the last 12 months.,Sus propios totales en los últimos 12 meses.
 A latitude is from -90 to 90 and a longitude from -180 to 180.,Una latitud va de -90 a 90 y una longitud de -180 a 180.
 A row of a table stays on its own record.,Una fila de una tabla se queda en su propio registro.
+"You cannot open {0} {1}, so you cannot choose it here.","No puede abrir {0} {1}, así que no puede elegirlo aquí."
+"This trip has no missionary, so type the name and email instead of a supporter.","Este viaje no tiene misionero, así que escriba el nombre y el correo en lugar de elegir un sostenedor."

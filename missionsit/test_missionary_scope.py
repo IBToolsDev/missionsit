@@ -414,3 +414,217 @@ class TestMissionaryScope(IntegrationTestCase):
 			home.get_home()["headline"].split(":")[0],
 			frappe.db.get_value("Mit Directory Missionaries", self.a, "missionary_name"),
 		)
+
+
+class TestLinksInReach(IntegrationTestCase):
+	"""A record names only what its user may read, and an older link stays."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		frappe.set_user("Administrator")
+		cls.user_a, cls.a, _ = make_missionary("links-a")
+		cls.user_b, cls.b, _ = make_missionary("links-b")
+		cls.trips, cls.supporters = {}, {}
+		for key, missionary in (("a", cls.a), ("b", cls.b)):
+			cls.trips[key] = make(
+				{"doctype": "Mit Trips", "trip_name": f"Links Trip {key}", "missionary": missionary}
+			).name
+			cls.supporters[key] = make(
+				{
+					"doctype": "Mit Contacts Supporter",
+					"full_name": f"Links Hidden Name {key}",
+					"email": f"links-{key}@example.com",
+					"missionary": missionary,
+				}
+			).name
+		cls.project_b = make(
+			{"doctype": "Mit Outreach Project", "project_name": "Links Project", "missionary": cls.b}
+		).name
+
+	@classmethod
+	def tearDownClass(cls):
+		frappe.set_user("Administrator")
+		frappe.db.rollback()
+		super().tearDownClass()
+
+	def setUp(self):
+		frappe.db.savepoint("links_in_reach")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.rollback(save_point="links_in_reach")
+
+	def assert_refused(self, doc):
+		"""Saving *doc* is refused, and the message gives nothing of the other missionary's record."""
+		frappe.clear_messages()
+		with self.assertRaises(frappe.PermissionError) as refused:
+			doc.save()
+		shown = f"{refused.exception} {frappe.get_message_log()}"
+		self.assertNotIn("Links Hidden", shown)
+		self.assertNotIn(self.b, shown)
+
+	def test_no_record_names_another_missionarys_supporter(self):
+		campaign = make(
+			{"doctype": "Mit Web App Campaign", "campaign_name": "Links Campaign", "missionary": self.b}
+		).name
+		money = {"missionary": self.a, "amount": 10}
+		records = (
+			{"doctype": "Mit Stewardship Donation", **money, "donation_date": "2026-01-02"},
+			{"doctype": "Mit Stewardship Pledge", **money, "start_date": "2026-01-02"},
+			{"doctype": "Mit Stewardship Recurring Donation", **money, "start_date": "2026-01-02"},
+			{
+				"doctype": "Mit Stewardship Giving Statement",
+				"missionary": self.a,
+				"from_date": "2026-01-01",
+				"to_date": "2026-12-31",
+			},
+			{"doctype": "Mit Correspondence Interaction", "missionary": self.a},
+			{"doctype": "Mit Correspondence Ministry Task", "title": "Links Task", "missionary": self.a},
+			{"doctype": "Mit Trips Participant", "trip": self.trips["a"]},
+		)
+		frappe.set_user(self.user_a)
+		for record in records:
+			self.assert_refused(frappe.get_doc({**record, "supporter": self.supporters["b"]}))
+		gift = {**records[0], "supporter": self.supporters["a"]}
+		self.assert_refused(frappe.get_doc({**gift, "campaign": campaign}))
+		self.assertEqual(frappe.get_doc(gift).insert().supporter, self.supporters["a"])
+
+	def test_trip_takes_only_supporters_of_its_own_missionary(self):
+		partner = {"prayer_partners": [{"supporter": self.supporters["b"]}]}
+		going = {"doctype": "Mit Trips Participant", "trip": self.trips["a"], "full_name": "Links Going"}
+		leader = make(
+			{
+				"doctype": "User",
+				"email": "links-leader@example.com",
+				"first_name": "Links Leader",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Trip Leader"}],
+			}
+		).name
+		for user in (self.user_a, leader):
+			frappe.set_user(user)
+			self.assert_refused(frappe.get_doc({**going, **partner}))
+			typed = {"prayer_partners": [{"partner_name": "Links Typed", "email": "typed@example.com"}]}
+			frappe.get_doc({**going, **typed}).insert()
+
+		frappe.set_user("Administrator")
+		self.assertRaises(frappe.ValidationError, frappe.get_doc({**going, **partner}).insert)
+		unnamed = make({"doctype": "Mit Trips", "trip_name": "Links Unnamed Trip"}).name
+		with self.assertRaises(frappe.ValidationError):
+			frappe.get_doc({**going, "trip": unnamed, "supporter": self.supporters["a"]}).insert()
+		frappe.get_doc({**going, "trip": unnamed}).insert()
+
+	def test_an_older_link_stays_until_it_is_changed(self):
+		task = make(
+			{"doctype": "Mit Correspondence Ministry Task", "title": "Links Old", "missionary": self.a}
+		)
+		participant = make({"doctype": "Mit Trips Participant", "trip": self.trips["a"], "full_name": "Old"})
+		for doc in (task, participant):
+			frappe.db.set_value(doc.doctype, doc.name, "supporter", self.supporters["b"])
+		frappe.set_user(self.user_a)
+		for doc in (task, participant):
+			doc = frappe.get_doc(doc.doctype, doc.name)
+			doc.save()
+			self.assertEqual(doc.supporter, self.supporters["b"])
+
+	def test_code_that_ignores_permissions_is_not_limited(self):
+		frappe.set_user(self.user_a)
+		task = make(
+			{
+				"doctype": "Mit Correspondence Ministry Task",
+				"title": "Links Mixed",
+				"missionary": self.a,
+				"supporter": self.supporters["b"],
+			}
+		)
+		self.assertTrue(task.name)
+
+	def test_outreach_records_stay_with_their_own_project(self):
+		milestone = {"doctype": "Mit Outreach Milestone", "milestone_title": "Links Milestone"}
+		partner = {"doctype": "Mit Outreach Partner", "partner_type": "Missionary"}
+		decision = make(
+			{
+				"doctype": "Mit Outreach Decision",
+				"person_name": "Links Hidden Person",
+				"decision_date": "2026-01-01",
+				"missionary": self.b,
+			}
+		).name
+		frappe.set_user(self.user_a)
+		own = frappe.get_doc({"doctype": "Mit Outreach Project", "project_name": "Links Own"}).insert().name
+		self.assert_refused(frappe.get_doc({**milestone, "project": self.project_b}))
+		moved = frappe.get_doc({**milestone, "project": own}).insert()
+		moved.project = self.project_b
+		self.assert_refused(moved)
+		frappe.clear_messages()
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_doc({**partner, "project": own, "partner_missionary": self.b}).insert()
+		self.assertNotIn("Scope Test", str(frappe.get_message_log()))
+		self.assert_refused(
+			frappe.get_doc(
+				{
+					"doctype": "Mit Outreach Baptism",
+					"missionary": self.a,
+					"person_name": "Links Typed",
+					"baptism_date": "2026-01-02",
+					"decision": decision,
+				}
+			)
+		)
+
+		# An admin picks by the ID too, and reads it in the message.
+		frappe.set_user("Administrator")
+		baptism = frappe.get_doc(
+			{
+				"doctype": "Mit Outreach Baptism",
+				"missionary": self.a,
+				"person_name": "Links Typed",
+				"baptism_date": "2026-01-02",
+				"decision": decision,
+			}
+		)
+		with self.assertRaises(frappe.PermissionError) as refused:
+			baptism.insert()
+		self.assertIn(decision, str(refused.exception))
+		self.assertNotIn("Links Hidden", str(refused.exception))
+
+	def test_a_response_stays_with_the_missionarys_own_need(self):
+		needs = {
+			key: make(
+				{
+					"doctype": "Mit Marketplace Need",
+					"need_title": f"Links Need {key}",
+					"missionary": missionary,
+				}
+			).name
+			for key, missionary in (("a", self.a), ("b", self.b))
+		}
+		response = make(
+			{
+				"doctype": "Mit Marketplace Response",
+				"need": needs["a"],
+				"offered_by": "Links Church",
+				"offer": "We can help.",
+			}
+		)
+		frappe.set_user(self.user_a)
+		response = frappe.get_doc(response.doctype, response.name)
+		response.need = needs["b"]
+		response.status = "Accepted"
+		self.assert_refused(response)
+		self.assertEqual(frappe.db.get_value("Mit Marketplace Need", needs["b"], "status"), "Open")
+
+	def test_furlough_visit_names_only_own_supporters(self):
+		frappe.set_user(self.user_a)
+		furlough = frappe.get_doc(
+			{"doctype": "Mit Furlough", "start_date": "2026-01-01", "end_date": "2026-06-01"}
+		).insert()
+		visit = {
+			"doctype": "Mit Furlough Supporter Visit",
+			"furlough": furlough.name,
+			"visit_date": "2026-02-01",
+		}
+		self.assert_refused(frappe.get_doc({**visit, "supporter": self.supporters["b"]}))
+		own = frappe.get_doc({**visit, "supporter": self.supporters["a"]}).insert()
+		self.assertEqual(own.visit_with, "Links Hidden Name a")

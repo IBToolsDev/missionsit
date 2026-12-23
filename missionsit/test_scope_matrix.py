@@ -8,6 +8,8 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import now
 
+from missionsit import missionary_scope
+
 MISSIONARY = "Mit Directory Missionaries"
 TENTMAKER = "Mit Directory Tentmakers"
 ORGANIZATION = "Mit Directory Organizations"
@@ -224,6 +226,46 @@ class TestMissionaryMatrix(ScopeMatrixCase):
 			"Mit Contacts Supporter",
 		)
 		self.check_records_stay(sorted(doctypes), parents)
+
+	def test_every_link_names_only_what_the_user_may_read(self):
+		"""Every link field, on a record or in its tables, to a doctype whose records belong to somebody."""
+		scoped = {*scoped_doctypes("missionary"), *scoped_doctypes("trip")}
+		targets = {d for d in scoped if frappe.has_permission(d, "read", user=self.users["missionary"])}
+		own = {doctype: add_row(doctype, self.users["missionary"]) for doctype in targets}
+		other = {doctype: add_row(doctype) for doctype in targets}
+		for rows, whose in ((own, "own"), (other, "other")):
+			for doctype in targets:
+				link = "missionary" if frappe.get_meta(doctype).has_field("missionary") else "trip"
+				value = self.people[whose] if link == "missionary" else rows[TRIP]
+				frappe.db.set_value(doctype, rows[doctype], link, value, update_modified=False)
+
+		frappe.set_user(self.users["missionary"])
+		tried = 0
+		for doctype, table, field in self.get_link_fields(targets):
+			for rows, is_refused in ((own, False), (other, True)):
+				values = {field.fieldname: rows[field.options]}
+				doc = frappe.get_doc({"doctype": doctype, **({table: [values]} if table else values)})
+				if is_refused:
+					with self.assertRaises(
+						frappe.PermissionError, msg=f"{doctype} {table} {field.fieldname}"
+					):
+						missionary_scope.check_links_in_reach(doc)
+				else:
+					missionary_scope.check_links_in_reach(doc)
+			tried += 1
+		self.assertGreater(tried, 100)
+
+	def get_link_fields(self, targets: set[str]):
+		"""(doctype, table field or None, link field) for each link to *targets* in the app's records."""
+		for doctype in frappe.get_all("DocType", {"name": ["like", "Mit %"], "istable": 0, "issingle": 0}):
+			meta = frappe.get_meta(doctype.name)
+			for field in meta.get_link_fields():
+				if field.options in targets:
+					yield doctype.name, None, field
+			for table in meta.get_table_fields():
+				for field in frappe.get_meta(table.options).get_link_fields():
+					if field.options in targets:
+						yield doctype.name, table.fieldname, field
 
 	def test_a_missionary_moves_their_own_record_to_another_trip(self):
 		user = self.users["missionary"]

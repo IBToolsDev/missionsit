@@ -115,7 +115,7 @@ class TestCorrespondenceLists(IntegrationTestCase):
 		frappe.set_user(self.user_a)
 		with self.assertRaises(frappe.ValidationError):
 			self.card(occasion="Christmas").insert()
-		with self.assertRaises(frappe.ValidationError):
+		with self.assertRaises(frappe.PermissionError):
 			self.card(occasion="Christmas", occasion_date="2027-12-25", supporter=self.supporter_b).insert()
 		with self.assertRaises(frappe.ValidationError):
 			self.card(occasion="Christmas", occasion_date="2027-12-25", supporter=self.quiet_a).insert()
@@ -151,7 +151,7 @@ class TestCorrespondenceLists(IntegrationTestCase):
 			}
 		).insert()
 		self.assertEqual((text.character_count, text.text_count, text.recipient_count), (200, 2, 1))
-		with self.assertRaises(frappe.ValidationError):
+		with self.assertRaises(frappe.PermissionError):
 			frappe.get_doc(
 				{
 					"doctype": TEXT,

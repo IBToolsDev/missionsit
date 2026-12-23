@@ -50,6 +50,7 @@
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
 - A missionary sees and changes only their own record; an organization admin sees their organization's missionaries, and a System Manager sees them all
 - One rule holds in every module: an Organization Admin works with the records of the missionaries whose organization names them as its *Admin User*, and with records that name no missionary, such as a post from the web app that waits for review. An Organization Admin whom no organization names sees no missionary's records, so set the Admin User on each organization
+- A record links only to records that its user may open, and to churches that are Active and Public. The people on a trip are supporters of the trip's own missionary; anyone else is entered by name and email
 - Missionary Teams: missionaries who serve together on one field, with a leader, the members' roles and the dates they joined and left. An organization admin manages their organization's teams, and a missionary reads the teams they lead or belong to
 - Organizations: the mission boards, agencies and sending societies that missionaries, teams, churches and trips work under. A missionary sees and changes only the organization their record names
 - Training Institutions: Bible colleges, seminaries, language schools and missionary training centers. Missionary training and languages link to them

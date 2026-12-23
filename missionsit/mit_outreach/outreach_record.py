@@ -43,10 +43,10 @@ class OutreachRecord(Document):
 				continue
 			doctype = self.meta.get_field(fieldname).options
 			if frappe.db.get_value(doctype, value, "missionary") != self.missionary:
-				title = frappe.db.get_value(doctype, value, frappe.get_meta(doctype).get_title_field())
+				# The ID, not the title: the title may name a person whom only that missionary knows.
 				frappe.throw(
 					_("{0} {1} belongs to another missionary.").format(
-						_(self.meta.get_label(fieldname)), title or value
+						_(self.meta.get_label(fieldname)), value
 					),
 					frappe.PermissionError,
 				)

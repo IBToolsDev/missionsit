@@ -15,6 +15,7 @@ import frappe
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
 
+from missionsit.missionary_scope import check_contact_in_reach
 from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import fill_partner_rows
 
 
@@ -24,6 +25,7 @@ class MitTripsParticipant(Document):
 	def validate(self):
 		if not self.supporter and not self.full_name:
 			frappe.throw(frappe._("Provide a Supporter or a Full Name."))
+		self._check_new_supporters()
 		self._sync_from_supporter()
 		if self.trip and self.is_new():
 			self.add_trip_requirements(get_trip_requirements(self.trip))
@@ -32,6 +34,21 @@ class MitTripsParticipant(Document):
 		if self.email:
 			frappe.utils.validate_email_address(self.email, throw=True)
 		fill_partner_rows(self)
+
+	def _check_new_supporters(self):
+		"""The participant and their prayer partners are supporters of the trip's own missionary, because their
+		name, email and phone are copied. Supporters chosen before this save stay."""
+		before = self.get_doc_before_save()
+		added = _get_supporters(self) - (_get_supporters(before) if before else set())
+		if not added:
+			return
+		missionary = frappe.db.get_value("Mit Trips", self.trip, "missionary")
+		if not missionary:
+			frappe.throw(
+				frappe._("This trip has no missionary, so type the name and email instead of a supporter.")
+			)
+		for supporter in sorted(added):
+			check_contact_in_reach(missionary, supporter)
 
 	def _sync_from_supporter(self):
 		"""Copy name, email and phone from the linked Supporter when empty."""
@@ -78,6 +95,12 @@ class MitTripsParticipant(Document):
 			.run()[0][0]
 		)
 		self.db_set("amount_raised", total or 0, update_modified=False)
+
+
+def _get_supporters(participant) -> set[str]:
+	"""The supporters that *participant* names, as the person who goes or as a prayer partner."""
+	named = [participant.supporter, *(row.supporter for row in participant.get("prayer_partners") or [])]
+	return {supporter for supporter in named if supporter}
 
 
 def refresh_amount_raised(doc, method=None):

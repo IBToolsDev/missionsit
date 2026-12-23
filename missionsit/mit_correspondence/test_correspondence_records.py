@@ -158,7 +158,7 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		self.assertEqual({r.supporter for r in doc.members}, {self.paper, self.no_address})
 		self.assertEqual(doc.add_supporters(["Paper"]), 0)
 		doc.append("members", {"supporter": self.other})
-		self.assertRaises(frappe.ValidationError, doc.save)
+		self.assertRaises(frappe.PermissionError, doc.save)
 		frappe.set_user(self.user_b)
 		self.assertNotIn(doc.name, frappe.get_list(LIST, pluck="name"))
 
@@ -198,7 +198,7 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		html = frappe.get_print(MAILING, doc.name, print_format="Mit Postal Mailing Address Labels")
 		self.assertIn("Letters Supporter 1", html)
 		doc.append("recipients", {"supporter": self.other})
-		self.assertRaises(frappe.ValidationError, doc.save)
+		self.assertRaises(frappe.PermissionError, doc.save)
 		doc.reload()
 		doc.status = "Sent"
 		self.assertRaises(frappe.ValidationError, doc.save)

@@ -6,12 +6,16 @@
 import frappe
 from frappe.model.document import Document
 
+from missionsit.missionary_scope import check_contact_in_reach
+
 
 class MitCorrespondenceMinistryTask(Document):
 	"""An action item for a missionary's supporter or other contact."""
 
 	def validate(self):
 		self._sync_missionary_from_supporter()
+		if self.has_value_changed("supporter") and not self.flags.ignore_permissions:
+			check_contact_in_reach(self.missionary, self.supporter)
 		self._check_contact()
 		if self.status == "Completed" and not self.completed_on:
 			self.completed_on = frappe.utils.now()

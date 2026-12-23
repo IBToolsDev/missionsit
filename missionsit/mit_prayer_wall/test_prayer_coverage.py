@@ -194,7 +194,7 @@ class TestPrayerCoverage(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, doc.save)
 		doc.reload()
 		doc.append("days", {"day": "2026-02-03", "focus_type": "Request", "prayer_request": self.other})
-		self.assertRaises(frappe.ValidationError, doc.save)
+		self.assertRaises(frappe.PermissionError, doc.save)
 
 	def test_calendar_fills_from_requests_and_goes_to_the_team(self):
 		frappe.set_user(self.user_a)
@@ -231,11 +231,11 @@ class TestPrayerCoverage(IntegrationTestCase):
 		).name
 		frappe.set_user(self.user_a)
 		steal = frappe.get_doc({"doctype": COMMITMENT, "supporter": other, "frequency": "Daily"})
-		self.assertRaises(frappe.ValidationError, steal.insert)
+		self.assertRaises(frappe.PermissionError, steal.insert)
 		self.assertIsNone(steal.get("name") and frappe.db.exists(COMMITMENT, steal.name))
 		team = frappe.get_doc("Mit Prayer Team", self.team)
 		team.append("members", {"supporter": other})
-		self.assertRaises(frappe.ValidationError, team.save)
+		self.assertRaises(frappe.PermissionError, team.save)
 		someone = frappe.get_doc({"doctype": COMMITMENT, "user": self.user_b, "frequency": "Daily"})
 		self.assertRaises(frappe.ValidationError, someone.insert)
 		mine = frappe.get_doc({"doctype": COMMITMENT, "user": self.user_a, "frequency": "Daily"}).insert()

@@ -122,7 +122,7 @@ class TestPrayerWallRecords(IntegrationTestCase):
 				"prayer_request": self.requests["b"],
 			}
 		)
-		self.assertRaises(frappe.ValidationError, other.insert)
+		self.assertRaises(frappe.PermissionError, other.insert)
 		frappe.get_doc(
 			{
 				"doctype": PRAISE,
@@ -186,7 +186,7 @@ class TestPrayerWallRecords(IntegrationTestCase):
 				"message": "Pray now.",
 			}
 		)
-		self.assertRaises(frappe.ValidationError, alert.insert)
+		self.assertRaises(frappe.PermissionError, alert.insert)
 
 	def test_patch_fills_the_missionary_from_the_creator(self):
 		from missionsit.patches import fill_prayer_missionary
