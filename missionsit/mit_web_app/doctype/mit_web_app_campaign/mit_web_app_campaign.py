@@ -48,9 +48,9 @@ class MitWebAppCampaign(Document):
 		refresh_matches(self.name)
 
 
-def refresh_amount_raised(doc, method=None):
-	"""Donation hook: refresh linked Campaign's amount_raised."""
-	if not doc.campaign:
-		return
-	campaign = frappe.get_doc("Mit Web App Campaign", doc.campaign)
-	campaign.recalculate_amount_raised()
+def refresh_amount_raised(doc, method=None) -> None:
+	"""on_update and after_delete of a Donation: work out again what its campaign has raised, and the one
+	it was moved from."""
+	for campaign in {doc.campaign, doc.get_value_before_save("campaign")}:
+		if campaign and frappe.db.exists(CAMPAIGN, campaign):
+			frappe.get_doc(CAMPAIGN, campaign).recalculate_amount_raised()
