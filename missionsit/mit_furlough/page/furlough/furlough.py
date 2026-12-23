@@ -107,6 +107,7 @@ def get_home() -> dict:
 			"Plan your time home: the dates, where you stay, travel, checkups, rest and the plan for the next term."
 		),
 		headline=headline,
+		headline_reads=FURLOUGH,
 		stats=[
 			mh.stat(
 				_("Home now"), len(current), FURLOUGH, {"status": "On Furlough"}, hint=_("on furlough today")

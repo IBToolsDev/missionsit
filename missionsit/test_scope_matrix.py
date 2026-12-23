@@ -25,6 +25,27 @@ OWN_RULES = {
 	"Mit Marketplace Review",
 	"Mit Marketplace Classified",
 }
+# The money and the trips of a missionary, which their Organization Admin reads and does not change.
+READ_BY_ORGANIZATION_ADMIN = (
+	"Mit Stewardship Donation",
+	"Mit Stewardship Donation Page",
+	"Mit Stewardship Fund",
+	"Mit Stewardship Pledge",
+	"Mit Stewardship Recurring Donation",
+	"Mit Web App Campaign",
+	TRIP,
+	"Mit Trips Activity",
+	"Mit Trips Application",
+	"Mit Trips Feedback",
+	"Mit Trips Flight",
+	"Mit Trips Incident",
+	"Mit Trips Local Contact",
+	"Mit Trips Meeting",
+	"Mit Trips Packing List",
+	PARTICIPANT,
+	"Mit Trips Report",
+	"Mit Trips Update",
+)
 # Whose records each user reaches: their own, those of a colleague in the same organization, those of
 # somebody in another organization, and those that name nobody (None).
 REACH = {
@@ -216,6 +237,21 @@ class TestMissionaryMatrix(ScopeMatrixCase):
 		for doctype in scoped_doctypes("trip"):
 			if not frappe.get_meta(doctype).has_field("missionary"):
 				self.check(doctype, self.add_rows(doctype, "trip", trips))
+
+	def test_an_organization_admin_reads_trips_and_gifts_and_changes_none(self):
+		admin = self.users["organization admin"]
+		trip = add_row(TRIP, missionary=self.people["own"])
+		for doctype in READ_BY_ORGANIZATION_ADMIN:
+			links = {"missionary": self.people["own"], "trip": trip}
+			meta = frappe.get_meta(doctype)
+			name = add_row(doctype, **{field: links[field] for field in links if meta.has_field(field)})
+			doc = frappe.get_doc(doctype, name)
+			may = [
+				ptype
+				for ptype in ("read", "write", "create", "delete")
+				if doc.has_permission(ptype, user=admin)
+			]
+			self.assertEqual(may, ["read"], doctype)
 
 	def test_a_record_stays_with_its_missionary(self):
 		doctypes = {*scoped_doctypes("missionary"), *scoped_doctypes("trip")}

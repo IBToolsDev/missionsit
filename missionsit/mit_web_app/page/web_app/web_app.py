@@ -358,6 +358,7 @@ def _published() -> dict:
 		"list",
 		"published",
 		_("Published lately"),
+		reads=(STORY, GALLERY, PAGE),
 		rows=found[:6],
 		empty=_("Nothing published yet. Add a story, a gallery or a page."),
 		more=mh.more(_("All stories"), STORY, {"is_published": 1}),
@@ -405,6 +406,7 @@ def _short_links() -> dict:
 		"short-links",
 		_("Short links followed"),
 		area="side",
+		reads=SHORT_LINK,
 		rows=[
 			{
 				"label": f"/go/{r.name}",
@@ -463,6 +465,7 @@ def _trend() -> dict:
 		"trend",
 		_("Given online each month"),
 		area="full",
+		reads=DONATION,
 		labels=mh.month_labels(months),
 		values=mh.by_month(gifts, "donation_date", months, lambda g: g.amount or 0),
 		type="bar",

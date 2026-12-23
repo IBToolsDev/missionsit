@@ -14,6 +14,7 @@ class MitDeputationChurchVisit(Document):
 	"""A deputation or support visit from a missionary to a church."""
 
 	def validate(self):
+		permissions.set_own_missionary(self)
 		if self.outcome == "Follow-up Needed" and not self.follow_up_task:
 			self._create_follow_up_task()
 

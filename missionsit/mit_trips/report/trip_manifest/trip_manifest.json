@@ -11,7 +11,7 @@
  "is_standard": "Yes",
  "json": "{\"filters\": [[\"Mit Trips Participant\", \"status\", \"in\", [\"Accepted\", \"Confirmed\"]]], \"fields\": [[\"name\", \"Mit Trips Participant\"], [\"trip\", \"Mit Trips Participant\"], [\"full_name\", \"Mit Trips Participant\"], [\"status\", \"Mit Trips Participant\"], [\"date_of_birth\", \"Mit Trips Participant\"], [\"passport_number\", \"Mit Trips Participant\"], [\"arrival_flight\", \"Mit Trips Participant\"], [\"arrival_time\", \"Mit Trips Participant\"], [\"departure_flight\", \"Mit Trips Participant\"], [\"departure_time\", \"Mit Trips Participant\"], [\"dietary_needs\", \"Mit Trips Participant\"], [\"room\", \"Mit Trips Participant\"], [\"emergency_contact_name\", \"Mit Trips Participant\"], [\"emergency_contact_phone\", \"Mit Trips Participant\"], [\"emergency_contact_relationship\", \"Mit Trips Participant\"], [\"allergies\", \"Mit Trips Participant\"], [\"medications\", \"Mit Trips Participant\"], [\"medical_notes\", \"Mit Trips Participant\"]], \"order_by\": \"`tabMit Trips Participant`.`trip` asc, `tabMit Trips Participant`.`full_name` asc\", \"add_totals_row\": 0, \"page_length\": 100, \"column_widths\": {\"name\": 120, \"trip\": 160, \"full_name\": 180, \"status\": 100, \"date_of_birth\": 110, \"passport_number\": 130, \"arrival_flight\": 130, \"arrival_time\": 150, \"departure_flight\": 130, \"departure_time\": 150, \"dietary_needs\": 140, \"room\": 100, \"emergency_contact_name\": 160, \"emergency_contact_phone\": 140, \"emergency_contact_relationship\": 110, \"allergies\": 160, \"medications\": 160, \"medical_notes\": 200}, \"group_by\": null}",
  "letterhead": null,
- "modified": "2026-12-18 09:10:34.682323",
+ "modified": "2026-12-23 08:47:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Trip Manifest",
@@ -29,6 +29,9 @@
   },
   {
    "role": "Trip Leader"
+  },
+  {
+   "role": "Organization Admin"
   }
  ],
  "timeout": 0

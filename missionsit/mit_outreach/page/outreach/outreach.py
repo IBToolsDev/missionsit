@@ -79,6 +79,7 @@ def get_home() -> dict:
 			"decisions, baptisms and groups that come of them, and the leaders being trained."
 		),
 		headline=headline,
+		headline_reads=ACTIVITY,
 		stats=[
 			mh.stat(
 				_("Active projects"), len(active), PROJECT, {"status": "Active"}, hint=_("under way now")
@@ -330,6 +331,7 @@ def _partners() -> dict:
 		"partners",
 		_("Partners"),
 		area="side",
+		reads=PARTNER,
 		rows=mh.bar_rows(PARTNER, "partner_type", {"status": "Active"}),
 		total_label=_("active partners"),
 		empty=_("No active partners yet."),
@@ -349,6 +351,7 @@ def _campaigns(today) -> dict:
 		"days",
 		"campaigns",
 		_("Campaigns coming up"),
+		reads=CAMPAIGN,
 		rows=[
 			{
 				"date": mh.iso(c.start_date),
@@ -404,6 +407,7 @@ def _areas() -> dict:
 		"areas",
 		_("Target areas"),
 		area="side",
+		reads=AREA,
 		rows=mh.bar_rows(AREA, "status", order=AREA_ORDER),
 		total_label=_("areas to reach"),
 		empty=_("No target areas yet. Add the villages or people groups you mean to reach."),

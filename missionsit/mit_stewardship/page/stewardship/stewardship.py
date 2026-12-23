@@ -61,6 +61,7 @@ def get_home() -> dict:
 			"and the expenses, claims and statements that keep the books straight."
 		),
 		headline=headline,
+		headline_reads=DONATION,
 		stats=[
 			mh.stat(
 				_("Given this month"),
@@ -200,6 +201,7 @@ def _trend(gifts, months, currency) -> dict:
 		"trend",
 		_("Given each month"),
 		area="full",
+		reads=DONATION,
 		labels=mh.month_labels(months),
 		values=mh.by_month(gifts, "donation_date", months, lambda g: g.amount or 0),
 		type="line",
@@ -259,6 +261,7 @@ def _by_fund(since) -> dict:
 		"funds",
 		_("Where the gifts went"),
 		area="side",
+		reads=DONATION,
 		rows=bars,
 		money=True,
 		currency=currency,
@@ -283,6 +286,7 @@ def _budget() -> dict:
 			"progress",
 			"budget",
 			_("Budget"),
+			reads=BUDGET,
 			rows=[],
 			empty=_("No open financial period covers today. Add one to track spending against a budget."),
 		)
@@ -338,6 +342,7 @@ def _accounts() -> dict:
 		"accounts",
 		_("Money in each account"),
 		area="side",
+		reads=ACCOUNT,
 		rows=[
 			{
 				"label": a.account_name or a.name,
@@ -405,6 +410,7 @@ def _renewals() -> dict:
 		"renewals",
 		_("Recurring gifts due"),
 		area="side",
+		reads=RECURRING,
 		note=_("The next {0} days.").format(SETTINGS.renew_days),
 		rows=[
 			{

@@ -17,7 +17,9 @@ frappe.ui.form.on("Mit Trips Map", {
 		frm.page.set_title(__("Trips Map"));
 		frm.page.clear_inner_toolbar();
 		frm.add_custom_button(__("Trips"), () => frappe.set_route("List", "Mit Trips"));
-		frm.add_custom_button(__("New trip"), () => frappe.new_doc("Mit Trips"));
+		if (frappe.model.can_create("Mit Trips")) {
+			frm.add_custom_button(__("New trip"), () => frappe.new_doc("Mit Trips"));
+		}
 		mountMap(frm);
 	},
 	show: reload,

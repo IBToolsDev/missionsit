@@ -2,7 +2,8 @@
 # and is licensed under MIT No Attribution (MIT-0).
 
 """Tests for the module homes' headers: five figures, each with a line under it, and at most three
-buttons, so every home reads the same way."""
+buttons, so every home reads the same way; and that a home and the Overview say nothing about a list that
+their reader cannot open."""
 
 import importlib
 from pathlib import Path
@@ -10,9 +11,28 @@ from pathlib import Path
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from missionsit import module_home
+from missionsit.mit_overview.page.overview import overview
+from missionsit.mit_stewardship.page.stewardship import stewardship
+
 STATS = 5
 MOST_BUTTONS = 3
 GOAL = "Mit Deputation Support Goal"
+DESK_ROLES = ("Missionary", "Organization Admin", "Trip Leader", "Tentmaker", "Member Care")
+
+
+def make_user(role: str) -> str:
+	email = f"home-{frappe.scrub(role)}@example.com"
+	if frappe.db.exists("User", email):
+		return email
+	user = {
+		"doctype": "User",
+		"email": email,
+		"first_name": role,
+		"send_welcome_email": 0,
+		"roles": [{"role": role}],
+	}
+	return frappe.get_doc(user).insert(ignore_permissions=True).name
 
 
 def get_home_modules() -> list[str]:
@@ -54,3 +74,50 @@ class TestModuleHomes(IntegrationTestCase):
 				self.assertLessEqual(len(home.get("actions") or []), MOST_BUTTONS)
 				for stat in stats:
 					self.assertIn("hint", stat, stat["label"])
+
+	def test_a_home_gives_no_figure_about_a_list_that_its_reader_cannot_open(self):
+		for role in DESK_ROLES:
+			with self.set_user(make_user(role)):
+				for module in get_home_modules():
+					home = importlib.import_module(module).get_home()
+					closed = [
+						stat["label"]
+						for stat in home["stats"]
+						if stat["doctype"] and not frappe.has_permission(stat["doctype"], "read")
+					]
+					self.assertEqual(closed, [], f"{role} on {module}")
+
+	def test_a_home_does_not_say_that_a_closed_list_is_empty(self):
+		gifts = {"trend", "recent", "funds", "renewals"}
+		with self.set_user(make_user("Trip Leader")):
+			home = stewardship.get_home()
+		self.assertEqual(home["headline"], "")
+		self.assertEqual(gifts & {section["key"] for section in home["sections"]}, set())
+		full = stewardship.get_home()
+		self.assertTrue(full["headline"])
+		self.assertEqual(gifts - {section["key"] for section in full["sections"]}, set())
+
+	def test_an_empty_block_is_left_out_when_one_of_its_lists_is_closed(self):
+		lists = ("Mit Trips", "Mit Stewardship Pledge")
+		with self.set_user(make_user("Trip Leader")):
+			self.assertIsNone(module_home.section("list", "key", "Title", reads=lists, rows=[]))
+			self.assertTrue(module_home.section("list", "key", "Title", reads=lists, rows=[{"title": "A"}]))
+			self.assertTrue(module_home.section("list", "key", "Title", reads=lists[0], rows=[]))
+
+	def test_the_overview_shows_every_role_only_the_lists_it_may_open(self):
+		for role in DESK_ROLES:
+			with self.set_user(make_user(role)):
+				dashboard = overview.get_dashboard()
+				gifts = bool(frappe.has_permission("Mit Stewardship Donation", "read"))
+				prayers = bool(frappe.has_permission("Mit Prayer Request", "read"))
+				closed = [
+					card["label"]
+					for card in dashboard["cards"]
+					if not frappe.has_permission(card["document_type"], "read")
+				]
+			self.assertEqual(closed, [], role)
+			self.assertEqual("Donations" in {card["name"] for card in dashboard["cards"]}, gifts, role)
+			self.assertEqual("donations" in {trend["key"] for trend in dashboard["trends"]}, gifts, role)
+			self.assertEqual(dashboard["prayers"] is not None, prayers, role)
+			self.assertEqual(dashboard["web_app"]["donation_pages"] is not None, gifts, role)
+			self.assertEqual(frappe.get_message_log(), [], role)

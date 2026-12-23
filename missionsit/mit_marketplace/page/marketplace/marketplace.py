@@ -67,6 +67,7 @@ def get_home() -> dict:
 			"Marketplace in the web app; how to reach each one is shown to missionaries only."
 		),
 		headline=headline,
+		headline_reads=LISTING,
 		stats=[
 			mh.stat(
 				_("Active listings"),
@@ -263,6 +264,7 @@ def _events(ahead: dict) -> dict:
 		"days",
 		"events",
 		_("Events coming up"),
+		reads=EVENT,
 		rows=[
 			{
 				"date": mh.iso(e.start_date),
@@ -388,6 +390,7 @@ def _by_type() -> dict:
 		"types",
 		_("What is on offer"),
 		area="side",
+		reads=LISTING,
 		rows=mh.bar_rows(LISTING, "listing_type", {"status": "Active"}, order=list(TYPE_ICONS)),
 		total_label=_("active listings"),
 		empty=_("No active listings yet."),
@@ -407,6 +410,7 @@ def _by_place() -> dict:
 		"places",
 		_("Where they are"),
 		area="side",
+		reads=LISTING,
 		rows=[
 			{
 				"label": value or _("Not set"),

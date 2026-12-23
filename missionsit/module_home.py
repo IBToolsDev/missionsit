@@ -18,8 +18,8 @@ below, built from these helpers, and the island draws it:
 	}
 
 Every read goes through `frappe.get_list`, so a reader only counts and sees what they could
-open in the desk. A doctype that is missing or fails to read gives nothing rather than
-blanking the page.
+open in the desk. A figure or a block about a list that the reader cannot open is left out. A
+doctype that is missing or fails to read gives nothing rather than blanking the page.
 """
 
 import frappe
@@ -170,9 +170,11 @@ def date_range(start, end=None, fmt: str = "d MMM") -> str:
 # --- Payload pieces ------------------------------------------------------------------------
 
 
-def stat(label: str, value, doctype: str | None = None, filters: dict | None = None, **extra) -> dict:
+def stat(label: str, value, doctype: str | None = None, filters: dict | None = None, **extra) -> dict | None:
 	"""A figure in the header. `money` and `currency` format it as an amount; `hint` is a short
-	line under it."""
+	line under it. Left out when the reader cannot read *doctype*, because a 0 would say that there is none."""
+	if doctype and not can_read(doctype):
+		return None
 	return {"label": label, "value": value or 0, "doctype": doctype, "filters": filters or {}, **extra}
 
 
@@ -206,10 +208,20 @@ def attention(label: str, doctype: str, filters: dict, icon: str) -> dict | None
 	}
 
 
-def section(kind: str, key: str, title: str, area: str = "main", **data) -> dict:
+def section(
+	kind: str, key: str, title: str, area: str = "main", reads: str | tuple[str, ...] = (), **data
+) -> dict | None:
 	"""A block on the page. *kind* is one of list, progress, bars, chart, days, checklist, faq,
 	switches, stats.
-	*area* is main (the wide column), side, or full."""
+	*area* is main (the wide column), side, or full. *reads* names the lists that the block shows, when no
+	"See all" link does. The block is left out when the reader can read none of them, or when it is empty
+	and the reader cannot read them all, because it would say that there is nothing in them."""
+	sources = (reads,) if isinstance(reads, str) else reads
+	if not sources and data.get("more"):
+		sources = (data["more"]["doctype"],)
+	readable = [source for source in sources if can_read(source)]
+	if len(readable) < len(sources) and not (readable and data.get("rows")):
+		return None
 	return {"kind": kind, "key": key, "title": title, "area": area, **data}
 
 
@@ -332,18 +344,20 @@ def home(
 	sidebar: str,
 	lede: str = "",
 	headline: str = "",
+	headline_reads: str | None = None,
 	stats=None,
 	actions=None,
 	attention_rows=None,
 	sections=None,
 ) -> dict:
-	"""The whole payload, with the empty pieces dropped."""
+	"""The whole payload, with the empty pieces dropped. The headline is left out when the reader cannot read
+	*headline_reads*, the list that it speaks of."""
 	return {
 		"module": module,
 		"title": title,
 		"icon": icon,
 		"lede": lede,
-		"headline": headline,
+		"headline": headline if not headline_reads or can_read(headline_reads) else "",
 		"stats": [s for s in stats or [] if s],
 		"actions": [a for a in actions or [] if a],
 		"attention": [a for a in attention_rows or [] if a],

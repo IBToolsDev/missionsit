@@ -737,7 +737,7 @@ const App = {
 				Object.assign(state, {
 					verse: data.verse || "",
 					support: data.support || null,
-					coming_up: data.coming_up || [],
+					coming_up: data.coming_up,
 					coming_later: data.coming_later || [],
 					prayers: data.prayers || null,
 					shortcuts: data.shortcuts || [],
@@ -771,7 +771,8 @@ const App = {
 				value: state.web_app.missionary_profiles,
 				doctype: "Mit Web App Missionary Profile Page",
 			},
-		]);
+			// The server gives no figure for a list that the reader cannot open.
+		].filter((w) => w.value != null));
 
 		return () => {
 			if (state.loading) return h("div", { class: "ov-status" }, __("Opening the mailbag…"));
@@ -820,39 +821,45 @@ const App = {
 						state.prayers ? h(PrayerWall, { prayers: state.prayers }) : null,
 					]),
 
-					h("section", { class: "ov-block ov-block--ledger", "aria-labelledby": "ov-ledger" }, [
-						h("h2", { class: "ov-heading", id: "ov-ledger" }, __("Support ledger")),
-						h(
-							"ul",
-							{ class: "ov-ledger" },
-							state.cards.map((card) =>
-								h(LedgerLine, {
-									key: card.name,
-									label: card.label,
-									value: card.value,
-									onOpen: () => openList(card.document_type),
-								}),
-							),
-						),
-						h("h3", { class: "ov-subheading" }, __("On the web")),
-						h(
-							"ul",
-							{ class: "ov-ledger" },
-							web.value.map((w) =>
-								h(LedgerLine, {
-									key: w.doctype,
-									label: w.label,
-									value: w.value,
-									onOpen: () => openList(w.doctype),
-								}),
-							),
-						),
-					]),
+					state.cards.length || web.value.length
+						? h("section", { class: "ov-block ov-block--ledger", "aria-labelledby": "ov-ledger" }, [
+								h("h2", { class: "ov-heading", id: "ov-ledger" }, __("Support ledger")),
+								h(
+									"ul",
+									{ class: "ov-ledger" },
+									state.cards.map((card) =>
+										h(LedgerLine, {
+											key: card.name,
+											label: card.label,
+											value: card.value,
+											onOpen: () => openList(card.document_type),
+										}),
+									),
+								),
+								web.value.length
+									? h("h3", { class: "ov-subheading" }, __("On the web"))
+									: null,
+								h(
+									"ul",
+									{ class: "ov-ledger" },
+									web.value.map((w) =>
+										h(LedgerLine, {
+											key: w.doctype,
+											label: w.label,
+											value: w.value,
+											onOpen: () => openList(w.doctype),
+										}),
+									),
+								),
+						  ])
+						: null,
 				]),
 
 				// Full width, like Trends, so a longer range grows down the page rather than
 				// leaving a gap beside the ledger.
-				h(Calendar, { initial: state.coming_up, later: state.coming_later }),
+				state.coming_up
+					? h(Calendar, { initial: state.coming_up, later: state.coming_later })
+					: null,
 
 				state.trends.length ? h(TrendPanel, { menu: state.trends }) : null,
 

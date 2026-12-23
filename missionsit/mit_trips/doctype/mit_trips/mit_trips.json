@@ -531,7 +531,7 @@
    "link_fieldname": "trip"
   }
  ],
- "modified": "2026-12-18 11:01:38.953521",
+ "modified": "2026-12-23 08:47:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips",
@@ -573,6 +573,14 @@
    "role": "Trip Leader",
    "share": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
   }
  ],
  "search_fields": "trip_name,destination",

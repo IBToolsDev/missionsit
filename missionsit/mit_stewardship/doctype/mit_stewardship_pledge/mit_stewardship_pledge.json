@@ -122,7 +122,7 @@
    "link_fieldname": "pledge"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-23 08:47:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Pledge",
@@ -153,6 +153,14 @@
    "role": "Missionary",
    "share": 0,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
   }
  ],
  "search_fields": "supporter,church,missionary,status",

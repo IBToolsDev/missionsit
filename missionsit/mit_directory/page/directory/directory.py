@@ -64,6 +64,7 @@ def get_home() -> dict:
 			"web app shows every active church; approved missionaries also see the full profiles."
 		),
 		headline=headline,
+		headline_reads=CHURCH,
 		stats=[
 			mh.stat(_("Active churches"), active, CHURCH, {"status": "Active"}, hint=_("in the directory")),
 			mh.stat(
@@ -201,6 +202,7 @@ def _by_country() -> dict:
 		"countries",
 		_("Where the churches are"),
 		area="side",
+		reads=CHURCH,
 		rows=mh.bar_rows(CHURCH, "country", {"status": "Active"}, limit=8),
 		empty=_("No active churches yet."),
 	)
@@ -232,6 +234,7 @@ def _group(
 		key,
 		title,
 		area=area,
+		reads=tuple(lists.values()),
 		rows=rows,
 		total_label=_("entries"),
 		empty=_("Nothing here yet."),

@@ -56,7 +56,7 @@
  "hide_toolbar": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-18 07:57:43.231642",
+ "modified": "2026-12-23 08:47:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Map",
@@ -81,6 +81,13 @@
    "delete": 0,
    "read": 1,
    "role": "Missionary",
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "read": 1,
+   "role": "Organization Admin",
    "write": 1
   }
  ],

@@ -89,6 +89,7 @@
 - Public applications flow into the desk; accepting an application promotes the applicant to a Trip Participant automatically
 - Each participant's support-raising progress rolls up from their linked donations, so trip leaders see who is fully funded at a glance
 - Trip expenses tracked per trip
+- An organization admin reads the trips of their organization's missionaries, with the applications, team, travel details and records of each, and changes none of them
 - The menu has three groups of five lists: Trips, Getting Ready, and On the Field
 - Local contacts for each trip: the host, translators, drivers, a doctor and others the team needs on the ground, with their phone, languages, when they can help and what they are paid. Those marked for it print on the trip's Emergency Card, and the Trips home shows trips leaving within 30 days with no local contact
 
@@ -188,7 +189,7 @@
 - Reimbursements: a claim to the agency or a church with a table of expenses; marking it Paid marks the expenses Reimbursed
 - Giving statements list a supporter's gifts for a period, and mark their receipts sent when the statement is sent
 - Agency statements: the agency's monthly statement, with what is left for ministry and the difference from the gifts recorded here
-- A Missionary sees only their own accounts, budgets, ledger, expenses and statements; an organization admin sees those of their organization's missionaries
+- A Missionary sees only their own accounts, budgets, ledger, expenses and statements; an organization admin sees those of their organization's missionaries. An organization admin also reads those missionaries' funds, gifts, pledges, recurring gifts, donation pages and campaigns, and changes none of them
 
 ### Automatic actions
 - A donation creates a thank-you task and credits any linked pledge
@@ -287,7 +288,7 @@ The sample data also adds two Missionary logins, with the email as the password:
 
 ## 🏠 Module homes
 
-Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/trips`, `/desk/web-app` and so on). Each one shows the work waiting on you, the module's own lists, progress and trends, and every list in the module with its count. One Vue 3 island draws all fourteen: `missionsit/public/js/module_home.island.js` and `missionsit/public/css/module_home.css`. Each module's page has a `get_home` method that builds what it shows from the helpers in `missionsit/module_home.py`. The Overview, which spans every module, keeps its own island. Each page also has a `get_attention` method that returns its Waiting on you rows. The Overview gathers them from every home, so its Waiting on you list and the Needs Attention section of its menu leave nothing out. That menu section is filled in the browser by `missionsit/public/js/overview_menu.js`, shows only what has something waiting, and drops an item once its work is done.
+Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/trips`, `/desk/web-app` and so on). Each one shows the work waiting on you, the module's own lists, progress and trends, and every list in the module with its count. A figure or a block about a list that you cannot open is left out. One Vue 3 island draws all fourteen: `missionsit/public/js/module_home.island.js` and `missionsit/public/css/module_home.css`. Each module's page has a `get_home` method that builds what it shows from the helpers in `missionsit/module_home.py`. The Overview, which spans every module, keeps its own island. Each page also has a `get_attention` method that returns its Waiting on you rows. The Overview gathers them from every home, so its Waiting on you list and the Needs Attention section of its menu leave nothing out. That menu section is filled in the browser by `missionsit/public/js/overview_menu.js`, shows only what has something waiting, and drops an item once its work is done.
 
 ## ⚙️ Stripe setup
 

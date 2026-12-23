@@ -98,6 +98,7 @@ def get_home() -> dict:
 			"contracts, companies, income and taxes."
 		),
 		headline=headline,
+		headline_reads=JOB,
 		stats=[
 			mh.stat(_("Active jobs"), active, JOB, {"status": "Active"}, hint=_("holding the door open")),
 			mh.stat(
@@ -277,6 +278,7 @@ def _coming_up() -> dict:
 		"days",
 		"coming_up",
 		_("Coming up"),
+		reads=tuple(kind[0] for kind in COMING_UP),
 		note=_("Dates in the next {0} days, and any already past.").format(SETTINGS.ending_days),
 		rows=[
 			{
@@ -334,6 +336,7 @@ def _income() -> dict:
 		"income",
 		_("Earned each month"),
 		area="full",
+		reads=INCOME,
 		labels=mh.month_labels(months),
 		values=mh.by_month(found, "income_date", months, lambda r: r.amount or 0),
 		type="bar",
@@ -350,6 +353,7 @@ def _countries() -> dict:
 		"countries",
 		_("Where the work is"),
 		area="side",
+		reads=JOB,
 		rows=mh.bar_rows(JOB, "country", {"status": ["in", ["Active", "Seeking"]]}, limit=8),
 		empty=_("No active or sought jobs yet."),
 		card=True,
@@ -476,6 +480,7 @@ def _safety() -> dict:
 		"safety",
 		_("Security plans and reports"),
 		area="side",
+		reads=(SECURITY, REPORT),
 		rows=[
 			mh.row(
 				r.plan_name,

@@ -244,6 +244,7 @@ def _stages() -> dict:
 		"stages",
 		_("Partnership stages"),
 		area="side",
+		reads=STAGE,
 		note=_("In the order a supporter moves through them."),
 		rows=[
 			mh.row(

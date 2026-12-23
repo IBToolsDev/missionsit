@@ -290,7 +290,7 @@ class TestTrips(IntegrationTestCase):
 			self.assertEqual(meta.get_field(field).permlevel, 1, field)
 		self.assertEqual(meta.get_field("arrival_flight").permlevel, 0)
 		leaders = {p.role for p in meta.permissions if p.permlevel == 1 and p.read}
-		self.assertEqual(leaders, {"System Manager", "Missionary", "Trip Leader"})
+		self.assertEqual(leaders, {"System Manager", "Missionary", "Trip Leader", "Organization Admin"})
 		manifest = frappe.get_doc("Report", "Trip Manifest")
 		self.assertEqual((manifest.ref_doctype, manifest.report_type), (PARTICIPANT, "Report Builder"))
 		self.assertIn("passport_number", manifest.json)

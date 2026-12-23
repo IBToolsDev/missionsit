@@ -83,6 +83,7 @@ def get_home() -> dict:
 			"Short-term missions trips: plans, the team and its training, flights, safety, news and money."
 		),
 		headline=headline,
+		headline_reads=TRIP,
 		stats=[
 			mh.stat(
 				_("Upcoming trips"),
@@ -522,6 +523,7 @@ def _coming_up(trips) -> dict:
 		"coming",
 		_("Coming up"),
 		area="side",
+		reads=(ACTIVITY, FLIGHT, MEETING),
 		note=_("The next {0} days.").format(SETTINGS.soon_days),
 		rows=found[:12],
 		empty=_("Nothing on the trips calendar in the next {0} days.").format(SETTINGS.soon_days),
@@ -598,6 +600,7 @@ def _expenses() -> dict:
 		"bars",
 		"expenses",
 		_("Trip expenses this year"),
+		reads=EXPENSE,
 		rows=bars,
 		money=True,
 		currency=currency,

@@ -89,6 +89,7 @@ def get_home() -> dict:
 			"Where missionaries serve, who sends them, the support behind them, their family and care, their papers, and the bills to pay."
 		),
 		headline=_headline(me) if me else _all_headline(),
+		headline_reads=MISSIONARY,
 		stats=_own_stats(me, this_year) if me else _all_stats(this_year),
 		actions=[
 			mh.action(_("New field report"), FIELD_REPORT, "file-text", primary=True),
@@ -385,6 +386,7 @@ def _by_status() -> dict:
 		"status",
 		_("Missionaries by status"),
 		area="side",
+		reads=MISSIONARY,
 		rows=mh.bar_rows(MISSIONARY, "status", order=STATUS_ORDER),
 		empty=_("No missionaries yet."),
 	)
@@ -443,6 +445,7 @@ def _coming_up(scope: dict, show_missionary: bool) -> dict:
 		"days",
 		"coming_up",
 		_("Coming up"),
+		reads=tuple(kind[0] for kind in EXPIRING),
 		note=_(
 			"Papers, leases, boosters and check-ins due in the next {0} days, and any already past."
 		).format(SETTINGS.expiry_warning_days),
@@ -579,6 +582,7 @@ def _trend(scope: dict) -> dict:
 		"trend",
 		_("Salvations reported each month"),
 		area="full",
+		reads=FIELD_REPORT,
 		labels=mh.month_labels(months),
 		values=mh.by_month(reports, "report_date", months, lambda r: r.salvations or 0),
 		type="bar",

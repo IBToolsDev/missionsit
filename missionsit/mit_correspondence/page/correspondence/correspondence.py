@@ -66,6 +66,7 @@ def get_home() -> dict:
 			"everything you send to supporters."
 		),
 		headline=headline,
+		headline_reads=THANKS,
 		stats=[
 			_to_thank_stat(to_thank),
 			mh.stat(
@@ -200,6 +201,7 @@ def _gifts_to_thank(total: int) -> dict:
 		"list",
 		"to-thank",
 		_("Gifts to thank"),
+		reads=THANKS,
 		count=total,
 		rows=[
 			mh.row(
@@ -289,6 +291,7 @@ def _scheduled() -> dict:
 		"scheduled",
 		_("Going out"),
 		area="side",
+		reads=(CAMPAIGN, TEXT, GREETING, PLAN),
 		note=_("Emails, texts, greeting cards and planned pieces due in the next {0} days.").format(
 			SETTINGS.send_days
 		),
@@ -500,6 +503,7 @@ def _print_pieces() -> dict:
 		"print",
 		_("For print"),
 		area="side",
+		reads=(INSERT, CARD),
 		note=_("Bulletin inserts and prayer cards."),
 		rows=[
 			mh.row(
