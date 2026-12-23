@@ -12,9 +12,13 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from missionsit import module_home
+from missionsit.mit_deputation.test_deputation_log import make_missionary
+from missionsit.mit_furlough.page.furlough import furlough as furlough_home
+from missionsit.mit_missionary.page.missionary import missionary as missionary_home
 from missionsit.mit_overview.page.overview import overview
 from missionsit.mit_stewardship.page.stewardship import stewardship
-from missionsit.module_home import amounts_text, left_out_text, sum_in_currency
+from missionsit.mit_tentmaker.page.tentmaker import tentmaker as tentmaker_home
+from missionsit.module_home import amounts_text, left_out_text, money_stat, sum_in_currency
 
 STATS = 5
 MOST_BUTTONS = 3
@@ -153,3 +157,79 @@ class TestMoney(IntegrationTestCase):
 		)
 		self.assertEqual(text, f"{euros} and {shillings}")
 		self.assertEqual(amounts_text([]), "")
+
+	def test_a_money_figure_adds_one_currency_and_writes_out_several(self):
+		one = money_stat("Money", [(60, None), (40, "EUR"), (None, "KES")], None)
+		self.assertEqual((one["value"], one["money"], one["currency"]), (100, True, "EUR"))
+		mixed = money_stat("Money", [(100, "USD"), (10000, "KES")], None)
+		self.assertEqual(mixed["value"], amounts_text([(100, "USD"), (10000, "KES")]))
+		self.assertNotIn("money", mixed)
+
+	def test_homes_never_add_one_currency_to_another(self):
+		_, missionary = make_missionary("currency-homes")
+		furlough = frappe.get_doc(
+			{"doctype": "Mit Furlough", "missionary": missionary, "start_date": frappe.utils.today()}
+		).insert()
+		for item, cost, currency in (("Filter", 100, "USD"), ("Shoes", 10000, "KES")):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Furlough Field Supply",
+					"furlough": furlough.name,
+					"item_name": item,
+					"cost": cost,
+					"currency": currency,
+				}
+			).insert()
+		supplies = furlough_home._supplies([furlough])
+		for amount, currency in ((100, "USD"), (10000, "KES")):
+			self.assertIn(frappe.utils.fmt_money(amount, currency=currency), supplies["note"])
+
+		tentmaker = frappe.get_doc(
+			{"doctype": "Mit Directory Tentmakers", "tentmaker_name": "Currency Tentmaker"}
+		).insert()
+		frappe.db.delete("Mit Tentmaker Income")
+		for amount, currency in ((100, "USD"), (30, "EUR"), (20, None), (10000, "KES")):
+			income = frappe.get_doc(
+				{
+					"doctype": "Mit Tentmaker Income",
+					"tentmaker": tentmaker.name,
+					"description": "Work",
+					"amount": amount,
+					"income_date": frappe.utils.today(),
+				}
+			).insert()
+			income.db_set("currency", currency)
+		chart = tentmaker_home._income()
+		self.assertEqual((chart["currency"], chart["values"][-1]), ("EUR", 50))
+		self.assertIn("2 amounts ", chart["total_label"])
+
+	def test_pledged_support_keeps_each_currency_apart(self):
+		user, missionary = make_missionary("currency-pledged")
+		frappe.db.set_value(
+			"Mit Directory Missionaries", missionary, {"currency": "USD", "full_support_target": 1000}
+		)
+
+		def pledged() -> tuple[dict, dict]:
+			home = missionary_home.get_home()
+			stat = next(s for s in home["stats"] if s["label"] == "Pledged a month")
+			return stat, next(s for s in home["sections"] if s["key"] == "support")["rows"][0]
+
+		with self.set_user(user):
+			supporter = frappe.get_doc({"doctype": "Mit Contacts Supporter", "full_name": "Pledged"}).insert()
+			pledge = {
+				"doctype": "Mit Stewardship Pledge",
+				"supporter": supporter.name,
+				"status": "Giving",
+				"frequency": "Quarterly",
+				"start_date": frappe.utils.today(),
+			}
+			frappe.get_doc({**pledge, "amount": 300, "currency": "KES"}).insert()
+			stat, support = pledged()
+			self.assertEqual((stat["value"], stat["currency"]), (100, "KES"))
+			self.assertEqual((support["value"], support["currency"]), (0, "USD"))
+			self.assertIn(left_out_text(1), support["meta"])
+
+			frappe.get_doc({**pledge, "amount": 60, "currency": "USD"}).insert()
+			stat, support = pledged()
+			self.assertEqual(stat["value"], amounts_text([(100, "KES"), (20, "USD")]))
+			self.assertEqual((support["value"], support["target"]), (20, 1000))

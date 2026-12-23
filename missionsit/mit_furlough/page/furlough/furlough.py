@@ -75,7 +75,6 @@ def get_home() -> dict:
 	)
 	names = mh.titles(MISSIONARY, "missionary_name", [f.missionary for f in current + planned])
 	targets = current + planned
-	target_total = sum(f.additional_support_target or 0 for f in targets)
 
 	if current:
 		f = current[0]
@@ -120,13 +119,11 @@ def get_home() -> dict:
 				coming,
 				hint=_("in the next {0} days").format(SETTINGS.soon_days),
 			),
-			mh.stat(
+			mh.money_stat(
 				_("Extra support needed"),
-				target_total,
+				[(f.additional_support_target, f.currency) for f in targets],
 				FURLOUGH,
 				{"status": ["in", ["Planned", "On Furlough"]]},
-				money=True,
-				currency=mh.one_currency(targets),
 				hint=_("a month, while home"),
 			),
 			mh.stat(
@@ -388,14 +385,9 @@ def _supplies(furloughs) -> dict | None:
 	)
 	to_buy.sort(key=lambda r: (r.need_by is None, r.need_by or mh.today()))
 	to_thank = mh.count(SUPPLY, {"source": "Gift", "thank_you_sent": 0, "status": ["!=", "Not Needed"]})
-	total = sum(r.cost or 0 for r in to_buy)
-	currency = mh.one_currency(to_buy)
+	total = mh.amounts_text((r.cost, r.currency) for r in to_buy)
 	notes = [
-		_("{0} to buy, about {1}.").format(
-			len(to_buy), frappe.format_value(total, {"fieldtype": "Currency", "options": currency})
-		)
-		if to_buy and total
-		else None,
+		_("{0} to buy, about {1}.").format(len(to_buy), total) if total else None,
 		mh.plural(to_thank, _("1 gift to thank."), _("{0} gifts to thank.")) if to_thank else None,
 	]
 	today = mh.today()

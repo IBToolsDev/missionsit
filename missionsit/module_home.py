@@ -223,6 +223,19 @@ def stat(label: str, value, doctype: str | None = None, filters: dict | None = N
 	return {"label": label, "value": value or 0, "doctype": doctype, "filters": filters or {}, **extra}
 
 
+def money_stat(label: str, amounts, doctype: str, filters: dict | None = None, **extra) -> dict | None:
+	"""A money figure over *amounts*, pairs of (amount, currency). Amounts in different currencies cannot be
+	added, so they are written as one amount for each."""
+	site_currency = frappe.db.get_default("currency")
+	amounts = [(amount, currency or site_currency) for amount, currency in amounts if amount]
+	currencies = {currency for _amount, currency in amounts}
+	if len(currencies) > 1:
+		return stat(label, amounts_text(amounts), doctype, filters, **extra)
+	currency = currencies.pop() if currencies else site_currency
+	total = flt(sum(flt(amount) for amount, _currency in amounts), 2)
+	return stat(label, total, doctype, filters, money=True, currency=currency, **extra)
+
+
 def action(label: str, doctype: str, icon: str = "plus", primary: bool = False) -> dict:
 	"""A "New ..." button. Left out when the reader cannot create *doctype*."""
 	if not frappe.db.exists("DocType", doctype) or not frappe.has_permission(doctype, "create"):
