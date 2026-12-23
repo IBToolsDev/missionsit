@@ -120,7 +120,7 @@
    "link_fieldname": "activity"
   }
  ],
- "modified": "2026-12-19 11:34:27.687004",
+ "modified": "2026-12-23 10:20:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Outreach",
  "name": "Mit Outreach Activity",
@@ -165,6 +165,7 @@
   }
  ],
  "search_fields": "activity_name,missionary,project",
+ "show_title_field_in_link": 1,
  "sort_field": "activity_date",
  "sort_order": "DESC",
  "title_field": "activity_name",

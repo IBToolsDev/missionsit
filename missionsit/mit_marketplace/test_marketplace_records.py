@@ -177,3 +177,17 @@ class TestMarketplaceRecords(IntegrationTestCase):
 		)
 		event.reload()
 		self.assertEqual((event.places_left, event.status), (0, "Full"))
+
+	def test_links_show_titles_not_codes(self):
+		for doctype in (
+			"Mit Marketplace Listing",
+			"Mit Marketplace Need",
+			"Mit Marketplace Request",
+			"Mit Marketplace Review",
+			"Mit Marketplace Flag",
+			"Mit Prayer Request",
+			"Mit Prayer Update",
+			"Mit Outreach Activity",
+		):
+			with self.subTest(doctype=doctype):
+				self.assertTrue(frappe.get_meta(doctype).show_title_field_in_link)

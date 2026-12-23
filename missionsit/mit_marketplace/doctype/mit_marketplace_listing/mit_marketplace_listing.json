@@ -272,7 +272,7 @@
    "link_fieldname": "listing"
   }
  ],
- "modified": "2026-12-23 10:10:00.000000",
+ "modified": "2026-12-23 10:20:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "name": "Mit Marketplace Listing",
@@ -406,6 +406,7 @@
   }
  ],
  "search_fields": "listing_title,listing_type,city,country",
+ "show_title_field_in_link": 1,
  "sort_field": "listing_title",
  "sort_order": "ASC",
  "title_field": "listing_title",
