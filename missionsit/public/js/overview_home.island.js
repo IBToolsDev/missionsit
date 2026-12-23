@@ -2,7 +2,7 @@
 // and is licensed under MIT No Attribution (MIT-0).
 //
 // Overview: a Vue 3 "island" mounted into the Overview desk page.
-// Vue is pulled from esm.sh so no build step is needed.
+// Vue's browser build is shipped in public/js/lib, so no build step is needed.
 //
 // The page reads like airmail from the field: a dispatch at the top (greeting, what is
 // waiting, the verse), then the work waiting on you beside a support ledger, then trends,
@@ -18,7 +18,7 @@ import {
 	ref,
 	watch,
 	nextTick,
-} from "https://esm.sh/vue@3.5.13";
+} from "/assets/missionsit/js/lib/vue.runtime.esm-browser.prod.js";
 
 const API = "missionsit.mit_overview.page.overview.overview.get_dashboard";
 const TREND_API = "missionsit.mit_overview.page.overview.overview.get_trend";
@@ -196,7 +196,7 @@ const Calendar = {
 					cache.set(daysAhead, data);
 					if (range.value === daysAhead) items.value = data;
 				} catch (err) {
-					failed.value = err.message || String(err);
+					failed.value = err?.message || __("Unknown error");
 				} finally {
 					loading.value = false;
 				}
@@ -222,7 +222,7 @@ const Calendar = {
 				item.planned = true;
 				frappe.show_alert?.({ message: __(res.label), indicator: "green" });
 			} catch (err) {
-				frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+				frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 			} finally {
 				busy.value = "";
 			}
@@ -389,7 +389,7 @@ const PrayerWall = {
 				counts.answered += 1;
 				frappe.show_alert?.({ message: __("Marked answered. Praise God!"), indicator: "green" });
 			} catch (err) {
-				frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+				frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 			} finally {
 				busy.value = "";
 			}
@@ -642,7 +642,7 @@ const TrendPanel = {
 				// Only show it if the reader has not moved on while it loaded.
 				if (key === `${subject.value}:${view.value}`) trend.value = data;
 			} catch (err) {
-				failed.value = err.message || String(err);
+				failed.value = err?.message || __("Unknown error");
 			} finally {
 				loading.value = false;
 			}
@@ -749,7 +749,7 @@ const App = {
 					web_app: data.web_app || {},
 				});
 			} catch (err) {
-				state.error = err.message || String(err);
+				state.error = err?.message || __("Unknown error");
 			} finally {
 				state.loading = false;
 			}
@@ -834,7 +834,7 @@ const App = {
 											key: card.name,
 											label: card.label,
 											value: card.value,
-											onOpen: () => openList(card.document_type),
+											onOpen: () => openList(card.document_type, card.filters),
 										}),
 									),
 								),

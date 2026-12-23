@@ -34,6 +34,9 @@ class MitTripsMap(Document):
 @frappe.whitelist(methods=["GET"])
 def get_trip_map(show: str = "Upcoming", missionary: str | None = None, trip: str | None = None) -> dict:
 	"""The trips the reader may see, each with its pin and its located stops in order."""
+	# The Trips home asks for the map whoever opens it, so an account without trips gets an empty one.
+	if not frappe.has_permission(TRIP, "read"):
+		return {"trips": [], "unplaced": 0, "trip_doctype": TRIP}
 	trips = frappe.get_list(
 		TRIP,
 		filters=_filters(show, missionary, trip),

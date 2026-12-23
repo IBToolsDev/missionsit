@@ -6,7 +6,7 @@ app_title = "MissionsIT"
 app_publisher = "MissionsIT"
 app_description = "Missionary and ministry fundraising and supporter management."
 app_email = "admin@missionsit.com"
-app_license = "mit"
+app_license = "mit-0"
 
 add_to_apps_screen = [
 	{
@@ -14,8 +14,13 @@ add_to_apps_screen = [
 		"logo": "/assets/frappe/images/frappe-framework-logo.svg",
 		"title": "MissionsIT",
 		"route": "/desk/overview",
+		# A website account has no desk, so it is not sent there.
+		"has_permission": "missionsit.home_page.has_desk",
 	}
 ]
+
+# Where a signed-in account without a desk lands, such as after it sets its password.
+get_website_user_home_page = "missionsit.home_page.get_website_user_home_page"
 
 fixtures = [
 	{

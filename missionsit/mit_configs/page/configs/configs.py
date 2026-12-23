@@ -73,11 +73,14 @@ DAILY_JOBS = {
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
-	steps = _checklist()
+	# Only a System Manager can do every step, so another account would be sent to pages closed to it.
+	steps = _checklist() if "System Manager" in frappe.get_roles() else []
 	done = sum(1 for s in steps if s["done"])
 	left = len(steps) - done
 
-	if not left:
+	if not steps:
+		headline = ""
+	elif not left:
 		headline = _("MissionsIT is set up. Everything on the checklist is done.")
 	else:
 		headline = mh.plural(
@@ -95,7 +98,9 @@ def get_home() -> dict:
 		),
 		headline=headline,
 		stats=[
-			mh.stat(_("Setup steps done"), f"{done}/{len(steps)}", hint=_("to get started")),
+			mh.stat(_("Setup steps done"), f"{done}/{len(steps)}", hint=_("to get started"))
+			if steps
+			else None,
 			mh.stat(_("Missionaries"), mh.count(MISSIONARY), MISSIONARY, hint=_("in the directory")),
 			mh.stat(
 				_("Partnership stages"),
@@ -122,11 +127,11 @@ def get_home() -> dict:
 		actions=[
 			mh.action(_("New partnership stage"), STAGE, "layers"),
 			mh.action(_("New gift page"), PAGE, "globe"),
-			mh.action(_("New question"), FAQ, "message-circle-question"),
+			mh.action(_("New question"), FAQ, "message-circle-question-mark"),
 		],
 		attention_rows=get_attention(),
 		sections=[
-			mh.section("checklist", "setup", _("First-run checklist"), rows=steps),
+			mh.section("checklist", "setup", _("First-run checklist"), rows=steps) if steps else None,
 			_daily_jobs(),
 			_stages(),
 			_funds(),
@@ -348,7 +353,7 @@ def get_attention() -> list:
 				_("Published questions with no answer"),
 				FAQ,
 				{"is_published": 1, "answer": ["is", "not set"]},
-				"message-circle-question",
+				"message-circle-question-mark",
 			),
 		]
 	if mh.can_read(ARTICLE) and frappe.has_permission(ARTICLE, "write"):

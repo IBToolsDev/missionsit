@@ -4577,8 +4577,6 @@ Create your own record under Tentmakers in the Directory first. Every record you
 Create your record,Cree su registro
 1 amount in another currency is not counted.,1 monto en otra moneda no se cuenta.
 {0} amounts in other currencies are not counted.,{0} montos en otras monedas no se cuentan.
-Country not known: {0},País no reconocido: {0}
-Set the country before you approve this church.,Indique el país antes de aprobar esta iglesia.
 These accounts are in two currencies. Add a General Ledger line for each account instead.,"Estas cuentas están en dos monedas. En su lugar, agregue una línea del Libro mayor para cada cuenta."
 "The account is in {0}. Leave Paid Into empty, and add what it received as a General Ledger line.",La cuenta está en {0}. Deje vacío Pagado en y agregue lo que recibió como una línea del Libro mayor.
 "Enter the amount the account paid, in the account's currency ({0}).","Escriba el monto que pagó la cuenta, en la moneda de la cuenta ({0})."
@@ -4701,12 +4699,10 @@ They go to {0}.,Llegan a {0}.
 Stop these updates,Dejar de recibir estas noticias
 You get no updates from {0},Usted no recibe noticias de {0}
 Nothing more goes to {0}.,Ya no se envía nada a {0}.
-Get them again,Recibirlas de nuevo
 Your choice is saved.,Su elección quedó guardada.
 This page did not load,Esta página no se cargó
 This link does not work,Este enlace no funciona
 "Open the link in the email again, or sign up on the missionary’s page.",Abra de nuevo el enlace del correo electrónico o inscríbase en la página del misionero.
-This link is not valid. Open the link in the email again.,Este enlace no es válido. Abra de nuevo el enlace del correo electrónico.
 See our missionaries,Ver a nuestros misioneros
 It appears on the map once our team has checked it.,Aparece en el mapa cuando nuestro equipo la ha revisado.
 Set up an outgoing Email Account first. Each signup is confirmed by email.,Configure primero una cuenta de correo saliente. Cada inscripción se confirma por correo electrónico.
@@ -4742,3 +4738,4 @@ Add a local contact,Agregar un contacto local
 No prayer partner got the update. Saving it again tries once more.,Ningún compañero de oración recibió la noticia. Al guardarla de nuevo se intenta otra vez.
 The update went to 1 prayer partner.,La noticia se envió a 1 compañero de oración.
 The update went to {0} prayer partners.,La noticia se envió a {0} compañeros de oración.
+Unknown error,Error desconocido

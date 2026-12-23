@@ -158,7 +158,9 @@ def get_attention() -> list:
 			{"status": "Out", "due_on": mh.before(today)},
 			"calendar-x",
 		),
-		mh.attention(_("Listings with an unknown status"), LISTING, {"status": "Unknown"}, "circle-help"),
+		mh.attention(
+			_("Listings with an unknown status"), LISTING, {"status": "Unknown"}, "circle-question-mark"
+		),
 		mh.attention(
 			_("Active listings not on the map"),
 			LISTING,

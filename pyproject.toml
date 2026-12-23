@@ -4,6 +4,8 @@ authors = [{ name = "MissionSit", email = "admin@missionsit.com" }]
 description = "Missionary and ministry fundraising and supporter management."
 requires-python = ">=3.10"
 readme = "README.md"
+license = "MIT-0"
+license-files = ["LICENSE"]
 dynamic = ["version"]
 dependencies = []
 
@@ -11,7 +13,7 @@ dependencies = []
 frappe = ">=16.0.0,<17.0.0"
 
 [build-system]
-requires = ["flit_core >=3.4,<4"]
+requires = ["flit_core >=3.11,<4"]
 build-backend = "flit_core.buildapi"
 
 [tool.ruff]

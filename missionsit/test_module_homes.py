@@ -12,6 +12,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from missionsit import module_home
+from missionsit.mit_configs.page.configs import configs
 from missionsit.mit_deputation.test_deputation_log import make_missionary
 from missionsit.mit_furlough.page.furlough import furlough as furlough_home
 from missionsit.mit_missionary.page.missionary import missionary as missionary_home
@@ -23,7 +24,15 @@ from missionsit.module_home import amounts_text, left_out_text, money_stat, sum_
 STATS = 5
 MOST_BUTTONS = 3
 GOAL = "Mit Deputation Support Goal"
-DESK_ROLES = ("Missionary", "Organization Admin", "Trip Leader", "Tentmaker", "Member Care")
+DESK_ROLES = (
+	"Missionary",
+	"Organization Admin",
+	"Trip Leader",
+	"Tentmaker",
+	"Member Care",
+	"Missions Church User",
+	"Agency User",
+)
 
 
 def make_user(role: str) -> str:
@@ -98,6 +107,19 @@ class TestModuleHomes(IntegrationTestCase):
 					]
 					self.assertEqual(closed, [], f"{role} on {module}")
 
+	def test_a_home_names_no_record_type_that_its_reader_cannot_open(self):
+		for role in DESK_ROLES:
+			with self.set_user(make_user(role)):
+				for module in get_home_modules():
+					home = importlib.import_module(module).get_home()
+					closed = [
+						row["label"]
+						for row in home["attention"]
+						+ [row for section in home["sections"] for row in section.get("rows", [])]
+						if row.get("doctype") and not frappe.has_permission(row["doctype"], "read")
+					]
+					self.assertEqual(closed, [], f"{role} on {module}")
+
 	def test_a_home_does_not_say_that_a_closed_list_is_empty(self):
 		frappe.db.set_value("Mit Stewardship Financial Period", {"is_closed": 0}, "is_closed", 1)
 		gifts = {"trend", "recent", "funds", "renewals", "pledged", "budget"}
@@ -109,6 +131,31 @@ class TestModuleHomes(IntegrationTestCase):
 		self.assertTrue(full["headline"])
 		self.assertEqual(gifts - {section["key"] for section in full["sections"]}, set())
 
+	def test_a_home_has_no_figure_or_block_about_a_list_that_is_closed_to_its_reader(self):
+		about = {
+			"directory": {"On the road"},
+			"furlough": {"now", "visits"},
+			"outreach": {"trend"},
+			"prayer_wall": {"Intercessors"},
+			"trips": {"team"},
+		}
+		pages = {module.rsplit(".", 1)[1]: importlib.import_module(module) for module in get_home_modules()}
+		for role, shown in (("Member Care", False), ("Missionary", True)):
+			with self.set_user(make_user(role)):
+				for page, names in about.items():
+					home = pages[page].get_home()
+					found = {stat["label"] for stat in home["stats"]}
+					found |= {section["key"] for section in home["sections"]}
+					with self.subTest(role=role, page=page):
+						self.assertEqual(names & found, names if shown else set())
+
+	def test_only_a_system_manager_gets_the_setup_checklist(self):
+		self.assertIn("setup", {section["key"] for section in configs.get_home()["sections"]})
+		with self.set_user(make_user("Missions Church User")):
+			home = configs.get_home()
+		self.assertNotIn("setup", {section["key"] for section in home["sections"]})
+		self.assertEqual(home["headline"], "")
+
 	def test_an_empty_block_is_left_out_when_one_of_its_lists_is_closed(self):
 		lists = ("Mit Trips", "Mit Stewardship Pledge")
 		with self.set_user(make_user("Trip Leader")):
@@ -119,6 +166,8 @@ class TestModuleHomes(IntegrationTestCase):
 	def test_the_overview_shows_every_role_only_the_lists_it_may_open(self):
 		for role in DESK_ROLES:
 			with self.set_user(make_user(role)):
+				# A new church account is told about on the insert, which is not a message of the page.
+				frappe.clear_messages()
 				dashboard = overview.get_dashboard()
 				gifts = bool(frappe.has_permission("Mit Stewardship Donation", "read"))
 				prayers = bool(frappe.has_permission("Mit Prayer Request", "read"))

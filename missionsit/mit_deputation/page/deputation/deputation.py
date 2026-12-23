@@ -148,7 +148,7 @@ def get_attention() -> list:
 			_("Questionnaires due within a week"),
 			QUESTIONNAIRE,
 			{"status": ["in", TO_ANSWER], "due_on": mh.on_or_before(mh.days_ahead(7))},
-			"file-question",
+			"file-question-mark",
 		),
 		mh.attention(
 			_("Love offerings with no thank-you sent"),
@@ -178,7 +178,7 @@ def get_attention() -> list:
 			_("Completed visits with no outcome"),
 			VISIT,
 			{"status": "Completed", "outcome": ["is", "not set"]},
-			"circle-help",
+			"circle-question-mark",
 		),
 	]
 

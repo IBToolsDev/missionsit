@@ -328,6 +328,8 @@ def _not_ready(trips, team) -> dict | None:
 
 def _no_emergency_plan(trips) -> dict | None:
 	"""Trips leaving within 30 days or under way whose emergency plan is not marked Ready."""
+	if not mh.can_read(TRIP):
+		return None
 	soon = [t.name for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(30)]
 	ready = (
 		{r.name for r in mh.rows(TRIP, {"name": ["in", soon], "emergency_status": "Ready"}, ["name"])}
@@ -426,6 +428,7 @@ def _team(team, trips) -> dict:
 		"team",
 		_("Support raising"),
 		area="side",
+		reads=PARTICIPANT,
 		money=True,
 		note=_("Team members furthest from their goal first."),
 		rows=[

@@ -136,7 +136,7 @@ def get_attention() -> list:
 			_("Agency statements in question"),
 			AGENCY_STATEMENT,
 			{"status": "Questioned"},
-			"circle-help",
+			"circle-question-mark",
 		),
 	]
 

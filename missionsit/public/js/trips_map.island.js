@@ -231,7 +231,7 @@ export function mount(target, options = {}) {
 		try {
 			[L, data] = await Promise.all([L || loadLeaflet(), frappe.xcall(METHOD, filters, "GET")]);
 		} catch (err) {
-			if (id === loadId) say(__("The trips map could not load: {0}", [err.message || err]));
+			if (id === loadId) say(__("The trips map could not load: {0}", [err?.message || __("Unknown error")]));
 			return;
 		}
 		if (id !== loadId) return;
@@ -246,7 +246,7 @@ export function mount(target, options = {}) {
 			draw(data.trips);
 		} catch (err) {
 			console.error("Trips map", err);
-			say(__("The trips map could not draw: {0}", [err.message || err]));
+			say(__("The trips map could not draw: {0}", [err?.message || __("Unknown error")]));
 			return;
 		}
 		drawLegend(data);

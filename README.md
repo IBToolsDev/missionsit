@@ -4,16 +4,16 @@
 
 **A fully open-source missions management system, built on the [Frappe Framework](https://frappe.io/framework).**
 
-[![GitHub License](https://img.shields.io/github/license/BaptistMissionsOS/missionsit)](https://github.com/BaptistMissionsOS/missionsit?tab=readme-ov-file#-license-mit-0)
-![GitHub contributors](https://img.shields.io/github/contributors/BaptistMissionsOS/missionsit)
-![GitHub last commit](https://img.shields.io/github/last-commit/BaptistMissionsOS/missionsit)
+[![GitHub License](https://img.shields.io/github/license/IBToolsDev/missionsit)](https://github.com/IBToolsDev/missionsit?tab=readme-ov-file#-license-mit-0)
+![GitHub contributors](https://img.shields.io/github/contributors/IBToolsDev/missionsit)
+![GitHub last commit](https://img.shields.io/github/last-commit/IBToolsDev/missionsit)
 
-[Features](#-features) · [Install](#-installing-missionsit) · [Contributing](#-contributing) · [Get help](https://github.com/BaptistMissionsOS/missionsit/issues)
+[Features](#-features) · [Install](#-installing-missionsit) · [Contributing](#-contributing) · [Get help](https://github.com/IBToolsDev/missionsit/issues)
 
 </div>
 
 > [!NOTE]
-> **This project is looking for additional developers!** If you are interested in contributing, please [open an issue on GitHub](https://github.com/BaptistMissionsOS/missionsit/issues/new).
+> **This project is looking for additional developers!** If you are interested in contributing, please [open an issue on GitHub](https://github.com/IBToolsDev/missionsit/issues/new).
 
 ## ✨ Features
 
@@ -22,7 +22,7 @@
 - Pledges track each supporter's commitment and frequency, with what has come in so far and the last gift, and the Stewardship home compares what was pledged for this month, quarter and year with the gifts received
 - Donations allocate to named funds (General Support, project funds), roll up to the missionary, and credit any linked pledge automatically
 - Recurring donations advance on their due date through a daily scheduler and record the gateway subscription when they renew
-- Automatic thank-you task on every donation, linked back to the supporter, so no gift goes unacknowledged
+- Each gift waits to be thanked in Gift Thank Yous, and a supporter's first gift also makes a task, so no gift goes unacknowledged
 - Referred By on each supporter names who introduced them, so a missionary can thank that person, and the referrer's Connections list everyone they introduced
 - Birthday, anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar. Each kind has its own switch, and the 90 days are set, under Correspondence in Configs
 
@@ -44,7 +44,7 @@
 - Churches, with submissions, verifications and access requests
 - A church in a country where a public listing is dangerous is always Private, however the country is spelled. A list row with a country that is not known is held for a person to check, and a church sent from the web app needs a country before it can be approved
 - Admins and approved missionaries read every church. Another missionary reads their own sending church and church plants, and a church or agency account reads the churches that its User Permissions name. Every other member sees only Active Public churches in lists and reports, without their email, phone, notes, updates or places to stay. They cannot open a church, because its history shows those details
-- To set up a church or agency account, give its user the Missions Church User or Agency User role, and add a *User Permission* for it that names their church, or their organization to give it all the churches of that organization. Without one the account sees no church, and saving the user says so. An agency adds churches for its own organization
+- To set up a church or agency account, give its user the Missions Church User or Agency User role, and add a *User Permission* for it that names their church, or their organization to give it all the churches of that organization. The account signs in to the same screens as a missionary, starts at Marketplace and sees only what its role allows. Without one the account sees no church, and saving the user says so. An agency adds churches for its own organization
 - A verification is open to those who read its church in full, and to the missionary who recorded it
 - A church finder for EvangelizeIT (the `ibt_church_finder` hook): the Active Public churches nearest a map point, nearest first and at most 20 at a time, with their place, website and phone
 - Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
@@ -200,7 +200,7 @@
 - A Missionary sees only their own accounts, budgets, ledger, expenses and statements; an organization admin sees those of their organization's missionaries. An organization admin also reads those missionaries' funds, gifts, pledges, recurring gifts, donation pages and campaigns, and changes none of them
 
 ### Automatic actions
-- A donation creates a thank-you task and credits any linked pledge
+- Each donation waits to be thanked in Gift Thank Yous and credits any linked pledge; a supporter's first gift also makes a task
 - An accepted trip application promotes the applicant to a trip participant
 - A paid payment request records a donation (and a recurring donation on renewals) by itself
 - The daily scheduler advances recurring donations that are due, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
@@ -228,7 +228,7 @@ There are two ways to run MissionsIT. Pick the one that fits you:
 
 ```bash
 # Replace "church" with your bench name and missions.example.org with your domain.
-pilot -b church get-app https://github.com/BaptistMissionsOS/missionsit --install-dependencies
+pilot -b church get-app https://github.com/IBToolsDev/missionsit --install-dependencies
 pilot -b church new-site missions.example.org --apps missionsit
 pilot -b church setup production
 ```
@@ -239,7 +239,7 @@ pilot -b church setup production
 
 ```bash
 cd /path/to/bench
-bench get-app https://github.com/BaptistMissionsOS/missionsit
+bench get-app https://github.com/IBToolsDev/missionsit
 bench --site your-site.localhost install-app missionsit
 bench --site your-site.localhost migrate
 ```
@@ -308,7 +308,7 @@ Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/tr
 
 ## 🆘 Support
 
-If you need help setting up the app or configuring it, [open an issue on GitHub](https://github.com/BaptistMissionsOS/missionsit/issues).
+If you need help setting up the app or configuring it, [open an issue on GitHub](https://github.com/IBToolsDev/missionsit/issues).
 
 ## 🤖 AI Policy
 
@@ -340,7 +340,7 @@ Every app DocType is prefixed with its module (`Mit <Module> <Name>`), matching 
 
 **Fixtures** (`hooks.py` → `fixtures`) are app-owned data re-applied on every `bench migrate`. The current fixtures are the custom **Role** records.
 
-**After-install data** (`missionsit/setup.py` → `after_install`) is user-owned starter data applied once on new installs only. Users can modify or delete it freely; it will not be recreated on migration.
+**After-install data** (`missionsit/setup/__init__.py` → `after_install`) is user-owned starter data applied once on new installs only. Users can modify or delete it freely; it will not be recreated on migration.
 
 **Patches** (`patches.txt`) are versioned, one-time data migrations. Append to `patches.txt`, never insert above existing entries.
 

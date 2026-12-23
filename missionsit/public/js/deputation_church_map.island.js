@@ -6,14 +6,13 @@
 // get_church_map in mit_deputation_church_map.py; clicking one opens that church's profile.
 // mountRoute, further down, draws one Route Plan the same way.
 //
-// Leaflet is the desk's own when it has loaded it (the Geolocation field uses it), otherwise it
-// is pulled from esm.sh, the same as the module home's Vue, so no build step is needed. Nearby
-// churches gather into clusters until you zoom in (Leaflet.markercluster, also from esm.sh, as
-// the portal's map does); if the plugin cannot load, every church is a dot on one canvas instead.
+// Leaflet is Frappe's own (the Geolocation field uses it). Nearby churches gather into clusters
+// until you zoom in (Leaflet.markercluster, shipped in public/js/lib, as the portal's map does);
+// if the plugin cannot load, every church is a dot on one canvas instead.
 
 const METHOD = "missionsit.mit_deputation.doctype.mit_deputation_church_map.mit_deputation_church_map.get_church_map";
-const LEAFLET = "1.9.4";
-const MARKERCLUSTER = "1.5.3";
+const LEAFLET = "/assets/frappe/js/lib/leaflet";
+const MARKERCLUSTER = "/assets/missionsit/js/lib/leaflet.markercluster";
 const PROFILE = "Mit Directory Church";
 
 // Each drop-down on the map is a layer with a shape of its own, drawn in this order so a later
@@ -65,17 +64,15 @@ export async function loadLeaflet() {
 }
 
 async function loadLeafletOnce() {
-	let L = window.L?.map ? window.L : null;
-	if (!L) {
-		ensureStylesheet("mit-leaflet-css", `https://esm.sh/leaflet@${LEAFLET}/dist/leaflet.css`);
-		const mod = await import(`https://esm.sh/leaflet@${LEAFLET}`);
-		L = mod.default || mod;
-		// The cluster plugin attaches itself to a global L.
-		window.L = L;
+	if (!window.L?.map) {
+		ensureStylesheet("mit-leaflet-css", `${LEAFLET}/leaflet.css`);
+		await loadScript(`${LEAFLET}/leaflet.js`);
 	}
+	// The cluster plugin attaches itself to a global L.
+	const L = window.L;
 	if (!L.markerClusterGroup) {
-		ensureStylesheet("mit-markercluster-css", `https://esm.sh/leaflet.markercluster@${MARKERCLUSTER}/dist/MarkerCluster.css`);
-		await loadScript(`https://esm.sh/leaflet.markercluster@${MARKERCLUSTER}/dist/leaflet.markercluster.js?raw`).catch(() => {});
+		ensureStylesheet("mit-markercluster-css", `${MARKERCLUSTER}/MarkerCluster.css`);
+		await loadScript(`${MARKERCLUSTER}/leaflet.markercluster.js`).catch(() => {});
 	}
 	return L;
 }
@@ -385,7 +382,7 @@ export function mount(target, options = {}) {
 			[L, data] = await Promise.all([L || loadLeaflet(), frappe.xcall(METHOD, filters, "GET")]);
 		} catch (err) {
 			if (id !== loadId) return;
-			say(__("The church map could not load: {0}", [err.message || err]));
+			say(__("The church map could not load: {0}", [err?.message || __("Unknown error")]));
 			return;
 		}
 		if (id !== loadId) return;
@@ -416,7 +413,7 @@ export function mount(target, options = {}) {
 			framed = true;
 		} catch (err) {
 			console.error("Church map", err);
-			say(__("The church map could not draw: {0}", [err.message || err]));
+			say(__("The church map could not draw: {0}", [err?.message || __("Unknown error")]));
 			return;
 		}
 		drawLegend(data.layers);
@@ -482,7 +479,7 @@ export function mountRoute(target, options = {}) {
 		try {
 			[L, data] = await Promise.all([loadLeaflet(), frappe.xcall(ROUTE_METHOD, { name: options.name }, "GET")]);
 		} catch (err) {
-			if (id === loadId) say(__("The route map could not load: {0}", [err.message || err]));
+			if (id === loadId) say(__("The route map could not load: {0}", [err?.message || __("Unknown error")]));
 			return;
 		}
 		if (id !== loadId) return;
