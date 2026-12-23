@@ -45,9 +45,10 @@ class MitCorrespondenceGiftThankYou(Document):
 		if not gift:
 			return
 		if self.status == self.get_value_before_save("status") == "Thanked":
-			self.missionary = gift.missionary
-			return
-		if self.supporter and self.supporter != gift.supporter:
+			# It keeps who was thanked, and for how much. Only its missionary is still the gift's.
+			before = self.get_doc_before_save()
+			gift.update({field: before.get(field) for field in GIFT_FIELDS if field != "missionary"})
+		elif self.supporter and self.supporter != gift.supporter:
 			# It was written to the first supporter, and may name them.
 			self.message = None
 		self.update(gift)

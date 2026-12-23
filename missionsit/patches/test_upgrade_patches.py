@@ -217,3 +217,12 @@ class TestUpgradePatches(IntegrationTestCase):
 		work_out_totals_again.execute()
 		self.assertEqual([frappe.db.get_value(*total) for total in totals], right)
 		self.assertEqual(frappe.db.get_value(*totals[1][:2], "modified"), modified)
+
+	def test_a_waiting_thank_you_takes_the_currency_and_missionary_of_its_gift(self):
+		gift = self.make_gift()
+		thanks = frappe.db.get_value(THANKS, {"donation": gift.name})
+		frappe.db.set_value(THANKS, thanks, {"currency": "EUR", "missionary": None})
+		work_out_totals_again.execute()
+		self.assertEqual(
+			frappe.db.get_value(THANKS, thanks, ["currency", "missionary"]), ("USD", self.missionary)
+		)

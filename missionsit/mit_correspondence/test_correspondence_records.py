@@ -181,6 +181,13 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		gift.save()
 		doc.reload()
 		self.assertEqual((doc.supporter, doc.amount, doc.message), (first, 50, "Thank you."))
+		doc.update({"supporter": second, "amount": 900, "currency": "EUR"})
+		doc.save()
+		doc.reload()
+		self.assertEqual(
+			(doc.supporter, doc.supporter_name, doc.amount, doc.currency),
+			(first, "Letters Supporter 9", 50, gift.currency),
+		)
 
 	def test_email_thanks_goes_to_the_giver_the_gift_names_now(self):
 		first, second = make_supporter(self.a, 11), make_supporter(self.a, 12)

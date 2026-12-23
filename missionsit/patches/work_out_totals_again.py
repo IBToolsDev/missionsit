@@ -11,6 +11,7 @@ for a gift that was corrected. A total leaves out amounts in other currencies
 """
 
 import frappe
+from frappe.query_builder.functions import Coalesce
 
 from missionsit.mit_marketplace.doctype.mit_marketplace_review.mit_marketplace_review import (
 	update_listing_rating,
@@ -46,7 +47,7 @@ def execute():
 
 
 def get_outdated_thanks() -> list[str]:
-	"""The thank-yous still to send whose supporter or amount is not the gift's."""
+	"""The thank-yous still to send whose supporter, missionary, amount or currency is not the gift's."""
 	thanks, gift = frappe.qb.DocType(THANKS), frappe.qb.DocType(DONATION)
 	return (
 		frappe.qb.from_(thanks)
@@ -54,5 +55,10 @@ def get_outdated_thanks() -> list[str]:
 		.on(gift.name == thanks.donation)
 		.select(thanks.name)
 		.where(thanks.status == "To Thank")
-		.where((thanks.supporter != gift.supporter) | (thanks.amount != gift.amount))
+		.where(
+			(thanks.supporter != gift.supporter)
+			| (thanks.amount != gift.amount)
+			| (Coalesce(thanks.currency, "") != Coalesce(gift.currency, ""))
+			| (Coalesce(thanks.missionary, "") != Coalesce(gift.missionary, ""))
+		)
 	).run(pluck=True)
