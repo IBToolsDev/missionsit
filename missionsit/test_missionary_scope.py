@@ -216,6 +216,46 @@ class TestMissionaryScope(IntegrationTestCase):
 		self.assertIn("scope-reader-a@example.com", recipients)
 		self.assertNotIn("scope-reader-b@example.com", recipients)
 
+	def test_only_an_administrator_sets_the_organization(self):
+		own, other = (self.records[key]["Mit Directory Organizations"] for key in ("a", "b"))
+		frappe.set_user(self.user_a)
+		record = frappe.get_doc("Mit Directory Missionaries", self.a)
+		record.organization = other
+		record.home_country = "Greece"
+		record.save()
+		self.assertEqual(
+			frappe.db.get_value("Mit Directory Missionaries", self.a, ["organization", "home_country"]),
+			(own, "Greece"),
+		)
+		self.assertFalse(frappe.has_permission("Mit Directory Organizations", "create"))
+		self.assertFalse(frappe.has_permission("Mit Directory Organizations", "read", other))
+
+	def test_organization_admin_changes_only_the_organization_they_administer(self):
+		own, other = (self.records[key]["Mit Directory Organizations"] for key in ("a", "b"))
+		admin = make(
+			{
+				"doctype": "User",
+				"email": "scope-organization-admin@example.com",
+				"first_name": "Scope Admin",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Organization Admin"}],
+			}
+		).name
+		frappe.db.set_value("Mit Directory Organizations", own, "admin_user", admin)
+		for user in (admin, self.user_a):
+			with self.subTest(user=user):
+				frappe.set_user(user)
+				organization = frappe.get_doc("Mit Directory Organizations", own)
+				organization.update({"phone": f"+1 555 {user}", "admin_user": self.user_b})
+				organization.save()
+				self.assertEqual(
+					frappe.db.get_value("Mit Directory Organizations", own, ["phone", "admin_user"]),
+					(f"+1 555 {user}", admin),
+				)
+		frappe.set_user(admin)
+		self.assertTrue(frappe.has_permission("Mit Directory Organizations", "read", other))
+		self.assertFalse(frappe.has_permission("Mit Directory Organizations", "write", other))
+
 	def test_task_cannot_name_another_missionarys_contact(self):
 		frappe.set_user(self.user_a)
 		task = frappe.get_doc(

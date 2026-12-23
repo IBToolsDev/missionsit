@@ -167,6 +167,35 @@ def has_full_directory_access(user):
 	)
 
 
+@frappe.whitelist(methods=["GET"])
+@frappe.validate_and_sanitize_search_inputs
+def search_churches(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict
+) -> list[tuple]:
+	"""The churches that the user may name on a record (missionary_scope.check_links_in_reach): the Active
+	Public ones and those they may open, with the place, which tells two churches of one name apart."""
+	user = frappe.session.user
+	church = frappe.qb.DocType("Mit Directory Church")
+	like = f"%{txt}%"
+	query = (
+		frappe.qb.from_(church)
+		.select(church.name, church.church_name, church.city, church.state_province, church.country)
+		.where(
+			church.church_name.like(like)
+			| church.city.like(like)
+			| church.country.like(like)
+			| church.name.like(like)
+		)
+		.orderby(church.church_name)
+		.offset(start)
+		.limit(page_len)
+	)
+	if not has_full_directory_access(user):
+		is_public = (church.status == "Active") & (church.visibility == "Public")
+		query = query.where(is_public | church.name.isin(own_church_names(user) or [""]))
+	return query.run()
+
+
 def reads_only_public(user: str) -> bool:
 	"""True when *user* reads churches only through the All row, as every signed-in user does. They list
 	the Active Public churches, and only the fields at permission level 0: no email, phone, notes, updates

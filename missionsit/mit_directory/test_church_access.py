@@ -3,15 +3,20 @@
 
 """Tests for who reads which churches: a member who is not a missionary, a church or agency account or
 an admin lists only the Active Public churches, never their email, phone, notes, updates or places to
-stay, and opens no church. A verification is as closed as the full profile of its church."""
+stay, and opens no church. A verification is as closed as the full profile of its church. A missionary
+names a church that is Active and Public, or one that they may open."""
 
 import frappe
 from frappe.client import get as get_church
 from frappe.desk.form.load import get_docinfo
+from frappe.desk.search import search_widget
 from frappe.permissions import add_user_permission
 from frappe.tests import IntegrationTestCase
 
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import search_churches
+
 CHURCH = "Mit Directory Church"
+MISSIONARY = "Mit Directory Missionaries"
 VERIFICATION = "Mit Directory Church Verification"
 
 
@@ -179,3 +184,106 @@ class TestChurchAccess(IntegrationTestCase):
 					self.assertEqual(
 						bool(frappe.has_permission(VERIFICATION, "read", verification)), church in churches
 					)
+
+
+class TestNamingAChurch(IntegrationTestCase):
+	"""A missionary without access to the directory names their own sending church: one that is Active and
+	Public. An administrator sets any other church."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		frappe.set_user("Administrator")
+		cls.open = make_church("name-open", "Active", "Public")
+		cls.other = make_church("name-other", "Active", "Public")
+		cls.closed_to_them = [
+			make_church("name-private", "Active", "Private"),
+			make_church("name-closed", "Closed", "Public"),
+		]
+		cls.user = make_user("naming-missionary@example.com", "Missionary")
+
+	@classmethod
+	def tearDownClass(cls):
+		frappe.set_user("Administrator")
+		frappe.db.rollback()
+		super().tearDownClass()
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		frappe.db.savepoint("naming")
+		self.record = (
+			frappe.get_doc({"doctype": MISSIONARY, "missionary_name": "Naming Missionary", "user": self.user})
+			.insert(ignore_permissions=True)
+			.name
+		)
+		frappe.set_user(self.user)
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.rollback(save_point="naming")
+
+	def name_church(self, church: str):
+		doc = frappe.get_doc(MISSIONARY, self.record)
+		doc.sending_church = church
+		return doc.save()
+
+	def test_search_offers_the_churches_they_may_name(self):
+		query = f"{search_churches.__module__}.search_churches"
+		found = search_widget(CHURCH, "Access Test name", query=query, page_length=50)
+		self.assertEqual({row[0] for row in found}, {self.open, self.other})
+		# A link field also checks the chosen church with this search, by its ID.
+		self.assertIn(self.open, [row[0] for row in search_widget(CHURCH, self.open, query=query)])
+		self.assertFalse(search_widget(CHURCH, self.closed_to_them[0], query=query))
+
+	def test_missionary_names_a_public_sending_church(self):
+		self.assertFalse(frappe.has_permission(CHURCH, "read", self.open))
+		self.name_church(self.open)
+		self.assertTrue(frappe.has_permission(CHURCH, "read", self.open))
+		for church in self.closed_to_them:
+			with self.subTest(church=church):
+				with self.assertRaisesRegex(frappe.PermissionError, "Ask an administrator to set it"):
+					self.name_church(church)
+				self.assertFalse(frappe.has_permission(CHURCH, "read", church))
+
+	def test_church_set_by_an_administrator_stays(self):
+		private = self.closed_to_them[0]
+		frappe.set_user("Administrator")
+		self.name_church(private)
+		frappe.set_user(self.user)
+		doc = frappe.get_doc(MISSIONARY, self.record)
+		doc.home_country = "Greece"
+		doc.save()
+		self.assertEqual(doc.sending_church, private)
+		self.assertTrue(frappe.has_permission(CHURCH, "read", private))
+
+	def test_church_plant_names_a_church_that_is_open_already(self):
+		def project(church, project_type="Church Plant"):
+			return frappe.get_doc(
+				{
+					"doctype": "Mit Outreach Project",
+					"project_name": "Naming project",
+					"project_type": project_type,
+					"church": church,
+				}
+			).insert()
+
+		with self.assertRaisesRegex(frappe.PermissionError, "Ask an administrator to set it"):
+			project(self.other)
+		other_work = project(self.other, "Other")
+		other_work.project_type = "Church Plant"
+		self.assertRaises(frappe.PermissionError, other_work.save)
+		self.assertFalse(frappe.has_permission(CHURCH, "read", self.other))
+		self.name_church(self.open)
+		self.assertTrue(project(self.open).name)
+
+	def test_route_stops_at_a_church_they_may_name(self):
+		route = frappe.get_doc(
+			{
+				"doctype": "Mit Deputation Route Plan",
+				"route_name": "Naming route",
+				"start_date": "2027-01-04",
+				"stops": [{"church": self.open}],
+			}
+		).insert()
+		route.append("stops", {"church": self.closed_to_them[0]})
+		self.assertRaises(frappe.PermissionError, route.save)

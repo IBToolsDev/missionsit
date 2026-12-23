@@ -4104,7 +4104,7 @@ Used In,Usada en
 "Used in the public URL. Lowercase letters, numbers and hyphens only.","Se usa en la URL pública. Solo letras minúsculas, números y guiones."
 Used On,Usado el
 User,Usuario
-User who has Organization Admin access to missionaries in this organization.,Usuario con acceso de Administrador de la organización a los misioneros de esta organización.
+The Organization Admin who works with the records of this organization's missionaries. Set by a System Manager.,El Administrador de la organización que trabaja con los registros de los misioneros de esta organización. Lo pone un Administrador del sistema.
 Vacation Bible School,Escuela bíblica de vacaciones
 Vaccination,Vacunación
 Vaccinations,Vacunas
@@ -4569,3 +4569,7 @@ A latitude is from -90 to 90 and a longitude from -180 to 180.,Una latitud va de
 A row of a table stays on its own record.,Una fila de una tabla se queda en su propio registro.
 "You cannot open {0} {1}, so you cannot choose it here.","No puede abrir {0} {1}, así que no puede elegirlo aquí."
 "This trip has no missionary, so type the name and email instead of a supporter.","Este viaje no tiene misionero, así que escriba el nombre y el correo en lugar de elegir un sostenedor."
+Ask an administrator to set it.,Pida a un administrador que la ponga.
+You cannot open the church {0} yet. Ask an administrator to set it on this project.,Todavía no puede abrir la iglesia {0}. Pida a un administrador que la ponga en este proyecto.
+Your own sending church. You find the public churches here; ask an administrator to set a private one.,La iglesia que lo envía a usted. Aquí encuentra las iglesias públicas; pida a un administrador que ponga una privada.
+Set by an administrator.,Lo pone un administrador.

@@ -27,6 +27,7 @@ CHURCH = "Mit Directory Church"
 ORGANIZATION_ADMIN = "Organization Admin"
 # Who runs a site or an organization. An Organization Admin still reaches only their own missionaries.
 ADMIN_ROLES = ("System Manager", ORGANIZATION_ADMIN)
+READ_TYPES = (None, "read", "select", "print", "email", "export", "report")
 WRITE_TYPES = ("write", "submit", "cancel", "delete")
 
 
@@ -152,7 +153,7 @@ def fund_conditions(user: str | None = None, doctype: str | None = None) -> str:
 def has_fund_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission: a Missionary reads a shared fund, and reads and changes their own. A fund that a
 	Missionary creates is their own (fill_own_missionary)."""
-	if not doc.get("missionary") and ptype in (None, "read", "select", "print", "email", "export", "report"):
+	if not doc.get("missionary") and ptype in READ_TYPES:
 		return True
 	return has_own_permission(doc, ptype, user)
 
@@ -191,10 +192,13 @@ def organization_conditions(user: str | None = None, doctype: str | None = None)
 
 
 def has_organization_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: a Missionary reads and changes their own Organization, and may create one to link
-	to their Missionary record."""
-	missionary = missionary_for(user or frappe.session.user)
-	if missionary is None or ptype == "create":
+	"""has_permission: a Missionary reads and changes the Organization that an administrator set on their
+	record. An Organization Admin reads every Organization, and changes those that name them as Admin User."""
+	user = user or frappe.session.user
+	if is_organization_admin(user):
+		return ptype in READ_TYPES or doc.name in admin_organizations(user)
+	missionary = missionary_for(user)
+	if missionary is None:
 		return True
 	organization = _own_organization(missionary)
 	return bool(organization) and doc.name == organization
@@ -252,12 +256,12 @@ def check_links_in_reach(doc, method=None) -> None:
 		if closed:
 			closed -= _get_readable(doctype, closed)
 		if closed:
-			frappe.throw(
-				frappe._("You cannot open {0} {1}, so you cannot choose it here.").format(
-					frappe._(doctype), ", ".join(sorted(closed))
-				),
-				frappe.PermissionError,
+			message = frappe._("You cannot open {0} {1}, so you cannot choose it here.").format(
+				frappe._(doctype), ", ".join(sorted(closed))
 			)
+			if doctype == CHURCH:
+				message += " " + frappe._("Ask an administrator to set it.")
+			frappe.throw(message, frappe.PermissionError)
 
 
 def _get_guarded_links(doc) -> dict[str, set[str]]:

@@ -50,7 +50,8 @@
    "fieldtype": "Link",
    "label": "Admin User",
    "options": "User",
-   "description": "User who has Organization Admin access to missionaries in this organization."
+   "permlevel": 1,
+   "description": "The Organization Admin who works with the records of this organization's missionaries. Set by a System Manager."
   },
   {
    "fieldname": "email",
@@ -86,7 +87,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 18:26:00.000000",
+ "modified": "2026-12-23 08:34:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Organizations",
@@ -106,7 +107,7 @@
    "write": 1
   },
   {
-   "create": 1,
+   "create": 0,
    "delete": 0,
    "email": 1,
    "export": 1,
@@ -128,6 +129,22 @@
    "role": "Organization Admin",
    "share": 1,
    "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Organization Admin"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Missionary"
   }
  ],
  "search_fields": "organization_type,primary_contact",

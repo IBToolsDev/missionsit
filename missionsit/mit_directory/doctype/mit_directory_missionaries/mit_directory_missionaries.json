@@ -90,14 +90,17 @@
    "fieldname": "sending_church",
    "fieldtype": "Link",
    "label": "Sending Church",
-   "options": "Mit Directory Church"
+   "options": "Mit Directory Church",
+   "description": "Your own sending church. You find the public churches here; ask an administrator to set a private one."
   },
   {
    "fieldname": "organization",
    "fieldtype": "Link",
    "in_standard_filter": 1,
    "label": "Mission Board / Organization",
-   "options": "Mit Directory Organizations"
+   "options": "Mit Directory Organizations",
+   "permlevel": 1,
+   "description": "Set by an administrator."
   },
   {
    "fieldname": "column_break_2",
@@ -277,7 +280,7 @@
    "link_fieldname": "missionary"
   }
  ],
- "modified": "2026-12-20 15:21:00.000000",
+ "modified": "2026-12-23 08:34:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Missionaries",
@@ -370,6 +373,11 @@
    "role": "Member Care",
    "share": 0,
    "write": 0
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Member Care"
   }
  ],
  "search_fields": "missionary_name,field_country,status",

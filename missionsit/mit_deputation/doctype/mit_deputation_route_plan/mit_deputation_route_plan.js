@@ -6,6 +6,11 @@
 // planned Church Visit for each visit or meeting stop.
 
 frappe.ui.form.on("Mit Deputation Route Plan", {
+	setup(frm) {
+		frm.set_query("church", "stops", () => ({
+			query: "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.search_churches",
+		}));
+	},
 	onload: setOwnMissionary,
 	refresh(frm) {
 		drawRoute(frm);

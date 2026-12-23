@@ -385,7 +385,7 @@
    "link_fieldname": "church"
   }
  ],
- "modified": "2026-12-22 08:10:00.000000",
+ "modified": "2026-12-23 08:34:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Church",
@@ -531,6 +531,7 @@
   }
  ],
  "search_fields": "church_name,pastor_name,city,country",
+ "show_title_field_in_link": 1,
  "sort_field": "church_name",
  "sort_order": "ASC",
  "title_field": "church_name",
