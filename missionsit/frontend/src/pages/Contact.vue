@@ -19,9 +19,10 @@ const sending = ref(false)
 const sent = ref(false)
 const error = ref('')
 
+// Once the list is there, and not each time it is read again: that would undo what the visitor chose.
 watch(
-  () => [missionaries.data, route.query.to],
-  ([list, to]) => (form.missionary = (list || []).some((m) => m.slug === to) ? to : ''),
+  [() => Boolean(missionaries.data), () => route.query.to],
+  ([, to]) => (form.missionary = (missionaries.data || []).some((m) => m.slug === to) ? to : ''),
   { immediate: true },
 )
 

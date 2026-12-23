@@ -11,7 +11,7 @@ sender is marked as spam and closed when it arrives.
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import escape_html, get_url_to_form
+from frappe.utils import escape_html, get_url_to_form, split_emails
 
 from missionsit.missionary_scope import check_contact_in_reach
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
@@ -46,7 +46,7 @@ class MitWebAppContactMessage(Document):
 		link = f'<a href="{get_url_to_form(self.doctype, self.name)}">{_("Open the message")}</a>'
 		try:
 			frappe.sendmail(
-				recipients=[recipient],
+				recipients=split_emails(recipient),
 				reply_to=self.email,
 				subject=_("Message from {0} on the web app").format(self.sender_name),
 				message="".join(f"<p>{line}</p>" for line in [escape_html(sender), *lines, link]),

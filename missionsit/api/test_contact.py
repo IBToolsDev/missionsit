@@ -66,6 +66,14 @@ class TestContact(IntegrationTestCase):
 		name = self.sendmail.call_args.kwargs["reference_name"]
 		self.assertFalse(frappe.db.get_value(MESSAGE, name, "missionary"))
 
+	def test_a_message_goes_to_each_notification_email(self):
+		frappe.db.set_single_value(
+			SETTINGS, "notification_email", "office@contact.example, ed@contact.example"
+		)
+		self.send()
+		recipients = self.sendmail.call_args.kwargs["recipients"]
+		self.assertEqual(recipients, ["office@contact.example", "ed@contact.example"])
+
 	def test_a_message_is_kept_when_no_email_can_be_sent(self):
 		self.sendmail.side_effect = frappe.OutgoingEmailError
 		self.assertEqual(self.send(email="kept@contact.example"), {"received": 1})
