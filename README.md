@@ -188,6 +188,7 @@
 - Budgets and a general ledger view for the missionary's own bookkeeping
 - Gifts, expenses, fund transfers and paid reimbursements post their own general ledger lines; a posted line is changed only through the record it comes from
 - Accounts (bank, cash, agency, card or mobile money) with a balance kept from the ledger, and fund transfers between funds or accounts
+- Amounts in different currencies are never added together: a balance, what a campaign or a trip participant has raised, and what a trip has spent leave the others out, and the form says how many
 - Reimbursements: a claim to the agency or a church with a table of expenses; marking it Paid marks the expenses Reimbursed
 - Giving statements list a supporter's gifts for a period, and mark their receipts sent when the statement is sent
 - Agency statements: the agency's monthly statement, with what is left for ministry and the difference from the gifts recorded here

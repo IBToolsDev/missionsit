@@ -3,37 +3,48 @@
 
 """Campaign: a time-boxed fundraising push toward a goal.
 
-Each gift to the campaign adds up into what it has raised, and moves on what its matches have matched.
+Each gift to the campaign adds up into what it has raised, and moves on what its matches have matched. The
+campaign has no currency of its own: it raises money in the site's.
 """
 
 import frappe
 from frappe.model.document import Document
-from frappe.query_builder.functions import Sum
 
 from missionsit.mit_web_app.doctype.mit_web_app_campaign_match.mit_web_app_campaign_match import (
 	refresh_matches,
 )
+from missionsit.module_home import left_out_text, sum_in_currency
+
+CAMPAIGN = "Mit Web App Campaign"
+DONATION = "Mit Stewardship Donation"
 
 
 class MitWebAppCampaign(Document):
 	"""A time-boxed fundraising push toward a goal."""
 
+	def onload(self):
+		self.set_onload("left_out", left_out_text(self.get_amount_raised()[1]))
+
 	def validate(self):
 		if self.start_date and self.end_date and self.end_date < self.start_date:
 			frappe.throw(frappe._("End date must be on or after the start date."))
+		self.amount_raised = self.get_amount_raised()[0]
 
-	def recalculate_amount_raised(self):
-		"""Sum linked Donations and store on *amount_raised*."""
-		# Built with the query builder: Frappe v16 refuses SQL functions written as strings,
-		# such as "SUM(amount)", in a field list.
-		donation = frappe.qb.DocType("Mit Stewardship Donation")
-		total = (
-			frappe.qb.from_(donation)
-			.select(Sum(donation.amount))
-			.where(donation.campaign == self.name)
-			.run()[0][0]
+	def after_rename(self, old: str, new: str, merge: bool = False):
+		if merge:
+			self.recalculate_amount_raised()
+
+	def get_amount_raised(self) -> tuple[float, int]:
+		"""What the gifts to this campaign add up to, and how many in another currency are left out."""
+		return sum_in_currency(
+			frappe.get_all(
+				DONATION, filters={"campaign": self.name}, fields=["amount", "currency"], as_list=True
+			)
 		)
-		self.db_set("amount_raised", total or 0, update_modified=False)
+
+	def recalculate_amount_raised(self) -> None:
+		"""Store what the campaign has raised, and what its matches have matched."""
+		self.db_set("amount_raised", self.get_amount_raised()[0], update_modified=False)
 		refresh_matches(self.name)
 
 

@@ -80,11 +80,14 @@ class TestOutreachRecords(IntegrationTestCase):
 			).name
 			for name in ("Harbor nights", "Market nights")
 		)
+		form = frappe.get_doc(CAMPAIGN, first)
 		decisions = [
 			make({"doctype": DECISION, "person_name": name, "missionary": missionary, "campaign": first})
 			for name in ("Erastus", "Chloe")
 		]
 		self.assertEqual(frappe.db.get_value(CAMPAIGN, first, "decision_count"), 2)
+		form.save()
+		self.assertEqual(form.decision_count, 2, "a form opened before the decisions keeps the count")
 		decisions[0].campaign = second
 		decisions[0].save()
 		decisions[1].delete()

@@ -2,8 +2,8 @@
 # and is licensed under MIT No Attribution (MIT-0).
 
 """Tests for the module homes' headers: five figures, each with a line under it, and at most three
-buttons, so every home reads the same way; and that a home and the Overview say nothing about a list that
-their reader cannot open."""
+buttons, so every home reads the same way; that a home and the Overview say nothing about a list that their
+reader cannot open; and that they never add one currency to another."""
 
 import importlib
 from pathlib import Path
@@ -14,6 +14,7 @@ from frappe.tests import IntegrationTestCase
 from missionsit import module_home
 from missionsit.mit_overview.page.overview import overview
 from missionsit.mit_stewardship.page.stewardship import stewardship
+from missionsit.module_home import amounts_text, left_out_text, sum_in_currency
 
 STATS = 5
 MOST_BUTTONS = 3
@@ -33,6 +34,12 @@ def make_user(role: str) -> str:
 		"roles": [{"role": role}],
 	}
 	return frappe.get_doc(user).insert(ignore_permissions=True).name
+
+
+def use_currency(test, currency: str) -> None:
+	"""Make *currency* the site's own for one test."""
+	test.addCleanup(frappe.db.set_default, "currency", frappe.db.get_default("currency"))
+	frappe.db.set_default("currency", currency)
 
 
 def get_home_modules() -> list[str]:
@@ -121,3 +128,28 @@ class TestModuleHomes(IntegrationTestCase):
 			self.assertEqual(dashboard["prayers"] is not None, prayers, role)
 			self.assertEqual(dashboard["web_app"]["donation_pages"] is not None, gifts, role)
 			self.assertEqual(frappe.get_message_log(), [], role)
+
+
+class TestMoney(IntegrationTestCase):
+	def setUp(self):
+		use_currency(self, "EUR")
+
+	def test_a_total_is_in_one_currency_and_counts_what_it_leaves_out(self):
+		amounts = [(100, "USD"), (0.1, "USD"), (0.2, None), (30000, "JPY"), (7, "EUR"), (None, "USD")]
+		self.assertEqual(sum_in_currency(amounts, "USD"), (100.3, 2))
+		self.assertEqual(sum_in_currency(iter(amounts)), (7.2, 4))
+		self.assertEqual(sum_in_currency([]), (0, 0))
+
+	def test_the_text_says_how_many_are_left_out(self):
+		self.assertEqual(left_out_text(0), "")
+		self.assertIn("1 amount ", left_out_text(1))
+		self.assertIn("3 amounts ", left_out_text(3))
+
+	def test_amounts_in_words_keep_each_currency_apart(self):
+		text = amounts_text([(10000, "KES"), (60, None), (40, "EUR"), (5, "USD"), (-5, "USD")])
+		euros, shillings = (
+			frappe.utils.fmt_money(amount, currency=currency)
+			for amount, currency in ((100, "EUR"), (10000, "KES"))
+		)
+		self.assertEqual(text, f"{euros} and {shillings}")
+		self.assertEqual(amounts_text([]), "")

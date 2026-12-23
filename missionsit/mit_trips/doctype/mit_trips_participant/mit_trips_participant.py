@@ -13,10 +13,13 @@ Their prayer partners are a table on the participant (see mit_trips_prayer_partn
 
 import frappe
 from frappe.model.document import Document
-from frappe.query_builder.functions import Sum
 
 from missionsit.missionary_scope import check_contact_in_reach
 from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import fill_partner_rows
+from missionsit.module_home import left_out_text, sum_in_currency
+
+PARTICIPANT = "Mit Trips Participant"
+DONATION = "Mit Stewardship Donation"
 
 
 class MitTripsParticipant(Document):
@@ -34,6 +37,11 @@ class MitTripsParticipant(Document):
 		if self.email:
 			frappe.utils.validate_email_address(self.email, throw=True)
 		fill_partner_rows(self)
+		self.amount_raised = self.get_amount_raised()[0]
+		if before := self.get_doc_before_save():
+			# Set by the daily reminders, also while the form is open.
+			self.feedback_key = before.feedback_key
+			self.feedback_requested_on = before.feedback_requested_on
 
 	def _check_new_supporters(self):
 		"""The participant and their prayer partners are supporters of the trip's own missionary, because their
@@ -70,6 +78,7 @@ class MitTripsParticipant(Document):
 			self.phone = supporter.phone
 
 	def onload(self):
+		self.set_onload("left_out", left_out_text(self.get_amount_raised()[1]))
 		if self.trip:
 			payment = get_payment_progress(self, get_payment_schedule(self.trip))
 			payment["currency"] = frappe.db.get_value("Mit Trips", self.trip, "currency")
@@ -83,18 +92,22 @@ class MitTripsParticipant(Document):
 			self.append("requirements", {"requirement": name, "status": "Missing"})
 		return bool(missing)
 
-	def recalculate_amount_raised(self):
-		"""Sum linked Donations and store on *amount_raised*."""
-		# Built with the query builder: Frappe v16 refuses SQL functions written as strings,
-		# such as "SUM(amount)", in a field list.
-		donation = frappe.qb.DocType("Mit Stewardship Donation")
-		total = (
-			frappe.qb.from_(donation)
-			.select(Sum(donation.amount))
-			.where(donation.trip_participant == self.name)
-			.run()[0][0]
+	def get_amount_raised(self) -> tuple[float, int]:
+		"""What the gifts for this participant add up to in the trip's currency, and how many in another one
+		are left out."""
+		return sum_in_currency(
+			frappe.get_all(
+				DONATION,
+				filters={"trip_participant": self.name},
+				fields=["amount", "currency"],
+				as_list=True,
+			),
+			frappe.db.get_value("Mit Trips", self.trip, "currency"),
 		)
-		self.db_set("amount_raised", total or 0, update_modified=False)
+
+	def recalculate_amount_raised(self) -> None:
+		"""Store what the gifts for this participant add up to."""
+		self.db_set("amount_raised", self.get_amount_raised()[0], update_modified=False)
 
 
 def _get_supporters(participant) -> set[str]:

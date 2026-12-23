@@ -14,6 +14,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from missionsit.module_home import sum_in_currency
+
 LEDGER = "Mit Stewardship General Ledger"
 ACCOUNT = "Mit Stewardship Account"
 FUND = "Mit Stewardship Fund"
@@ -70,16 +72,27 @@ def _comparable(line) -> tuple:
 	return tuple(round(flt(line.get(f)), 2) if f == "amount" else str(line.get(f) or "") for f in LINE_FIELDS)
 
 
+def get_balance(account) -> tuple[float, int]:
+	"""What *account*, a document or its row, holds: its opening balance and its ledger lines. Also how
+	many lines are in another currency, and so left out."""
+	lines = frappe.get_all(
+		LEDGER, filters={"stewardship_account": account.name}, fields=["entry_type", "amount", "currency"]
+	)
+	moved, left_out = sum_in_currency(
+		((-line.amount if line.entry_type == "Expense" else line.amount, line.currency) for line in lines),
+		account.currency,
+	)
+	return flt(account.opening_balance) + moved, left_out
+
+
 def refresh_balances(accounts) -> None:
-	"""Set the balance of each of *accounts*: its opening balance and its ledger lines."""
-	for account in {a for a in accounts if a}:
-		opening = flt(frappe.db.get_value(ACCOUNT, account, "opening_balance"))
-		moved = frappe.db.sql(
-			f"""select sum(case entry_type when 'Expense' then -amount else amount end)
-			from `tab{LEDGER}` where stewardship_account = %s""",
-			account,
-		)[0][0]
-		frappe.db.set_value(ACCOUNT, account, "current_balance", opening + flt(moved), update_modified=False)
+	"""Work out again the balance of each of *accounts*."""
+	for name in {a for a in accounts if a}:
+		account = frappe.db.get_value(ACCOUNT, name, ["name", "opening_balance", "currency"], as_dict=True)
+		if account:
+			frappe.db.set_value(
+				ACCOUNT, name, "current_balance", get_balance(account)[0], update_modified=False
+			)
 
 
 def check_accounts(doc, method=None) -> None:

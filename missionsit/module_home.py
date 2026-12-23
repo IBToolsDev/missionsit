@@ -24,6 +24,7 @@ doctype that is missing or fails to read gives nothing rather than blanking the 
 
 import frappe
 from frappe import _
+from frappe.utils import comma_and, flt, fmt_money
 
 # How many of each frequency fall in a month, for turning commitments into a monthly figure.
 PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
@@ -111,6 +112,50 @@ def one_currency(records, field: str = "currency") -> str | None:
 	added, so a total only names a currency when they agree."""
 	found = {r.get(field) for r in records if r.get(field)}
 	return found.pop() if len(found) == 1 else None
+
+
+def sum_in_currency(amounts, currency: str | None = None) -> tuple[float, int]:
+	"""The total of *amounts*, pairs of (amount, currency), that are in *currency*, and how many of them
+	are in another one and left out. An empty currency counts as *currency*, which is the site's own
+	when none is given."""
+	amounts = list(amounts)
+	currency = (
+		currency
+		or frappe.db.get_default("currency")
+		or one_currency([{"currency": own} for _amount, own in amounts])
+	)
+	counted = [amount for amount, own in amounts if not own or own == currency]
+	return flt(sum(flt(amount) for amount in counted), 9), len(amounts) - len(counted)
+
+
+def left_out_text(count: int) -> str:
+	"""What to say beside a total that leaves *count* amounts in other currencies out; empty when none."""
+	if not count:
+		return ""
+	return plural(
+		count,
+		_("1 amount in another currency is not counted."),
+		_("{0} amounts in other currencies are not counted."),
+	)
+
+
+def amounts_text(amounts) -> str:
+	"""*amounts*, pairs of (amount, currency), added up for each currency, such as "$ 100.00 and
+	KSh 10,000.00", with the site's own currency first. An empty currency counts as the site's own.
+	Empty when nothing adds up to an amount."""
+	site_currency = frappe.db.get_default("currency") or ""
+	totals = {}
+	for amount, currency in amounts:
+		currency = currency or site_currency
+		totals[currency] = totals.get(currency, 0) + flt(amount)
+	return comma_and(
+		[
+			fmt_money(totals[currency], currency=currency)
+			for currency in sorted(totals, key=lambda c: (c != site_currency, c))
+			if totals[currency]
+		],
+		add_quotes=False,
+	)
 
 
 def excerpt(text: str | None, limit: int = 140) -> str:

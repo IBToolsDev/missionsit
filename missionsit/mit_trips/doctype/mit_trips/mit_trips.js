@@ -15,6 +15,8 @@ frappe.ui.form.on("Mit Trips", {
 		frm.set_query("calls", "phone_tree", team);
 	},
 	refresh(frm) {
+		// When Spent So Far leaves out expenses in other currencies.
+		frm.set_intro(frm.doc.__onload?.left_out, "orange");
 		if (frm.is_new()) return;
 		frm.add_custom_button(__("Show on map"), () => {
 			frappe.route_options = { trip: frm.doc.name };
