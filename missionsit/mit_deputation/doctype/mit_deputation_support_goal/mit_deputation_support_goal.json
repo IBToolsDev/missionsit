@@ -92,7 +92,7 @@
    "label": "Pledged Monthly",
    "options": "currency",
    "read_only": 1,
-   "description": "Promised and giving pledges, as a monthly amount (quarterly ÷ 3, annual ÷ 12; one-time gifts are left out)."
+   "description": "Promised and giving pledges, and active recurring gifts that pay none of them, as a monthly amount (quarterly ÷ 3, annual ÷ 12; one-time gifts are left out)."
   },
   {
    "fieldname": "percent_reached",
@@ -134,7 +134,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 10:10:20.737027",
+ "modified": "2026-12-23 15:25:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Support Goal",

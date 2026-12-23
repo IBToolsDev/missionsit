@@ -110,7 +110,7 @@
 - Missions conferences, with the date to apply by and your speaking times
 - Love offerings and honoraria recorded per visit and linked to the monthly pledge a church made afterwards
 - Prayer cards, displays and other materials, with how many are left worked out from what each visit handed out
-- A support goal whose progress comes from your pledges in the currency of the goal, shown on the Deputation home
+- A support goal whose progress comes from your pledges, promised and giving, and your active recurring gifts, in the currency of the goal, shown on the Deputation home
 - The menu has three groups of five lists: Churches, On the Road, and Support
 - Questionnaires: the doctrinal or missions questions a church asks before it votes on support, with your answers, the files each side sent, and when it came, is due and went back. Fill from Past Answers copies your latest answer to the same question from another questionnaire, and the Deputation home lists those still to answer, soonest due first, with how many questions are answered
 

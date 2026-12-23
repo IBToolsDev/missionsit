@@ -261,7 +261,7 @@ class TestMoney(IntegrationTestCase):
 
 		def pledged() -> tuple[dict, dict]:
 			home = missionary_home.get_home()
-			stat = next(s for s in home["stats"] if s["label"] == "Pledged a month")
+			stat = next(s for s in home["stats"] if s["label"] == "Committed a month")
 			return stat, next(s for s in home["sections"] if s["key"] == "support")["rows"][0]
 
 		with self.set_user(user):

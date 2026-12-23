@@ -40,6 +40,7 @@ def get_home() -> dict:
 	)
 	this_month = [g for g in gifts if g.donation_date and frappe.utils.getdate(g.donation_date) >= months[-1]]
 	givers = len({g.supporter for g in gifts if g.supporter})
+	pledges, recurring = mh.commitments({})
 
 	if gifts:
 		headline = _("{0} given in the last 12 months, from {1} givers.").format(
@@ -76,7 +77,7 @@ def get_home() -> dict:
 			),
 			mh.money_stat(
 				_("Committed a month"),
-				_committed(),
+				_amounts(pledges + recurring, "monthly"),
 				PLEDGE,
 				{"status": "Giving"},
 				hint=_("giving pledges and active recurring gifts"),
@@ -169,18 +170,6 @@ def _on_hand() -> dict:
 
 def _amounts(records, field: str = "amount") -> list[tuple]:
 	return [(r.get(field), r.currency) for r in records]
-
-
-def _committed() -> list[tuple]:
-	"""Pledges that are giving and active recurring gifts, each turned into a monthly amount. A recurring gift
-	that pays one of those pledges counts once, with the pledge."""
-	monthly = {"frequency": ["in", list(mh.PER_MONTH)]}
-	fields = ["name", "amount", "frequency", "currency"]
-	pledges = mh.rows(PLEDGE, {"status": "Giving", **monthly}, fields)
-	counted = {pledge.name for pledge in pledges}
-	recurring = mh.rows(RECURRING, {"status": "Active", **monthly}, [*fields, "pledge"])
-	found = pledges + [gift for gift in recurring if gift.pledge not in counted]
-	return [((r.amount or 0) * mh.PER_MONTH[r.frequency], r.currency) for r in found]
 
 
 def _pledged() -> dict | None:

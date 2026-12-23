@@ -55,14 +55,7 @@ ATTENTION_SOURCES = (
 # The homes mark what cannot wait with this icon; the Overview puts those rows first.
 URGENT_ICON = "siren"
 
-# How many of each frequency fall in a month, for turning commitments into a monthly figure.
-# A one-time pledge is not ongoing support, so it does not count.
-PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
-SUPPORT_LISTS = (
-	"Mit Directory Missionaries",
-	"Mit Stewardship Pledge",
-	"Mit Stewardship Recurring Donation",
-)
+SUPPORT_LISTS = ("Mit Directory Missionaries", mh.PLEDGE, mh.RECURRING)
 
 
 def get_own_attention(user: str) -> list[dict]:
@@ -242,10 +235,8 @@ def get_support() -> dict | None:
 
 	A Missionary user sees their own record. An Organization Admin sees the organization's
 	missionaries, added together. Committed support is pledges that are giving plus active
-	recurring gifts, each turned into a monthly amount. Promised pledges are shown apart, since
-	they are not coming in yet.
-
-	A recurring gift that pays one of those pledges counts once, with the pledge.
+	recurring gifts, each turned into a monthly amount and counted once. Promised pledges are shown apart,
+	since they are not coming in yet.
 
 	Only one currency counts, the one that most of the targets are in, and the note says what is left out.
 
@@ -262,26 +253,13 @@ def get_support() -> dict | None:
 	if not targeted:
 		return None
 
-	names = [m.name for m in targeted]
-
-	def regular(doctype: str, status: str, *fields: str) -> list:
-		return frappe.get_list(
-			doctype,
-			filters={"missionary": ["in", names], "status": status, "frequency": ["in", list(PER_MONTH)]},
-			fields=["name", "amount", "frequency", "currency", *fields],
-			limit_page_length=0,
-		)
-
 	def monthly(rows) -> tuple[float, int]:
-		return mh.sum_in_currency(
-			[((r.amount or 0) * PER_MONTH[r.frequency], r.currency) for r in rows], currency
-		)
+		return mh.sum_in_currency([(r.monthly, r.currency) for r in rows], currency)
 
-	giving = regular("Mit Stewardship Pledge", "Giving")
-	counted = {pledge.name for pledge in giving}
-	recurring = regular("Mit Stewardship Recurring Donation", "Active", "pledge")
-	committed, other_committed = monthly(giving + [gift for gift in recurring if gift.pledge not in counted])
-	promised, other_promised = monthly(regular("Mit Stewardship Pledge", "Promised"))
+	theirs = {"missionary": ["in", [m.name for m in targeted]]}
+	giving, recurring = mh.commitments(theirs)
+	committed, other_committed = monthly(giving + recurring)
+	promised, other_promised = monthly(mh.monthly_rows(mh.PLEDGE, {**theirs, "status": "Promised"}))
 	target = sum(m.full_support_target for m in targeted)
 
 	return {
@@ -786,16 +764,10 @@ def _givers_by_month() -> dict:
 def _pledges_monthly_by_status() -> dict:
 	"""What each pledge status is worth a month, so promised and paused support can be weighed
 	against what is giving."""
-	rows, currency, left_out = mh.in_one_currency(
-		_list(
-			"Mit Stewardship Pledge",
-			{"frequency": ["in", list(PER_MONTH)]},
-			["name", "status", "amount", "frequency", "currency"],
-		)
-	)
+	rows, currency, left_out = mh.in_one_currency(mh.monthly_rows(mh.PLEDGE, {}, ("status",)))
 	totals = {}
 	for row in rows:
-		totals[row.status] = totals.get(row.status, 0) + (row.amount or 0) * PER_MONTH[row.frequency]
+		totals[row.status] = totals.get(row.status, 0) + row.monthly
 	order = ["Giving", "Promised", "Paused", "Lapsed", "Ended"]
 	labels = [s for s in order if s in totals] + [s for s in totals if s not in order]
 	return _trend(

@@ -4,7 +4,7 @@
 """Work out support goals again.
 
 A goal added pledges in every currency together, and stayed Reached after the pledges behind it had ended. It
-now counts the live pledges in its own currency, and is Active until they cover it.
+now counts the live pledges and recurring gifts in its own currency, and is Active until they cover it.
 """
 
 import frappe

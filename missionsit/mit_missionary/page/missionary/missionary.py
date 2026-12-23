@@ -4,7 +4,7 @@
 """Server side of the Missionary home, read by the shared module home island.
 
 A missionary with a record of their own sees their own home: their record and next member care
-check-in, the supporters and pledges behind them, how far their pledges reach toward full support, their
+check-in, the supporters and pledges behind them, how far their support reaches toward full support, their
 goals, their family, the bills to pay, and what of theirs expires or falls due soon. Anyone else sees
 every missionary they may read, so a System Manager sees them all and an Organization Admin sees their
 organization's. Every list is read with the reader's permissions. The family and member care parts are
@@ -39,8 +39,6 @@ MARK_PAID_API = "missionsit.mit_missionary.page.missionary.missionary.mark_bill_
 SETTINGS = ModuleSettings("Mit Configs Missionary Settings")
 # Before any real expiry date, so the warnings also count what has already expired.
 EARLIEST = "2000-01-01"
-# How many times a month each pledge frequency gives. One-time gifts are not monthly support.
-PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
 STATUS_ORDER = ["On Field", "Deputation", "Home Assignment", "Prospective", "Retired"]
 DETAILS = (
 	("organization", "Organization"),
@@ -176,7 +174,11 @@ def _own_stats(me, this_year: dict) -> list:
 		mh.stat(_("Supporters"), mh.count(SUPPORTER, mine), SUPPORTER, mine, hint=_("yours")),
 		mh.stat(_("Giving pledges"), mh.count(PLEDGE, giving), PLEDGE, giving, hint=_("giving now")),
 		mh.money_stat(
-			_("Pledged a month"), _pledged_monthly(me), PLEDGE, giving, hint=_("from giving pledges")
+			_("Committed a month"),
+			_committed(me),
+			PLEDGE,
+			giving,
+			hint=_("giving pledges and active recurring gifts"),
 		),
 		mh.stat(
 			_("Field reports this year"),
@@ -225,13 +227,10 @@ def _goals_stat(scope: dict) -> dict:
 	)
 
 
-def _pledged_monthly(me) -> list[tuple[float, str | None]]:
-	"""What each giving pledge of *me* brings a month, with its currency."""
-	pledges = mh.rows(
-		PLEDGE, {"missionary": me.name, "status": "Giving"}, ["name", "amount", "frequency", "currency"]
-	)
-	monthly = [((p.amount or 0) * PER_MONTH.get(p.frequency, 0), p.currency) for p in pledges]
-	return [(amount, currency) for amount, currency in monthly if amount]
+def _committed(me) -> list[tuple[float, str | None]]:
+	"""What each giving pledge and recurring gift for *me* brings a month, with its currency."""
+	pledges, recurring = mh.commitments({"missionary": me.name})
+	return [(r.monthly, r.currency) for r in pledges + recurring]
 
 
 # --- Waiting on you -------------------------------------------------------------------------
@@ -354,9 +353,9 @@ def _details(me) -> dict:
 
 
 def _support(me) -> dict:
-	"""The monthly pledges in the currency of the target, against the target."""
+	"""The monthly support in the currency of the target, against the target."""
 	currency = me.currency or frappe.db.get_default("currency")
-	pledged, left_out = mh.sum_in_currency(_pledged_monthly(me), currency)
+	committed, left_out = mh.sum_in_currency(_committed(me), currency)
 	return mh.section(
 		"progress",
 		"support",
@@ -369,7 +368,7 @@ def _support(me) -> dict:
 				"doctype": MISSIONARY,
 				"name": me.name,
 				"meta": mh.join(_("a month"), mh.left_out_text(left_out)),
-				"value": round(pledged, 2),
+				"value": round(committed, 2),
 				"target": me.full_support_target or 0,
 				"currency": currency,
 			}

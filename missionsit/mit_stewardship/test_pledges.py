@@ -2,8 +2,8 @@
 # and is licensed under MIT No Attribution (MIT-0).
 
 """Tests for what follows a pledge: it keeps what its gifts add up to, a recurring gift that pays it counts
-once, a support goal goes up and down with its missionary's pledges, and the Overview never adds pledges of
-different frequencies."""
+once, every page and support goal counts the same support, and the Overview never adds pledges of different
+frequencies."""
 
 import frappe
 from frappe.desk.search import search_link
@@ -11,6 +11,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, add_months, getdate, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_missionary.page.missionary import missionary as missionary_home
 from missionsit.mit_overview.page.overview import overview
 from missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation import (
 	advance_due_recurring_donations,
@@ -189,16 +190,33 @@ class TestPledges(IntegrationTestCase):
 		self.recurring(25)
 		frappe.set_user(self.user)
 
-		def committed() -> tuple:
-			stats = {stat["label"]: stat["value"] for stat in stewardship.get_home()["stats"]}
-			return overview.get_support()["committed"], stats["Committed a month"]
+		def committed() -> set:
+			"""What the Overview and the Stewardship and Missionary homes say. They all say the same."""
+			homes = stewardship.get_home(), missionary_home.get_home()
+			figures = [
+				s["value"] for home in homes for s in home["stats"] if s["label"] == "Committed a month"
+			]
+			support = next(s for s in homes[1]["sections"] if s["key"] == "support")["rows"][0]["value"]
+			return {overview.get_support()["committed"], support, *figures}
 
-		self.assertEqual(committed(), (125, 125))
+		self.assertEqual(committed(), {125})
 		# Neither a paused pledge nor a one-time one is part of the month, so the recurring gift is.
 		pledge.db_set("status", "Paused")
-		self.assertEqual(committed(), (125, 125))
+		self.assertEqual(committed(), {125})
 		pledge.db_set({"status": "Giving", "frequency": "One-time"})
-		self.assertEqual(committed(), (125, 125))
+		self.assertEqual(committed(), {125})
+
+	def test_a_support_goal_counts_recurring_gifts_that_pay_no_pledge(self):
+		goal = self.goal(200)
+		pledge = self.pledge(100, status="Promised")
+		self.recurring(100, pledge)
+		gift = self.recurring(300, frequency="Quarterly")
+		self.assertEqual((goal.reload().pledged_monthly, goal.pledge_count, goal.status), (200, 1, "Reached"))
+		gift.status = "Cancelled"
+		gift.save()
+		self.assertEqual((goal.reload().pledged_monthly, goal.status), (100, "Active"))
+		self.recurring(50).delete()
+		self.assertEqual(goal.reload().pledged_monthly, 100)
 
 	def test_an_older_gift_of_nothing_does_not_stop_the_daily_job(self):
 		yesterday = add_days(today(), -1)

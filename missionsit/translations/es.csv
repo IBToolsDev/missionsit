@@ -1316,7 +1316,6 @@ From Account,Desde la cuenta
 From Churches,De iglesias
 from field reports,de los informes de campo
 From Fund,Desde el fondo
-from giving pledges,de los compromisos que dan
 From Listing,Del anuncio
 From missionaries' reviews.,De las reseñas de los misioneros.
 From Recurring Gift,De ofrenda recurrente
@@ -2844,7 +2843,6 @@ Please pray for,Por favor ore por
 Pledge,Promesa
 Pledge amount must be greater than zero.,El monto de la promesa debe ser mayor que cero.
 Pledged Monthly,Prometido mensualmente
-Pledged a month,Prometido al mes
 Pledges,Promesas
 pledges,promesas
 Pledges by frequency,Promesas por frecuencia
@@ -2995,7 +2993,7 @@ Projects,Proyectos
 Projects on hold,Proyectos en espera
 Projects with a goal and an end date.,Proyectos con una meta y una fecha de fin.
 Promised,Prometido
-"Promised and giving pledges, as a monthly amount (quarterly ÷ 3, annual ÷ 12; one-time gifts are left out).","Promesas hechas y en curso, como monto mensual (trimestral ÷ 3, anual ÷ 12; las ofrendas únicas no se incluyen)."
+"Promised and giving pledges, and active recurring gifts that pay none of them, as a monthly amount (quarterly ÷ 3, annual ÷ 12; one-time gifts are left out).","Promesas hechas y en curso, y ofrendas recurrentes activas que no pagan ninguna de ellas, como monto mensual (trimestral ÷ 3, anual ÷ 12; las ofrendas únicas no se incluyen)."
 Prophet's Chamber,Cuarto del profeta
 Proposed,Propuesto
 Prospective,Prospecto
