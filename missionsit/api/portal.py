@@ -174,8 +174,9 @@ def _search_filters(meta, shown: list, search: str) -> list[list]:
 	filters = [[meta.title_field or "name", *like]]
 	for df in [title] if title else shown:
 		if df.fieldtype == "Link" and (title_field := get_link_title_field(df.options)):
-			found = frappe.get_list(df.options, filters={title_field: like}, pluck="name", limit=0)
-			filters.append([df.fieldname, "in", found])
+			# An empty list would find the records that name nobody.
+			if found := frappe.get_list(df.options, filters={title_field: like}, pluck="name", limit=0):
+				filters.append([df.fieldname, "in", found])
 	return filters
 
 

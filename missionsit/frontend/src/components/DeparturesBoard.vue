@@ -4,6 +4,8 @@
 // The signature of the site: upcoming trips set like an airport departures board. Each
 // destination flips into place once, on load, the way a split-flap board settles.
 import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { isPortalRoute } from '@/layouts/navigation'
 import { day } from '@/utils'
 import { __ } from '@/translation'
 
@@ -17,6 +19,10 @@ const STATUS = {
   Planning: { label: __('Planning'), class: 'text-white/60' },
   Full: { label: __('Full'), class: 'text-[#F2C46D]' },
 }
+
+// A member reads the trips in the Member Portal, and stays there.
+const route = useRoute()
+const path = computed(() => (isPortalRoute(route) ? '/portal/trips' : '/trips'))
 
 const rows = computed(() =>
   props.trips.map((trip, row) => {
@@ -37,7 +43,7 @@ const rows = computed(() =>
     <ol v-if="rows.length" class="divide-y divide-white/10">
       <li v-for="trip in rows" :key="trip.name">
         <RouterLink
-          :to="{ path: '/trips', hash: `#${encodeURIComponent(trip.name)}` }"
+          :to="{ path, hash: `#${encodeURIComponent(trip.name)}` }"
           class="grid grid-cols-[3.25rem_minmax(0,1fr)_4.25rem] items-center gap-3 py-3 sm:grid-cols-[4.5rem_minmax(0,1fr)_5rem]"
           :aria-label="`${trip.name}, ${trip.place}, ${day(trip.start_date)}, ${STATUS[trip.status]?.label || __(trip.status)}`"
         >

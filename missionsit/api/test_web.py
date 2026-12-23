@@ -290,6 +290,8 @@ class TestWeb(IntegrationTestCase):
 		self.assertEqual([rows[gift] for gift in gifts], ["Webnames Mine", theirs])
 		found = portal.get_records(DONATION, search="webnames")["rows"]
 		self.assertEqual([row["name"] for row in found], [gifts[0]])
+		frappe.db.set_value(DONATION, gifts[1], "supporter", None)
+		self.assertFalse(portal.get_records(DONATION, search="names nobody")["rows"])
 		record = portal.get_record(DONATION, gifts[0])
 		fields = {f["label"]: f for section in record["sections"] for f in section["fields"]}
 		self.assertEqual(fields["Supporter"]["value"], "Webnames Mine")
