@@ -58,7 +58,9 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Draft\nSent"
+   "options": "Draft\nSent",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "section_break_2",
@@ -83,7 +85,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 05:16:00.000000",
+ "modified": "2026-12-23 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Update",

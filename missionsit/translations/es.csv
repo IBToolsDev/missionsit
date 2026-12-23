@@ -2454,8 +2454,6 @@ No one has committed to pray today. Add a prayer commitment for each team member
 No one is on furlough right now.,Nadie está de licencia en este momento.
 No one matches.,Nadie coincide.
 No one on an upcoming team has a fundraising goal yet.,Nadie en un equipo próximo tiene todavía una meta de recaudación.
-No one on the prayer team has an email address.,Nadie del equipo de oración tiene correo electrónico.
-No one on the prayer team has an email or a mobile number.,Nadie del equipo de oración tiene correo o número móvil.
 No open financial period covers today. Add one to track spending against a budget.,Ningún período financiero abierto cubre hoy. Agregue uno para seguir el gasto frente a un presupuesto.
 No open needs. A missionary can post one with Post a need.,No hay necesidades abiertas. Un misionero puede publicar una con Publicar una necesidad.
 No open tasks.,No hay tareas abiertas.
@@ -4585,3 +4583,11 @@ Country not known: {0},País no reconocido: {0}
 Set the country before you approve this church.,Indique el país antes de aprobar esta iglesia.
 "The person who offered this has no account here. Call or write to them: {0}","La persona que lo ofreció no tiene cuenta aquí. Llámela o escríbale: {0}"
 "Requests for you to answer","Solicitudes que usted debe responder"
+"The alert could not be sent to anyone. See the Error Log.","No se pudo enviar la alerta a nadie. Consulte el Registro de errores."
+"The SMS to {0} failed. See the Error Log.","Falló el SMS a {0}. Consulte el Registro de errores."
+"No one on the prayer team can get it: each needs an email address, and a supporter also Email Consent.","Nadie del equipo de oración puede recibirlo: cada uno necesita un correo electrónico, y un colaborador además el consentimiento de correo."
+"Not sent to {0}: no email address, or no Email Consent.","No se envió a {0}: sin correo electrónico o sin consentimiento de correo."
+"Use Email to team to send the update.","Use «Enviar al equipo» para enviar la actualización."
+"Choose the prayer team to send the update to.","Elija el equipo de oración al que enviar la actualización."
+"Write the update before you send it.","Escriba la actualización antes de enviarla."
+"Email this update to the prayer team now?","¿Enviar ahora esta actualización por correo al equipo de oración?"

@@ -14,6 +14,7 @@ frappe.ui.form.on("Mit Prayer Alert", {
 		if (frm.doc.status === "Draft") {
 			frm.add_custom_button(__("Send alert"), () => {
 				frappe.confirm(__("Send this alert to the prayer team now?"), async () => {
+					if (frm.is_dirty()) await frm.save();
 					const count = await frappe.xcall(`${ALERT_METHOD}.send_alert`, { name: frm.doc.name });
 					frappe.show_alert({ message: __("Sent to {0} people.", [count]), indicator: "green" });
 					frm.reload_doc();
@@ -25,6 +26,7 @@ frappe.ui.form.on("Mit Prayer Alert", {
 				frappe.prompt(
 					{ fieldname: "resolution", fieldtype: "Small Text", label: __("How It Was Resolved") },
 					async ({ resolution }) => {
+						if (frm.is_dirty()) await frm.save();
 						await frappe.xcall(`${ALERT_METHOD}.resolve_alert`, { name: frm.doc.name, resolution });
 						frm.reload_doc();
 					},

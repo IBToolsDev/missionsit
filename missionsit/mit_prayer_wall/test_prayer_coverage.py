@@ -89,6 +89,7 @@ class TestPrayerCoverage(IntegrationTestCase):
 					"full_name": f"Cover Supporter {n}",
 					"missionary": cls.a,
 					"email": f"cover-supporter-{n}@example.com",
+					"consent_email": 1,
 					"status": status,
 				}
 			).name

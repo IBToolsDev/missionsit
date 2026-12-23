@@ -11,11 +11,13 @@ from frappe.tests import IntegrationTestCase
 
 from missionsit.api import web
 from missionsit.mit_prayer_wall.doctype.mit_prayer_alert import mit_prayer_alert
+from missionsit.mit_prayer_wall.doctype.mit_prayer_update import mit_prayer_update
 
 REQUEST = "Mit Prayer Request"
 LOG = "Mit Prayer Log"
 PRAISE = "Mit Prayer Praise Report"
 ALERT = "Mit Prayer Alert"
+UPDATE = "Mit Prayer Update"
 RECIPIENT = "Mit Prayer Alert Recipient"
 
 
@@ -70,6 +72,7 @@ class TestPrayerWallRecords(IntegrationTestCase):
 					"missionary": cls.a,
 					"email": f"pray-supporter-{n}@example.com",
 					"status": status,
+					"consent_email": 1,
 				}
 			).name
 			for n, status in ((1, "Active"), (2, "Active"), (3, "Do Not Contact"))
@@ -186,6 +189,55 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		frappe.set_user(self.user_a)
 		mit_prayer_alert.resolve_alert(alert.name, "Released.")
 		self.assertEqual(frappe.db.get_value(ALERT, alert.name, "status"), "Resolved")
+
+	def test_update_goes_to_the_team_and_only_then_is_sent(self):
+		frappe.set_user(self.user_a)
+		update = frappe.get_doc(
+			{"doctype": UPDATE, "update_title": "Pray News", "prayer_team": self.team, "body": "<p>News.</p>"}
+		).insert()
+		update.status = "Sent"
+		self.assertRaises(frappe.ValidationError, update.save)
+		update.reload()
+		with patch("frappe.sendmail") as sendmail:
+			self.assertEqual(mit_prayer_update.send_update(update.name), 2)
+		self.assertEqual(
+			sorted(c.kwargs["recipients"][0] for c in sendmail.call_args_list),
+			["pray-supporter-1@example.com", "pray-supporter-2@example.com"],
+		)
+		self.assertEqual(frappe.db.get_value(UPDATE, update.name, "status"), "Sent")
+
+	def test_nothing_is_sent_when_nobody_can_get_it(self):
+		supporters = [
+			make({"doctype": "Mit Contacts Supporter", "missionary": self.a, **values}).name
+			for values in (
+				{"full_name": "Pray Mobile Only", "mobile_no": "555 0101"},
+				{"full_name": "Pray No Consent", "email": "pray-no-consent@example.com"},
+			)
+		]
+		team = make(
+			{
+				"doctype": "Mit Prayer Team",
+				"team_name": "Pray Unreachable",
+				"missionary": self.a,
+				"members": [{"supporter": s} for s in supporters],
+			}
+		).name
+		frappe.set_user(self.user_a)
+		alert = frappe.get_doc(
+			{"doctype": ALERT, "alert_title": "Pray Nobody", "prayer_team": team, "message": "Pray."}
+		).insert()
+		update = frappe.get_doc(
+			{"doctype": UPDATE, "update_title": "Pray Nobody", "prayer_team": team, "body": "<p>News.</p>"}
+		).insert()
+		with patch("frappe.sendmail") as sendmail:
+			for send, name in (
+				(mit_prayer_alert.send_alert, alert.name),
+				(mit_prayer_update.send_update, update.name),
+			):
+				self.assertRaisesRegex(frappe.ValidationError, "No one on the prayer team", send, name)
+		sendmail.assert_not_called()
+		self.assertEqual(frappe.db.get_value(ALERT, alert.name, "status"), "Draft")
+		self.assertEqual(frappe.db.get_value(UPDATE, update.name, "status"), "Draft")
 
 	def test_alert_refuses_a_request_of_another_missionary(self):
 		frappe.set_user(self.user_a)
