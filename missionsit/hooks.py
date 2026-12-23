@@ -227,8 +227,16 @@ doc_events = {
 	"Mit Correspondence Ministry Task": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	# What readers see shows no private picture (missionsit.pictures).
+	"Mit Configs Settings": {
+		"on_update": "missionsit.pictures.publish_shown_pictures",
+	},
+	"Mit Web App Page": {
+		"on_update": "missionsit.pictures.publish_shown_pictures",
+	},
 	"Mit Correspondence Prayer Letter": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Stewardship Donation Page": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -238,6 +246,7 @@ doc_events = {
 	},
 	"Mit Web App Missionary Profile Page": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Correspondence Email": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -256,6 +265,7 @@ doc_events = {
 	},
 	"Mit Correspondence Newsletter": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Correspondence Bulletin Insert": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -298,12 +308,15 @@ doc_events = {
 	},
 	"Mit Web App Story": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Web App Gallery": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Web App Campaign Update": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Web App Campaign Match": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -313,6 +326,7 @@ doc_events = {
 	},
 	"Mit Web App Endorsement": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Outreach Project": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",

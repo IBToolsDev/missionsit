@@ -74,7 +74,8 @@
   {
    "fieldname": "cover_image",
    "fieldtype": "Attach Image",
-   "label": "Cover Image"
+   "label": "Cover Image",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "content",
@@ -83,7 +84,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 14:07:01.178921",
+ "modified": "2026-12-23 10:20:11.670875",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Page",

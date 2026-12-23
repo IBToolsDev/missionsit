@@ -35,7 +35,8 @@
   {
    "fieldname": "logo",
    "fieldtype": "Attach Image",
-   "label": "Logo"
+   "label": "Logo",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "primary_color",
@@ -72,7 +73,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-17 21:58:21.800519",
+ "modified": "2026-12-23 10:20:11.670875",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Editor Style",

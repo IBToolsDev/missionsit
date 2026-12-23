@@ -70,7 +70,8 @@
   {
    "fieldname": "profile_image",
    "fieldtype": "Attach Image",
-   "label": "Profile Image"
+   "label": "Profile Image",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "field_summary",
@@ -84,7 +85,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-23 12:00:00.000000",
+ "modified": "2026-12-23 10:20:11.670875",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Missionary Profile Page",

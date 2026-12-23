@@ -12,6 +12,7 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_c
 	get_member_supporters,
 )
 from missionsit.mit_correspondence.unsubscribe import SUPPORTER, get_unsubscribe_options
+from missionsit.pictures import publish_pictures
 
 LIST = "Mit Correspondence Mailing List"
 LETTER = "Mit Correspondence Prayer Letter"
@@ -54,6 +55,7 @@ class MitCorrespondenceEmailCampaign(Document):
 		recipients = self._collect_recipient_rows()
 		if not recipients:
 			frappe.throw(frappe._("No supporters of {0} have email consent.").format(self.missionary))
+		publish_pictures(frappe.get_doc(*self._linked()) if self._linked() else self)
 		message, fields = self.get_message(), self._merge_fields()
 		for row in recipients:
 			names = {"first_name": row.first_name, "full_name": row.full_name}
