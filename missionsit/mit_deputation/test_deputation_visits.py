@@ -11,8 +11,9 @@ from frappe.utils import add_days, today
 from missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputation_meeting_request import (
 	book_visit,
 )
-from missionsit.mit_deputation.page.deputation.deputation import get_home
+from missionsit.mit_deputation.page.deputation.deputation import get_attention, get_home
 from missionsit.mit_overview.page.overview.overview import get_coming_up
+from missionsit.patches import name_churches_on_deputation_records
 
 VISIT = "Mit Deputation Church Visit"
 REQUEST = "Mit Deputation Meeting Request"
@@ -106,3 +107,49 @@ class TestDeputationVisits(IntegrationTestCase):
 				self.assertEqual(coming, ["follow_up"] if offered else [None])
 				ahead = [bool(row["action"]) for row in home["ahead"]["rows"] if row["name"] == visit.name]
 				self.assertEqual(ahead, [offered])
+
+	def test_a_request_without_a_follow_up_date_is_not_due(self):
+		def due() -> int:
+			return next(row["count"] for row in get_attention() if row["doctype"] == REQUEST)
+
+		before = due()
+		values = {"doctype": REQUEST, "church": self.church, "missionary": self.missionary}
+		make(values)
+		self.assertEqual(due(), before)
+		make({**values, "next_follow_up": today()})
+		self.assertEqual(due(), before + 1)
+
+	def test_a_visit_and_its_task_name_the_church(self):
+		visit = make(
+			{
+				"doctype": VISIT,
+				"church": self.church,
+				"missionary": self.missionary,
+				"visit_date": today(),
+				"outcome": "Follow-up Needed",
+			}
+		)
+		self.assertEqual(visit.get_title(), "Visit Baptist Church")
+		# An offering takes its church from the visit.
+		offering = {"doctype": "Mit Deputation Love Offering", "church_visit": visit.name, "amount": 5}
+		self.assertEqual(make(offering).get_title(), "Visit Baptist Church")
+		task = visit.follow_up_task
+		self.assertEqual(frappe.db.get_value(TASK, task, "title"), "Follow up with Visit Baptist Church")
+
+		# As a site stored them before.
+		visit.db_set("church_name", None)
+		frappe.db.set_value(TASK, task, "title", f"Follow up with {self.church}")
+		name_churches_on_deputation_records.execute()
+		self.assertEqual(frappe.db.get_value(VISIT, visit.name, "church_name"), "Visit Baptist Church")
+		self.assertEqual(frappe.db.get_value(TASK, task, "title"), "Follow up with Visit Baptist Church")
+
+		church = frappe.get_doc("Mit Directory Church", self.church)
+		church.church_name = "Visit Bible Church"
+		church.save()
+		self.assertEqual(frappe.db.get_value(VISIT, visit.name, "church_name"), "Visit Bible Church")
+		church.church_name = "Visit Baptist Church"
+		church.save()
+
+	def test_a_link_to_these_records_shows_their_name(self):
+		for doctype in ("Schedule", "Route Plan", "Presentation", "Material"):
+			self.assertTrue(frappe.get_meta(f"Mit Deputation {doctype}").show_title_field_in_link, doctype)

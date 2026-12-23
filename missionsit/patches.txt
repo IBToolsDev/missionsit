@@ -65,4 +65,8 @@ missionsit.patches.start_follow_up_tasks
 missionsit.patches.mark_emailed_letters_sent
 missionsit.patches.publish_shown_pictures
 missionsit.patches.clear_deleted_contacts
+missionsit.patches.count_goal_pledges_in_one_currency
+missionsit.patches.name_churches_on_deputation_records
+missionsit.patches.copy_newest_church_verification
+missionsit.patches.repair_deputation_records
 missionsit.patches.work_out_totals_again

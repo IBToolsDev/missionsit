@@ -20,10 +20,15 @@ class MitDeputationLoveOffering(Document):
 	def validate(self):
 		if self.church_visit:
 			visit = frappe.db.get_value(
-				"Mit Deputation Church Visit", self.church_visit, ["church", "missionary"], as_dict=True
+				"Mit Deputation Church Visit",
+				self.church_visit,
+				["church", "church_name", "missionary"],
+				as_dict=True,
 			)
 			if visit:
-				self.church = self.church or visit.church
+				if not self.church:
+					# Frappe has fetched the names already, so the church's comes from the visit too.
+					self.church, self.church_name = visit.church, visit.church_name
 				self.missionary = self.missionary or visit.missionary
 		permissions.set_own_missionary(self)
 		if self.amount is not None and self.amount < 0:

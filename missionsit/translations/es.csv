@@ -4650,3 +4650,8 @@ Email campaigns past their send time,Campañas de correo cuya hora de envío ya 
 "One piece goes to the household, at its mailing address. Its members share a label.","Va un solo envío al hogar, a su dirección postal. Sus miembros comparten una etiqueta."
 One for each recipient. A household with a mailing address counts as one.,Uno por cada destinatario. Un hogar con dirección postal cuenta como uno.
 "Mail for its members goes here, one piece for all of them. Leave it empty to write to each member.","El correo de sus miembros llega aquí, un solo envío para todos. Déjelo vacío para escribir a cada miembro."
+Fits more than one church in the directory,Corresponde a más de una iglesia del directorio
+A verification cannot be dated after today.,La fecha de una verificación no puede ser posterior a hoy.
+{0} already has a Missionary record: {1}.,{0} ya tiene un registro de misionero: {1}.
+The full church profiles open after an admin approves your request for access.,Los perfiles completos de las iglesias se abren cuando un administrador apruebe su solicitud de acceso.
+Ask for access,Pedir acceso

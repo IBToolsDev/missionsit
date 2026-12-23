@@ -196,7 +196,7 @@ export function mount(target, options = {}) {
 	// The drawn layers, by key, each in its own clusters.
 	let drawn = {};
 	let resize = null;
-	let filters = { ...(options.filters || {}) };
+	let filters = { view: "All", ...(options.filters || {}) };
 	let loadId = 0;
 	// The map frames its pins once, when it first draws. After that a change of drop-down only
 	// redraws the layers where the reader is.
@@ -401,6 +401,12 @@ export function mount(target, options = {}) {
 				data.message ||
 					__("The church map is for missionaries raising support, to share what each has gathered from the churches they visit."),
 			);
+			if (data.access === "needs_access") {
+				status.insertAdjacentHTML(
+					"beforeend",
+					` <a href="/desk/mit-directory-access-request/new">${escape(__("Ask for access"))}</a>`,
+				);
+			}
 			return;
 		}
 		el.hidden = false;

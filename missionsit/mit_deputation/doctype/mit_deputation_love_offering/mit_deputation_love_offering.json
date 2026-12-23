@@ -8,6 +8,7 @@
  "field_order": [
   "naming_series",
   "church",
+  "church_name",
   "missionary",
   "church_visit",
   "column_break_1",
@@ -38,9 +39,16 @@
    "label": "Church",
    "options": "Mit Directory Church",
    "reqd": 1,
-   "in_list_view": 1,
    "in_standard_filter": 1,
    "search_index": 1
+  },
+  {
+   "fetch_from": "church.church_name",
+   "fieldname": "church_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Church Name",
+   "read_only": 1
   },
   {
    "fieldname": "missionary",
@@ -146,7 +154,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-04 00:00:00.000000",
+ "modified": "2026-12-23 09:58:10.024902",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Love Offering",
@@ -190,10 +198,10 @@
    "role": "Organization Admin"
   }
  ],
- "search_fields": "church,offering_type",
+ "search_fields": "church_name,offering_type",
  "sort_field": "received_date",
  "sort_order": "DESC",
  "states": [],
- "title_field": "church",
+ "title_field": "church_name",
  "track_changes": 1
 }

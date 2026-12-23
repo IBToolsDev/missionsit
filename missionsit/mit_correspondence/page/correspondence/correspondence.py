@@ -580,6 +580,7 @@ def _log() -> dict:
 		limit=6,
 	)
 	mh.with_names(found, "supporter")
+	churches = mh.titles("Mit Directory Church", "church_name", [r.church for r in found])
 	return mh.section(
 		"list",
 		"log",
@@ -592,7 +593,7 @@ def _log() -> dict:
 				meta=mh.join(
 					_(r.correspondence_type) if r.correspondence_type else "",
 					(_("from {0}") if r.direction == "Incoming" else _("to {0}")).format(
-						r.supporter or r.church
+						r.supporter or churches.get(r.church, r.church)
 					)
 					if r.supporter or r.church
 					else "",

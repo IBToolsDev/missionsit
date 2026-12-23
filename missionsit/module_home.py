@@ -28,6 +28,11 @@ import frappe
 from frappe import _
 from frappe.utils import comma_and, flt, fmt_money
 
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
+	CHURCH,
+	may_add_church,
+)
+
 # How many of each frequency fall in a month, for turning commitments into a monthly figure.
 PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
 
@@ -41,6 +46,14 @@ EN_DASH = chr(0x2013)
 
 def can_read(doctype: str) -> bool:
 	return bool(frappe.db.exists("DocType", doctype)) and bool(frappe.has_permission(doctype, "read"))
+
+
+def can_create(doctype: str) -> bool:
+	"""Whether to offer the reader a new *doctype*. The role of a missionary adds churches, but the directory
+	takes them only from those with access to it."""
+	if not frappe.db.exists("DocType", doctype) or not frappe.has_permission(doctype, "create"):
+		return False
+	return doctype != CHURCH or may_add_church(frappe.session.user)
 
 
 def rows(
@@ -262,7 +275,7 @@ def money_stat(label: str, amounts, doctype: str, filters: dict | None = None, *
 
 def action(label: str, doctype: str, icon: str = "plus", primary: bool = False) -> dict:
 	"""A "New ..." button. Left out when the reader cannot create *doctype*."""
-	if not frappe.db.exists("DocType", doctype) or not frappe.has_permission(doctype, "create"):
+	if not can_create(doctype):
 		return None
 	return {"label": label, "doctype": doctype, "icon": icon, "primary": primary}
 
@@ -415,7 +428,7 @@ def links(sidebar: str) -> list[dict]:
 				"icon": item.icon or "list",
 				"count": None if single else count(item.link_to),
 				"single": bool(single),
-				"can_create": not single and bool(frappe.has_permission(item.link_to, "create")),
+				"can_create": not single and can_create(item.link_to),
 			}
 		)
 	return out

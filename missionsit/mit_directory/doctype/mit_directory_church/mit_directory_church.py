@@ -5,11 +5,19 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.permissions import get_allowed_docs_for_doctype, get_user_permissions, push_perm_check_log
+from frappe.utils import get_fullname
 
 from missionsit.missionary_scope import is_new, reach_conditions
 
 CHURCH = "Mit Directory Church"
 ORGANIZATION = "Mit Directory Organizations"
+# These show the name of their church as their title, a copy that follows the church.
+TITLED_BY_CHURCH = (
+	"Mit Deputation Church Visit",
+	"Mit Deputation Meeting Request",
+	"Mit Deputation Love Offering",
+	"Mit Directory Church Verification",
+)
 # The roles of a church's or an agency's own login. A User Permission says which churches are theirs.
 ACCOUNT_ROLES = {"Missions Church User", "Agency User"}
 
@@ -80,6 +88,19 @@ class MitDirectoryChurch(Document):
 		self._keep_original_info_sources()
 		self._stamp_info_changes()
 		self._guard_shared_contributions()
+
+	def onload(self):
+		# The form knows only the names of the record's owner, last editor and history.
+		users = [self.verified_by, *(row.added_by for row in (*self.info_changes, *self.public_notes))]
+		self.set_onload("user_names", {user: get_fullname(user) for user in set(users) if user})
+
+	def on_update(self):
+		if not self.get_doc_before_save() or not self.has_value_changed("church_name"):
+			return
+		for doctype in TITLED_BY_CHURCH:
+			frappe.db.set_value(
+				doctype, {"church": self.name}, "church_name", self.church_name, update_modified=False
+			)
 
 	def _keep_original_info_sources(self):
 		# The original directory list's details: set by the import, never changed by a save.
@@ -283,6 +304,18 @@ def has_permission(doc, ptype=None, user=None):
 		return False
 	churches = churches_for(user)
 	return churches is None or doc.name in churches
+
+
+def may_add_church(user: str) -> bool:
+	"""Whether has_permission lets *user*, whose roles add churches, add one. It does not let a missionary
+	without access to the directory, nor an account that has no organization."""
+	return churches_for(user) is None or (is_account(user) and bool(_get_allowed(ORGANIZATION, user)))
+
+
+def hide_new_church(bootinfo) -> None:
+	"""extend_bootinfo: offer "Create a new Church" only to a user who may add one."""
+	if CHURCH in bootinfo.user.can_create and not may_add_church(frappe.session.user):
+		bootinfo.user.can_create.remove(CHURCH)
 
 
 def tell_about_account_without_church(doc, method=None) -> None:

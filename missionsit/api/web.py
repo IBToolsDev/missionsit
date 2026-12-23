@@ -22,6 +22,7 @@ from frappe.rate_limiter import rate_limit
 from missionsit import module_home as mh
 from missionsit.countries import find_country, get_countries
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.setup.church_directory import take_bad_contacts
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
@@ -405,12 +406,8 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 			continue
 		notes = []
 		_look_up_country(values, notes, countries)
-		for field in ("email", "website"):
-			if values[field] and not (
-				frappe.utils.validate_email_address(values[field]) if field == "email" else values[field].startswith(("http://", "https://"))
-			):
-				notes.append(_("{0} given: {1}").format(field.title(), values[field]))
-				values[field] = None
+		for field, value in take_bad_contacts(values):
+			notes.append(_("{0} given: {1}").format(field.title(), value))
 		frappe.get_doc(
 			{
 				"doctype": "Mit Directory Church Submission",

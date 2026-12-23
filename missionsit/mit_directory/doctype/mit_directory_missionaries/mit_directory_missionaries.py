@@ -26,6 +26,17 @@ class MitDirectoryMissionaries(Document):
 
 	def validate(self):
 		self._keep_own_user()
+		self._keep_one_record_per_user()
+
+	def _keep_one_record_per_user(self):
+		"""Each login keeps one Missionary record: it is the one that the login's records are under."""
+		if not self.user:
+			return
+		other = frappe.db.get_value(
+			self.doctype, {"user": self.user, "name": ["!=", self.name]}, "missionary_name"
+		)
+		if other:
+			frappe.throw(_("{0} already has a Missionary record: {1}.").format(self.user, other))
 
 	def _keep_own_user(self):
 		"""A Missionary's own record names their own user, and they cannot hand it to another."""

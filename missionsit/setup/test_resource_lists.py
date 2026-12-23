@@ -193,3 +193,15 @@ class TestResourceLists(IntegrationTestCase):
 		self.assertEqual(
 			(row["place_name"], row["reason"]), ("Test Lost Spring", "Country not known: Atlantis")
 		)
+
+	def test_a_date_that_cannot_be_read_is_left_empty(self):
+		dates = ("unknown", "02/30/2024", "n/a", "2024-05-01")
+		rows = [{"name": f"Test Date Spring {n}", "date_added": date} for n, date in enumerate(dates)]
+		counts = resource_lists.import_springs(self.write("springs.csv", SPRINGS, *rows))
+		self.assertEqual((counts["added"], counts["errors"]), (4, 0))
+		listed = frappe.get_all(
+			resource_lists.SPRING,
+			filters={"place_name": ["like", "Test Date Spring%"], "listed_on": ["is", "set"]},
+			pluck="place_name",
+		)
+		self.assertEqual(listed, ["Test Date Spring 3"])
