@@ -126,6 +126,12 @@ def get_attention() -> list:
 		mh.attention(_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"),
 		mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
 		mh.attention(
+			_("Requests for you to answer"),
+			REQUEST,
+			{"status": "Requested", "provider_user": frappe.session.user},
+			"inbox",
+		),
+		mh.attention(
 			_("Requests waiting more than {0} days").format(SETTINGS.waiting_days),
 			REQUEST,
 			{"status": "Requested", "creation": mh.before(mh.days_ago(SETTINGS.waiting_days))},
@@ -222,14 +228,19 @@ def _recent() -> dict:
 	)
 
 
+def _soonest_first(found: list, date: str) -> list:
+	"""*found* by its *date*, those without one last; the database would put them first."""
+	return sorted(found, key=lambda r: (not r.get(date), str(r.get(date) or "")))
+
+
 def _needs() -> dict:
 	found = mh.rows(
 		NEED,
 		{"status": "Open"},
 		["name", "need_title", "need_type", "missionary", "city", "country", "from_date", "to_date"],
 		order_by="from_date asc",
-		limit=6,
 	)
+	found = _soonest_first(found, "from_date")[:6]
 	names = mh.titles(MISSIONARY, "missionary_name", [n.missionary for n in found])
 	answers = {}
 	if found:
@@ -266,7 +277,7 @@ def _events(ahead: dict) -> dict:
 	found = mh.rows(
 		EVENT,
 		ahead,
-		["name", "event_name", "event_type", "start_date", "city", "places_left", "status"],
+		["name", "event_name", "event_type", "start_date", "city", "capacity", "places_left", "status"],
 		order_by="start_date asc",
 		limit=8,
 	)
@@ -286,7 +297,7 @@ def _events(ahead: dict) -> dict:
 					if e.status == "Full"
 					else (
 						mh.plural(e.places_left, _("1 place left"), _("{0} places left"))
-						if e.places_left is not None
+						if e.capacity
 						else ""
 					),
 				),
@@ -336,8 +347,8 @@ def _loans(today) -> dict:
 		{"status": "Out"},
 		["name", "item_name", "kind", "missionary", "due_on"],
 		order_by="due_on asc",
-		limit=6,
 	)
+	found = _soonest_first(found, "due_on")[:6]
 	names = mh.titles(MISSIONARY, "missionary_name", [r.missionary for r in found])
 	late = {r.name for r in found if r.due_on and r.due_on < today}
 	return mh.section(

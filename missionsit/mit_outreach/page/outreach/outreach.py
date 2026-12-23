@@ -45,10 +45,12 @@ PROJECT_TONE = {
 def get_home() -> dict:
 	today = mh.today()
 	months = mh.month_keys()
-	activities = mh.rows(
-		ACTIVITY, {"activity_date": [">=", months[0]]}, ["name", "activity_date", "attendance", "project"]
+	# What is planned for later has not reached anyone yet.
+	so_far = {"activity_date": ["between", [months[0], today]]}
+	activities = mh.rows(ACTIVITY, so_far, ["name", "activity_date", "attendance", "project"])
+	campaigns = mh.rows(
+		CAMPAIGN, {"start_date": ["between", [months[0], today]]}, ["name", "start_date", "attendance"]
 	)
-	campaigns = mh.rows(CAMPAIGN, {"start_date": [">=", months[0]]}, ["name", "start_date", "attendance"])
 	reached = sum(a.attendance or 0 for a in activities + campaigns)
 	active = mh.rows(PROJECT, {"status": "Active"}, ["name"])
 	this_year = {"decision_date": [">=", months[0]]}
@@ -88,7 +90,7 @@ def get_home() -> dict:
 				_("People reached"),
 				reached,
 				ACTIVITY,
-				{"activity_date": [">=", months[0]]},
+				so_far,
 				hint=_("at activities and campaigns, the last 12 months"),
 			),
 			mh.stat(_("Decisions"), decisions, DECISION, this_year, hint=_("the last 12 months")),
@@ -195,7 +197,7 @@ def get_attention(active: list | None = None) -> list:
 		mh.attention(
 			_("Activities with no attendance recorded"),
 			ACTIVITY,
-			{"activity_date": [">=", months[0]], "attendance": 0},
+			{"activity_date": ["between", [months[0], today]], "attendance": 0},
 			"users",
 		),
 		mh.attention(
@@ -217,7 +219,10 @@ def _quiet_projects(active) -> dict | None:
 			a.project
 			for a in mh.rows(
 				ACTIVITY,
-				{"project": ["in", names], "activity_date": [">=", mh.days_ago(SETTINGS.quiet_days)]},
+				{
+					"project": ["in", names],
+					"activity_date": ["between", [mh.days_ago(SETTINGS.quiet_days), mh.today()]],
+				},
 				["name", "project"],
 			)
 		}
@@ -342,8 +347,10 @@ def _partners() -> dict:
 def _campaigns(today) -> dict:
 	found = mh.rows(
 		CAMPAIGN,
-		{"status": ["in", ["Planned", "Running"]], "end_date": [">=", today]},
+		{"status": ["in", ["Planned", "Running"]]},
 		["name", "campaign_name", "campaign_type", "start_date", "end_date", "place", "status"],
+		# A campaign without an End Date is still ahead until the day it starts.
+		or_filters={"start_date": [">=", today], "end_date": [">=", today]},
 		order_by="start_date asc",
 		limit=6,
 	)

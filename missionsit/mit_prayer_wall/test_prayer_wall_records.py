@@ -11,11 +11,14 @@ from frappe.tests import IntegrationTestCase
 
 from missionsit.api import web
 from missionsit.mit_prayer_wall.doctype.mit_prayer_alert import mit_prayer_alert
+from missionsit.mit_prayer_wall.doctype.mit_prayer_update import mit_prayer_update
+from missionsit.patches import fill_answered_dates
 
 REQUEST = "Mit Prayer Request"
 LOG = "Mit Prayer Log"
 PRAISE = "Mit Prayer Praise Report"
 ALERT = "Mit Prayer Alert"
+UPDATE = "Mit Prayer Update"
 RECIPIENT = "Mit Prayer Alert Recipient"
 
 
@@ -70,6 +73,7 @@ class TestPrayerWallRecords(IntegrationTestCase):
 					"missionary": cls.a,
 					"email": f"pray-supporter-{n}@example.com",
 					"status": status,
+					"consent_email": 1,
 				}
 			).name
 			for n, status in ((1, "Active"), (2, "Active"), (3, "Do Not Contact"))
@@ -187,6 +191,55 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		mit_prayer_alert.resolve_alert(alert.name, "Released.")
 		self.assertEqual(frappe.db.get_value(ALERT, alert.name, "status"), "Resolved")
 
+	def test_update_goes_to_the_team_and_only_then_is_sent(self):
+		frappe.set_user(self.user_a)
+		update = frappe.get_doc(
+			{"doctype": UPDATE, "update_title": "Pray News", "prayer_team": self.team, "body": "<p>News.</p>"}
+		).insert()
+		update.status = "Sent"
+		self.assertRaises(frappe.ValidationError, update.save)
+		update.reload()
+		with patch("frappe.sendmail") as sendmail:
+			self.assertEqual(mit_prayer_update.send_update(update.name), 2)
+		self.assertEqual(
+			sorted(c.kwargs["recipients"][0] for c in sendmail.call_args_list),
+			["pray-supporter-1@example.com", "pray-supporter-2@example.com"],
+		)
+		self.assertEqual(frappe.db.get_value(UPDATE, update.name, "status"), "Sent")
+
+	def test_nothing_is_sent_when_nobody_can_get_it(self):
+		supporters = [
+			make({"doctype": "Mit Contacts Supporter", "missionary": self.a, **values}).name
+			for values in (
+				{"full_name": "Pray Mobile Only", "mobile_no": "555 0101"},
+				{"full_name": "Pray No Consent", "email": "pray-no-consent@example.com"},
+			)
+		]
+		team = make(
+			{
+				"doctype": "Mit Prayer Team",
+				"team_name": "Pray Unreachable",
+				"missionary": self.a,
+				"members": [{"supporter": s} for s in supporters],
+			}
+		).name
+		frappe.set_user(self.user_a)
+		alert = frappe.get_doc(
+			{"doctype": ALERT, "alert_title": "Pray Nobody", "prayer_team": team, "message": "Pray."}
+		).insert()
+		update = frappe.get_doc(
+			{"doctype": UPDATE, "update_title": "Pray Nobody", "prayer_team": team, "body": "<p>News.</p>"}
+		).insert()
+		with patch("frappe.sendmail") as sendmail:
+			for send, name in (
+				(mit_prayer_alert.send_alert, alert.name),
+				(mit_prayer_update.send_update, update.name),
+			):
+				self.assertRaisesRegex(frappe.ValidationError, "No one on the prayer team", send, name)
+		sendmail.assert_not_called()
+		self.assertEqual(frappe.db.get_value(ALERT, alert.name, "status"), "Draft")
+		self.assertEqual(frappe.db.get_value(UPDATE, update.name, "status"), "Draft")
+
 	def test_alert_refuses_a_request_of_another_missionary(self):
 		frappe.set_user(self.user_a)
 		alert = frappe.get_doc(
@@ -213,3 +266,75 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		self.assertFalse(frappe.db.get_value(REQUEST, web_request, "missionary"))
 		fill_prayer_missionary.execute()
 		self.assertEqual(frappe.db.get_value(REQUEST, name, "missionary"), self.a)
+
+	def test_an_answered_request_gets_a_date(self):
+		request = frappe.get_doc(REQUEST, self.requests["a"])
+		request.status = "Answered"
+		request.save()
+		self.assertEqual(str(request.date_answered), frappe.utils.today())
+		request.status = "Active"
+		request.save()
+		self.assertFalse(request.date_answered)
+		frappe.db.set_value(
+			REQUEST,
+			request.name,
+			{"status": "Answered", "date_answered": None, "modified": "2026-01-02 03:04:05"},
+			update_modified=False,
+		)
+		fill_answered_dates.execute()
+		self.assertEqual(str(frappe.db.get_value(REQUEST, request.name, "date_answered")), "2026-01-02")
+
+	def test_a_request_takes_only_its_missionarys_team(self):
+		request = frappe.get_doc(REQUEST, self.requests["b"])
+		request.prayer_team = self.team
+		self.assertRaises(frappe.ValidationError, request.save)
+
+	def test_a_second_tap_that_read_the_row_before_the_first_logs_nothing(self):
+		alert = frappe.get_doc(
+			{
+				"doctype": ALERT,
+				"alert_title": "Pray Twice",
+				"missionary": self.a,
+				"prayer_team": self.team,
+				"prayer_request": self.requests["a"],
+				"message": "Pray.",
+			}
+		).insert()
+		with patch("frappe.sendmail"):
+			alert.send()
+		stale = mit_prayer_alert._recipient(alert.recipients[0].response_key)
+		logs = frappe.db.count(LOG, {"prayer_request": self.requests["a"]})
+		with patch.object(mit_prayer_alert, "_recipient", return_value=stale):
+			call(mit_prayer_alert.confirm_praying, key="k")
+			call(mit_prayer_alert.confirm_praying, key="k")
+		self.assertEqual(frappe.db.count(LOG, {"prayer_request": self.requests["a"]}), logs + 1)
+
+	def test_a_church_full_of_people_may_answer_from_one_address(self):
+		request = frappe._dict(method="POST", headers={})
+		with patch.object(frappe.local, "request", request, create=True):
+			frappe.local.request_ip = f"test-{frappe.generate_hash(length=8)}"
+			for _n in range(40):
+				mit_prayer_alert.confirm_praying(key=None)
+
+	def test_two_missionaries_may_use_one_team_name(self):
+		teams = []
+		for user in (self.user_a, self.user_b):
+			frappe.set_user(user)
+			teams.append(
+				frappe.get_doc({"doctype": "Mit Prayer Team", "team_name": "Pray Same Name"}).insert()
+			)
+		self.assertNotEqual(teams[0].name, teams[1].name)
+		self.assertTrue(teams[0].meta.show_title_field_in_link)
+
+	def test_a_duplicate_starts_without_the_old_status_and_counts(self):
+		for doctype, values in (
+			(ALERT, {"status": "Sent", "sent_count": 3, "praying_count": 2, "resolution": "Home"}),
+			(REQUEST, {"status": "Answered", "prayed_count": 7}),
+			("Mit Prayer Calendar", {"status": "Sent"}),
+			("Mit Outreach Campaign", {"decision_count": 1}),
+			("Mit Marketplace Listing", {"average_rating": 0.8, "review_count": 1}),
+		):
+			with self.subTest(doctype=doctype):
+				copy = frappe.copy_doc(frappe.get_doc({"doctype": doctype, **values}), ignore_no_copy=False)
+				for field, old in values.items():
+					self.assertNotEqual(copy.get(field), old, field)

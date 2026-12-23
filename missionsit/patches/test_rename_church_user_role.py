@@ -106,7 +106,9 @@ class TestRenameChurchUserRole(IntegrationTestCase):
 
 		execute()
 		self.assertTrue(frappe.db.exists("Role", OLD))
-		self.assertEqual(frappe.db.get_value("Role", NEW, ["desk_access", "home_page"]), (0, "/door"))
+		self.assertEqual(
+			frappe.db.get_value("Role", NEW, ["desk_access", "home_page"]), (1, "/desk/marketplace")
+		)
 		self.assertEqual(roles_of(member), {OLD})
 		self.assertEqual(roles_of(self.account), {OLD, NEW})
 		self.assertEqual(frappe.get_all("Has Role", filters={"parent": self.profile}, pluck="role"), [OLD])

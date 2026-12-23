@@ -169,7 +169,7 @@
    "link_fieldname": "provider"
   }
  ],
- "modified": "2026-12-19 23:40:00.000000",
+ "modified": "2026-12-23 10:20:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "name": "Mit Marketplace Provider",
@@ -264,6 +264,7 @@
   }
  ],
  "search_fields": "provider_name,provider_type,city",
+ "show_title_field_in_link": 1,
  "sort_field": "provider_name",
  "sort_order": "DESC",
  "states": [],

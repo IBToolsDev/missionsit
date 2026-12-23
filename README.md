@@ -141,16 +141,16 @@
 ### Prayer
 - Prayer requests from a missionary, with a category and a status so answered prayer can be marked
 - Prayer teams built from supporters; a request can be shared with the team or kept private
-- Prayer updates post progress and answers to the people praying
+- Prayer updates post progress and answers to the people praying: Email to team sends one to its prayer team and marks it Sent
 - Prayer log records who prayed for which request and when; the wall shows how many prayed this week
 - Praise reports tell how God answered, with an optional link to the request they answer, and can be shown on the wall
 - Prayer commitments: a supporter or user prays for a missionary every day, on one day each week, or on one day each month. The Prayer Wall home shows who prays today, and each person gets an email reminder on their day. What is shared with one prayer team stays with that team
 - Prayer calendars give a month of daily focus (a request, a person, a city or a ministry), print as a month grid, and can be emailed to the prayer team
-- Urgent prayer alerts go at once to a prayer team by email, or email and SMS, and record who answered "I am praying". Email needs an outgoing Email Account; SMS needs a gateway in SMS Settings
+- Urgent prayer alerts go at once to a prayer team by email, or email and SMS, and record who answered "I am praying". A team's supporters are emailed only with Email Consent; who could not be reached is shown, and nothing is marked Sent when nobody got it. Email needs an outgoing Email Account; SMS needs a gateway in SMS Settings
 - The menu groups the lists in three: Prayers (Prayer Requests, Urgent Alerts, Prayer Updates, Praise Reports, Prayer Points), Intercessors (Prayer Teams, Prayer Commitments, Prayer Calendars, Prayer Log, Prayer Meetings) and The Nations (People Groups, Countries, Persecuted Church, Prayer Days, Fasting Days)
 - Prayer points are short lines a supporter can pray as they stand, each with a category and an optional Scripture and request
 - Prayer meetings meet once, weekly or monthly, in a place or on a video call, with who came. Fasting days set a fast for one need, with who joins. The supporters named must be the missionary's own
-- People Groups, Countries and Prayer Days are shared like the Directory's lists: every missionary reads them and adds to them, and each changes only what they added. A country's profile says how open it is to missionaries and lists the missionaries whose field it is. A prayer day can come back each year
+- People Groups, Countries and Prayer Days are shared like the Directory's lists: every missionary reads them and adds to them, and each changes only what they added. A country's profile says how open it is to missionaries and lists the missionaries whose field it is, each reader seeing those they may open. A prayer day can come back each year
 - Persecuted Church records are kept private: only their missionary and that missionary's admins read them, and they name a believer by a first name or an alias and a region, never by a full name or a town
 - The Prayer Wall home also shows the prayer meetings, fasts and prayer days in the next 30 days, and how many entries each list of The Nations holds
 
@@ -180,10 +180,10 @@
 ### Marketplace
 - Listings posted by churches, organizations and missionaries: ministry opportunities, resources and short-term housing, with map location and host church
 - Providers kept once (church, agency, business or person) and linked from their listings, goods, events, volunteers and vouchers
-- Requests: a missionary asks to use a listing, claim a good or join an event; the provider who posted it reads and answers them, and an event counts its places left
-- A church or an agency posts and answers through its own login, with the Missions Church User or Agency User role
+- Requests: a missionary asks to use a listing, claim a good or join an event; whoever posted it approves or declines them and replies, the missionary cancels or says it was used, an event counts its places left, and a single donated item is marked Claimed. An approval over the places of an event is warned about. A listing sent from the web app without an account has nobody to answer it here, so the request shows how to reach the person, and the missionary records the answer
+- A church or an agency posts and answers through its own login, with the Missions Church User or Agency User role, which opens on the Marketplace home
 - Reviews read by every member, which give each listing its average rating; flags for listings that are closed, wrong or unsafe
-- Needs a missionary posts for churches and supporters to answer; an accepted response marks the need met
+- Needs a missionary posts for churches and supporters to answer; the missionary accepts a response, which marks the need met until the offer is withdrawn or removed
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings
 
 ### Stewardship

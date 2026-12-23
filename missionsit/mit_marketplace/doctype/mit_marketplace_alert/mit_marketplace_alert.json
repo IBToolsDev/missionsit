@@ -91,7 +91,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 09:45:31.100023",
+ "modified": "2026-12-23 10:20:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "name": "Mit Marketplace Alert",
@@ -136,6 +136,7 @@
   }
  ],
  "search_fields": "alert_name,listing_type",
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

@@ -5,10 +5,10 @@
 evacuation.
 
 Send goes to each member of the team: by email, and by SMS too when the alert asks for it and SMS Settings
-has a gateway. Each message carries a link of its own. The link opens a page with an "I am praying" button,
-so a mail scanner that opens links does not answer for the person; pressing it marks the person as praying
-and logs a prayer on the alert's request. The alert belongs to its missionary
-(missionsit.missionary_scope), and only someone who may change it sends or resolves it.
+has a gateway. A supporter is emailed only with Email Consent. Each message carries a link of its own. The
+link opens a page with an "I am praying" button, so a mail scanner that opens links does not answer for the
+person; pressing it marks the person as praying and logs a prayer on the alert's request. The alert belongs
+to its missionary (missionsit.missionary_scope), and only someone who may change it sends or resolves it.
 """
 
 import frappe
@@ -56,18 +56,20 @@ class MitPrayerAlert(Document):
 		"""Send the alert to each member of the team, and return how many it reached."""
 		if self.status != "Draft":
 			frappe.throw(_("This alert has already been sent."))
-		people = get_team_people(self.prayer_team)
-		if not people:
-			frappe.throw(_("No one on the prayer team has an email or a mobile number."))
 		use_sms = self.send_by == "Email and SMS" and bool(
 			frappe.db.get_single_value("SMS Settings", "sms_gateway_url")
 		)
+		people = get_reachable_people(self.prayer_team, use_sms)
 		for person in people:
 			person["response_key"] = frappe.generate_hash(length=24)
 			person["reached_by"] = self._reach(person, use_sms)
 			self.append("recipients", person)
-		self.status, self.sent_on = "Sent", now_datetime()
 		self.sent_count = sum(1 for row in self.recipients if row.reached_by)
+		if not self.sent_count:
+			frappe.throw(_("The alert could not be sent to anyone. See the Error Log."))
+		if failed := [row.recipient_name for row in self.recipients if not row.reached_by]:
+			frappe.msgprint(_("The SMS to {0} failed. See the Error Log.").format(", ".join(failed)))
+		self.status, self.sent_on = "Sent", now_datetime()
 		self.flags.status_change = True
 		self.save()
 		if self.send_by == "Email and SMS" and not use_sms:
@@ -120,18 +122,37 @@ class MitPrayerAlert(Document):
 		self.save()
 
 
+def get_reachable_people(team: str, use_sms: bool = False) -> list[dict]:
+	"""The people of *team* to send to, by email, or also by SMS. Says who cannot get it, and stops when
+	nobody can, so that nothing is marked Sent that reached no one."""
+	people = get_team_people(team)
+	found = [person for person in people if person["email"] or (use_sms and person["mobile_no"])]
+	if not found:
+		frappe.throw(
+			_(
+				"No one on the prayer team can get it: each needs an email address, and a supporter also Email Consent."
+			)
+		)
+	if missed := [person["recipient_name"] for person in people if person not in found]:
+		frappe.msgprint(
+			_("Not sent to {0}: no email address, or no Email Consent.").format(", ".join(missed))
+		)
+	return found
+
+
 def get_team_people(team: str) -> list[dict]:
-	"""The members of *team* to reach, each once, with their email and mobile. A supporter marked Do Not
-	Contact or of another missionary, and a disabled user, are left out."""
+	"""The members of *team*, each once, with the email and mobile to use. A supporter without Email Consent
+	has no email here. A supporter marked Do Not Contact or of another missionary, and a disabled user, are
+	left out."""
 	missionary = frappe.db.get_value(TEAM, team, "missionary")
 	people, seen = [], set()
 	for member in frappe.get_all(
 		MEMBER, filters={"parenttype": TEAM, "parent": team}, fields=["supporter", "user"], order_by="idx"
 	):
 		person = _supporter(member.supporter, missionary) if member.supporter else _user(member.user)
-		if not person or not (person["email"] or person["mobile_no"]):
+		if not person:
 			continue
-		key = person["email"] or person["mobile_no"]
+		key = person["email"] or person["mobile_no"] or person["recipient_name"]
 		if key not in seen:
 			seen.add(key)
 			people.append(person)
@@ -140,14 +161,17 @@ def get_team_people(team: str) -> list[dict]:
 
 def _supporter(name: str, missionary: str | None) -> dict | None:
 	row = frappe.db.get_value(
-		SUPPORTER, name, ["full_name", "email", "mobile_no", "status", "missionary"], as_dict=True
+		SUPPORTER,
+		name,
+		["full_name", "email", "mobile_no", "status", "missionary", "consent_email"],
+		as_dict=True,
 	)
 	if not row or row.status == "Do Not Contact" or row.missionary != missionary:
 		return None
 	return {
 		"recipient_name": row.full_name,
 		"supporter": name,
-		"email": row.email,
+		"email": row.email if row.consent_email else None,
 		"mobile_no": row.mobile_no,
 	}
 
@@ -189,7 +213,8 @@ def _recipient(key: str | None) -> dict | None:
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
-@rate_limit(limit=60, seconds=60 * 60)
+# A church's Wi-Fi is one address for everyone on it, and no one can guess a link's key at this rate.
+@rate_limit(limit=300, seconds=60 * 60)
 def praying(key: str | None = None) -> None:
 	"""The page an alert's link opens: the alert, and a button to answer that you are praying. Reads only."""
 	row = _recipient(key)
@@ -209,14 +234,15 @@ def praying(key: str | None = None) -> None:
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-@rate_limit(limit=30, seconds=60 * 60)
+@rate_limit(limit=300, seconds=60 * 60)
 def confirm_praying(key: str | None = None) -> None:
 	"""Mark the person whose link carries *key* as praying, and log a prayer on the alert's request. Changes
 	data."""
 	row = _recipient(key)
 	if not row:
 		return _page(_("Link not found"), _("This prayer alert link is not valid."), "red")
-	if not row.is_praying:
+	# Two quick taps arrive together. The row lock makes the second one wait and read the first one's answer.
+	if not frappe.db.get_value(RECIPIENT, row.name, "is_praying", for_update=True):
 		frappe.db.set_value(RECIPIENT, row.name, {"is_praying": 1, "praying_on": now_datetime()})
 		count = frappe.db.count(RECIPIENT, {"parenttype": ALERT, "parent": row.parent, "is_praying": 1})
 		frappe.db.set_value(ALERT, row.parent, "praying_count", count, update_modified=False)
