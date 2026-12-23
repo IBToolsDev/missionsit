@@ -14,6 +14,9 @@ PENDING = "Pending Review"
 class MitDirectoryChurchSubmission(Document):
 	def validate(self):
 		self._stamp_review()
+		# A church in a restricted country is Private, and only its country tells.
+		if self.status == "Approved" and not self.church and not self.country:
+			frappe.throw(_("Set the country before you approve this church."))
 
 	def _stamp_review(self):
 		"""Every submission waits for a review, and only an admin reviews it."""

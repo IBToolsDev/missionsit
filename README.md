@@ -42,6 +42,7 @@
 
 ### Directory
 - Churches, with submissions, verifications and access requests
+- A church in a country where a public listing is dangerous is always Private, however the country is spelled. A list row with a country that is not known is held for a person to check, and a church sent from the web app needs a country before it can be approved
 - Admins and approved missionaries read every church. Another missionary reads their own sending church and church plants, and a church or agency account reads the churches that its User Permissions name. Every other member sees only Active Public churches in lists and reports, without their email, phone, notes, updates or places to stay. They cannot open a church, because its history shows those details
 - To set up a church or agency account, give its user the Missions Church User or Agency User role, and add a *User Permission* for it that names their church, or their organization to give it all the churches of that organization. Without one the account sees no church, and saving the user says so. An agency adds churches for its own organization
 - A verification is open to those who read its church in full, and to the missionary who recorded it

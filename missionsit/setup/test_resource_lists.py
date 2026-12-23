@@ -174,3 +174,22 @@ class TestResourceLists(IntegrationTestCase):
 		self.assertEqual(island.country, "Guam")
 
 		self.assertEqual(resource_lists.import_food_pantries(path)["already"], 3)
+
+	def test_a_place_in_an_unknown_country_is_held(self):
+		path = self.write(
+			"springs.csv",
+			SPRINGS,
+			{"name": "Test Hanoi Spring", "city": "Hanoi", "country": "Viet Nam"},
+			{"name": "Test Lost Spring", "city": "Poseidonis", "country": "Atlantis"},
+		)
+		counts = resource_lists.import_springs(path)
+		self.assertEqual((counts["added"], counts["held"]), (1, 1))
+		self.assertEqual(
+			frappe.db.get_value(resource_lists.SPRING, {"place_name": "Test Hanoi Spring"}, "country"),
+			"Vietnam",
+		)
+		with open(path.replace(".csv", "-held.csv"), newline="") as f:
+			row = next(csv.DictReader(f))
+		self.assertEqual(
+			(row["place_name"], row["reason"]), ("Test Lost Spring", "Country not known: Atlantis")
+		)

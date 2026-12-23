@@ -8,10 +8,12 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import today
 
+from missionsit.api.test_web import use_country
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship.test_stewardship_records import make_account, make_supporter
 from missionsit.patches import (
 	gift_records_follow_missionary,
+	look_up_countries_given,
 	separate_listing_review_notes,
 	work_out_totals_again,
 )
@@ -21,6 +23,8 @@ DONATION = "Mit Stewardship Donation"
 LEDGER = "Mit Stewardship General Ledger"
 THANKS = "Mit Correspondence Gift Thank You"
 LISTING = "Mit Marketplace Listing"
+CHURCH = "Mit Directory Church"
+SUBMISSION = "Mit Directory Church Submission"
 
 
 class TestUpgradePatches(IntegrationTestCase):
@@ -87,6 +91,51 @@ class TestUpgradePatches(IntegrationTestCase):
 			set(frappe.get_all("Custom DocPerm", {"parent": LISTING, "permlevel": 1}, pluck="role")),
 			{"System Manager", "Organization Admin"},
 		)
+
+	def test_a_country_that_a_visitor_gave_is_looked_up_again(self):
+		use_country(self, "United States")
+
+		def add(given: str, country: str = "United States") -> tuple[str, str]:
+			church = make({"doctype": CHURCH, "church_name": given, "country": country}).name
+			submission = make(
+				{
+					"doctype": SUBMISSION,
+					"church_name": given,
+					"country": country,
+					"church": church,
+					"review_notes": f"Email given: x\n{given}",
+				}
+			).name
+			return church, submission
+
+		laos = add("Country given: Laos")
+		england = add("País indicado: Inglaterra")
+		unknown = add("Country given: Atlantis")
+		set_by_hand = add("Country given: Laos", "Thailand")
+		look_up_countries_given.execute()
+
+		def countries(names: tuple[str, str]) -> tuple:
+			church, submission = names
+			return (
+				*frappe.db.get_value(CHURCH, church, ["country", "visibility"]),
+				frappe.db.get_value(SUBMISSION, submission, "country"),
+			)
+
+		self.assertEqual(
+			countries(laos),
+			("Lao Peoples Democratic Republic", "Private", "Lao Peoples Democratic Republic"),
+		)
+		self.assertEqual(countries(england), ("United Kingdom", "Public", "United Kingdom"))
+		self.assertEqual(countries(unknown), ("United States", "Public", ""))
+		self.assertEqual(countries(set_by_hand), ("Thailand", "Public", "Thailand"))
+
+	def test_a_church_under_the_sites_own_country_record_turns_private(self):
+		country = frappe.get_doc({"doctype": "Country", "country_name": "North Korea", "code": "kp"})
+		country.insert(ignore_if_duplicate=True)
+		church = make({"doctype": CHURCH, "church_name": "Upgrade Pyongyang Church", "country": "Japan"}).name
+		frappe.db.set_value(CHURCH, church, "country", "North Korea")
+		look_up_countries_given.execute()
+		self.assertEqual(frappe.db.get_value(CHURCH, church, "visibility"), "Private")
 
 	def test_old_totals_are_worked_out_again(self):
 		account = make_account(self.missionary, "Upgrade Bank", 500)

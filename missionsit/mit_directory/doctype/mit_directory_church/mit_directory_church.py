@@ -13,8 +13,11 @@ ORGANIZATION = "Mit Directory Organizations"
 # The roles of a church's or an agency's own login. A User Permission says which churches are theirs.
 ACCOUNT_ROLES = {"Missions Church User", "Agency User"}
 
+from missionsit.countries import get_standard_name
+
 # Tier 1 countries: a public church listing can put the church in danger. A church in one of them
-# is always Private, however it was added. Names are spelled as in Frappe's Country list.
+# is always Private, however it was added. Names are spelled as in Frappe's Country list; a Country
+# record with another spelling counts too (see missionsit/countries.py).
 RESTRICTED_COUNTRIES = frozenset(
 	(
 		"Afghanistan",
@@ -94,7 +97,7 @@ class MitDirectoryChurch(Document):
 					row.set(date_field, frappe.utils.today())
 
 	def _make_restricted_private(self):
-		if self.country not in RESTRICTED_COUNTRIES or self.visibility == "Private":
+		if self.visibility == "Private" or get_standard_name(self.country) not in RESTRICTED_COUNTRIES:
 			return
 		if not self.is_new() and not self.has_value_changed("country"):
 			frappe.msgprint(

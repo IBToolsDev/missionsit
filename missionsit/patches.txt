@@ -54,4 +54,5 @@ missionsit.patches.records_follow_missionary
 missionsit.patches.remember_own_names
 missionsit.patches.gift_records_follow_missionary
 missionsit.patches.separate_listing_review_notes
+missionsit.patches.look_up_countries_given
 missionsit.patches.work_out_totals_again

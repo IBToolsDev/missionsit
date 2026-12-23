@@ -19,6 +19,7 @@ import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
 
+from missionsit.countries import find_country, get_countries
 from missionsit.mit_configs.settings import ModuleSettings
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
@@ -261,9 +262,7 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 		frappe.throw(_("Describe what you are offering, so a missionary knows whether it fits."))
 
 	notes = []
-	if values["country"] and not frappe.db.exists("Country", values["country"]):
-		notes.append(_("Country given: {0}").format(values["country"]))
-		values["country"] = None
+	_look_up_country(values, notes, get_countries())
 	if values["email"] and not frappe.utils.validate_email_address(values["email"]):
 		notes.append(_("Email given: {0}").format(values["email"]))
 		values["email"] = None
@@ -392,6 +391,7 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 
 	source = "List Upload" if len(churches) > 1 else "Single Submission"
 	batch = frappe.generate_hash(length=10) if len(churches) > 1 else None
+	countries = get_countries()
 	received = 0
 	for row in churches:
 		if not isinstance(row, dict):
@@ -400,10 +400,7 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 		if not values["church_name"]:
 			continue
 		notes = []
-		# Country is a link; an unknown name would fail the insert, so keep it as a note instead.
-		if values["country"] and not frappe.db.exists("Country", values["country"]):
-			notes.append(_("Country given: {0}").format(values["country"]))
-			values["country"] = None
+		_look_up_country(values, notes, countries)
 		for field in ("email", "website"):
 			if values[field] and not (
 				frappe.utils.validate_email_address(values[field]) if field == "email" else values[field].startswith(("http://", "https://"))
@@ -430,6 +427,16 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 
 
 # --- Helpers ---------------------------------------------------------------------------------
+
+
+def _look_up_country(values: dict, notes: list[str], countries: dict[str, str]) -> None:
+	"""Set the Country record that the visitor's text names. A name that is not known goes to *notes* for
+	the reviewer."""
+	country = find_country(values["country"], countries)
+	if values["country"] and not country:
+		notes.append(_("Country given: {0}").format(values["country"]))
+	# "" and not None: Frappe fills None with the site's own country.
+	values["country"] = country or ""
 
 
 def _session_user() -> dict | None:
