@@ -5,7 +5,7 @@
 
 import frappe
 from frappe.model.document import Document
-from frappe.utils import add_months, getdate, today
+from frappe.utils import add_months, flt, getdate, today
 
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import fill_fund
@@ -20,7 +20,7 @@ class MitStewardshipRecurringDonation(Document):
 	"""A scheduled gift that repeats on a frequency."""
 
 	def validate(self):
-		if self.amount and self.amount <= 0:
+		if flt(self.amount) <= 0:
 			frappe.throw(frappe._("Recurring donation amount must be greater than zero."))
 		self._sync_missionary_from_supporter()
 		fill_fund(self)

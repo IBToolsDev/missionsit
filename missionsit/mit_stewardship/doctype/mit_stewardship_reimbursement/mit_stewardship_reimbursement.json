@@ -37,6 +37,7 @@
    "hidden": 1,
    "label": "Series",
    "options": "RMB-.YYYY.-.#####",
+   "print_hide": 1,
    "reqd": 1
   },
   {
@@ -178,7 +179,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:55:52.491924",
+ "modified": "2026-12-23 10:21:28.041862",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Reimbursement",

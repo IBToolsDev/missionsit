@@ -5,6 +5,7 @@
 
 import frappe
 from frappe.model.document import Document
+from frappe.utils import flt
 
 from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import fill_fund
 
@@ -16,7 +17,7 @@ class MitStewardshipDonation(Document):
 	"""A recorded gift from a supporter to a missionary fund."""
 
 	def validate(self):
-		if self.amount and self.amount <= 0:
+		if flt(self.amount) <= 0:
 			frappe.throw(frappe._("Donation amount must be greater than zero."))
 		self._sync_missionary_from_supporter()
 		fill_fund(self)

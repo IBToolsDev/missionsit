@@ -5,6 +5,7 @@
 
 import frappe
 from frappe.model.document import Document
+from frappe.utils import flt
 
 from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import fill_fund
 
@@ -13,7 +14,7 @@ class MitStewardshipPledge(Document):
 	"""A commitment from a supporter to give at a set amount and frequency."""
 
 	def validate(self):
-		if self.amount and self.amount <= 0:
+		if flt(self.amount) <= 0:
 			frappe.throw(frappe._("Pledge amount must be greater than zero."))
 		if self.end_date and self.start_date and self.end_date < self.start_date:
 			frappe.throw(frappe._("End Date cannot be before Start Date."))

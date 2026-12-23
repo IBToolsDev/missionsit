@@ -164,6 +164,7 @@ doc_events = {
 			"missionsit.mit_stewardship.ledger.post_donation",
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_agency_statement.mit_stewardship_agency_statement.refresh_for_gift",
 			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.refresh_thank_you_task",
 			"missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you.refresh_for_gift",
 		],
@@ -178,6 +179,7 @@ doc_events = {
 		"after_delete": [
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_agency_statement.mit_stewardship_agency_statement.refresh_for_gift",
 		],
 	},
 	"Mit Stewardship Pledge": {

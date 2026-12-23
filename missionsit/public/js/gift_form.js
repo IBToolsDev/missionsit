@@ -7,15 +7,23 @@
 
 const giftForm = {
 	onload(frm) {
+		frm.last_supporter = frm.doc.supporter;
 		frm.filled_fund = null;
 		fillFund(frm);
 	},
 
-	supporter(frm) {
-		if (!frm.doc.supporter || frm.doc.missionary) return;
-		frappe.db
-			.get_value("Mit Contacts Supporter", frm.doc.supporter, "missionary")
-			.then(({ message }) => message?.missionary && frm.set_value("missionary", message.missionary));
+	// A supporter may give to another missionary's project, so only a missionary that came from the supporter
+	// before this one is replaced.
+	async supporter(frm) {
+		const { supporter } = frm.doc;
+		if (!supporter) return;
+		const before = await supporterMissionary(frm.last_supporter);
+		const missionary = await supporterMissionary(supporter);
+		if (frm.doc.supporter !== supporter) return;
+		frm.last_supporter = supporter;
+		if (!frm.doc.missionary || frm.doc.missionary === before) {
+			await frm.set_value("missionary", missionary || "");
+		}
 	},
 
 	missionary: fillFund,
@@ -23,6 +31,12 @@ const giftForm = {
 	recurring_donation: fillFund,
 	donation_page: fillFund,
 };
+
+async function supporterMissionary(name) {
+	if (!name) return null;
+	const { message } = await frappe.db.get_value("Mit Contacts Supporter", name, "missionary");
+	return message?.missionary;
+}
 
 // The server fills an empty fund in the same way when the record is saved.
 async function fillFund(frm) {

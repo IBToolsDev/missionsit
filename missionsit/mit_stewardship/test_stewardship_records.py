@@ -296,6 +296,100 @@ class TestStewardshipRecords(IntegrationTestCase):
 			(statement.net_to_ministry, statement.recorded_gifts, statement.difference), (200, 300, 200)
 		)
 
+	def test_agency_statement_follows_later_gifts(self):
+		_, missionary = make_missionary("steward-later")
+		_, other = make_missionary("steward-later-other")
+		statement, others = (
+			make(
+				{
+					"doctype": P + "Agency Statement",
+					"missionary": name,
+					"organization": make_organization(),
+					"from_date": "2026-01-01",
+					"to_date": "2026-01-31",
+					"support_received": 300,
+					"status": "Checked",
+				}
+			)
+			for name in (missionary, other)
+		)
+		self.assertEqual((statement.recorded_gifts, statement.difference), (0, 300))
+
+		def check(*recorded):
+			for doc, amount in zip((statement, others), recorded, strict=True):
+				doc.reload()
+				self.assertEqual(
+					(doc.recorded_gifts, doc.difference, doc.status), (amount, 300 - amount, "Checked")
+				)
+
+		gift = make(
+			{
+				"doctype": DONATION,
+				"supporter": make_supporter(missionary, "Later Giver"),
+				"missionary": missionary,
+				"amount": 300,
+				"donation_date": "2026-01-10",
+			}
+		)
+		check(300, 0)
+		gift.missionary = other
+		gift.save()
+		check(0, 300)
+		gift.donation_date = "2026-02-01"
+		gift.save()
+		check(0, 0)
+		gift.update({"donation_date": "2026-01-31", "missionary": missionary})
+		gift.save()
+		check(300, 0)
+		gift.delete()
+		check(0, 0)
+
+	def test_a_giving_statement_prints_as_a_letter(self):
+		_, missionary = make_missionary("steward-print")
+		supporter = make_supporter(missionary, "Lois & Eunice")
+		fund = make({"doctype": P + "Fund", "fund_name": "Print fund", "missionary": missionary}).name
+		make(
+			{
+				"doctype": DONATION,
+				"supporter": supporter,
+				"missionary": missionary,
+				"fund": fund,
+				"amount": 25,
+				"donation_date": today(),
+			}
+		)
+		statement = make(
+			{
+				"doctype": P + "Giving Statement",
+				"missionary": missionary,
+				"supporter": supporter,
+				"from_date": add_days(today(), -30),
+				"to_date": today(),
+				"message": "You were a help to us.",
+			}
+		)
+		page = frappe.get_print(statement.doctype, statement.name)
+		parts = ("Lois &amp; Eunice", "You were a help to us.", "Print fund", "Log steward-print")
+		places = [page.find(part) for part in parts]
+		self.assertNotIn(-1, places)
+		self.assertEqual(places, sorted(places))
+		head = make(
+			{"doctype": "Letter Head", "letter_head_name": "Steward head", "content": "Our agency"}
+		).name
+		self.assertIn("Our agency", frappe.get_print(statement.doctype, statement.name, letterhead=head))
+		for hidden in ("Series", "GST-.YYYY.", "Draft"):
+			self.assertNotIn(hidden, page)
+			self.assertNotIn(hidden, frappe.get_print(statement.doctype, statement.name, "Standard"))
+
+	def test_an_amount_is_more_than_zero(self):
+		_, missionary = make_missionary("steward-zero")
+		values = {"missionary": missionary, "supporter": make_supporter(missionary, "Zero Giver")}
+		for doctype in (DONATION, PLEDGE, P + "Recurring Donation"):
+			for amount in (0, -5):
+				doc = {"doctype": doctype, **values, "start_date": today(), "amount": amount}
+				with self.subTest(doctype=doctype, amount=amount):
+					self.assertRaisesRegex(frappe.ValidationError, "greater than zero", make, doc)
+
 	def test_missionary_works_with_the_pledges_that_an_admin_made_for_them(self):
 		user, missionary = make_missionary("steward-pledged")
 		_, other = make_missionary("steward-unpledged")

@@ -2,6 +2,7 @@
  "actions": [],
  "autoname": "naming_series:",
  "creation": "2026-12-19 11:58:37.900623",
+ "default_print_format": "Mit Giving Statement",
  "description": "a supporter's gifts for a period, to send them as a statement or receipt.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -31,6 +32,7 @@
    "hidden": 1,
    "label": "Series",
    "options": "GST-.YYYY.-.#####",
+   "print_hide": 1,
    "reqd": 1
   },
   {
@@ -81,7 +83,8 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Draft\nSent"
+   "options": "Draft\nSent",
+   "print_hide": 1
   },
   {
    "fieldname": "sent_on",
@@ -137,7 +140,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:55:52.490257",
+ "modified": "2026-12-23 10:21:28.040584",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Giving Statement",
