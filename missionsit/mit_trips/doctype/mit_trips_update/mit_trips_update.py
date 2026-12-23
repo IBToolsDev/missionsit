@@ -50,4 +50,5 @@ def check_on_trip(participants: list[str | None], trip: str | None) -> None:
 		)
 	)
 	for name in sorted(names - on_trip):
-		frappe.throw(frappe._("{0} is not on this trip.").format(name))
+		person = frappe.db.get_value("Mit Trips Participant", name, "full_name") or name
+		frappe.throw(frappe._("{0} is not on this trip.").format(person))

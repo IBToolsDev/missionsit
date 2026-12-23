@@ -439,3 +439,22 @@ class TestTrips(IntegrationTestCase):
 		self.assertTrue(found["leaving"].startswith("0 "))
 		self.assertEqual(found["Leaving within 30 days or under way with no emergency plan ready"], 1)
 		self.assertEqual(found["Leaving within 30 days or under way with no local contact"], 1)
+
+	def test_a_copy_of_a_trip_leaves_the_team_behind(self):
+		_user, missionary = make_missionary("copy")
+		original = trip("Test Copied Trip", missionary)
+		goer = make({"doctype": PARTICIPANT, "trip": original.name, "full_name": "Test Copy Goer"})
+		original.append("duties", {"duty_date": original.start_date, "duty": "Cook", "participant": goer.name})
+		original.append("gear", {"item": "Tent", "assigned_to": goer.name, "packed": 1})
+		original.save(ignore_permissions=True)
+
+		copy = frappe.copy_doc(original, ignore_no_copy=False)
+		copy.trip_name = "Test Copy Of Trip"
+		copy.insert(ignore_permissions=True)
+		self.assertEqual((copy.duties, copy.phone_tree, copy.emergency_status), ([], [], "Draft"))
+		self.assertEqual((original.status, copy.status), ("Open", "Planning"))
+		self.assertEqual([(r.item, r.assigned_to, r.packed) for r in copy.gear], [("Tent", None, 0)])
+
+		copy.append("gear", {"item": "Stove", "assigned_to": goer.name})
+		with self.assertRaisesRegex(frappe.ValidationError, "Test Copy Goer is not on this trip"):
+			copy.save(ignore_permissions=True)
