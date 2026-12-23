@@ -31,3 +31,24 @@ class TestDeputationPresentation(IntegrationTestCase):
 		html = renderer.render(doc, "print")
 		self.assertIn("Come over and help us", html)
 		self.assertIn("one small church", html)
+
+	def test_a_missionary_opens_what_somebody_else_made_for_them(self):
+		user, missionary = make_missionary("given")
+		other_user, _ = make_missionary("not-given")
+		made = [
+			make({"doctype": PRESENTATION, "presentation_name": "Given talk", "missionary": missionary}),
+			make(
+				{
+					"doctype": "Mit Deputation Schedule",
+					"schedule_name": "Given itinerary",
+					"missionary": missionary,
+				}
+			),
+		]
+		for doc in made:
+			with self.subTest(doc.doctype):
+				doc = frappe.get_doc(doc.doctype, doc.name)
+				self.assertTrue(doc.has_permission("write", user=user))
+				self.assertFalse(doc.has_permission("read", user=other_user))
+				roles = [row.role for row in doc.meta.permissions if row.create and row.write]
+				self.assertIn("Organization Admin", roles)

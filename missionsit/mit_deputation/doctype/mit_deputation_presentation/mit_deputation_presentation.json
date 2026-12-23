@@ -120,7 +120,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 09:46:24.634109",
+ "modified": "2026-12-23 09:52:36.862973",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Presentation",
@@ -144,7 +144,6 @@
    "delete": 1,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,
@@ -153,16 +152,16 @@
    "write": 1
   },
   {
-   "create": 0,
-   "delete": 0,
+   "create": 1,
+   "delete": 1,
    "email": 1,
    "export": 1,
    "print": 1,
    "read": 1,
    "report": 1,
    "role": "Organization Admin",
-   "share": 0,
-   "write": 0
+   "share": 1,
+   "write": 1
   }
  ],
  "search_fields": "presentation_name,missionary",
