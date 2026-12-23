@@ -1006,7 +1006,7 @@ Email campaign,Campaña de correo
 Email Campaign,Campaña de correo
 Email Campaigns,Campañas de correo
 Email campaigns,Campañas de correo
-Email campaigns go only to supporters who agreed to receive them.,Las campañas de correo solo llegan a los sostenedores que aceptaron recibirlas.
+Email campaigns and prayer team emails go only to supporters who agreed to receive them.,Las campañas y los correos del equipo de oración solo llegan a los sostenedores que aceptaron recibirlos.
 Email campaigns in draft,Campañas de correo en borrador
 Email campaigns scheduled in the next {0} days.,Campañas de correo programadas en los próximos {0} días.
 Email Consent,Consentimiento de correo
@@ -4631,7 +4631,7 @@ A task to call each supporter who stopped giving.,Una tarea para llamar a cada c
 This link is not valid. Open the link in the email again.,Este enlace no es válido. Abra otra vez el enlace del correo.
 You are not on this list any more.,Ya no está en esta lista.
 Updates from the trip {0},Noticias del viaje {0}
-Emails from {0},Correos de {0}
+Letters and prayer team emails from {0},Cartas y correos del equipo de oración de {0}
 Reminders to pray for {0},Recordatorios para orar por {0}
 {0} gets these emails.,{0} recibe estos correos.
 {0} gets no more of these emails.,{0} ya no recibe estos correos.
@@ -4698,7 +4698,7 @@ Do you want updates from {0}?,¿Desea recibir noticias de {0}?
 They go to {0}.,Llegan a {0}.
 Stop these updates,Dejar de recibir estas noticias
 You get no updates from {0},Usted no recibe noticias de {0}
-Nothing more goes to {0}.,Ya no se envía nada a {0}.
+No more letters or prayer team emails go to {0}.,Ya no se envían cartas ni correos del equipo de oración a {0}.
 Your choice is saved.,Su elección quedó guardada.
 This page did not load,Esta página no se cargó
 This link does not work,Este enlace no funciona

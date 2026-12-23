@@ -126,14 +126,15 @@ class MitWebAppSubscription(Document):
 		self.db_set("mailing_list", None)
 
 	def set_email_consent(self, supporter: str, consent: bool) -> None:
-		"""Email Consent on *supporter*, which every campaign asks for, with the date it was given."""
+		"""Email Consent on *supporter*, for campaigns and prayer team emails, with the date it was given."""
 		doc = frappe.get_doc(SUPPORTER, supporter)
 		if bool(doc.consent_email) != consent:
 			doc.update({"consent_email": int(consent), "consent_email_date": None})
 			doc.save(ignore_permissions=True)
 
 	def take_back_consent(self) -> None:
-		"""Nothing more goes to this address: not for the supporter, and not for another one who shares it."""
+		"""No campaign or prayer team email goes to this address: not for the supporter, and not for another one
+		who shares it."""
 		for name in frappe.get_all(
 			SUPPORTER,
 			filters={"missionary": self.missionary, "consent_email": 1},

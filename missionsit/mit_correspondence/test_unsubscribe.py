@@ -11,6 +11,7 @@ from urllib.parse import parse_qsl, urlsplit
 import frappe
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.tests import IntegrationTestCase
+from frappe.utils import getdate, today
 from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request
 
@@ -23,6 +24,7 @@ from missionsit.mit_correspondence.unsubscribe import (
 	get_unsubscribe_options,
 	unsubscribe,
 )
+from missionsit.mit_prayer_wall.doctype.mit_prayer_alert.mit_prayer_alert import get_team_people
 from missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment import send_reminders
 from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import (
 	get_partners_to_email,
@@ -105,7 +107,7 @@ class TestUnsubscribe(IntegrationTestCase):
 		self.assertIsNone(message["X-List-Unsubscribe"])
 		self.assertIn("<!--unsubscribe_url-->", sent.message, "the link under the text")
 		title, text = open_link(message["List-Unsubscribe"].strip("<>"))
-		self.assertEqual(title, "Emails from Tryphena of Rome")
+		self.assertEqual(title, "Letters and prayer team emails from Tryphena of Rome")
 		self.assertIn(f"{READER} gets these emails.", text)
 
 	def test_the_button_stops_the_campaigns_and_the_way_back_resumes_them(self):
@@ -170,6 +172,30 @@ class TestUnsubscribe(IntegrationTestCase):
 		self.assertEqual(open_link(signed, "POST")[0], "Link not found")
 		frappe.delete_doc(SUPPORTER, mine)
 		self.assertIn("not on this list any more", open_link(link, "POST")[1])
+
+	def test_prayer_team_emails_carry_the_link_and_stop_with_the_campaigns(self):
+		supporter = make_supporter(self.missionary)
+		members = [{"supporter": supporter}, {"user": "Administrator"}]
+		team = {"doctype": "Mit Prayer Team", "team_name": "Unsubscribe Team", "members": members}
+		about = {"missionary": self.missionary}
+		about["prayer_team"] = make({**team, "missionary": self.missionary}).name
+		month = getdate(today()).replace(day=1)
+		for values in (
+			{"doctype": "Mit Prayer Alert", "alert_title": "Pray now", "message": "Pray."},
+			{"doctype": "Mit Prayer Update", "update_title": "News", "body": "<p>News</p>"},
+			{"doctype": "Mit Prayer Calendar", "month": month, "days": [{"day": month, "focus": "Rome"}]},
+		):
+			with self.subTest(values["doctype"]), patch("frappe.sendmail") as sendmail:
+				make({**values, **about}).send()
+				sent = {call.kwargs["recipients"][0]: call.kwargs for call in sendmail.call_args_list}
+				self.assertEqual(len(sent), 2)
+				# A user of the site has no consent to take back.
+				self.assertEqual([to for to, options in sent.items() if "email_headers" in options], [READER])
+				link = get_link(sent[READER])
+				self.assertEqual(open_link(link)[0], "Letters and prayer team emails from Tryphena of Rome")
+		open_link(link, "POST")
+		self.assertEqual(self.consent(supporter), 0)
+		self.assertNotIn(READER, [person["email"] for person in get_team_people(about["prayer_team"])])
 
 	def test_prayer_reminders_stop(self):
 		commitments = [
