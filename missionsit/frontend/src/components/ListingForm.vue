@@ -99,7 +99,7 @@ async function submit() {
 
       <fieldset class="grid gap-4 border-t border-ink/10 pt-5 sm:grid-cols-2">
         <legend class="mb-1 text-sm font-semibold">{{ __('How missionaries can reach you') }}</legend>
-        <p class="-mt-1 text-sm text-ink-soft sm:col-span-2">{{ __('Shown on your post to signed-in missionaries only. Give at least one way to reach you.') }}</p>
+        <p class="-mt-1 text-sm text-ink-soft sm:col-span-2">{{ __('Shown on your post only to signed-in missionaries, churches and agencies. Give at least one way to reach you.') }}</p>
         <label class="label">
           <span>{{ __('Contact name') }}</span>
           <input v-model="listing.contact_name" class="field" maxlength="140" autocomplete="name" />

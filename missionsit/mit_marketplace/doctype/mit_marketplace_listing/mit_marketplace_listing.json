@@ -38,6 +38,7 @@
   "column_break_web",
   "submitter_name",
   "submitter_email",
+  "review_notes",
   "tab_connections"
  ],
  "fields": [
@@ -227,14 +228,23 @@
   {
    "fieldname": "submitter_name",
    "fieldtype": "Data",
-   "label": "Sent By"
+   "label": "Sent By",
+   "permlevel": 1
   },
   {
    "description": "For the review team. Not shown on the listing.",
    "fieldname": "submitter_email",
    "fieldtype": "Data",
    "label": "Sender Email",
-   "options": "Email"
+   "options": "Email",
+   "permlevel": 1
+  },
+  {
+   "description": "For the review team. Not shown on the listing.",
+   "fieldname": "review_notes",
+   "fieldtype": "Small Text",
+   "label": "Review Notes",
+   "permlevel": 1
   },
   {
    "fieldname": "tab_connections",
@@ -260,7 +270,7 @@
    "link_fieldname": "listing"
   }
  ],
- "modified": "2026-12-19 23:40:00.000000",
+ "modified": "2026-12-23 08:20:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "name": "Mit Marketplace Listing",
@@ -287,6 +297,32 @@
    "print": 1,
    "read": 1,
    "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "permlevel": 1,
+   "print": 0,
+   "read": 1,
+   "report": 0,
+   "role": "System Manager",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "permlevel": 1,
+   "print": 0,
+   "read": 1,
+   "report": 0,
    "role": "Organization Admin",
    "share": 0,
    "write": 1

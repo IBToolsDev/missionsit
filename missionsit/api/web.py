@@ -8,8 +8,8 @@ profiles, active donation pages and campaigns, trips that are planned or open, p
 set to show on the Prayer Wall, and active Marketplace listings. Each reads with
 `frappe.get_all` and an explicit field list, so a field added to a DocType later never leaks
 by accident. A listing's contact details are the one thing a guest does not get: they go to
-signed-in missionaries and admins only. The member portal needs a signed-in user and shows only
-that user's own records, matched by email.
+signed-in missionaries, churches, agencies and admins only. The member portal needs a signed-in user
+and shows only that user's own records, matched by email.
 
 Visitors can also send things in: churches for the directory, prayer requests, and free
 resources for the Marketplace. Each waits for review before anyone else sees it.
@@ -32,7 +32,7 @@ LISTING = "Mit Marketplace Listing"
 # Answered prayer stays on the wall as long as these settings say, as a record of what God has done.
 PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
 # Who sees how to reach the person offering a Marketplace listing.
-CONTACT_ROLES = {"Missionary", "Organization Admin", "System Manager"}
+CONTACT_ROLES = {"Missionary", "Missions Church User", "Agency User", "Organization Admin", "System Manager"}
 
 # The church map's MapLibre style. OpenFreeMap needs no key; to use your own tile server, set
 # "missions_map_style" in site_config.json to its style URL.
@@ -210,7 +210,8 @@ def submit_prayer_request(
 @frappe.whitelist(allow_guest=True)
 def get_marketplace() -> dict:
 	"""Active listings, newest first. How to reach the person offering each one is included
-	only for signed-in missionaries and admins; everyone else sees what is offered and where."""
+	only for signed-in missionaries, churches, agencies and admins; everyone else sees what is offered
+	and where."""
 	contacts = _can_see_contacts()
 	return {
 		"listings": _listings(with_contact=contacts),
@@ -285,7 +286,7 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 			"from_web": 1,
 			"submitter_name": _clean(submitter_name) or values["contact_name"],
 			"submitter_email": submitter_email or values["email"],
-			"notes": "\n".join(notes) or None,
+			"review_notes": "\n".join(notes) or None,
 		}
 	).insert(ignore_permissions=True)
 	return {"received": 1}

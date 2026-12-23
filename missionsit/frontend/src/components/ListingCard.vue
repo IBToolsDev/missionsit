@@ -2,7 +2,8 @@
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
 // One free resource on the Marketplace. How to reach the person offering it shows only when the
-// server sent it, which it does for signed-in missionaries and admins.
+// server sent it, which it does for signed-in missionaries, churches, agencies
+// and admins.
 import { computed, ref } from 'vue'
 import { typeIcon } from '@/marketplace'
 
@@ -58,7 +59,7 @@ const site = (url) => String(url || '').replace(/^https?:\/\//, '').replace(/\/$
         </a>
       </div>
       <p v-else-if="!contact" class="flex items-center gap-2 border-t border-ink/10 pt-4 text-sm text-ink-soft">
-        <span class="lucide-lock size-4 shrink-0" aria-hidden="true" />{{ __('How to reach them is shown to missionaries.') }}
+        <span class="lucide-lock size-4 shrink-0" aria-hidden="true" />{{ __('How to reach them is shown to missionaries, churches and agencies.') }}
       </p>
     </div>
   </article>

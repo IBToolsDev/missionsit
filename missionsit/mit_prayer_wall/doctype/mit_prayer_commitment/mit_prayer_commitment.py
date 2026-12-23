@@ -171,19 +171,27 @@ def get_shared_requests(missionary: str, team: str | None = None) -> list[dict]:
 	return [r for r in found if r.wall_status == "Shown" or not r.prayer_team or r.prayer_team == team]
 
 
-def get_calendar_focus(missionary: str, day: date) -> dict | None:
-	"""The focus for *day* on *missionary*'s prayer calendar, if one is made."""
+def get_calendar_focus(missionary: str, day: date, team: str | None = None) -> dict | None:
+	"""The focus for *day* that the people of *team* may see: from the team's own calendar of the month,
+	else from one that names no team. A day for a request that is not shared with them is left out."""
 	calendars = frappe.get_all(
-		CALENDAR, filters={"missionary": missionary, "month": day.replace(day=1)}, pluck="name"
+		CALENDAR,
+		filters={"missionary": missionary, "month": day.replace(day=1)},
+		fields=["name", "prayer_team"],
+		order_by="creation desc",
 	)
-	if not calendars:
-		return None
-	return frappe.db.get_value(
-		CALENDAR_DAY,
-		{"parenttype": CALENDAR, "parent": ["in", calendars], "day": day},
-		["focus", "scripture", "details"],
-		as_dict=True,
-	)
+	calendars = [c for c in calendars if not c.prayer_team or c.prayer_team == team]
+	shared = {request.name for request in get_shared_requests(missionary, team)}
+	for month in sorted(calendars, key=lambda c: not c.prayer_team):
+		focus = frappe.db.get_value(
+			CALENDAR_DAY,
+			{"parenttype": CALENDAR, "parent": month.name, "day": day},
+			["focus", "scripture", "details", "prayer_request"],
+			as_dict=True,
+		)
+		if focus and (not focus.prayer_request or focus.prayer_request in shared):
+			return focus
+	return None
 
 
 def get_reminder(row, day: date) -> str:
@@ -192,7 +200,7 @@ def get_reminder(row, day: date) -> str:
 		f"<p>{escape_html(_('Dear {0},').format(row.person_name or _('friend')))}</p>",
 		f"<p>{escape_html(_('Thank you for praying today for {0}.').format(_missionary_name(row.missionary)))}</p>",
 	]
-	focus = get_calendar_focus(row.missionary, day)
+	focus = get_calendar_focus(row.missionary, day, row.prayer_team)
 	if focus:
 		line = escape_html(focus.focus) + (f" ({escape_html(focus.scripture)})" if focus.scripture else "")
 		parts.append(f"<p><b>{escape_html(_('Today on the prayer calendar:'))}</b> {line}</p>")

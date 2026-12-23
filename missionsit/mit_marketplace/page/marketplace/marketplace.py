@@ -64,7 +64,8 @@ def get_home() -> dict:
 		lede=_(
 			"Free resources for missionaries, posted by churches, businesses and families: a place to "
 			"stay, a car to borrow, care, books and supplies. Active listings appear on the "
-			"Marketplace in the web app; how to reach each one is shown to missionaries only."
+			"Marketplace in the web app; how to reach each one is shown only to signed-in missionaries, "
+			"churches and agencies."
 		),
 		headline=headline,
 		headline_reads=LISTING,

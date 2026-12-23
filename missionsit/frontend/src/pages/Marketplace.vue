@@ -54,9 +54,9 @@ const shown = computed(() => {
     <PageState :resource="market" v-slot="{ data }">
       <p v-if="!data.can_see_contacts && listings.length" class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-5 bg-mist px-4 py-3 text-sm text-ink-soft">
         <span class="lucide-lock size-4 shrink-0" aria-hidden="true" />
-        <template v-if="data.signed_in">{{ __('How to reach each one is shown to missionaries. If you are one, ask the office to give your account the Missionary role.') }}</template>
+        <template v-if="data.signed_in">{{ __('How to reach each one is shown to missionaries, churches and agencies. If you are one of them, ask the office to give your account its role.') }}</template>
         <template v-else>
-          {{ __('Missionary? Sign in to see how to reach each one.') }}
+          {{ __('Missionary, church or agency? Sign in to see how to reach each one.') }}
           <a :href="links.signIn('/missions/marketplace')" class="font-semibold text-airmail hover:underline">{{ __('Sign in') }}</a>
         </template>
       </p>

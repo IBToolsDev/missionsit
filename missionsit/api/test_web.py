@@ -1,0 +1,84 @@
+# This source code is freely given for the sake of the gospel (Matthew 10:8)
+# and is licensed under MIT No Attribution (MIT-0).
+
+"""Tests for a Marketplace listing that a visitor sends in: who reads the notes for the reviewer, and who sees
+how to reach the person behind it."""
+
+from unittest.mock import patch
+
+import frappe
+from frappe.tests import IntegrationTestCase
+
+from missionsit.api import portal, web
+from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.test_tentmaker_scope import make_user
+
+LISTING = "Mit Marketplace Listing"
+
+
+class TestWeb(IntegrationTestCase):
+	def setUp(self):
+		self.addCleanup(frappe.db.rollback)
+		self.addCleanup(frappe.set_user, "Administrator")
+
+	def submit_listing(self, title: str, **values):
+		frappe.set_user("Guest")
+		with patch.object(web, "_portal_on", return_value=True):
+			web.submit_listing(
+				{"listing_title": title, "description": "A room", "phone": "555-0100", **values},
+				submitter_name="Sam Sender",
+				submitter_email="web-sender@example.com",
+			)
+		frappe.set_user("Administrator")
+		return frappe.get_doc(LISTING, {"listing_title": title})
+
+	def test_the_sender_and_the_review_notes_are_for_admins(self):
+		listing = self.submit_listing("Web Private Sender", email="not an address")
+		self.assertIn("not an address", listing.review_notes)
+		self.assertFalse(listing.notes)
+		listing.update({"status": "Active", "address_line": "1 Elm Street"}).save()
+		listing.update({"review_notes": "Called the sender", "city": "Leeds"}).save(ignore_version=False)
+		history = frappe.db.get_value(
+			"Version", {"docname": listing.name, "data": ["like", "%Leeds%"]}, "data"
+		)
+		self.assertNotIn("Called the sender", history)
+		missionary, _ = make_missionary("web-reader")
+		readers = {
+			missionary: False,
+			make_user("web-church@example.com", "Missions Church User"): False,
+			make_user("web-agency@example.com", "Agency User"): False,
+			make_user("web-admin@example.com", "Organization Admin"): True,
+		}
+		private = ("submitter_name", "submitter_email", "review_notes")
+		for user, is_admin in readers.items():
+			frappe.set_user(user)
+			record = portal.get_record(LISTING, listing.name)
+			shown = {field["fieldname"] for section in record["sections"] for field in section["fields"]}
+			self.assertIn("phone", shown, user)
+			self.assertEqual(shown.issuperset(private), is_admin, user)
+			self.assertEqual(not shown.isdisjoint(private), is_admin, user)
+			row = frappe.get_list(LISTING, filters={"name": listing.name}, fields=["name", *private])[0]
+			self.assertEqual(any(row.get(field) for field in private), is_admin, user)
+
+	def test_members_see_how_to_reach_a_listing_and_visitors_do_not(self):
+		listing = make(
+			{
+				"doctype": LISTING,
+				"listing_title": "Web Reach",
+				"listing_type": "Housing",
+				"status": "Active",
+				"phone": "555-0100",
+			}
+		).name
+		missionary, _ = make_missionary("web-reach")
+		readers = {
+			missionary: True,
+			make_user("web-reach-church@example.com", "Missions Church User"): True,
+			make_user("web-reach-agency@example.com", "Agency User"): True,
+			"Guest": False,
+		}
+		for user, can_see in readers.items():
+			frappe.set_user(user)
+			market = web.get_marketplace()
+			contact = next(row["contact"] for row in market["listings"] if row["name"] == listing)
+			self.assertEqual((market["can_see_contacts"], bool(contact)), (can_see, can_see), user)

@@ -12,6 +12,7 @@ from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship.test_stewardship_records import make_account, make_supporter
 from missionsit.patches import (
 	gift_records_follow_missionary,
+	separate_listing_review_notes,
 	work_out_totals_again,
 )
 from missionsit.test_module_homes import use_currency
@@ -19,6 +20,7 @@ from missionsit.test_module_homes import use_currency
 DONATION = "Mit Stewardship Donation"
 LEDGER = "Mit Stewardship General Ledger"
 THANKS = "Mit Correspondence Gift Thank You"
+LISTING = "Mit Marketplace Listing"
 
 
 class TestUpgradePatches(IntegrationTestCase):
@@ -52,6 +54,39 @@ class TestUpgradePatches(IntegrationTestCase):
 		gift_records_follow_missionary.execute()
 		self.assertEqual(frappe.db.get_value(LEDGER, {"source_name": gift.name}, "missionary"), other)
 		self.assertEqual(frappe.db.get_value(THANKS, {"donation": gift.name}, "missionary"), other)
+
+	def test_review_notes_of_a_listing_from_the_web_leave_its_notes(self):
+		listings = {
+			from_web: make(
+				{
+					"doctype": LISTING,
+					"listing_title": f"Upgrade Listing {from_web}",
+					"listing_type": "Housing",
+					"notes": "Email given: someone@",
+					"from_web": from_web,
+				}
+			).name
+			for from_web in (1, 0)
+		}
+		sent = frappe.get_doc(LISTING, listings[1])
+		sent.update({"notes": "Email given: someone@example", "city": "Leeds"}).save(ignore_version=False)
+		permission = {"parent": LISTING, "parenttype": "DocType", "parentfield": "permissions"}
+		make({"doctype": "Custom DocPerm", **permission, "role": "Organization Admin", "permlevel": 0})
+		self.addCleanup(frappe.clear_cache, doctype=LISTING)
+		for _run in range(2):
+			separate_listing_review_notes.execute()
+		self.assertEqual(
+			frappe.db.get_value(LISTING, listings[1], ["notes", "review_notes"]),
+			(None, "Email given: someone@example"),
+		)
+		history = frappe.db.get_value("Version", {"ref_doctype": LISTING, "docname": listings[1]}, "data")
+		self.assertIn("Leeds", history)
+		self.assertNotIn("Email given", history)
+		self.assertEqual(frappe.db.get_value(LISTING, listings[0], "notes"), "Email given: someone@")
+		self.assertEqual(
+			set(frappe.get_all("Custom DocPerm", {"parent": LISTING, "permlevel": 1}, pluck="role")),
+			{"System Manager", "Organization Admin"},
+		)
 
 	def test_old_totals_are_worked_out_again(self):
 		account = make_account(self.missionary, "Upgrade Bank", 500)

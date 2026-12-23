@@ -1302,7 +1302,7 @@ Free Campsite,Campamento gratuito
 Free Hot Spring,Aguas termales gratuitas
 free or low cost,gratis o de bajo costo
 Free resources appear here once our team adds them.,Los recursos gratuitos aparecen aquí cuando nuestro equipo los agrega.
-"Free resources for missionaries, posted by churches, businesses and families: a place to stay, a car to borrow, care, books and supplies. Active listings appear on the Marketplace in the web app; how to reach each one is shown to missionaries only.","Recursos gratuitos para misioneros, publicados por iglesias, empresas y familias: un lugar donde hospedarse, un auto prestado, atención, libros y suministros. Los anuncios activos aparecen en el Mercado de la aplicación web; la forma de contacto solo se muestra a los misioneros."
+"Free resources for missionaries, posted by churches, businesses and families: a place to stay, a car to borrow, care, books and supplies. Active listings appear on the Marketplace in the web app; how to reach each one is shown only to signed-in missionaries, churches and agencies.","Recursos gratuitos para misioneros, publicados por iglesias, empresas y familias: un lugar donde hospedarse, un auto prestado, atención, libros y suministros. Los anuncios activos aparecen en el Mercado de la aplicación web; la forma de contacto solo se muestra a los misioneros, iglesias y agencias con sesión iniciada."
 "Free resources for missionaries: a place to stay on furlough, a car to borrow, care from a doctor or counselor, books and supplies for the field. Given by churches, businesses and families.","Recursos gratuitos para misioneros: un lugar donde hospedarse durante la licencia, un auto prestado, atención de un médico o consejero, libros y suministros para el campo. Ofrecidos por iglesias, empresas y familias."
 Freelance,Independiente
 Freight,Carga
@@ -1582,9 +1582,9 @@ How the visits went,Cómo fueron las visitas
 How they are doing,Cómo están
 How They Know the Missionary,Cómo conoce al misionero
 How to Pray,Cómo orar
-"How to reach each one is shown to missionaries. If you are one, ask the office to give your account the Missionary role.","La forma de contacto de cada uno se muestra a los misioneros. Si usted es misionero, pida a la oficina que asigne a su cuenta el rol de Misionero."
+"How to reach each one is shown to missionaries, churches and agencies. If you are one of them, ask the office to give your account its role.","La forma de contacto de cada uno se muestra a misioneros, iglesias y agencias. Si usted es uno de ellos, pida a la oficina que asigne a su cuenta el rol que le corresponde."
 How to Reach It,Cómo llegar a ella
-How to reach them is shown to missionaries.,La forma de contacto se muestra a los misioneros.
+"How to reach them is shown to missionaries, churches and agencies.","La forma de contacto se muestra a misioneros, iglesias y agencias."
 How was {0}?,¿Cómo le fue en {0}?
 How-to articles,Artículos de instrucciones
 HTML,HTML
@@ -2005,7 +2005,7 @@ Missionary Record,Registro de misionero
 Missionary Team,Equipo misionero
 Missionary Teams,Equipos misioneros
 Missionary Training Center,Centro de capacitación misionera
-Missionary? Sign in to see how to reach each one.,¿Es misionero? Inicie sesión para ver cómo contactar a cada uno.
+"Missionary, church or agency? Sign in to see how to reach each one.","¿Es misionero, iglesia o agencia? Inicie sesión para ver cómo contactar a cada uno."
 Missions,Misiones
 Missions AI User,Usuario de IA de misiones
 Missions Chairman,Presidente de misiones
@@ -3424,7 +3424,7 @@ Shown after a visitor sends a form. Leave empty for the standard thank you.,Se m
 Shown in the editor's list of blocks.,Se muestra en la lista de bloques del editor.
 shown in the web app,mostrados en la aplicación web
 "Shown on the listing: the church, business or family offering it.","Se muestra en el anuncio: la iglesia, empresa o familia que lo ofrece."
-Shown on your post to signed-in missionaries only. Give at least one way to reach you.,Se muestra en su publicación solo a misioneros con sesión iniciada. Indique al menos una forma de contactarle.
+"Shown on your post only to signed-in missionaries, churches and agencies. Give at least one way to reach you.","Se muestra en su publicación solo a misioneros, iglesias y agencias con sesión iniciada. Indique al menos una forma de contactarle."
 "Shown puts this request on the public Prayer Wall in the web app, with the missionary's name. Requests sent from the web app wait for review until someone sets this to Shown.","Mostrado pone esta petición en el Muro de Oración público de la aplicación web, con el nombre del misionero. Las peticiones enviadas desde la aplicación web esperan revisión hasta que alguien las marque como Mostrado."
 Shown to each participant beside the requirement.,Se muestra a cada participante junto al requisito.
 Shown With,Se muestra con
