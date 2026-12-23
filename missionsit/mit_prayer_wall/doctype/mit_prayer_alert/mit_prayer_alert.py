@@ -5,10 +5,11 @@
 evacuation.
 
 Send goes to each member of the team: by email, and by SMS too when the alert asks for it and SMS Settings
-has a gateway. A supporter is emailed only with Email Consent. Each message carries a link of its own. The
-link opens a page with an "I am praying" button, so a mail scanner that opens links does not answer for the
-person; pressing it marks the person as praying and logs a prayer on the alert's request. The alert belongs
-to its missionary (missionsit.missionary_scope), and only someone who may change it sends or resolves it.
+has a gateway. A supporter is emailed only with Email Consent. The texts go out in the background, and the
+alert records each one as it goes. Each message carries a link of its own. The link opens a page with an
+"I am praying" button, so a mail scanner that opens links does not answer for the person; pressing it marks
+the person as praying and logs a prayer on the alert's request. The alert belongs to its missionary
+(missionsit.missionary_scope), and only someone who may change it sends or resolves it.
 """
 
 import frappe
@@ -44,12 +45,17 @@ class MitPrayerAlert(Document):
 		self.keep_answers()
 
 	def keep_answers(self) -> None:
-		"""Count who is praying. People answer while the form is open, so it may lack the latest answers."""
+		"""Count who is praying. People answer and texts go out while the form is open, so it may lack the
+		latest of both."""
 		before = self.get_doc_before_save()
-		answered = {row.name: row.praying_on for row in before.recipients if row.is_praying} if before else {}
+		stored = {row.name: row for row in before.recipients} if before else {}
 		for row in self.recipients:
-			if row.name in answered:
-				row.is_praying, row.praying_on = 1, answered[row.name]
+			if kept := stored.get(row.name):
+				row.reached_by = kept.reached_by
+				if kept.is_praying:
+					row.is_praying, row.praying_on = 1, kept.praying_on
+		if before and before.status != "Draft":
+			self.sent_count = before.sent_count
 		self.praying_count = sum(1 for row in self.recipients if row.is_praying)
 
 	def send(self) -> int:
@@ -62,45 +68,74 @@ class MitPrayerAlert(Document):
 		people = get_reachable_people(self.prayer_team, use_sms)
 		for person in people:
 			person["response_key"] = frappe.generate_hash(length=24)
-			person["reached_by"] = self._reach(person, use_sms)
+			person["reached_by"] = self._send_email(person)
 			self.append("recipients", person)
 		self.sent_count = sum(1 for row in self.recipients if row.reached_by)
-		if not self.sent_count:
+		texts = use_sms and any(person.get("mobile_no") for person in people)
+		if not self.sent_count and not texts:
 			frappe.throw(_("The alert could not be sent to anyone. See the Error Log."))
-		if failed := [row.recipient_name for row in self.recipients if not row.reached_by]:
-			frappe.msgprint(_("The SMS to {0} failed. See the Error Log.").format(", ".join(failed)))
 		self.status, self.sent_on = "Sent", now_datetime()
 		self.flags.status_change = True
 		self.save()
+		if texts:
+			frappe.enqueue(f"{METHOD}.send_texts", queue="long", enqueue_after_commit=True, name=self.name)
 		if self.send_by == "Email and SMS" and not use_sms:
 			frappe.msgprint(_("SMS Settings has no gateway, so the alert went by email only."))
-		return self.sent_count
+		return sum(1 for row in self.recipients if row.reached_by or (use_sms and row.mobile_no))
 
-	def _reach(self, person: dict, use_sms: bool) -> str:
-		"""Send to one *person*, and return how they were reached: Email, SMS, both, or blank."""
-		link = get_url(f"/api/method/{METHOD}.praying?key={person['response_key']}")
-		reached = []
-		if person.get("email"):
-			frappe.sendmail(
-				recipients=[person["email"]],
-				subject=_("Urgent prayer: {0}").format(self.alert_title),
-				message=self._email(person, link),
-				reference_doctype=self.doctype,
-				reference_name=self.name,
-			)
-			reached.append("Email")
-		if use_sms and person.get("mobile_no"):
-			# Frappe's sender without its role check: the caller's right to the alert is checked already.
-			from frappe.core.doctype.sms_settings.sms_settings import _send_sms
+	def _send_email(self, person: dict) -> str:
+		"""Email one *person*, and return "Email", or blank when they have no address."""
+		if not person.get("email"):
+			return ""
+		frappe.sendmail(
+			recipients=[person["email"]],
+			subject=_("Urgent prayer: {0}").format(self.alert_title),
+			message=self._email(person, _answer_link(person["response_key"])),
+			reference_doctype=self.doctype,
+			reference_name=self.name,
+		)
+		return "Email"
 
+	def send_texts(self) -> None:
+		"""Text each person with a mobile number, then record who got it and who did not."""
+		# Frappe's sender without its role check: the sender's right to the alert is checked already.
+		from frappe.core.doctype.sms_settings.sms_settings import _send_sms
+
+		failed = []
+		for row in self.recipients:
+			if not row.mobile_no or "SMS" in (row.reached_by or ""):
+				continue
+			text = f"{self.alert_title}: {self.message} {_answer_link(row.response_key)}"
 			try:
-				_send_sms(
-					[person["mobile_no"]], f"{self.alert_title}: {self.message} {link}", success_msg=False
-				)
-				reached.append("SMS")
+				_send_sms([row.mobile_no], text, success_msg=False)
 			except Exception:
 				frappe.log_error(title=_("Prayer alert SMS failed"), reference_doctype=self.doctype)
-		return ", ".join(reached)
+				failed.append(row.recipient_name)
+			else:
+				reached_by = ", ".join(filter(None, (row.reached_by, "SMS")))
+				row.db_set("reached_by", reached_by, update_modified=False)
+			# A text cannot be called back, and its reader may answer while the others go out.
+			frappe.db.commit()
+		self.record_texts(failed)
+
+	def record_texts(self, failed: list[str]) -> None:
+		"""Count who was reached and say which texts *failed*. An alert that reached nobody is a draft again,
+		so that it can be sent once more. It may have been changed or resolved while the texts went out."""
+		self.reload()
+		self.db_set("sent_count", sum(1 for row in self.recipients if row.reached_by))
+		if not self.sent_count and self.status == "Sent":
+			self.update({"status": "Draft", "sent_on": None, "recipients": []})
+			self.flags.status_change = True
+			self.save(ignore_permissions=True)
+			message = _("The alert could not be sent to anyone. See the Error Log.")
+		elif failed:
+			message = _("The SMS to {0} failed. See the Error Log.").format(escape_html(", ".join(failed)))
+		else:
+			message = None
+		if message:
+			self.add_comment("Info", message)
+			frappe.publish_realtime("msgprint", message, user=frappe.session.user, after_commit=True)
+		self.notify_update()
 
 	def _email(self, person: dict, link: str) -> str:
 		missionary = frappe.db.get_value("Mit Directory Missionaries", self.missionary, "missionary_name")
@@ -120,6 +155,15 @@ class MitPrayerAlert(Document):
 			self.resolution = resolution
 		self.flags.status_change = True
 		self.save()
+
+
+def send_texts(name: str) -> None:
+	"""The background job that texts the alert *name* to its prayer team."""
+	frappe.get_doc(ALERT, name).send_texts()
+
+
+def _answer_link(key: str) -> str:
+	return get_url(f"/api/method/{METHOD}.praying?key={key}")
 
 
 def get_reachable_people(team: str, use_sms: bool = False) -> list[dict]:
