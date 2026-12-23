@@ -8,9 +8,11 @@ only their own trips."""
 import json
 
 import frappe
+from frappe.desk.search import search_link
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
+from missionsit.mit_configs.editor import api as editor
 from missionsit.mit_configs.editor import renderer
 from missionsit.mit_trips.doctype.mit_trips_map.mit_trips_map import get_trip_map
 from missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant import (
@@ -24,6 +26,8 @@ PARTICIPANT = "Mit Trips Participant"
 UPDATE = "Mit Trips Update"
 REPORT = "Mit Trips Report"
 REQUIREMENT = "Mit Trips Requirement"
+MISSIONARY = "Mit Directory Missionaries"
+ORGANIZATION = "Mit Directory Organizations"
 
 
 def make(doc: dict):
@@ -42,6 +46,18 @@ def make_missionary(key: str) -> tuple[str, str]:
 	).name
 	return user, make(
 		{"doctype": "Mit Directory Missionaries", "missionary_name": f"Trips {key}", "user": user}
+	).name
+
+
+def make_leader(key: str) -> str:
+	return make(
+		{
+			"doctype": "User",
+			"email": f"trips-trip-{key}@example.com",
+			"first_name": "Trips Leader",
+			"send_welcome_email": 0,
+			"roles": [{"role": "Trip Leader"}],
+		}
 	).name
 
 
@@ -298,15 +314,7 @@ class TestTrips(IntegrationTestCase):
 	def test_trip_leader_reaches_trip_expenses_but_not_a_missionarys_own(self):
 		_user, missionary = make_missionary("leader")
 		costly = trip("Test Leader Trip", missionary)
-		leader = make(
-			{
-				"doctype": "User",
-				"email": "trips-trip-leader@example.com",
-				"first_name": "Trips Leader",
-				"send_welcome_email": 0,
-				"roles": [{"role": "Trip Leader"}],
-			}
-		).name
+		leader = make_leader("leader")
 		expense = {"doctype": "Mit Stewardship Expense", "missionary": missionary, "expense_date": today()}
 		on_trip = make({**expense, "trip": costly.name, "amount": 100})
 		own = make({**expense, "category": "Housing", "amount": 900})
@@ -322,3 +330,42 @@ class TestTrips(IntegrationTestCase):
 			self.assertEqual(recorded.trip, costly.name)
 		finally:
 			frappe.set_user("Administrator")
+
+	def test_trip_leader_chooses_a_missionary_and_an_organization_by_name_only(self):
+		_user, missionary = make_missionary("chosen")
+		frappe.db.set_value(MISSIONARY, missionary, "email", "chosen@example.com")
+		organization = make({"doctype": ORGANIZATION, "organization_name": "Trips Chosen Agency"}).name
+		with self.set_user(make_leader("chooser")):
+			for doctype, name in ((MISSIONARY, missionary), (ORGANIZATION, organization)):
+				self.assertIn(name, [row["value"] for row in search_link(doctype, name)])
+				self.assertTrue(frappe.has_permission(doctype, "select", doc=name))
+				self.assertFalse(frappe.has_permission(doctype, "read", doc=name))
+			fields = ["name", "missionary_name", "email"]
+			found = frappe.get_list(MISSIONARY, filters={"name": missionary}, fields=fields)
+			self.assertEqual(found, [{"name": missionary, "missionary_name": "Trips chosen"}])
+			self.assertFalse(frappe.has_permission("Mit Contacts Supporter", "select"))
+			led = frappe.get_doc(
+				{
+					"doctype": TRIP,
+					"trip_name": "Test Chosen Trip",
+					"missionary": missionary,
+					"organization": organization,
+				}
+			).insert()
+			update = frappe.get_doc(
+				{"doctype": UPDATE, "trip": led.name, "title": "Test Chosen Update"}
+			).insert()
+			self.assertEqual(editor.get_look(UPDATE, update.missionary)["display_name"], "Trips chosen")
+			self.assertTrue(editor.preview(UPDATE, update.as_dict()))
+
+	def test_an_expense_takes_the_missionary_of_its_trip_and_keeps_it(self):
+		_user, missionary = make_missionary("spender")
+		_user, successor = make_missionary("successor")
+		shared = trip("Test Shared Trip", missionary)
+		values = {"doctype": "Mit Stewardship Expense", "trip": shared.name, "amount": 50}
+		with self.set_user(make_leader("spender")):
+			expense = frappe.get_doc({**values, "expense_date": today()}).insert()
+		self.assertEqual(expense.missionary, missionary)
+		shared.missionary = successor
+		shared.save(ignore_permissions=True)
+		self.assertEqual(frappe.db.get_value(expense.doctype, expense.name, "missionary"), missionary)

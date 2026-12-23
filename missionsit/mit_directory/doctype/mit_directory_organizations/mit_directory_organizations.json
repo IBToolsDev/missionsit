@@ -87,7 +87,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 08:34:00.000000",
+ "modified": "2026-12-23 09:08:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Organizations",
@@ -145,6 +145,16 @@
    "permlevel": 1,
    "read": 1,
    "role": "Missionary"
+  },
+  {
+   "email": 0,
+   "export": 0,
+   "print": 0,
+   "read": 0,
+   "report": 0,
+   "role": "Trip Leader",
+   "select": 1,
+   "share": 0
   }
  ],
  "search_fields": "organization_type,primary_contact",

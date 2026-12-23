@@ -253,10 +253,11 @@ def move_records_along(doc, method=None) -> None:
 
 
 def get_fetched_missionaries() -> list[tuple[str, str, str]]:
-	"""The doctypes that fetch their missionary from another record: (doctype, link field, linked doctype)."""
+	"""The doctypes that take their missionary from another record: (doctype, link field, linked doctype). A
+	missionary that is only suggested, as the trip's on an expense, does not follow."""
 	fields = frappe.get_all(
 		"DocField",
-		filters={"fieldname": "missionary", "fetch_from": ["like", "%.missionary"]},
+		filters={"fieldname": "missionary", "fetch_from": ["like", "%.missionary"], "fetch_if_empty": 0},
 		fields=["parent", "fetch_from"],
 	)
 	links = [(field.parent, field.fetch_from.split(".")[0]) for field in fields]

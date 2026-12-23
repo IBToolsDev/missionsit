@@ -88,7 +88,8 @@
 - Short-term trip planning: destination, dates, per-person cost and status
 - Public applications flow into the desk; accepting an application promotes the applicant to a Trip Participant automatically
 - Each participant's support-raising progress rolls up from their linked donations, so trip leaders see who is fully funded at a glance
-- Trip expenses tracked per trip
+- Trip expenses tracked per trip. An expense takes the missionary of its trip unless you choose another
+- A trip leader chooses the missionary and the organization of a trip by name, and does not open their records or a supporter's
 - An organization admin reads the trips of their organization's missionaries, with the applications, team, travel details and records of each, and changes none of them
 - The menu has three groups of five lists: Trips, Getting Ready, and On the Field
 - Local contacts for each trip: the host, translators, drivers, a doctor and others the team needs on the ground, with their phone, languages, when they can help and what they are paid. Those marked for it print on the trip's Emergency Card, and the Trips home shows trips leaving within 30 days with no local contact

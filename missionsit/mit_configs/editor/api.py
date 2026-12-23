@@ -81,8 +81,9 @@ def _check(doctype: str, doc, ptype: str) -> None:
 
 
 def _check_missionary(missionary: str | None) -> None:
-	"""Throw unless the user may read *missionary*, whose style (signature, give link) the page shows."""
-	if missionary and not frappe.has_permission(renderer.MISSIONARY, "read", doc=missionary):
+	"""Throw unless the user may choose *missionary*, whose style (signature, give link) the page shows. A
+	Trip Leader chooses a missionary by name and does not read the record."""
+	if missionary and not frappe.has_permission(renderer.MISSIONARY, "select", doc=missionary):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
 
