@@ -13,7 +13,7 @@
 // /assets, so the editor needs no outside website. letter_editor.js loads it with frappe.require when a
 // letter form opens, and calls missionsit.letter_editor.mount.
 
-import { createApp, h, reactive, ref, nextTick, onMounted, onUpdated, onBeforeUnmount, watch } from "vue";
+import { createApp, h, inject, provide, reactive, ref, nextTick, onMounted, onUpdated, onBeforeUnmount, watch } from "vue";
 
 const API = "missionsit.mit_configs.editor.api";
 const FIELDS = [
@@ -420,22 +420,33 @@ const Items = {
 };
 
 // The desk's own Text Editor control (Quill), so formatting and sanitizing match every other field. Its
-// toolbar shows only while the block is being edited.
+// toolbar shows only while the block is being edited. It passes the text on when the writer pauses, and at
+// once when the editor asks for what still waits ("typed"), such as before a save.
 const RichText = {
 	props: ["modelValue", "readonly"],
 	emits: ["update:modelValue"],
 	setup(props, { emit }) {
 		const el = ref(null);
+		const typed = inject("typed");
+		let known; // the text as the control writes it, so that drawing a letter does not change it
+		let send;
 		onMounted(() => {
 			const control = frappe.ui.form.make_control({
 				parent: el.value,
 				df: { fieldtype: "Text Editor", fieldname: "mle_content", label: "", read_only: props.readonly ? 1 : 0 },
 				render_input: true,
 			});
-			control.set_value(props.modelValue || "");
-			const changed = frappe.utils.debounce(() => emit("update:modelValue", control.get_value() || ""), 300);
-			control.quill?.on("text-change", changed);
+			control.set_value(props.modelValue || "").then(() => (known = control.get_value() || ""));
+			send = () => {
+				const text = control.get_value() || "";
+				if (known === undefined || text === known) return;
+				known = text;
+				emit("update:modelValue", text);
+			};
+			control.quill?.on("text-change", frappe.utils.debounce(send, 300));
+			typed.add(send);
 		});
+		onBeforeUnmount(() => typed.delete(send));
 		return () => h("div", { ref: el, class: "mle-rich" });
 	},
 };
@@ -451,13 +462,12 @@ const FormField = {
 			const formControl = frm.fields_dict[fieldname];
 			const control = frappe.ui.form.make_control({
 				parent: el.value,
+				// The control sets the form's value itself. The form redraws only its own copy, so draw this one too.
 				df: { ...formControl.df, hidden: 0, read_only: props.readonly || formControl.df.read_only ? 1 : 0,
-					onchange: () => {
-						const value = control.get_value();
-						if ((value || "") !== (frm.doc[fieldname] || "")) frm.set_value(fieldname, value);
-					} },
+					onchange: () => control.set_formatted_input(frm.doc[fieldname]) },
 				doctype: frm.doctype,
 				docname: frm.doc.name,
+				doc: frm.doc,
 				frm,
 				render_input: true,
 			});
@@ -477,9 +487,10 @@ const Pairs = {
 		const inputs = [];
 		const focus = (i) => nextTick(() => inputs[i]?.focus());
 		return () => {
+			// Only the space that save() puts on each side of the bar comes off, so that a writer can type one.
 			const rows = (props.modelValue || "").split("\n").map((line) => {
 				const [first, ...rest] = line.split("|");
-				return [first.trim(), rest.join("|").trim()];
+				return rest.length ? [first.replace(/ $/, ""), rest.join("|").replace(/^ /, "")] : [first, ""];
 			});
 			const save = () => emit("update:modelValue", rows.map(([a, b]) => (b ? `${a} | ${b}` : a)).join("\n"));
 			const addRow = (at) => {
@@ -940,7 +951,6 @@ const Editor = {
 		const mode = ref(config.outputs[0] || "email");
 		const html = ref("");
 		const loading = ref(false);
-		let syncing = false;
 
 		// The page draws fields of the form too (title, cover, date) and the missionary's look. frm.doc is not
 		// reactive, so letter_editor.js calls touch() when one of them changes.
@@ -961,15 +971,25 @@ const Editor = {
 			loadLook();
 		};
 
+		// The letter that this editor shows, also when its first save has renamed it or the form has moved on.
+		const name = frm.doc.name;
+		const letter = () => frappe.get_doc(frm.doctype, frappe.model.new_names[name] || name);
+		const typed = new Set();
+		provide("typed", typed);
+		let written = JSON.stringify(state.blocks);
 		const writeBack = () => {
-			if (readonly) return;
-			syncing = true;
-			frm.clear_table(field);
+			typed.forEach((send) => send());
+			const blocks = JSON.stringify(state.blocks);
+			const doc = letter();
+			if (readonly || !doc || blocks === written) return;
+			written = blocks;
+			frappe.model.clear_table(doc, field);
 			state.blocks.forEach((block) =>
-				frm.add_child(field, Object.fromEntries(FIELDS.map((f) => [f, block[f] || ""]))),
+				Object.assign(frappe.model.add_child(doc, frm.fields_dict[field].df.options, field),
+					Object.fromEntries(FIELDS.map((f) => [f, block[f] || ""]))),
 			);
-			frm.dirty();
-			syncing = false;
+			if (doc === frm.doc) frm.dirty();
+			else doc.__unsaved = 1;
 		};
 
 		let previewSeq = 0;
@@ -983,17 +1003,17 @@ const Editor = {
 		};
 
 		const later = frappe.utils.debounce(writeBack, 400);
-		watch(() => JSON.stringify(state.blocks), () => !syncing && later());
+		watch(() => JSON.stringify(state.blocks), later);
 		watch(mode, refreshPreview);
-		// The preview is drawn by the server, so ask for it only when it is shown.
+		// Another view draws the blocks again. The preview is drawn by the server, so ask for it only when it is shown.
 		watch(view, (shown) => {
-			if (shown !== "preview") return;
 			writeBack();
-			refreshPreview();
+			if (shown === "preview") refreshPreview();
 		});
+		onBeforeUnmount(writeBack);
 		onMounted(() => view.value === "preview" && refreshPreview());
 
-		props.api.flush = () => writeBack();
+		props.api.flush = writeBack;
 
 		// The block whose properties show on the right; none shows the letter's own.
 		const selected = ref(null);
