@@ -265,3 +265,16 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		self.assertFalse(frappe.db.get_value(REQUEST, web_request, "missionary"))
 		fill_prayer_missionary.execute()
 		self.assertEqual(frappe.db.get_value(REQUEST, name, "missionary"), self.a)
+
+	def test_a_duplicate_starts_without_the_old_status_and_counts(self):
+		for doctype, values in (
+			(ALERT, {"status": "Sent", "sent_count": 3, "praying_count": 2, "resolution": "Home"}),
+			(REQUEST, {"prayed_count": 7}),
+			("Mit Prayer Calendar", {"status": "Sent"}),
+			("Mit Outreach Campaign", {"decision_count": 1}),
+			("Mit Marketplace Listing", {"average_rating": 0.8, "review_count": 1}),
+		):
+			with self.subTest(doctype=doctype):
+				copy = frappe.copy_doc(frappe.get_doc({"doctype": doctype, **values}), ignore_no_copy=False)
+				for field, old in values.items():
+					self.assertNotEqual(copy.get(field), old, field)
