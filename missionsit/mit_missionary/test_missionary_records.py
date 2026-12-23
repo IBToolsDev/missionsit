@@ -112,6 +112,37 @@ class TestMissionaryRecords(IntegrationTestCase):
 		self.assertEqual(getdate(monthly.last_paid_on), getdate(today()))
 		self.assertEqual(once.status, "Stopped")
 
+	def test_paid_bill_keeps_its_day_after_a_short_month(self):
+		_, missionary = make_missionary("records-bill-day")
+		bill = make(
+			{
+				"doctype": BILL,
+				"missionary": missionary,
+				"bill_name": "Rent",
+				"bill_type": "Rent",
+				"frequency": "Monthly",
+				"next_due_date": "2027-01-31",
+			}
+		)
+		paid = []
+		for _payment in range(3):
+			bill = frappe.get_doc(BILL, bill.name)
+			bill.mark_paid()
+			paid.append(str(bill.next_due_date))
+		self.assertEqual(paid, ["2027-02-28", "2027-03-31", "2027-04-30"])
+
+		bill = frappe.get_doc(BILL, bill.name)
+		bill.next_due_date = "2027-05-15"
+		bill.save()
+		bill.mark_paid()
+		self.assertEqual(str(bill.next_due_date), "2027-06-15")
+
+		# A bill saved before the day was kept has none, and takes it from its date.
+		bill.db_set({"due_day": 0, "next_due_date": "2027-07-29"})
+		bill = frappe.get_doc(BILL, bill.name)
+		bill.mark_paid()
+		self.assertEqual((str(bill.next_due_date), bill.due_day), ("2027-08-29", 29))
+
 	def test_bill_refuses_another_missionarys_residence_and_payer(self):
 		_, missionary = make_missionary("records-residence")
 		other_user, other = make_missionary("records-residence-other")
