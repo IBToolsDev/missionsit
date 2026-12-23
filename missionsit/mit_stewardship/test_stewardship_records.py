@@ -14,6 +14,7 @@ from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 
 P = "Mit Stewardship "
 ACCOUNT, LEDGER, DONATION, EXPENSE = P + "Account", P + "General Ledger", P + "Donation", P + "Expense"
+PLEDGE = P + "Pledge"
 
 
 def make_account(missionary: str, name: str, opening: float = 0) -> str:
@@ -211,6 +212,28 @@ class TestStewardshipRecords(IntegrationTestCase):
 		self.assertEqual(
 			(statement.net_to_ministry, statement.recorded_gifts, statement.difference), (200, 300, 200)
 		)
+
+	def test_missionary_works_with_the_pledges_that_an_admin_made_for_them(self):
+		user, missionary = make_missionary("steward-pledged")
+		_, other = make_missionary("steward-unpledged")
+		mine, theirs = (
+			make(
+				{
+					"doctype": PLEDGE,
+					"supporter": make_supporter(owner, "Pledge Giver"),
+					"missionary": owner,
+					"amount": 100,
+					"start_date": today(),
+				}
+			).name
+			for owner in (missionary, other)
+		)
+		frappe.set_user(user)
+		names = frappe.get_list(PLEDGE, filters={"name": ["in", [mine, theirs]]}, pluck="name")
+		self.assertEqual(names, [mine])
+		for ptype in ("read", "write", "delete"):
+			self.assertTrue(frappe.has_permission(PLEDGE, ptype, mine), ptype)
+			self.assertFalse(frappe.has_permission(PLEDGE, ptype, theirs), ptype)
 
 	def test_missionary_reaches_only_their_own_accounts_and_books(self):
 		user, missionary = make_missionary("steward-own")
