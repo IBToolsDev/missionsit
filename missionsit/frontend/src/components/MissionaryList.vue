@@ -8,7 +8,7 @@ defineProps({ missionaries: { type: Array, default: () => [] } })
 
 <template>
   <ul class="grid gap-x-10 border-t border-ink/10 md:grid-cols-2">
-    <li v-for="m in missionaries" :key="m.name" class="border-b border-ink/10">
+    <li v-for="m in missionaries" :key="m.name" class="min-w-0 border-b border-ink/10">
       <RouterLink
         :to="`/missionaries/${encodeURIComponent(m.slug)}`"
         class="group flex items-center gap-4 py-5"
