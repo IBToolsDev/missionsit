@@ -188,6 +188,15 @@ def _recent() -> dict:
 		order_by="creation desc",
 		limit=8,
 	)
+	# A listing is read by every member, so it names a church only when the directory shows it to everyone.
+	churches = dict(
+		frappe.get_all(
+			"Mit Directory Church",
+			filters={"name": ["in", [r.church for r in found if r.church]], "visibility": "Public"},
+			fields=["name", "church_name"],
+			as_list=True,
+		)
+	)
 	return mh.section(
 		"list",
 		"recent",
@@ -200,7 +209,7 @@ def _recent() -> dict:
 				meta=mh.join(
 					_(r.listing_type) if r.listing_type else "",
 					", ".join(x for x in (r.city, r.state_province, r.country) if x),
-					r.church or r.organization,
+					churches.get(r.church) or r.organization,
 				),
 				badge=_(r.status) if r.status != "Active" else None,
 				tone="orange" if r.status in ("Unknown", "Pending Review") else None,

@@ -120,7 +120,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:52:36.862973",
+ "modified": "2026-12-23 09:58:10.024902",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Presentation",
@@ -165,6 +165,7 @@
   }
  ],
  "search_fields": "presentation_name,missionary",
+ "show_title_field_in_link": 1,
  "sort_field": "presentation_name",
  "sort_order": "ASC",
  "title_field": "presentation_name",

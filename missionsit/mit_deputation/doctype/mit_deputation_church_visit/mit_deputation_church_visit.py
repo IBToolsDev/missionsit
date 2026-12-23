@@ -37,7 +37,7 @@ class MitDeputationChurchVisit(Document):
 		task = frappe.get_doc(
 			{
 				"doctype": "Mit Correspondence Ministry Task",
-				"title": frappe._("Follow up with {0}").format(self.church),
+				"title": frappe._("Follow up with {0}").format(self.church_name or self.church),
 				"task_type": "Visit",
 				"tag": "Follow-up",
 				"missionary": self.missionary,

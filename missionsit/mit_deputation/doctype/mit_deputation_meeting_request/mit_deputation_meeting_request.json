@@ -8,6 +8,7 @@
  "field_order": [
   "naming_series",
   "church",
+  "church_name",
   "missionary",
   "status",
   "column_break_1",
@@ -47,9 +48,16 @@
    "label": "Church",
    "options": "Mit Directory Church",
    "reqd": 1,
-   "in_list_view": 1,
    "in_standard_filter": 1,
    "search_index": 1
+  },
+  {
+   "fetch_from": "church.church_name",
+   "fieldname": "church_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Church Name",
+   "read_only": 1
   },
   {
    "fieldname": "missionary",
@@ -202,7 +210,7 @@
    "link_fieldname": "meeting_request"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-23 09:58:10.024902",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Meeting Request",
@@ -246,7 +254,7 @@
    "role": "Organization Admin"
   }
  ],
- "search_fields": "church,contact_name,status",
+ "search_fields": "church_name,contact_name,status",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [
@@ -275,6 +283,6 @@
    "title": "No Response"
   }
  ],
- "title_field": "church",
+ "title_field": "church_name",
  "track_changes": 1
 }

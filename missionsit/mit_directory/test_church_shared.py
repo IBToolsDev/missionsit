@@ -32,3 +32,18 @@ class TestChurchShared(IntegrationTestCase):
 		for row, date_field in ((church.info_changes[0], "added_on"), (church.public_notes[0], "note_date")):
 			self.assertEqual(row.added_by, frappe.session.user)
 			self.assertEqual(getdate(row.get(date_field)), getdate(today()))
+
+	def test_the_profile_gets_the_name_of_everybody_on_it(self):
+		verifier = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": "shared-verifier@example.com",
+				"first_name": "Verity",
+				"send_welcome_email": 0,
+			}
+		).insert()
+		church = frappe.get_doc({"doctype": CHURCH, "church_name": "Named Test Church"}).insert()
+		church.db_set("verified_by", verifier.name)
+		church.reload()
+		church.run_method("onload")
+		self.assertEqual(church.get_onload("user_names")[verifier.name], "Verity")

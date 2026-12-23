@@ -7,6 +7,7 @@
  "field_order": [
   "naming_series",
   "church",
+  "church_name",
   "verified_on",
   "column_break_1",
   "verified_by",
@@ -26,12 +27,19 @@
   {
    "fieldname": "church",
    "fieldtype": "Link",
-   "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Church",
    "options": "Mit Directory Church",
    "reqd": 1,
    "search_index": 1
+  },
+  {
+   "fetch_from": "church.church_name",
+   "fieldname": "church_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Church Name",
+   "read_only": 1
   },
   {
    "default": "Now",
@@ -85,7 +93,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-23 09:58:10.024902",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Church Verification",
@@ -142,9 +150,9 @@
    "write": 0
   }
  ],
- "search_fields": "church,verified_by,outcome",
+ "search_fields": "church_name,verified_by,outcome",
  "sort_field": "verified_on",
  "sort_order": "DESC",
- "title_field": "church",
+ "title_field": "church_name",
  "track_changes": 1
 }

@@ -114,7 +114,7 @@
    "link_fieldname": "schedule"
   }
  ],
- "modified": "2026-12-23 09:52:36.862973",
+ "modified": "2026-12-23 09:58:10.024902",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Schedule",
@@ -159,6 +159,7 @@
   }
  ],
  "search_fields": "schedule_name,missionary,region",
+ "show_title_field_in_link": 1,
  "sort_field": "start_date",
  "sort_order": "ASC",
  "title_field": "schedule_name",
