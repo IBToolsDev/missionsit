@@ -1119,17 +1119,18 @@ const Editor = {
 
 		// Nothing sits above the editor on a saved letter. A required Missionary (or the doctype's other editor_fields,
 		// such as a Trip Update's trip), and a required title that the page does not draw (a card's name), are set in
-		// the editor: at the top of Layout and in Edit's Letter panel. An optional one stays on the form.
+		// the editor: at the top of Layout and in Edit's Letter panel. An optional one stays on the form, and so does
+		// the title of a campaign, whose editor is gone when it sends a letter.
 		const title = frm.meta.title_field;
-		const isNamedByTitle = frm.meta.autoname === `field:${title}`;
+		const staysOnForm = frm.meta.autoname === `field:${title}` || !!frm.fields_dict[config.blocks_field].df.depends_on;
 		const editorFields = config.editor_fields || ["missionary"];
-		const moved = [title !== config.title_field && !isNamedByTitle ? title : null, ...editorFields].filter(
+		const moved = [title !== config.title_field && !staysOnForm ? title : null, ...editorFields].filter(
 			(name) => frm.fields_dict[name]?.df.reqd && !frm.fields_dict[name].df.read_only && !readonly);
 		const moveFields = () => {
 			moved.forEach((name) => frm.toggle_display(name, false));
-			// A title the page draws is typed there, or changed from the form's heading, so once saved its row goes
-			// too. Desk does this itself only for a doctype named by its title.
-			if (title && title === config.title_field && !frm.is_new()) frm.toggle_display(title, false);
+			// A title the page draws is typed there, and the others are changed from the form's heading, so once saved
+			// its row goes too. Desk does this itself only for a doctype named by its title.
+			if (title && (title === config.title_field || staysOnForm) && !frm.is_new()) frm.toggle_display(title, false);
 		};
 		onMounted(moveFields);
 		const movedFields = () =>
@@ -1197,7 +1198,7 @@ const Editor = {
 		};
 		const showQr = () =>
 			share((info) => {
-				const fileName = `${frappe.scrub(frm.doc.name)}-qr.png`;
+				const fileName = `${frappe.scrub(frm.doc[config.title_field] || frm.doc.name)}-qr.png`;
 				const dialog = new frappe.ui.Dialog({
 					title: __("QR Code"),
 					fields: [{ fieldname: "code", fieldtype: "HTML" }],

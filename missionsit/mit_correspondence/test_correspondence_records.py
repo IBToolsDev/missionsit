@@ -19,12 +19,14 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list impor
 from missionsit.mit_correspondence.doctype.mit_correspondence_postal_mailing import (
 	mit_correspondence_postal_mailing as mailings,
 )
+from missionsit.mit_overview.page.overview.overview import get_calendar
 
 DONATION = "Mit Stewardship Donation"
 THANKS = "Mit Correspondence Gift Thank You"
 LIST = "Mit Correspondence Mailing List"
 MAILING = "Mit Correspondence Postal Mailing"
 CAMPAIGN = "Mit Correspondence Email Campaign"
+LETTER = "Mit Correspondence Prayer Letter"
 LOG = "Mit Correspondence Log"
 TASK = "Mit Correspondence Ministry Task"
 
@@ -222,6 +224,28 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		other_list = make({"doctype": LIST, "list_name": "Letters B", "missionary": self.b})
 		campaign.mailing_list = other_list.name
 		self.assertRaises(frappe.ValidationError, campaign.save)
+
+	def test_a_title_may_be_used_again(self):
+		title = "Letters Christmas 2026"
+		for doctype in (LETTER, CAMPAIGN):
+			doc = {"doctype": doctype, "title": title}
+			names = {make({**doc, "missionary": missionary}).name for missionary in (self.a, self.a, self.b)}
+			self.assertEqual(len(names), 3)
+			self.assertNotIn(title, names)
+			self.assertEqual(frappe.db.count(doctype, {"title": title}), 3)
+
+	def test_the_calendar_names_a_campaign_by_its_title(self):
+		campaign = make(
+			{
+				"doctype": CAMPAIGN,
+				"title": "Letters Easter",
+				"missionary": self.a,
+				"status": "Scheduled",
+				"scheduled_date": today(),
+			}
+		)
+		shown = next(item for item in get_calendar() if item["name"] == campaign.name)
+		self.assertEqual(shown["title"], "Letters Easter")
 
 	def test_campaign_greets_each_supporter_by_name(self):
 		_user, missionary = make_missionary("names")

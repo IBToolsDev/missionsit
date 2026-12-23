@@ -2243,8 +2243,9 @@ def _ensure_trip_activities() -> None:
 
 def _ensure_prayer_letters() -> None:
 	for title, missionary, offset, status in _PRAYER_LETTERS:
-		if not frappe.db.exists("Mit Correspondence Prayer Letter", title):
-			frappe.get_doc(
+		name = frappe.db.exists("Mit Correspondence Prayer Letter", {"title": title})
+		if not name:
+			letter = frappe.get_doc(
 				{
 					"doctype": "Mit Correspondence Prayer Letter",
 					"title": title,
@@ -2253,8 +2254,9 @@ def _ensure_prayer_letters() -> None:
 					"status": status,
 					"content": f"<p>{title}: a brief update for our prayer partners.</p>",
 				}
-			).insert(ignore_permissions=True)
-		_fill_letter(title)
+			)
+			name = letter.insert(ignore_permissions=True).name
+		_fill_letter(name, title)
 	_ensure_letter_look()
 	_ensure_letter_blocks()
 	_ensure_print_pieces()
@@ -2314,11 +2316,11 @@ def _ensure_print_pieces() -> None:
 		doc.insert(ignore_permissions=True)
 
 
-def _fill_letter(title: str) -> None:
+def _fill_letter(name: str, title: str) -> None:
 	"""Write the letter's blocks with the letter editor, unless it has blocks already."""
 	if title not in _LETTER_BODIES:
 		return
-	letter = frappe.get_doc("Mit Correspondence Prayer Letter", title)
+	letter = frappe.get_doc("Mit Correspondence Prayer Letter", name)
 	if letter.get("blocks"):
 		return
 	cover, publish, intro, blocks = _LETTER_BODIES[title]
@@ -2503,7 +2505,7 @@ def _ensure_email_campaigns() -> None:
 	"""A scheduled campaign for a missionary whose sample supporters gave no email consent, so it shows
 	on the calendar but can never email anyone."""
 	for title, missionary, offset in _EMAIL_CAMPAIGNS:
-		if frappe.db.exists("Mit Correspondence Email Campaign", title):
+		if frappe.db.exists("Mit Correspondence Email Campaign", {"title": title}):
 			continue
 		frappe.get_doc(
 			{
