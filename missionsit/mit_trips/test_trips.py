@@ -404,3 +404,38 @@ class TestTrips(IntegrationTestCase):
 		with patch.object(frappe.db, "get_default", return_value=None):
 			stat = _support_raised(*_trips_and_team())
 		self.assertIn("2 trips", stat["hint"], "no site currency, so the two cannot be added")
+
+	def test_home_warns_only_of_trips_it_names(self):
+		user, missionary = make_missionary("warn")
+		self.addCleanup(frappe.set_user, "Administrator")
+
+		def counts():
+			frappe.set_user(user)
+			home = get_home()
+			frappe.set_user("Administrator")
+			found = {a["label"]: a["count"] for a in home["attention"] if a}
+			found["leaving"] = next(s for s in home["stats"] if s and s["label"] == "Upcoming trips")["hint"]
+			return found
+
+		make({"doctype": TRIP, "trip_name": "Test Warn Undated", "missionary": missionary})
+		make({"doctype": "Mit Trips Flight", "trip": "Test Warn Undated", "status": "Held"})
+		under_way = trip(
+			"Test Warn Under Way", missionary, start_date=add_days(today(), -3), end_date=add_days(today(), 4)
+		)
+		make(
+			{
+				"doctype": PARTICIPANT,
+				"trip": under_way.name,
+				"full_name": "Test Away",
+				"status": "Confirmed",
+				"fundraising_goal": 100,
+			}
+		)
+		found = counts()
+		self.assertEqual(found["Trips past their end date still open"], 0)
+		self.assertEqual(found["Held flights to ticket this week"], 0)
+		self.assertEqual(found["Leaving within 60 days and under half funded"], 0)
+		self.assertEqual(found["Leaving within 60 days with no prayer partner"], 0)
+		self.assertTrue(found["leaving"].startswith("0 "))
+		self.assertEqual(found["Leaving within 30 days or under way with no emergency plan ready"], 1)
+		self.assertEqual(found["Leaving within 30 days or under way with no local contact"], 1)

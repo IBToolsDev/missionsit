@@ -147,7 +147,7 @@ def get_attention(trips: list | None = None, team: list | None = None) -> list:
 		mh.attention(
 			_("Held flights to ticket this week"),
 			FLIGHT,
-			{"status": "Held", "ticketing_deadline": ["<=", mh.days_ahead(7)]},
+			{"status": "Held", "ticketing_deadline": mh.on_or_before(mh.days_ahead(7))},
 			"plane-takeoff",
 		),
 		mh.attention(
@@ -169,7 +169,7 @@ def get_attention(trips: list | None = None, team: list | None = None) -> list:
 		mh.attention(
 			_("Trips past their end date still open"),
 			TRIP,
-			{"status": ["in", UPCOMING], "end_date": ["<", today]},
+			{"status": ["in", UPCOMING], "end_date": mh.before(today)},
 			"calendar-x",
 		),
 	]
@@ -207,11 +207,15 @@ def _trips_and_team() -> tuple[list, list]:
 
 def _count_soon(trips) -> int:
 	"""How many of *trips* leave in the next sixty days."""
-	return sum(
-		1
-		for t in trips
-		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SETTINGS.soon_days)
-	)
+	return sum(1 for t in trips if _leaves_soon(t))
+
+
+def _leaves_soon(trip) -> bool:
+	"""Whether *trip* is still to leave, and does so in the next sixty days."""
+	if not trip.start_date:
+		return False
+	start = frappe.utils.getdate(trip.start_date)
+	return mh.today() <= start <= frappe.utils.getdate(mh.days_ahead(SETTINGS.soon_days))
 
 
 def _support_raised(trips, team) -> dict:
@@ -279,11 +283,7 @@ def _underfunded(trips, team) -> dict | None:
 	"""Team members under half funded on a trip that leaves in the next sixty days."""
 	if not mh.can_read(PARTICIPANT):
 		return None
-	soon = {
-		t.name
-		for t in trips
-		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SETTINGS.soon_days)
-	}
+	soon = {t.name for t in trips if _leaves_soon(t)}
 	short = [
 		p.name
 		for p in team
@@ -326,7 +326,7 @@ def _not_ready(trips, team) -> dict | None:
 
 
 def _no_emergency_plan(trips) -> dict | None:
-	"""Trips leaving within 30 days whose emergency plan is not marked Ready."""
+	"""Trips leaving within 30 days or under way whose emergency plan is not marked Ready."""
 	soon = [t.name for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(30)]
 	ready = (
 		{r.name for r in mh.rows(TRIP, {"name": ["in", soon], "emergency_status": "Ready"}, ["name"])}
@@ -335,7 +335,7 @@ def _no_emergency_plan(trips) -> dict | None:
 	)
 	missing = [name for name in soon if name not in ready]
 	return {
-		"label": _("Leaving within 30 days with no emergency plan ready"),
+		"label": _("Leaving within 30 days or under way with no emergency plan ready"),
 		"doctype": TRIP,
 		"filters": {"name": ["in", missing]} if missing else {},
 		"icon": "shield-alert",
@@ -344,7 +344,7 @@ def _no_emergency_plan(trips) -> dict | None:
 
 
 def _no_local_contact(trips) -> dict | None:
-	"""Trips leaving within 30 days with no local contact."""
+	"""Trips leaving within 30 days or under way with no local contact."""
 	if not mh.can_read(LOCAL_CONTACT):
 		return None
 	soon = [t.name for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(30)]
@@ -353,7 +353,7 @@ def _no_local_contact(trips) -> dict | None:
 	)
 	missing = [name for name in soon if name not in have]
 	return {
-		"label": _("Leaving within 30 days with no local contact"),
+		"label": _("Leaving within 30 days or under way with no local contact"),
 		"doctype": TRIP,
 		"filters": {"name": ["in", missing]} if missing else {},
 		"icon": "contact",
@@ -447,11 +447,7 @@ def _no_prayer_partner(trips, team) -> dict | None:
 	"""Team members on a trip leaving in the next sixty days with no one praying for them yet."""
 	if not mh.can_read(PARTICIPANT) or not team:
 		return None
-	soon = {
-		t.name
-		for t in trips
-		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SETTINGS.soon_days)
-	}
+	soon = {t.name for t in trips if _leaves_soon(t)}
 	members = [p.name for p in team if p.trip in soon]
 	# The team was read with the reader's permissions, so its rows may be read directly.
 	covered = set(

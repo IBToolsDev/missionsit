@@ -94,7 +94,7 @@
 - A trip leader chooses the missionary and the organization of a trip by name, and does not open their records or a supporter's
 - An organization admin reads the trips of their organization's missionaries, with the applications, team, travel details and records of each, and changes none of them
 - The menu has three groups of five lists: Trips, Getting Ready, and On the Field
-- Local contacts for each trip: the host, translators, drivers, a doctor and others the team needs on the ground, with their phone, languages, when they can help and what they are paid. Those marked for it print on the trip's Emergency Card, and the Trips home shows trips leaving within 30 days with no local contact
+- Local contacts for each trip: the host, translators, drivers, a doctor and others the team needs on the ground, with their phone, languages, when they can help and what they are paid. Those marked for it print on the trip's Emergency Card, and the Trips home shows trips under way or leaving within 30 days with no local contact
 
 ### Deputation & churches
 - Shared Church directory with submissions and verifications, so church profiles are kept up to date by the people who know them
