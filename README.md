@@ -48,6 +48,7 @@
 - Submissions, verifications and access requests are reached from the Directory home and the Church form, not the menu
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
 - A missionary sees and changes only their own record; an organization admin sees their organization's missionaries, and a System Manager sees them all
+- A record stays with its missionary: only somebody who may change it can give it to another one, and the rows of its tables stay on it
 - Missionary Teams: missionaries who serve together on one field, with a leader, the members' roles and the dates they joined and left. An organization admin manages their organization's teams, and a missionary reads the teams they lead or belong to
 - Organizations: the mission boards, agencies and sending societies that missionaries, teams, churches and trips work under. A missionary sees and changes only the organization their record names
 - Training Institutions: Bible colleges, seminaries, language schools and missionary training centers. Missionary training and languages link to them

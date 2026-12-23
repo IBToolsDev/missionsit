@@ -128,6 +128,12 @@ website_route_rules = [
 ]
 
 doc_events = {
+	# A table row stays on its own record (missionsit.missionary_scope).
+	"*": {
+		"before_validate": "missionsit.missionary_scope.keep_row_on_its_record",
+		"before_rename": "missionsit.missionary_scope.keep_row_on_its_record",
+		"before_discard": "missionsit.missionary_scope.keep_row_on_its_record",
+	},
 	# Trip money is kept in Stewardship; each trip shows what was spent on it, and a Trip Leader records only
 	# trip expenses (mit_trips.py).
 	# Gifts and expenses post their own General Ledger lines (missionsit.mit_stewardship.ledger).
@@ -707,6 +713,8 @@ permission_query_conditions = {
 }
 
 has_permission = {
+	# A record stays with its missionary until somebody who may change it moves it (missionsit.missionary_scope).
+	"*": "missionsit.missionary_scope.has_stored_permission",
 	"Mit Contacts Supporter": "missionsit.mit_contacts.doctype.mit_contacts_supporter.mit_contacts_supporter.has_permission",
 	"Mit Stewardship Pledge": "missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.has_permission",
 	"Mit Stewardship Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.has_permission",
