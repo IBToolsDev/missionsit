@@ -35,6 +35,8 @@ const EDITOR_SECTIONS = ["section_look", "section_styles", "section_blocks", "se
 
 frappe.ui.form.on("Mit Configs Settings", {
 	refresh(frm) {
+		// The field "enabled" is about AI only, but Frappe shows it beside the title as if the settings were off.
+		if (!frm.is_dirty()) frm.page.clear_indicator();
 		open_editor_sections(frm);
 		render_connected_apps(frm);
 		render_help(frm);

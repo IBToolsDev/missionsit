@@ -9,6 +9,7 @@ their phone and marks it Sent. The message belongs to its missionary (missionsit
 """
 
 import math
+import re
 
 import frappe
 from frappe import _
@@ -20,9 +21,15 @@ from missionsit.mit_prayer_wall.people import check_same_missionary
 LIST = "Mit Correspondence Mailing List"
 MEMBER = "Mit Correspondence Mailing List Member"
 SUPPORTER = "Mit Contacts Supporter"
-ONE_TEXT = 160
-# Each part of a longer message keeps a few characters to join the parts.
-PART = 153
+# The characters of one text, and of each part of a longer message, which keeps a few to join the parts. Any
+# character outside the plain phone alphabet (GSM 7-bit, the same as in the letter editor) makes both smaller.
+PLAIN_ROOM = (160, 153)
+OTHER_ROOM = (70, 67)
+PLAIN = re.compile(
+	r"[\n\r A-Za-z0-9@£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ!\"#¤%&'()*+,\-./:;<=>?¡ÄÖÑÜ§¿äöñüà^{}\\\[~\]|€]*"
+)
+# These characters of the plain alphabet take the room of two.
+DOUBLE = re.compile(r"[\^{}\\\[~\]|€]")
 LONGEST = 1600
 
 
@@ -34,7 +41,7 @@ class MitCorrespondenceTextMessage(Document):
 		self.character_count = len(self.message or "")
 		if self.character_count > LONGEST:
 			frappe.throw(_("A text message can have at most {0} characters.").format(LONGEST))
-		self.text_count = get_text_count(self.character_count)
+		self.text_count = get_text_count(self.message or "")
 		self.recipient_count = len(get_mobile_numbers(self.mailing_list))
 		if self.status == "Sent":
 			self.sent_on = self.sent_on or now_datetime()
@@ -42,11 +49,17 @@ class MitCorrespondenceTextMessage(Document):
 			self.sent_on = None
 
 
-def get_text_count(characters: int) -> int:
-	"""How many texts a message of *characters* characters goes as."""
-	if characters <= ONE_TEXT:
-		return 1 if characters else 0
-	return math.ceil(characters / PART)
+def get_text_count(message: str) -> int:
+	"""How many texts *message* goes as."""
+	if PLAIN.fullmatch(message):
+		one, part = PLAIN_ROOM
+		length = len(message) + len(DOUBLE.findall(message))
+	else:
+		one, part = OTHER_ROOM
+		length = len(message.encode("utf-16-le")) // 2  # a phone counts most emoji as two characters
+	if length <= one:
+		return 1 if length else 0
+	return math.ceil(length / part)
 
 
 def get_mobile_numbers(mailing_list: str | None) -> list[str]:

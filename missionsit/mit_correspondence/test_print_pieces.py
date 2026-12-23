@@ -126,7 +126,7 @@ class TestPrintPieces(IntegrationTestCase):
 		self.assertTrue(renderer.web_path(second).startswith("/newsletter/"))
 		self.assertEqual(len(second.web_id), 12)
 		self.assertIsNone(editor.get_published_letter(second.web_id))  # the profile is not published
-		with patch.object(editor, "_profile_published", return_value=True):
+		with patch.object(renderer, "is_profile_published", return_value=True):
 			self.assertEqual(editor.get_published_letter(second.web_id).name, second.name)
 			self.assertIsNone(editor.get_published_letter(second.web_id, "Mit Correspondence Prayer Letter"))
 			self.assertIsNone(editor.get_published_letter(first.web_id))  # not published

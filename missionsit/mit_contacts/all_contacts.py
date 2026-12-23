@@ -17,6 +17,8 @@ import frappe
 from missionsit.missionary_scope import fill_own_missionary, has_own_permission, is_new, own_conditions
 
 ALL = "Mit Contacts All"
+MEMBER = "Mit Contacts Household Member"
+GIFT = "Mit Contacts Gift in Kind"
 
 # Each contact doctype, with its name field and its phone fields. A new contact gets the first phone field.
 CONTACT_DOCTYPES = {
@@ -48,23 +50,43 @@ def get_row_values(doc) -> dict:
 
 
 def sync_row(doc, method=None) -> None:
-	"""on_update of a contact doctype: write *doc*'s row in Mit Contacts All."""
+	"""on_update of a contact doctype: write *doc*'s row in Mit Contacts All, and a new name on the household
+	and the gifts in kind that show the old one."""
 	if doc.flags.from_all_contacts:
 		return
 	values = get_row_values(doc)
-	row = frappe.db.get_value(ALL, {"contact_doctype": doc.doctype, "contact": doc.name})
+	row = frappe.db.get_value(
+		ALL, {"contact_doctype": doc.doctype, "contact": doc.name}, ["name", "contact_name"], as_dict=True
+	)
 	if row:
-		frappe.db.set_value(ALL, row, values)
+		frappe.db.set_value(ALL, row.name, values)
+		if row.contact_name != values["contact_name"]:
+			rename_member_and_giver(row.name, row.contact_name, values["contact_name"])
 		return
 	all_doc = frappe.get_doc({"doctype": ALL, "contact_doctype": doc.doctype, "contact": doc.name, **values})
 	all_doc.flags.from_contact = True
 	all_doc.insert(ignore_permissions=True)
 
 
+def rename_member_and_giver(row: str, old_name: str, new_name: str) -> None:
+	"""Show *new_name* where the contact of *row* is in a household or gave a gift. A giver's name that the
+	missionary typed stays."""
+	frappe.db.set_value(MEMBER, {"member": row}, "member_name", new_name, update_modified=False)
+	frappe.db.set_value(
+		GIFT, {"giver": row, "giver_name": old_name}, "giver_name", new_name, update_modified=False
+	)
+
+
 def drop_row(doc, method=None) -> None:
-	"""on_trash of a contact doctype: remove *doc*'s row. Frappe runs on_trash before it checks links,
-	so the row does not block the delete."""
-	frappe.db.delete(ALL, {"contact_doctype": doc.doctype, "contact": doc.name})
+	"""on_trash of a contact doctype: remove *doc*'s row, and the contact from their household and their gifts
+	in kind, which keep the giver's name. Frappe runs on_trash before it checks links, so the row does not
+	block the delete."""
+	row = frappe.db.get_value(ALL, {"contact_doctype": doc.doctype, "contact": doc.name})
+	if not row:
+		return
+	frappe.db.delete(MEMBER, {"member": row})
+	frappe.db.set_value(GIFT, {"giver": row}, "giver", None, update_modified=False)
+	frappe.db.delete(ALL, {"name": row})
 
 
 def create_contact(all_doc) -> None:

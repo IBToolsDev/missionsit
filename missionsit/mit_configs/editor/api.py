@@ -129,7 +129,7 @@ def get_share(doctype: str, name: str) -> dict:
 	return {
 		"url": url,
 		"published": True,
-		"live": _profile_published(letter.get("missionary")),
+		"live": renderer.is_live(letter),
 		"qr_svg": paper.get_qr_svg(url, scale=8, quiet_zone=2),
 	}
 
@@ -197,15 +197,6 @@ def make_pdf(html: str, options: dict) -> bytes:
 # --- Web -------------------------------------------------------------------------------------------------
 
 
-def _profile_published(missionary: str | None) -> bool:
-	"""Letters go on the web only for a missionary whose public profile is published."""
-	if not missionary:
-		return False
-	from missionsit.api.web import _published_profiles
-
-	return any(profile["missionary"] == missionary for profile in _published_profiles())
-
-
 def get_published_letter(web_id: str, doctype: str | None = None):
 	"""The letter with this Web ID (a Prayer Letter or Newsletter, or only *doctype*), if anyone may read it,
 	or None."""
@@ -215,7 +206,5 @@ def get_published_letter(web_id: str, doctype: str | None = None):
 		name = frappe.db.get_value(each, {"web_id": web_id}, "name")
 		if name:
 			letter = frappe.get_doc(each, name)
-			if renderer.is_published(letter) and _profile_published(letter.missionary):
-				return letter
-			return None
+			return letter if renderer.is_live(letter) else None
 	return None

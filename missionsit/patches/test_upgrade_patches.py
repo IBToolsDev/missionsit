@@ -15,6 +15,7 @@ from missionsit.api.test_web import use_country
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship.test_stewardship_records import make_account, make_supporter
 from missionsit.patches import (
+	clear_deleted_contacts,
 	fill_deputation_log_series,
 	gift_records_follow_missionary,
 	look_up_countries_given,
@@ -79,6 +80,38 @@ class TestUpgradePatches(IntegrationTestCase):
 			[(status, str(date)) for status, date in found],
 			[("Sent", "2026-12-09"), ("Draft", "None"), ("Draft", "None")],
 		)
+
+	def test_a_deleted_contact_leaves_its_household_and_gift(self):
+		everyone = "Mit Contacts All"
+		friends = [
+			make({"doctype": "Mit Contacts Friends", "contact_name": name, "missionary": self.missionary})
+			for name in ("Upgrade Gone", "Upgrade Here")
+		]
+		gone, here = (frappe.db.get_value(everyone, {"contact": friend.name}) for friend in friends)
+		household = make(
+			{
+				"doctype": "Mit Contacts Household",
+				"household_name": "Upgrade Household",
+				"missionary": self.missionary,
+				"members": [{"member": gone}, {"member": here}],
+			}
+		)
+		gift = make(
+			{
+				"doctype": "Mit Contacts Gift in Kind",
+				"gift": "Bread",
+				"missionary": self.missionary,
+				"giver": gone,
+			}
+		)
+		frappe.db.delete(everyone, {"name": gone})  # as deleting the contact left it
+		frappe.db.set_value(everyone, here, "contact_name", "Upgrade Renamed")
+		clear_deleted_contacts.execute()
+		for doc in (household, gift):
+			doc.reload()
+			doc.save()
+		self.assertEqual([row.member_name for row in household.members], ["Upgrade Renamed"])
+		self.assertEqual((gift.giver, gift.giver_name), (None, "Upgrade Gone"))
 
 	def make_gift(self, **values):
 		return make(

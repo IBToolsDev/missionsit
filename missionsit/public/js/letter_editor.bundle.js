@@ -77,7 +77,8 @@ const GSM = /^[\n\r A-Za-z0-9@£$¥èéùìòÇØøÅåΔ_ΦΓΛΩΠΨΣΘΞÆæ
 const smsCount = (text) => {
 	const plain = GSM.test(text);
 	const [one, many] = plain ? [160, 153] : [70, 67];
-	return { plain, messages: text.length <= one ? 1 : Math.ceil(text.length / many) };
+	const length = text.length + (plain ? text.replace(/[^\^{}\\[~\]|€]/g, "").length : 0); // these take the room of two
+	return { plain, messages: length <= one ? 1 : Math.ceil(length / many) };
 };
 
 let keySeq = 0;
@@ -1573,8 +1574,10 @@ const Editor = {
 						h("span", { class: "mle-swatch", style: { background: look.accent } }),
 						look.display_name || "",
 					]),
-					h("button", { type: "button", class: "btn btn-xs btn-default mle-gap",
-						onClick: () => frappe.set_route("Form", "Mit Configs Settings") }, __("Change the look")),
+					frappe.model.can_read("Mit Configs Settings")
+						? h("button", { type: "button", class: "btn btn-xs btn-default mle-gap",
+								onClick: () => frappe.set_route("Form", "Mit Configs Settings") }, __("Change the look"))
+						: null,
 				])),
 				hint(__("Click a block on the letter to change it here.")),
 			];

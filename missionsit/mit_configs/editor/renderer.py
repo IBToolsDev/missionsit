@@ -394,7 +394,7 @@ def get_context(doc, mode: str, config: dict | None = None) -> dict:
 		"logo": _abs(style.logo),
 		"primary": style.primary_color,
 		"accent": style.accent_color,
-		"web_url": get_url(web_path(doc)) if is_published(doc) else None,
+		"web_url": get_url(web_path(doc)) if is_live(doc) else None,
 	}
 
 
@@ -516,6 +516,20 @@ def get_web_doctypes() -> list[str]:
 def is_published(doc) -> bool:
 	"""A letter that anyone may read on the web: marked Publish on Web, with its Web ID."""
 	return bool(doc.doctype in get_web_doctypes() and doc.get("publish_on_web") and doc.get("web_id"))
+
+
+def is_profile_published(missionary: str | None) -> bool:
+	"""Whether *missionary* has a public profile. Letters go on the web only beside one."""
+	if not missionary:
+		return False
+	from missionsit.api.web import _published_profiles
+
+	return any(profile["missionary"] == missionary for profile in _published_profiles())
+
+
+def is_live(doc) -> bool:
+	"""Whether readers can open the letter on the web now, so that a link to it is not a dead one."""
+	return is_published(doc) and is_profile_published(doc.get("missionary"))
 
 
 def web_path(doc) -> str:

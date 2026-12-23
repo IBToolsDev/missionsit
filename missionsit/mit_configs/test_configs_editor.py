@@ -129,7 +129,7 @@ class TestConfigsEditor(IntegrationTestCase):
 		doc.insert()
 		self.addCleanup(frappe.form_dict.pop, "name", None)
 		frappe.form_dict.name = doc.web_id
-		with patch.object(editor, "_profile_published", return_value=True):
+		with patch.object(renderer, "is_profile_published", return_value=True):
 			context = page.get_context(frappe._dict())
 		self.assertEqual(context.title, "Dear friend")
 		self.assertEqual(context.metatags["description"], "Thank you, friend.")
@@ -239,7 +239,11 @@ class TestConfigsEditor(IntegrationTestCase):
 		web_id = doc.web_id
 		self.assertEqual(len(web_id), 12)
 		self.assertNotIn("Web", web_id)
-		self.assertIn(web_id, renderer.render(doc, "email"))
+		# a link that readers cannot open yet stays out of what they get
+		self.assertNotIn(web_id, renderer.render(doc, "email") + renderer.render(doc, "sms"))
+		with patch.object(renderer, "is_profile_published", return_value=True):
+			for mode in ("email", "sms"):
+				self.assertIn(web_id, renderer.render(doc, mode))
 		doc.publish_on_web = 0
 		doc.save()
 		doc.publish_on_web = 1
@@ -248,7 +252,7 @@ class TestConfigsEditor(IntegrationTestCase):
 		self.assertFalse(frappe.copy_doc(doc, ignore_no_copy=False).web_id)  # as Duplicate does
 		# The title is not a way in; the missionary has no published profile, so nothing is public yet.
 		self.assertIsNone(editor.get_published_letter("Web ID Letter"))
-		with patch.object(editor, "_profile_published", return_value=True):
+		with patch.object(renderer, "is_profile_published", return_value=True):
 			self.assertEqual(editor.get_published_letter(web_id).name, doc.name)
 			self.assertIsNone(editor.get_published_letter(doc.name))
 

@@ -58,4 +58,5 @@ missionsit.patches.separate_listing_review_notes
 missionsit.patches.look_up_countries_given
 missionsit.patches.mark_emailed_letters_sent
 missionsit.patches.publish_shown_pictures
+missionsit.patches.clear_deleted_contacts
 missionsit.patches.work_out_totals_again
