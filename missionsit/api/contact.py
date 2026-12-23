@@ -102,8 +102,11 @@ def _get_person(name, email) -> tuple[str, str]:
 	name, email = _clean(name), (_clean(email) or "").lower()
 	if not name:
 		frappe.throw(_("Add your name."))
-	if not frappe.utils.validate_email_address(email):
-		frappe.throw(_("{0} is not an email address.").format(email) if email else _("Add your email."))
+	if not email:
+		frappe.throw(_("Add your email."))
+	# One address and nothing else: only its own reader can confirm a signup.
+	if "," in email or frappe.utils.validate_email_address(email) != email:
+		frappe.throw(_("{0} is not an email address.").format(email))
 	return name, email
 
 

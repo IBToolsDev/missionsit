@@ -114,16 +114,17 @@ class TestWeb(IntegrationTestCase):
 		with patch.object(web, "_portal_on", return_value=True):
 			answers = [
 				web.submit_prayer_request("Web Blocked", submitter_email=sender),
+				web.submit_prayer_request("Web Blocked", submitter_email=f"Bad <{sender}>, ok@web.example"),
 				web.submit_listing(listing, submitter_email=sender),
 				web.submit_listing({**listing, "email": sender}),
 				web.submit_churches([{"church_name": "Web Blocked"}], submitter_email=sender),
 				submit_application(trip.name, "Web Blocked", sender),
 			]
-		self.assertEqual(answers, [{"received": 0}] * 5)
+		self.assertEqual(answers, [{"received": 0}] * 6)
 		frappe.set_user("Administrator")
 		now = [frappe.db.count(doctype) for doctype in (PRAYER, LISTING, SUBMISSION, APPLICATION)]
 		self.assertEqual(now, counts)
-		self.assertEqual(frappe.db.get_value(blocked.doctype, blocked.name, "refused"), 5)
+		self.assertEqual(frappe.db.get_value(blocked.doctype, blocked.name, "refused"), 6)
 
 	def test_a_missionary_asks_for_prayer_as_a_visitor(self):
 		user, missionary = make_missionary("web-prayer")

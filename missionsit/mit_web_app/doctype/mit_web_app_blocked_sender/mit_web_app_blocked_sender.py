@@ -30,13 +30,10 @@ class MitWebAppBlockedSender(Document):
 
 
 def is_blocked(email: str | None) -> bool:
-	"""True when *email*, or its domain, is blocked. Counts the refusal."""
-	email = (email or "").strip().lower()
-	if "@" not in email:
-		return False
-	found = frappe.get_all(
-		BLOCKED, filters={"sender": ["in", [email, "@" + email.split("@")[-1]]]}, pluck="name"
-	)
+	"""True when an address in *email*, or its domain, is blocked. Counts the refusal."""
+	addresses = frappe.utils.validate_email_address((email or "").lower()).split(", ")
+	domains = ["@" + address.split("@")[-1] for address in addresses]
+	found = frappe.get_all(BLOCKED, filters={"sender": ["in", addresses + domains]}, pluck="name")
 	if found:
 		# The database adds one, so refusals at the same moment all count.
 		blocked = frappe.qb.DocType(BLOCKED)

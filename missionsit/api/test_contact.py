@@ -74,7 +74,9 @@ class TestContact(IntegrationTestCase):
 	def test_a_form_refuses_what_it_cannot_use(self):
 		for values in ({"sender_name": " "}, {"email": "gaius"}, {"email": ""}, {"message": ""}):
 			self.assertRaises(frappe.ValidationError, self.send, **values)
-		self.assertRaises(frappe.ValidationError, self.sign_up, "ann")
+		# One reader confirms a signup, so it can hold one address.
+		for email in ("ann", "ann@contact.example, bob@contact.example", "Ann <ann@contact.example>"):
+			self.assertRaises(frappe.ValidationError, self.sign_up, email)
 		self.assertEqual(self.send(website_url="x"), {"received": 0})
 		with patch.object(contact, "_portal_on", return_value=False):
 			self.assertRaises(frappe.ValidationError, self.send)
