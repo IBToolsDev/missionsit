@@ -7,8 +7,10 @@ counts its decisions and a training session counts the leaders who came."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.utils import add_days, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_outreach.page.outreach import outreach as home
 
 PROJECT = "Mit Outreach Project"
 PARTNER = "Mit Outreach Partner"
@@ -66,6 +68,32 @@ class TestOutreachRecords(IntegrationTestCase):
 		milestone.status = "Done"
 		milestone.save()
 		self.assertEqual(str(milestone.done_on), frappe.utils.today())
+
+	def test_home_shows_a_campaign_without_an_end_date_and_counts_no_later_activity(self):
+		user, missionary = make_missionary("outreach-ahead")
+		make(
+			{
+				"doctype": CAMPAIGN,
+				"campaign_name": "Tent week",
+				"missionary": missionary,
+				"start_date": add_days(today(), 3),
+			}
+		)
+		make(
+			{
+				"doctype": "Mit Outreach Activity",
+				"activity_name": "Next month",
+				"missionary": missionary,
+				"activity_date": add_days(today(), 30),
+			}
+		)
+		frappe.set_user(user)
+		page = home.get_home()
+		sections = {s["key"]: s for s in page["sections"] if s}
+		self.assertEqual([row["title"] for row in sections["campaigns"]["rows"]], ["Tent week"])
+		quiet = [row for row in home.get_attention() if row and "no attendance" in row["label"]]
+		self.assertEqual(quiet[0]["count"], 0)
+		self.assertNotIn("1 gatherings", page["headline"])
 
 	def test_campaign_counts_its_decisions(self):
 		_, missionary = make_missionary("outreach-campaign")
