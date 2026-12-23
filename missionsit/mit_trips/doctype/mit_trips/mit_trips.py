@@ -150,6 +150,15 @@ def refresh_trip_spent(doc, method=None) -> None:
 			frappe.get_doc("Mit Trips", trip).refresh_spent()
 
 
+def takes_applications(status: str | None, start_date) -> bool:
+	"""Whether a trip takes applications: the Web App switch is on, and the trip is Open and has not started."""
+	return bool(
+		frappe.db.get_single_value("Mit Configs Web App Settings", "enable_trip_applications")
+		and status == "Open"
+		and (not start_date or frappe.utils.getdate(start_date) > frappe.utils.getdate())
+	)
+
+
 # --- Trip Leaders and trip money ---------------------------------------------------------------------
 # A Trip Leader records and reads the expenses of trips, in Stewardship, but not a missionary's own expenses
 # (housing, family, office), which name no trip. Admins are not limited by this.

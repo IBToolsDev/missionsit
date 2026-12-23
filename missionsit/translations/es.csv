@@ -4014,7 +4014,6 @@ Trip Feedback,Opiniones del viaje
 Trip Leader,Líder del viaje
 Trip Manifest,Manifiesto del viaje
 Trip Name,Nombre del viaje
-Trip not found or no longer accepting applications.,El viaje no existe o ya no acepta solicitudes.
 Trip Participant,Participante del viaje
 Trip Participants,Participantes del viaje
 Trip payment due soon: {0},Pago del viaje por vencer: {0}
@@ -4583,3 +4582,4 @@ Create your record,Cree su registro
 {0} amounts in other currencies are not counted.,{0} montos en otras monedas no se cuentan.
 Country not known: {0},País no reconocido: {0}
 Set the country before you approve this church.,Indique el país antes de aprobar esta iglesia.
+This trip does not take applications now.,Este viaje no recibe solicitudes ahora.

@@ -4,7 +4,9 @@
 """Context for /apply/<trip>: resolves a Trip and offers a public application form."""
 
 import frappe
+from frappe.rate_limiter import rate_limit
 
+from missionsit.mit_trips.doctype.mit_trips.mit_trips import takes_applications
 
 no_cache = 1
 
@@ -16,19 +18,19 @@ def get_context(context):
 		raise frappe.Redirect
 	trip = frappe.db.get_value(
 		"Mit Trips",
-		{"name": trip_name, "status": ["in", ["Open", "Planning"]]},
-		["name", "trip_name", "destination", "start_date", "end_date", "description"],
+		trip_name,
+		["name", "trip_name", "status", "destination", "start_date", "end_date", "description"],
 		as_dict=True,
 	)
-	if not trip:
-		raise frappe.DoesNotExistError(frappe._("Trip not found or no longer accepting applications."))
 	context.no_cache = 1
-	context.trip = trip
-	context.title = trip.trip_name
+	# A closed page names no trip, so it says nothing about one that was never open to the public.
+	context.trip = trip if trip and takes_applications(trip.status, trip.start_date) else None
+	context.title = context.trip.trip_name if context.trip else frappe._("Applications are closed")
 	return context
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=60 * 60)  # A whole church may apply from one network.
 def submit_application(
 	trip: str,
 	applicant_name: str,
@@ -40,7 +42,8 @@ def submit_application(
 	emergency_contact: str = "",
 ) -> dict:
 	"""Insert a Trip Application from a public form. Returns *{name}*."""
-	if not frappe.db.exists("Mit Trips", {"name": trip, "status": ["in", ["Open", "Planning"]]}):
+	found = frappe.db.get_value("Mit Trips", trip, ["status", "start_date"], as_dict=True)
+	if not found or not takes_applications(found.status, found.start_date):
 		frappe.throw(frappe._("Trip {0} is not accepting applications.").format(trip))
 	application = frappe.get_doc(
 		{

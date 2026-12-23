@@ -21,6 +21,7 @@ from frappe.rate_limiter import rate_limit
 
 from missionsit.countries import find_country, get_countries
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_trips.doctype.mit_trips.mit_trips import takes_applications
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
@@ -752,13 +753,12 @@ def _upcoming_trips(limit: int | None = None, with_description: bool = False) ->
 		order_by="start_date asc",
 		limit_page_length=limit or 0,
 	)
-	portal_open = bool(frappe.db.get_single_value("Mit Configs Web App Settings", "enable_trip_applications"))
 	names = _missionary_names([r.missionary for r in rows])
 	return [
 		{
 			**row,
 			"missionary_name": names.get(row.missionary),
-			"can_apply": portal_open and row.status == "Open",
+			"can_apply": takes_applications(row.status, row.start_date),
 		}
 		for row in rows
 	]
