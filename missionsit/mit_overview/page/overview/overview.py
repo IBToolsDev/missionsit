@@ -692,8 +692,9 @@ def _group(
 		key = row.get(field) or frappe._("Not set")
 		totals[key] = totals.get(key, 0) + ((row.get(amount) or 0) if amount else 1)
 	ordered = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
+	names = mh.link_titles(doctype, field, totals)
 	return _trend(
-		[k for k, _ in ordered],
+		[names.get(k, k) for k, _ in ordered],
 		[round(v, 2) for _, v in ordered],
 		money=money,
 		currency=currency,

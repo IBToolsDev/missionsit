@@ -25,7 +25,7 @@ def start_checkout(
 	"""Start a Stripe checkout for a public Donation Page. Returns *{payment_url}*."""
 	page = frappe.get_doc("Mit Stewardship Donation Page", donation_page)
 	if not page.is_active:
-		frappe.throw(frappe._("Donation page {0} is not active.").format(donation_page))
+		frappe.throw(frappe._("This gift page is not active."))
 	amount = flt(amount)
 	if page.minimum_amount and amount < page.minimum_amount:
 		frappe.throw(frappe._("Minimum donation is {0}.").format(page.minimum_amount))

@@ -431,6 +431,7 @@ def _gifts() -> dict:
 		limit=5,
 	)
 	mh.with_names(found, "supporter")
+	pages = mh.titles(GIFT_PAGE, "title", [g.donation_page for g in found])
 	return mh.section(
 		"list",
 		"gifts",
@@ -441,7 +442,7 @@ def _gifts() -> dict:
 				g.supporter or _("Anonymous"),
 				DONATION,
 				g.name,
-				meta=g.donation_page,
+				meta=pages.get(g.donation_page),
 				amount=g.amount or 0,
 				currency=g.currency,
 				date=mh.iso(g.donation_date),

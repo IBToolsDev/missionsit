@@ -217,6 +217,7 @@ def _recent() -> dict:
 		limit=8,
 	)
 	mh.with_names(found, "supporter")
+	funds = mh.titles(FUND, "fund_name", [g.fund for g in found])
 	return mh.section(
 		"list",
 		"recent",
@@ -226,7 +227,7 @@ def _recent() -> dict:
 				g.supporter or _("Anonymous"),
 				DONATION,
 				g.name,
-				meta=mh.join(g.fund, _(g.payment_method) if g.payment_method else ""),
+				meta=mh.join(funds.get(g.fund), _(g.payment_method) if g.payment_method else ""),
 				date=mh.iso(g.donation_date),
 				badge=_("First gift") if g.is_first_gift else None,
 				tone="green" if g.is_first_gift else None,

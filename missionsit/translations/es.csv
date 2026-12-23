@@ -935,7 +935,6 @@ Donation Center,Centro de donaciones
 Donation Date,Fecha de donación
 Donation Page,Página de ofrendas
 Donation page not found.,No se encontró la página de ofrendas.
-Donation page {0} is not active.,La página de ofrendas {0} no está activa.
 Donation Pages,Páginas de ofrendas
 Donation pages,Páginas de ofrendas
 Donations,Donaciones
@@ -4599,3 +4598,5 @@ The Budget on the Stewardship home leaves a closed period out. Its records can s
 "New gifts, pledges and recurring gifts start with this fund. A missionary's own default fund comes before a shared one.","Las nuevas ofrendas, promesas y ofrendas recurrentes empiezan con este fondo. El fondo predeterminado propio de un misionero va antes que uno compartido."
 From {0} to {1},Del {0} al {1}
 Thank you for your gifts.,Gracias por sus ofrendas.
+This gift page is not active.,Esta página de ofrendas no está activa.
+Another gift page already uses the slug {0}. Choose another one.,Otra página de ofrendas ya usa el slug {0}. Elija otro.

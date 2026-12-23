@@ -12,6 +12,7 @@ ledger lines: income adds, an expense takes away, and a transfer line carries it
 
 import frappe
 from frappe import _
+from frappe.desk.search import get_link_title
 from frappe.utils import date_diff, flt
 
 from missionsit.module_home import sum_in_currency
@@ -142,7 +143,9 @@ def check_accounts(doc, method=None) -> None:
 		owner = frappe.db.get_value(df.options, value, "missionary")
 		if owner and owner != doc.get("missionary"):
 			frappe.throw(
-				_("{0} {1} belongs to another missionary.").format(_(df.label), value),
+				_("{0} {1} belongs to another missionary.").format(
+					_(df.label), get_link_title(df.options, value)
+				),
 				frappe.PermissionError,
 			)
 	check_currency(doc)

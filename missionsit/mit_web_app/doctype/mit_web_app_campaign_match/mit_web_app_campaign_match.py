@@ -10,6 +10,7 @@ reaches its limit is Met, until it is marked Paid.
 
 import frappe
 from frappe import _
+from frappe.desk.search import get_link_title
 
 from missionsit.mit_outreach.outreach_record import OutreachRecord
 from missionsit.module_home import left_out_text, sum_in_currency
@@ -31,7 +32,9 @@ class MitWebAppCampaignMatch(OutreachRecord):
 		super().validate()
 		if frappe.db.get_value(CAMPAIGN, self.campaign, "campaign_type") != "Matching":
 			frappe.throw(
-				_("{0} is not a Matching campaign. Change its type to Matching first.").format(self.campaign)
+				_("{0} is not a Matching campaign. Change its type to Matching first.").format(
+					get_link_title(CAMPAIGN, self.campaign)
+				)
 			)
 		if (self.match_ratio or 0) <= 0 or (self.cap or 0) <= 0:
 			frappe.throw(_("The ratio and the limit must be more than 0."))

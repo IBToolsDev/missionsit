@@ -89,6 +89,15 @@ def titles(doctype: str, field: str, names) -> dict[str, str]:
 	return {r.name: r.get(field) for r in found if r.get(field)}
 
 
+def link_titles(doctype: str, field: str, names) -> dict[str, str]:
+	"""The titles of *names* in a link *field*, when the linked doctype shows its title in links."""
+	df = frappe.get_meta(doctype).get_field(field)
+	linked = frappe.get_meta(df.options) if df and df.fieldtype == "Link" else None
+	if not linked or not linked.show_title_field_in_link:
+		return {}
+	return titles(linked.name, linked.title_field, names)
+
+
 # The link fields that name a person, with the doctype and the field that holds the person's name. Their
 # IDs are series numbers such as MSN-00001, so a page shows the name instead.
 PERSON_LINKS = {
@@ -348,9 +357,10 @@ def sum_rows(doctype: str, field: str, amount: str, filters: dict | None = None,
 	keys = sorted(totals, key=lambda k: totals[k], reverse=True)
 	if limit:
 		keys = keys[:limit]
+	names = link_titles(doctype, field, keys)
 	bars = [
 		{
-			"label": _(k) if k else _("Not set"),
+			"label": names.get(k) or _(k) if k else _("Not set"),
 			"value": round(totals[k], 2),
 			"doctype": doctype,
 			"filters": {**(filters or {}), field: k if k else ["is", "not set"]},
