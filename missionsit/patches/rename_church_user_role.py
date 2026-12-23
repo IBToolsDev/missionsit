@@ -85,7 +85,7 @@ def is_used_by_another_app(own_doctypes: list[str]) -> bool:
 
 
 def make_new_role() -> None:
-	"""The new role as this app's fixture defines it, so that it gives no desk access."""
+	"""The new role as this app's fixture defines it."""
 	if frappe.db.exists("Role", NEW):
 		return
 	roles = frappe.get_file_json(frappe.get_app_path("missionsit", "fixtures", "role.json"))
