@@ -9,8 +9,8 @@ record is kept as its provider user, so they read and answer the requests for wh
 user, and the request shows how to reach the person.
 
 The provider approves or declines and replies; the missionary who asks cancels, or says it was used. For a
-visitor's listing the missionary records the answer they got by phone or mail. An approved request for an event
-takes its people from the event's places left.
+visitor's listing the missionary records the answer they got by phone or mail. An approved request for an
+event takes its people from the event's places left.
 """
 
 import frappe
@@ -87,13 +87,15 @@ class MitMarketplaceRequest(Document):
 
 	def warn_over_places(self) -> None:
 		"""Say so when an approval goes over the event's places. The provider may have room after all."""
-		before = self.get_doc_before_save()
-		if not self.event or self.status not in TAKEN or (before and before.status in TAKEN):
+		if not self.event or self.status not in TAKEN:
 			return
+		before = self.get_doc_before_save()
+		had = before.people if before and before.status in TAKEN and before.event == self.event else 0
+		added = (self.people or 0) - (had or 0)
 		left = frappe.get_doc(EVENT, self.event).get_places_left()
-		if left is not None and (self.people or 0) > left:
+		if left is not None and added > left:
 			frappe.msgprint(
-				_("This is {0} more than the places left for the event.").format(self.people - left),
+				_("This is {0} more than the places left for the event.").format(added - left),
 				indicator="orange",
 			)
 
@@ -135,8 +137,11 @@ def _move_single_good(good: str | None, from_status: str, to_status: str) -> Non
 def get_contact(listing: str) -> str | None:
 	"""How to reach the person behind *listing*, when a visitor without an account sent it."""
 	row = frappe.db.get_value(
-		"Mit Marketplace Listing", listing, ["owner", "contact_name", "phone", "email"], as_dict=True
+		"Mit Marketplace Listing",
+		listing,
+		["owner", "contact_name", "phone", "email", "website"],
+		as_dict=True,
 	)
 	if not row or row.owner != "Guest":
 		return None
-	return ", ".join(value for value in (row.contact_name, row.phone, row.email) if value)
+	return ", ".join(value for value in (row.contact_name, row.phone, row.email, row.website) if value)

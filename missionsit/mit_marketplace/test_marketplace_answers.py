@@ -95,6 +95,11 @@ class TestMarketplaceAnswers(IntegrationTestCase):
 		frappe.clear_messages()
 		self.ask(request_for="Event", event=event, people=5, status="Approved")
 		self.assertIn("This is 4 more", str(frappe.get_message_log()))
+		# More people on a request that is approved already.
+		first = frappe.get_doc(REQUEST, self.ask(request_for="Event", event=make_event(), status="Approved"))
+		first.people = 5
+		first.save()
+		self.assertIn("This is 2 more", str(frappe.get_message_log()))
 
 	def test_an_approved_request_claims_a_single_item(self):
 		single = make({"doctype": GOOD, "item_name": "Cot"}).name
@@ -125,6 +130,9 @@ class TestMarketplaceAnswers(IntegrationTestCase):
 
 		save_as(self.user, RESPONSE, response, status="Accepted")
 		self.assertEqual(status(), "Met")
+		# The answer was for this need, so it does not go along to another one.
+		other = make({"doctype": NEED, "need_title": "A house", "missionary": self.missionary}).name
+		self.assertRaises(frappe.PermissionError, save_as, self.provider, RESPONSE, response, need=other)
 		save_as(self.provider, RESPONSE, response, status="Withdrawn")
 		self.assertEqual(status(), "Open")
 		save_as(self.user, RESPONSE, response, status="Accepted")

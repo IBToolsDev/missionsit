@@ -101,13 +101,13 @@ class TestMarketplaceRecords(IntegrationTestCase):
 	def test_a_visitors_listing_shows_how_to_reach_them(self):
 		_, missionary = make_missionary("market-calls")
 		listing = make_listing("Visitor's caravan", owner="Guest")
-		frappe.db.set_value(LISTING, listing, {"contact_name": "Ann Visitor", "phone": "555 0100"})
+		frappe.db.set_value(LISTING, listing, {"contact_name": "Ann Visitor", "website": "https://a.example"})
 		asked = make(
 			{"doctype": REQUEST, "missionary": missionary, "request_for": "Listing", "listing": listing}
 		)
 		self.assertFalse(asked.provider_user)
 		asked.run_method("onload")
-		self.assertEqual(asked.get_onload("contact"), "Ann Visitor, 555 0100")
+		self.assertEqual(asked.get_onload("contact"), "Ann Visitor, https://a.example")
 
 	def test_request_keeps_only_what_is_asked_for(self):
 		_, missionary = make_missionary("market-keeps")

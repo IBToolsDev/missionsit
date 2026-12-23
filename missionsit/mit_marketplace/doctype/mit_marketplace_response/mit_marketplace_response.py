@@ -4,8 +4,8 @@
 """Response: an answer to a missionary's need from a church, agency or supporter.
 
 Its missionary comes from the need, so the missionary reads the answers to their own needs; the church or
-agency that answered reads its own. Only the need's missionary accepts or declines one. An accepted response marks the need Met, and the
-need opens again when no accepted response is left.
+agency that answered reads its own. Only the need's missionary accepts or declines one. An accepted response
+marks the need Met, and the need opens again when no accepted response is left.
 """
 
 import frappe
@@ -34,8 +34,11 @@ class MitMarketplaceResponse(Document):
 		self.check_who_decides()
 
 	def check_who_decides(self) -> None:
+		"""Let only the need's missionary accept or decline. An answer holds for the need it was given for."""
 		before = self.get_doc_before_save()
-		decided = self.status in ("Accepted", "Declined") and (not before or before.status != self.status)
+		decided = self.status in ("Accepted", "Declined") and (
+			not before or (before.status, before.need) != (self.status, self.need)
+		)
 		if decided and not (self.flags.ignore_permissions or is_record_missionary(self) or is_admin_of(self)):
 			frappe.throw(
 				_("Only the missionary who posted the need accepts or declines it."), frappe.PermissionError
