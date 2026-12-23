@@ -16,6 +16,7 @@ from missionsit.mit_configs.editor import renderer
 from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import (
 	send_update_to_partners,
 )
+from missionsit.pictures import publish_shown_pictures
 
 
 class MitTripsUpdate(Document):
@@ -28,6 +29,7 @@ class MitTripsUpdate(Document):
 			self.web_id = renderer.new_web_id()
 
 	def on_update(self):
+		publish_shown_pictures(self)
 		if self.status == "Sent" and not self.partners_emailed_on:
 			send_update_to_partners(self)
 			self.db_set("partners_emailed_on", frappe.utils.now_datetime(), update_modified=False)

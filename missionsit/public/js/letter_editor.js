@@ -32,7 +32,7 @@
 		}
 		const hasBlocks = (frm.doc[config.blocks_field] || []).length > 0;
 		if (config.legacy_field && frm.fields_dict[config.legacy_field]) {
-			frm.toggle_display(config.legacy_field, !hasBlocks);
+			frm.toggle_display(config.legacy_field, !hasBlocks && !!frm.doc[config.legacy_field]);
 		}
 		try {
 			const mod = await loadEditor();

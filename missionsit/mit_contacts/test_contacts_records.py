@@ -70,6 +70,40 @@ class TestContactsRecords(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			make({**gift, "giver": contact(other, "Gift Theirs")})
 
+	def test_household_and_gift_follow_a_contact(self):
+		_, missionary = make_missionary("contacts-follow")
+		friend = make({"doctype": "Mit Contacts Friends", "contact_name": "Vera", "missionary": missionary})
+		row = frappe.db.get_value(ALL, {"contact": friend.name})
+		stays = contact(missionary, "Follow Stays")
+		household = make(
+			{
+				"doctype": "Mit Contacts Household",
+				"missionary": missionary,
+				"household_name": "Follow",
+				"members": [{"member": row}, {"member": stays}],
+			}
+		)
+		gift = {"doctype": "Mit Contacts Gift in Kind", "missionary": missionary, "giver": row}
+		bread, typed = (
+			make({**gift, "gift": "Bread"}),
+			make({**gift, "gift": "Fish", "giver_name": "The boy"}),
+		)
+		friend.contact_name = "Vera Follow"
+		friend.save()
+		for doc in (household, bread, typed):
+			doc.reload()
+		self.assertEqual([r.member_name for r in household.members], ["Vera Follow", "Follow Stays"])
+		self.assertEqual((bread.giver_name, typed.giver_name), ("Vera Follow", "The boy"))
+
+		friend.delete()
+		for doc in (household, bread, typed):
+			doc.reload()
+			doc.save()
+		self.assertEqual([r.member for r in household.members], [stays])
+		self.assertEqual((bread.giver, bread.giver_name), (None, "Vera Follow"))
+		home.mark_gift_thanked(bread.name)
+		self.assertTrue(frappe.db.get_value(bread.doctype, bread.name, "is_thanked"))
+
 	def test_staff_and_guests_keep_their_dates_in_order(self):
 		_, missionary = make_missionary("contacts-dates")
 		staff = make(

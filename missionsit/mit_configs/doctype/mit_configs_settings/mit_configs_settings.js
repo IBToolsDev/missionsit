@@ -26,6 +26,8 @@ const SHOWN_FOR = {
 	button_url: ["Button", "Goal", "Video"],
 };
 const shownFor = (field) => `eval:${JSON.stringify(SHOWN_FOR[field])}.includes(doc.block_type)`;
+// Readers of a letter see these pictures. A dialog has no form to say so to the upload window.
+const PUBLIC = { make_attachments_public: 1 };
 
 // The four sections of the Editor tab start open; a click closes one, and it stays closed until the page is
 // opened again.
@@ -33,6 +35,8 @@ const EDITOR_SECTIONS = ["section_look", "section_styles", "section_blocks", "se
 
 frappe.ui.form.on("Mit Configs Settings", {
 	refresh(frm) {
+		// The field "enabled" is about AI only, but Frappe shows it beside the title as if the settings were off.
+		if (!frm.is_dirty()) frm.page.clear_indicator();
 		open_editor_sections(frm);
 		render_connected_apps(frm);
 		render_help(frm);
@@ -366,9 +370,9 @@ const blocks_board = {
 				field("content", "Text Editor", __("Content")),
 				field("html", "Code", __("HTML"), { options: "HTML",
 					description: __("Scripts and event handlers are removed before the letter is sent or shown.") }),
-				field("image", "Attach Image", __("Image")),
-				field("image_2", "Attach Image", __("Image 2")),
-				field("image_3", "Attach Image", __("Image 3")),
+				field("image", "Attach Image", __("Image"), { options: PUBLIC }),
+				field("image_2", "Attach Image", __("Image 2"), { options: PUBLIC }),
+				field("image_3", "Attach Image", __("Image 3"), { options: PUBLIC }),
 				field("align", "Select", __("Photo Side"), { options: "Left\nRight", default: "Left" }),
 				field("caption", "Data", __("Caption")),
 				field("items", "Small Text", __("Items"), {

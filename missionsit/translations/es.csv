@@ -844,7 +844,7 @@ Current Lesson,Lección actual
 Custom,Personalizado
 Customer Number,Número de cliente
 Daily,Diario
-Daily jobs,Tareas diarias
+Automatic jobs,Tareas automáticas
 Daniel Fast,Ayuno de Daniel
 Data Source,Fuente de datos
 Date,Fecha
@@ -978,7 +978,7 @@ e.g. Philippians 4:6,p. ej. Filipenses 4:6
 "Each day, email the people who pray that day and asked for a reminder.","Cada día, enviar un correo a las personas que oran ese día y pidieron un recordatorio."
 "Each day, email trip teams their reminders. A trip sends them only while its own Send Reminders is on.","Cada día, enviar a los equipos de viaje sus recordatorios. Un viaje los envía solo mientras su propio Enviar recordatorios está activado."
 "Each day, move every active recurring gift whose date has passed to its next date.","Cada día, pasar cada ofrenda recurrente activa cuya fecha ya pasó a su siguiente fecha."
-"Each day, send the email campaigns whose time has come. Turn this off to hold every campaign.","Cada día, enviar las campañas de correo cuya hora ha llegado. Desactívelo para detener todas las campañas."
+"Every hour, send the email campaigns whose time has come. Turn this off to hold every campaign.","Cada hora, enviar las campañas de correo cuya hora ha llegado. Desactívelo para detener todas las campañas."
 "Each missionary appears here once their profile page is published. In the meantime, you can pray with them on the Prayer Wall or give to the work.","Cada misionero aparece aquí cuando se publica su página de perfil. Mientras tanto, puede orar con ellos en el Muro de Oración u ofrendar para la obra."
 "Each missionary can have one style, used on their letters in place of the look above.","Cada misionero puede tener un estilo, que se usa en sus cartas en lugar del aspecto de arriba."
 Each missionary can have only one style.,Cada misionero puede tener solo un estilo.
@@ -2291,7 +2291,7 @@ name,nombre
 Name or Alias,Nombre o seudónimo
 Name the missionary this letter is from.,Indique el misionero que envía esta carta.
 Names,Nombres
-"Names in braces, such as {first_name}, are filled in for each recipient.","Los nombres entre llaves, como {first_name}, se completan para cada destinatario."
+"A text message says “friend” where the letter has a name, such as {first_name}. Type the person's own name there before you send it.","Un mensaje de texto dice «amigo» donde la carta tiene un nombre, como {first_name}. Escriba ahí el nombre de la persona antes de enviarlo."
 "Names no church, mission or ministry work.","No nombra ninguna iglesia, misión ni trabajo ministerial."
 Nanny,Niñera
 National Leader,Líder nacional
@@ -2493,7 +2493,7 @@ No stage,Sin etapa
 No submissions waiting for review.,No hay envíos esperando revisión.
 No support goal yet. Set the monthly support you need to reach the field.,Aún no hay meta de sostén. Defina el sostén mensual que necesita para llegar al campo.
 No supporter,Sin sostenedor
-No supporters of {0} have email consent.,Ningún sostenedor de {0} ha dado consentimiento de correo.
+No supporter of {0} has an email address and email consent.,Ningún sostenedor de {0} tiene dirección de correo y consentimiento para recibir correos.
 No supporters yet.,Aún no hay sostenedores.
 No supporters yet. Add the first person who said they would pray or give.,Aún no hay sostenedores. Agregue a la primera persona que dijo que oraría u ofrendaría.
 No target areas yet. Add the villages or people groups you mean to reach.,Aún no hay zonas objetivo. Agregue las aldeas o grupos étnicos que quiere alcanzar.
@@ -2622,7 +2622,7 @@ One or two sentences. Shown as the email's inbox preview and on the web.,Una o d
 "one person discipling another, lesson by lesson.","una persona que discipula a otra, lección por lección."
 One short line a supporter can pray as it stands.,Una línea corta que un simpatizante puede orar tal como está.
 One task on a furlough checklist.,Una tarea de una lista de la licencia.
-One text holds 160 characters. A longer message goes as several texts.,Un mensaje de texto admite 160 caracteres. Un mensaje más largo se envía en varios.
+"One text holds 160 characters, or 70 when the message has an emoji, a curly apostrophe or a letter such as á or α. A longer message goes as several texts.","Un mensaje de texto admite 160 caracteres, o 70 si lleva un emoji, un apóstrofo curvo o una letra como á o α. Un mensaje más largo se envía en varios."
 One Time,Una vez
 One-time,Única vez
 "Ongoing conditions, such as asthma or diabetes.","Condiciones crónicas, como asma o diabetes."
@@ -3856,7 +3856,7 @@ The Stewardship home could not load: {0},No se pudo cargar el inicio de Mayordom
 The Story,La historia
 The Sunday or date you asked for.,El domingo o la fecha que pidió.
 "The supporter this person is, or became.","El colaborador que es esta persona, o en quien se convirtió."
-"The supporter's address, filled in on save.","La dirección del sostenedor, que se llena al guardar."
+"The supporter's own address, filled in on save. Empty when the mail goes to their household.","La dirección propia del sostenedor, que se llena al guardar. Queda vacía cuando el correo va a su hogar."
 "The talk or handout, written in blocks. Print it or save it as a PDF.","La charla o el folleto, escrito en bloques. Imprímalo o guárdelo como PDF."
 The Team,El equipo
 "The team member who wrote it, when it is not the trip's missionary.","El miembro del equipo que la escribió, cuando no es el misionero del viaje."
@@ -4469,7 +4469,7 @@ delete its tokens,elimine sus tokens
 {0} is listed twice.,{0} aparece dos veces.
 {0} is marked Do Not Contact.,{0} está marcado como No contactar.
 {0} is not a contact of this missionary.,{0} no es un contacto de este misionero.
-{0} is not a daily job.,{0} no es una tarea diaria.
+{0} is not one of the automatic jobs.,{0} no es una de las tareas automáticas.
 {0} is not a Matching campaign. Change its type to Matching first.,{0} no es una campaña de igualación. Cambie primero su tipo a Igualación.
 {0} is not a photo on this site. Leave photos out: the person adds them in the Editor.,{0} no es una foto de este sitio. Deje fuera las fotos: la persona las agrega en el Editor.
 {0} is not a residence of this missionary.,{0} no es una residencia de este misionero.
@@ -4635,3 +4635,18 @@ Birthday tasks,Tareas de cumpleaños
 Anniversary tasks,Tareas de aniversario
 Lapsed donor tasks,Tareas de donantes que dejaron de ofrendar
 A task to call each supporter who stopped giving.,Una tarea para llamar a cada colaborador que dejó de ofrendar.
+This link is not valid. Open the link in the email again.,Este enlace no es válido. Abra otra vez el enlace del correo.
+You are not on this list any more.,Ya no está en esta lista.
+Updates from the trip {0},Noticias del viaje {0}
+Emails from {0},Correos de {0}
+Reminders to pray for {0},Recordatorios para orar por {0}
+{0} gets these emails.,{0} recibe estos correos.
+{0} gets no more of these emails.,{0} ya no recibe estos correos.
+Get them again,Volver a recibirlos
+Nobody on the mailing list {0} has an email address and email consent.,Nadie en la lista de correo {0} tiene dirección de correo y consentimiento para recibir correos.
+This campaign was not sent. {0},Esta campaña no se envió. {0}
+There was an error on the site. Ask an admin to look in the Error Log.,Hubo un error en el sitio. Pida a un administrador que mire el registro de errores.
+Email campaigns past their send time,Campañas de correo cuya hora de envío ya pasó
+"One piece goes to the household, at its mailing address. Its members share a label.","Va un solo envío al hogar, a su dirección postal. Sus miembros comparten una etiqueta."
+One for each recipient. A household with a mailing address counts as one.,Uno por cada destinatario. Un hogar con dirección postal cuenta como uno.
+"Mail for its members goes here, one piece for all of them. Leave it empty to write to each member.","El correo de sus miembros llega aquí, un solo envío para todos. Déjelo vacío para escribir a cada miembro."

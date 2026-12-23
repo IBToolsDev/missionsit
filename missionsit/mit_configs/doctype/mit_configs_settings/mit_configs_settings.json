@@ -139,7 +139,8 @@
   {
    "fieldname": "logo",
    "fieldtype": "Attach Image",
-   "label": "Logo"
+   "label": "Logo",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "display_name",
@@ -247,7 +248,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-20 09:47:02.737551",
+ "modified": "2026-12-23 10:20:11.670875",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Settings",

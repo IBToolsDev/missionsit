@@ -23,8 +23,13 @@ def get_context(context):
 	letter = get_published_letter(unquote(web_id)) if web_id else None
 	if not letter:
 		raise frappe.DoesNotExistError(frappe._("Letter not found."))
+	config = renderer.get_config(letter.doctype)
+	title, intro = (
+		renderer.apply_text_merge(text, renderer.get_merge_for_everyone(config), config["merge_fields"])
+		for text in (letter.title, letter.get("intro") or "")
+	)
 	context.no_cache = 1
-	context.title = letter.title
+	context.title = title
 	context.letter_html = renderer.render(letter, "web")
 	context.pdf_url = (
 		"/api/method/missionsit.mit_configs.editor."
@@ -32,8 +37,8 @@ def get_context(context):
 		f"&web_id={quote(letter.web_id)}"
 	)
 	context.metatags = {
-		"title": letter.title,
-		"description": letter.get("intro") or "",
+		"title": title,
+		"description": intro,
 		"image": letter.get("cover_image") or "",
 	}
 	return context

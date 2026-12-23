@@ -5,8 +5,6 @@
 PDF. Also the Custom Field that gives a doctype added on the Editor tab its blocks table, and the boot info that
 tells the desk which doctypes have the editor."""
 
-import io
-
 import frappe
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
@@ -108,6 +106,7 @@ def get_look(doctype: str, missionary: str | None = None) -> dict:
 		"accent": style.accent_color,
 		"give_url": style.give_url,
 		"give_label": style.give_label,
+		"give_qr": paper.qr_data_uri(style.give_url) if style.give_url else None,
 		"signature": style.signature,
 		"footer": style.footer,
 	}
@@ -130,17 +129,9 @@ def get_share(doctype: str, name: str) -> dict:
 	return {
 		"url": url,
 		"published": True,
-		"live": _profile_published(letter.get("missionary")),
-		"qr_svg": _qr_svg(url),
+		"live": renderer.is_live(letter),
+		"qr_svg": paper.get_qr_svg(url, scale=8, quiet_zone=2),
 	}
-
-
-def _qr_svg(text: str) -> str:
-	from pyqrcode import create as qrcreate
-
-	stream = io.BytesIO()
-	qrcreate(text).svg(stream, scale=8, quiet_zone=2, xmldecl=False)
-	return stream.getvalue().decode()
 
 
 @frappe.whitelist(methods=["POST"])
@@ -206,15 +197,6 @@ def make_pdf(html: str, options: dict) -> bytes:
 # --- Web -------------------------------------------------------------------------------------------------
 
 
-def _profile_published(missionary: str | None) -> bool:
-	"""Letters go on the web only for a missionary whose public profile is published."""
-	if not missionary:
-		return False
-	from missionsit.api.web import _published_profiles
-
-	return any(profile["missionary"] == missionary for profile in _published_profiles())
-
-
 def get_published_letter(web_id: str, doctype: str | None = None):
 	"""The letter with this Web ID (a Prayer Letter or Newsletter, or only *doctype*), if anyone may read it,
 	or None."""
@@ -224,7 +206,5 @@ def get_published_letter(web_id: str, doctype: str | None = None):
 		name = frappe.db.get_value(each, {"web_id": web_id}, "name")
 		if name:
 			letter = frappe.get_doc(each, name)
-			if renderer.is_published(letter) and _profile_published(letter.missionary):
-				return letter
-			return None
+			return letter if renderer.is_live(letter) else None
 	return None

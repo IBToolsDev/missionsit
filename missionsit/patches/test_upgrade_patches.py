@@ -15,9 +15,11 @@ from missionsit.api.test_web import use_country
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship.test_stewardship_records import make_account, make_supporter
 from missionsit.patches import (
+	clear_deleted_contacts,
 	fill_deputation_log_series,
 	gift_records_follow_missionary,
 	look_up_countries_given,
+	mark_emailed_letters_sent,
 	merge_deputation_logs,
 	move_trip_expenses_to_stewardship,
 	separate_listing_review_notes,
@@ -45,6 +47,71 @@ class TestUpgradePatches(IntegrationTestCase):
 
 	def make_trip(self) -> str:
 		return make({"doctype": "Mit Trips", "trip_name": "Upgrade Trip", "missionary": self.missionary}).name
+
+	def test_a_letter_that_a_campaign_emailed_becomes_sent(self):
+		letters = [
+			make(
+				{
+					"doctype": "Mit Correspondence Prayer Letter",
+					"title": f"Upgrade Letter {status}",
+					"missionary": self.missionary,
+				}
+			).name
+			for status in ("Sent", "Draft", "Sent by Hand")
+		]
+		campaigns = (("Sent", "2026-12-09 08:00:00"), ("Draft", None), ("Sent", None))
+		for name, (status, sent_date) in zip(letters, campaigns, strict=True):
+			make(
+				{
+					"doctype": "Mit Correspondence Email Campaign",
+					"title": "Upgrade Campaign",
+					"missionary": self.missionary,
+					"prayer_letter": name,
+					"status": status,
+					"sent_date": sent_date,
+				}
+			)
+		mark_emailed_letters_sent.execute()
+		found = [
+			frappe.db.get_value("Mit Correspondence Prayer Letter", name, ["status", "letter_date"])
+			for name in letters
+		]
+		self.assertEqual(
+			[(status, str(date)) for status, date in found],
+			[("Sent", "2026-12-09"), ("Draft", "None"), ("Draft", "None")],
+		)
+
+	def test_a_deleted_contact_leaves_its_household_and_gift(self):
+		everyone = "Mit Contacts All"
+		friends = [
+			make({"doctype": "Mit Contacts Friends", "contact_name": name, "missionary": self.missionary})
+			for name in ("Upgrade Gone", "Upgrade Here")
+		]
+		gone, here = (frappe.db.get_value(everyone, {"contact": friend.name}) for friend in friends)
+		household = make(
+			{
+				"doctype": "Mit Contacts Household",
+				"household_name": "Upgrade Household",
+				"missionary": self.missionary,
+				"members": [{"member": gone}, {"member": here}],
+			}
+		)
+		gift = make(
+			{
+				"doctype": "Mit Contacts Gift in Kind",
+				"gift": "Bread",
+				"missionary": self.missionary,
+				"giver": gone,
+			}
+		)
+		frappe.db.delete(everyone, {"name": gone})  # as deleting the contact left it
+		frappe.db.set_value(everyone, here, "contact_name", "Upgrade Renamed")
+		clear_deleted_contacts.execute()
+		for doc in (household, gift):
+			doc.reload()
+			doc.save()
+		self.assertEqual([row.member_name for row in household.members], ["Upgrade Renamed"])
+		self.assertEqual((gift.giver, gift.giver_name), (None, "Upgrade Gone"))
 
 	def make_gift(self, **values):
 		return make(

@@ -106,7 +106,7 @@
   },
   {
    "default": "1",
-   "description": "Each day, send the email campaigns whose time has come. Turn this off to hold every campaign.",
+   "description": "Every hour, send the email campaigns whose time has come. Turn this off to hold every campaign.",
    "fieldname": "send_campaigns",
    "fieldtype": "Check",
    "label": "Send Scheduled Campaigns"

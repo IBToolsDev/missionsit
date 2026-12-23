@@ -234,8 +234,16 @@ doc_events = {
 	"Mit Correspondence Ministry Task": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	# What readers see shows no private picture (missionsit.pictures).
+	"Mit Configs Settings": {
+		"on_update": "missionsit.pictures.publish_shown_pictures",
+	},
+	"Mit Web App Page": {
+		"on_update": "missionsit.pictures.publish_shown_pictures",
+	},
 	"Mit Correspondence Prayer Letter": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Stewardship Donation Page": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -245,6 +253,7 @@ doc_events = {
 	},
 	"Mit Web App Missionary Profile Page": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Correspondence Email": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -263,6 +272,7 @@ doc_events = {
 	},
 	"Mit Correspondence Newsletter": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Correspondence Bulletin Insert": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -305,12 +315,15 @@ doc_events = {
 	},
 	"Mit Web App Story": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Web App Gallery": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Web App Campaign Update": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Web App Campaign Match": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -320,6 +333,7 @@ doc_events = {
 	},
 	"Mit Web App Endorsement": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Outreach Project": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -966,15 +980,20 @@ has_permission = {
 }
 
 scheduler_events = {
+	"hourly": [
+		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
+	],
 	"daily": [
 		"missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.advance_due_recurring_donations",
-		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_correspondence_sending_plan.refresh_sending_plans",
 		"missionsit.mit_correspondence.follow_up_tasks.make_follow_up_tasks",
 		"missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment.send_reminders",
 		"missionsit.mit_trips.reminders.send_reminders",
 	],
 }
+
+# The unsubscribe headers of the emails a missionary sends (missionsit.mit_correspondence.unsubscribe).
+make_email_body_message = "missionsit.mit_correspondence.unsubscribe.name_list_headers"
 
 # Only System Managers, Organization Admins and Missions AI Users may use Frappe's MCP server
 # (missionsit.ai.switch).

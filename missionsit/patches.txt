@@ -62,4 +62,7 @@ missionsit.patches.give_ledger_lines_their_period
 missionsit.patches.drop_pledges_committed_card
 missionsit.patches.add_up_gifts_to_pledges
 missionsit.patches.start_follow_up_tasks
+missionsit.patches.mark_emailed_letters_sent
+missionsit.patches.publish_shown_pictures
+missionsit.patches.clear_deleted_contacts
 missionsit.patches.work_out_totals_again

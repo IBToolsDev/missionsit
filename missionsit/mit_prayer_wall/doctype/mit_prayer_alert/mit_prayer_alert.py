@@ -201,7 +201,7 @@ def praying(key: str | None = None) -> None:
 	button = (
 		f'<form method="post" action="/api/method/{METHOD}.confirm_praying">'
 		f'<input type="hidden" name="key" value="{escape_html(key)}">'
-		f"{_csrf_input()}"
+		f"{csrf_input()}"
 		f'<p>{escape_html(alert.message)}</p>'
 		f'<button type="submit" class="btn btn-primary">{escape_html(_("I am praying"))}</button></form>'
 	)
@@ -235,7 +235,7 @@ def confirm_praying(key: str | None = None) -> None:
 	return _page(_("Thank you for praying"), _("The missionary will see that you are praying."), "green")
 
 
-def _csrf_input() -> str:
+def csrf_input() -> str:
 	"""The CSRF token for a signed-in person, whose POST Frappe refuses without it; blank for a guest."""
 	if frappe.session.user == "Guest":
 		return ""

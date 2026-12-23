@@ -4,7 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-22 09:24:00",
+ "modified": "2026-12-23 14:05:02.369298",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "owner": "Administrator",
@@ -108,7 +108,7 @@
    "fieldname": "message",
    "fieldtype": "Small Text",
    "reqd": 1,
-   "description": "One text holds 160 characters. A longer message goes as several texts.",
+   "description": "One text holds 160 characters, or 70 when the message has an emoji, a curly apostrophe or a letter such as á or α. A longer message goes as several texts.",
    "label": "Message"
   },
   {

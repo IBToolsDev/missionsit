@@ -7,9 +7,13 @@ does, who is on a list or a mailing, and that a missionary reaches only their ow
 from unittest.mock import patch
 
 import frappe
+from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.tests import IntegrationTestCase
-from frappe.utils import add_days, getdate, today
+from frappe.utils import add_days, add_to_date, getdate, today
 
+from missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler import (
+	send_due_campaigns,
+)
 from missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you import (
 	mit_correspondence_gift_thank_you as thanks,
 )
@@ -19,12 +23,19 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list impor
 from missionsit.mit_correspondence.doctype.mit_correspondence_postal_mailing import (
 	mit_correspondence_postal_mailing as mailings,
 )
+from missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_correspondence_sending_plan import (
+	get_last_sent,
+)
+from missionsit.mit_correspondence.page.correspondence.correspondence import get_attention
+from missionsit.mit_overview.page.overview.overview import get_calendar
 
 DONATION = "Mit Stewardship Donation"
 THANKS = "Mit Correspondence Gift Thank You"
 LIST = "Mit Correspondence Mailing List"
 MAILING = "Mit Correspondence Postal Mailing"
 CAMPAIGN = "Mit Correspondence Email Campaign"
+LETTER = "Mit Correspondence Prayer Letter"
+NEWSLETTER = "Mit Correspondence Newsletter"
 LOG = "Mit Correspondence Log"
 TASK = "Mit Correspondence Ministry Task"
 
@@ -230,6 +241,140 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		campaign.mailing_list = other_list.name
 		self.assertRaises(frappe.ValidationError, campaign.save)
 
+	def test_a_title_may_be_used_again(self):
+		title = "Letters Christmas 2026"
+		for doctype in (LETTER, CAMPAIGN):
+			doc = {"doctype": doctype, "title": title}
+			names = {make({**doc, "missionary": missionary}).name for missionary in (self.a, self.a, self.b)}
+			self.assertEqual(len(names), 3)
+			self.assertNotIn(title, names)
+			self.assertEqual(frappe.db.count(doctype, {"title": title}), 3)
+
+	def make_campaign(self, missionary: str, **values):
+		return make(
+			{
+				"doctype": CAMPAIGN,
+				"title": "Letters Due",
+				"missionary": missionary,
+				"content": "<p>News</p>",
+				"status": "Scheduled",
+				"scheduled_date": add_to_date(None, hours=-2),
+				**values,
+			}
+		)
+
+	def test_a_letter_that_a_campaign_emailed_is_sent(self):
+		_user, missionary = make_missionary("marked")
+		make_supporter(missionary, 31, consent_email=1)
+		undated = make({"doctype": LETTER, "title": "Letters Undated", "missionary": missionary})
+		issue = make(
+			{
+				"doctype": NEWSLETTER,
+				"title": "Letters Issue",
+				"missionary": missionary,
+				"issue_date": add_days(today(), -3),
+			}
+		)
+		plan = make(
+			{
+				"doctype": "Mit Correspondence Sending Plan",
+				"plan_title": "Letters Monthly",
+				"missionary": missionary,
+				"piece": "Prayer Letter",
+				"frequency": "Monthly",
+				"start_on": today(),
+			}
+		)
+		with patch("frappe.sendmail"):
+			self.make_campaign(missionary, prayer_letter=undated.name).send_now()
+			self.make_campaign(missionary, newsletter=issue.name).send_now()
+		undated.reload()
+		issue.reload()
+		self.assertEqual((undated.status, str(undated.letter_date)), ("Sent", today()))
+		self.assertEqual((issue.status, str(issue.issue_date)), ("Sent", add_days(today(), -3)))
+		self.assertEqual(str(get_last_sent(plan)), today())
+
+	def test_a_campaign_that_cannot_be_sent_says_why_once(self):
+		user, missionary = make_missionary("unsent")
+		name = "Aquila & Prisca O'Brien"  # a comment stores these characters in another way
+		frappe.db.set_value("Mit Directory Missionaries", missionary, "missionary_name", name)
+		campaign = self.make_campaign(missionary)
+		reasons = {"reference_doctype": CAMPAIGN, "reference_name": campaign.name, "comment_type": "Comment"}
+		send_due_campaigns()
+		send_due_campaigns()
+		self.assertEqual(
+			frappe.get_all("Comment", reasons, pluck="content"),
+			[
+				"This campaign was not sent. No supporter of Aquila &amp; Prisca O'Brien has an email address"
+				" and email consent."
+			],
+		)
+		frappe.set_user(user)
+		waiting = {row["label"]: row["count"] for row in get_attention() if row}
+		self.assertEqual(waiting["Email campaigns past their send time"], 1)
+
+	def test_a_campaign_that_fails_halfway_emails_each_reader_once(self):
+		_user, missionary = make_missionary("halfway")
+		for n in (41, 42):
+			make_supporter(missionary, n, consent_email=1)
+		campaign = self.make_campaign(missionary)
+		queued, sendmail, calls = {"reference_name": campaign.name}, frappe.sendmail, []
+
+		def fail_at_the_second(**kwargs):
+			calls.append(kwargs)
+			if len(calls) == 2:
+				raise ConnectionError("The mail server is away")
+			return sendmail(**kwargs)
+
+		account = patch.object(EmailAccount, "find_outgoing", return_value=EmailAccount.create_dummy())
+		with account, patch("frappe.sendmail", side_effect=fail_at_the_second):
+			send_due_campaigns()
+			self.assertEqual(frappe.db.count("Email Queue", queued), 0)
+			self.assertEqual(frappe.db.get_value(CAMPAIGN, campaign.name, "status"), "Scheduled")
+			send_due_campaigns()
+		self.assertEqual(frappe.db.count("Email Queue", queued), 2)
+		self.assertEqual(frappe.db.get_value(CAMPAIGN, campaign.name, "status"), "Sent")
+
+	def test_a_campaign_goes_out_in_the_hour_it_is_set_for(self):
+		job = frappe.get_doc("Scheduled Job Type", {"method": ["like", "%.send_due_campaigns"]})
+		job.last_execution = "2026-12-24 08:20:00"
+		self.assertEqual(str(job.get_next_execution()), "2026-12-24 09:00:00")
+
+	def test_the_calendar_names_a_campaign_by_its_title(self):
+		campaign = make(
+			{
+				"doctype": CAMPAIGN,
+				"title": "Letters Easter",
+				"missionary": self.a,
+				"status": "Scheduled",
+				"scheduled_date": today(),
+			}
+		)
+		shown = next(item for item in get_calendar() if item["name"] == campaign.name)
+		self.assertEqual(shown["title"], "Letters Easter")
+
+	def test_campaign_greets_each_supporter_by_name(self):
+		_user, missionary = make_missionary("names")
+		for n, first_name in ((21, "Phebe"), (22, None)):
+			make_supporter(missionary, n, first_name=first_name, consent_email=1)
+		campaign = make(
+			{
+				"doctype": CAMPAIGN,
+				"title": "Letters Names",
+				"subject": "{first_name}, news from Corinth",
+				"missionary": missionary,
+				"blocks": [{"block_type": "Text", "content": "<p>Dear {first_name},</p>"}],
+			}
+		)
+		with patch("frappe.sendmail") as sendmail:
+			campaign.send_now()
+		sent = {c.kwargs["recipients"][0]: c.kwargs for c in sendmail.call_args_list}
+		phebe = sent["letters-supporter-21@example.com"]
+		self.assertEqual(phebe["subject"], "Phebe, news from Corinth")
+		self.assertIn("Dear Phebe,", phebe["message"])
+		# Made from All Contacts, with no First Name: "Letters Supporter 22".
+		self.assertIn("Dear Letters,", sent["letters-supporter-22@example.com"]["message"])
+
 	def test_postal_mailing_from_paper_supporters_to_the_log(self):
 		frappe.set_user(self.user_a)
 		doc = frappe.get_doc(
@@ -259,6 +404,120 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 			)
 		)
 		self.assertRaises(frappe.ValidationError, doc.get_recipients)
+
+	def make_mailing(self, missionary: str, supporters: list[str], **values):
+		return make(
+			{
+				"doctype": MAILING,
+				"mailing_title": "Letters Mailing",
+				"missionary": missionary,
+				"recipients": [{"supporter": name} for name in supporters],
+				**values,
+			}
+		)
+
+	def make_household(self, missionary: str, supporters: list[str], **values):
+		everyone = "Mit Contacts All"
+		contacts = [frappe.db.get_value(everyone, {"contact": name}, "name") for name in supporters]
+		return make(
+			{
+				"doctype": "Mit Contacts Household",
+				"household_name": "The Letters Family",
+				"missionary": missionary,
+				"members": [{"member": name} for name in contacts],
+				**values,
+			}
+		)
+
+	def test_a_household_gets_one_piece_at_its_mailing_address(self):
+		_user, missionary = make_missionary("household")
+		paper = {"media_preference": "Paper"}
+		john = make_supporter(missionary, 51, address=True, **paper)
+		mary = make_supporter(missionary, 52, **paper)
+		alone = make_supporter(missionary, 53, address=True, **paper)
+		home = self.make_household(
+			missionary, [john, mary], mailing_address="PO Box 9\nOak & 5th", country="Greece"
+		)
+		doc = self.make_mailing(missionary, [], postage_per_piece=2)
+		self.assertEqual(doc.get_recipients(), (3, 0))
+		self.assertEqual((doc.piece_count, doc.total_postage), (2, 4))
+		family = {
+			"name": "The Letters Family",
+			"lines": ["PO Box 9", "Oak &amp; 5th", "Greece"],
+			"font_size": 9,
+		}
+		labels = {label["name"]: label for label in doc.get_labels()}
+		self.assertEqual(sorted(labels), ["Letters Supporter 53", "The Letters Family"])
+		self.assertEqual(labels["The Letters Family"], family)
+		self.assertEqual(doc.mark_sent(), 3)
+		logged = frappe.get_all(LOG, {"missionary": missionary}, pluck="supporter")
+		self.assertCountEqual(logged, [john, mary, alone])
+
+		home.mailing_address = None
+		home.save(ignore_permissions=True)
+		doc = self.make_mailing(missionary, [john, mary])
+		self.assertEqual(doc.piece_count, 2)
+		self.assertEqual([label["name"] for label in doc.get_labels()], ["Letters Supporter 51"])
+
+	def test_a_recipient_follows_a_household_until_the_mailing_is_sent(self):
+		_user, missionary = make_missionary("moves")
+		supporter = make_supporter(missionary, 54, address=True)
+		doc = self.make_mailing(missionary, [supporter])
+		home = self.make_household(
+			missionary, [supporter], mailing_address="PO Box 10, Greece", country="Greece"
+		)
+		doc.save()
+		row = doc.recipients[0]
+		self.assertEqual(
+			(row.recipient_name, row.address_display), ("The Letters Family", "PO Box 10, Greece")
+		)
+		row.recipient_name = "John and Mary"
+		doc.save()
+		self.assertEqual(doc.recipients[0].recipient_name, "John and Mary")
+		doc.mark_sent()
+		home.mailing_address = "PO Box 11"
+		home.save(ignore_permissions=True)
+		doc.save()
+		self.assertEqual(doc.recipients[0].address_display, "PO Box 10, Greece")
+
+	def test_a_label_shows_the_address_as_it_is_and_always_fits(self):
+		_user, missionary = make_missionary("labels")
+		plain, long = (make_supporter(missionary, n, address=True) for n in (55, 56))
+		address = frappe.get_doc("Address", frappe.db.get_value("Mit Contacts Supporter", plain, "address"))
+		address.update({"address_line2": "Oak & 5th", "phone": "555-0142", "email_id": "home@example.com"})
+		address.save(ignore_permissions=True)
+		address = frappe.get_doc("Address", frappe.db.get_value("Mit Contacts Supporter", long, "address"))
+		address.address_line1 = "In care of the harbour master of Cenchrea, second house after the old bridge"
+		address.address_line2 = "Third floor, behind the shop of the tentmakers"
+		address.save(ignore_permissions=True)
+		doc = self.make_mailing(missionary, [plain, long])
+		html = frappe.get_print(MAILING, doc.name, print_format="Mit Postal Mailing Address Labels")
+		self.assertIn("<br>Oak &amp; 5th<br>", html)
+		self.assertNotIn("555-0142", html)
+		self.assertNotIn("home@example.com", html)
+		short_label, long_label = doc.get_labels()
+		self.assertEqual(short_label["font_size"], 9)
+		self.assertLess(long_label["font_size"], 9)
+		address.address_line1 = "東京都千代田区丸の内一丁目一番一号教会会館二十五階二五〇一号室"
+		address.save(ignore_permissions=True)
+		doc.save()
+		wide_label = doc.get_labels()[1]
+		self.assertLess(wide_label["font_size"], 9, "each character is as wide as two letters")
+
+	def test_a_sent_mailing_can_be_saved_after_a_recipient_asks_for_no_contact(self):
+		_user, missionary = make_missionary("nocontact")
+		supporter = make_supporter(missionary, 57, address=True)
+		doc = self.make_mailing(missionary, [supporter])
+		doc.mark_sent()
+		frappe.db.set_value("Mit Contacts Supporter", supporter, "status", "Do Not Contact")
+		doc.notes = "Two came back"
+		doc.save()
+		self.assertEqual(frappe.db.get_value(MAILING, doc.name, "notes"), "Two came back")
+		doc.recipients = []
+		self.assertRaises(frappe.ValidationError, doc.save)
+		draft = make({"doctype": MAILING, "mailing_title": "Letters Late", "missionary": missionary})
+		draft.append("recipients", {"supporter": supporter})
+		self.assertRaises(frappe.ValidationError, draft.save)
 
 	def test_log_entries_belong_to_the_supporters_missionary(self):
 		frappe.set_user(self.user_a)

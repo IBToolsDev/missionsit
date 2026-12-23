@@ -45,17 +45,36 @@ class MitCorrespondenceGreetingCard(Document):
 			self.db_set("correspondence_log", self._log(), update_modified=False)
 
 	def _fill_dates(self) -> None:
-		"""The occasion date from the supporter, then the Send By date from the occasion date."""
+		"""The occasion date from the supporter, then the Send By date from the occasion date. Both are worked
+		out again when what they came from changes, unless the user sets them in the same save."""
+		is_other_day = self._is_other_day()
+		if is_other_day and not self.has_value_changed("occasion_date"):
+			self.occasion_date = None
 		field = FROM_SUPPORTER.get(self.occasion)
 		if field and not self.occasion_date:
 			day = frappe.db.get_value(SUPPORTER, self.supporter, field)
 			self.occasion_date = get_next_day(day, True) if day else None
+		if is_other_day or (
+			self.occasion_date
+			and (self.has_value_changed("occasion_date") or self.has_value_changed("send_as"))
+		):
+			if not self.has_value_changed("send_by"):
+				self.send_by = None
 		if self.send_by:
 			return
 		if not self.occasion_date:
 			frappe.throw(_("Enter the Occasion Date or the Send By Date."))
 		lead = POST_DAYS if self.send_as == "Card by Post" else 0
 		self.send_by = max(getdate(add_days(self.occasion_date, -lead)), getdate(today()))
+
+	def _is_other_day(self) -> bool:
+		"""Whether the card is now for another birthday or anniversary, or no longer for one."""
+		before = self.get_doc_before_save()
+		if not before or (before.occasion, before.supporter) == (self.occasion, self.supporter):
+			return False
+		return self.occasion in FROM_SUPPORTER or (
+			before.occasion != self.occasion and before.occasion in FROM_SUPPORTER
+		)
 
 	def _log(self) -> str:
 		return (

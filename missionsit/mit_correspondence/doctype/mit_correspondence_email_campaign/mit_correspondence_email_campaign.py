@@ -11,6 +11,8 @@ from missionsit.mit_configs.editor import renderer
 from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_correspondence_mailing_list import (
 	get_member_supporters,
 )
+from missionsit.mit_correspondence.unsubscribe import SUPPORTER, get_unsubscribe_options
+from missionsit.pictures import publish_pictures
 
 LIST = "Mit Correspondence Mailing List"
 LETTER = "Mit Correspondence Prayer Letter"
@@ -52,21 +54,47 @@ class MitCorrespondenceEmailCampaign(Document):
 			frappe.throw(frappe._("Set the Missionary before you send the campaign."))
 		recipients = self._collect_recipient_rows()
 		if not recipients:
-			frappe.throw(frappe._("No supporters of {0} have email consent.").format(self.missionary))
-		message = self.get_message()
+			self._refuse_without_readers()
+		publish_pictures(frappe.get_doc(*self._linked()) if self._linked() else self)
+		message, fields = self.get_message(), self._merge_fields()
 		for row in recipients:
+			names = {"first_name": row.first_name, "full_name": row.full_name}
 			frappe.sendmail(
 				recipients=[row.email],
-				subject=self.subject or self.title,
-				message=renderer.apply_merge(
-					message, {"first_name": row.first_name, "full_name": row.full_name}, self._merge_fields()
-				),
+				subject=renderer.apply_text_merge(self.subject or self.title, names, fields),
+				message=renderer.apply_merge(message, names, fields),
 				reference_doctype=self.doctype,
 				reference_name=self.name,
+				**get_unsubscribe_options(SUPPORTER, row.name, row.email),
 			)
 		# This counts as a change, so a form opened before it cannot set the campaign back to unsent.
 		self.db_set({"status": "Sent", "sent_date": frappe.utils.now(), "recipients_count": len(recipients)})
+		self._mark_letter_sent()
 		return {"count": len(recipients)}
+
+	def _refuse_without_readers(self) -> None:
+		if self.mailing_list:
+			list_name = frappe.db.get_value(LIST, self.mailing_list, "list_name")
+			frappe.throw(
+				frappe._("Nobody on the mailing list {0} has an email address and email consent.").format(
+					list_name
+				)
+			)
+		missionary = frappe.db.get_value(renderer.MISSIONARY, self.missionary, "missionary_name")
+		frappe.throw(
+			frappe._("No supporter of {0} has an email address and email consent.").format(missionary)
+		)
+
+	def _mark_letter_sent(self) -> None:
+		"""Mark the linked letter Sent, dated today when it has no date: the Sending Plan finds it by both. Its
+		last writer stays named, because only pictures that this person may open are published."""
+		if not self._linked():
+			return
+		doctype, name = self._linked()
+		date_field = renderer.get_config(doctype)["date_field"]
+		date, writer = frappe.db.get_value(doctype, name, [date_field, "modified_by"])
+		values = {"status": "Sent", date_field: date or frappe.utils.today()}
+		frappe.db.set_value(doctype, name, values, modified_by=writer)
 
 	def get_message(self) -> str:
 		"""The email body: the linked Prayer Letter or Newsletter, else this campaign's own blocks, else its old
@@ -96,13 +124,14 @@ class MitCorrespondenceEmailCampaign(Document):
 		return [row.email for row in self._collect_recipient_rows()]
 
 	def _collect_recipient_rows(self) -> list[frappe._dict]:
-		"""The same supporters as _collect_recipients, with the names that merge fields fill in."""
+		"""The same supporters as _collect_recipients, with the names that merge fields fill in. A supporter
+		made from All Contacts has only a full name."""
 		if not self.missionary:
 			return []
 		filters = {"missionary": self.missionary, "consent_email": 1, "status": ["!=", "Do Not Contact"]}
 		if self.mailing_list:
 			filters["name"] = ["in", get_member_supporters(self.mailing_list) or [""]]
-		rows = frappe.get_all(
-			"Mit Contacts Supporter", filters=filters, fields=["email", "first_name", "full_name"]
-		)
+		rows = frappe.get_all(SUPPORTER, filters=filters, fields=["name", "email", "first_name", "full_name"])
+		for row in rows:
+			row.first_name = row.first_name or (row.full_name or "").split(" ")[0]
 		return [row for row in rows if row.email]

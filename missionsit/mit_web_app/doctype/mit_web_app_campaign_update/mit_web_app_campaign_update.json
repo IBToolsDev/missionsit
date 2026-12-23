@@ -96,7 +96,8 @@
   {
    "fieldname": "image",
    "fieldtype": "Attach Image",
-   "label": "Photo"
+   "label": "Photo",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "update",
@@ -105,7 +106,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:05:00.000000",
+ "modified": "2026-12-23 10:20:11.670875",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Campaign Update",

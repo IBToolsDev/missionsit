@@ -79,7 +79,8 @@
   {
    "fieldname": "photo",
    "fieldtype": "Attach Image",
-   "label": "Photo"
+   "label": "Photo",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "section_break_17",
@@ -94,7 +95,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 14:07:01.178921",
+ "modified": "2026-12-23 10:20:11.670875",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Endorsement",

@@ -118,6 +118,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "One for each recipient. A household with a mailing address counts as one.",
    "fieldname": "piece_count",
    "fieldtype": "Int",
    "label": "Pieces",
@@ -153,7 +154,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 06:15:21.000000",
+ "modified": "2026-12-23 10:39:24.193369",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Postal Mailing",

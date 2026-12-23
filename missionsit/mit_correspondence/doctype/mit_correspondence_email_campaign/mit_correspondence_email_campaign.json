@@ -1,7 +1,6 @@
 {
  "actions": [],
- "allow_rename": 1,
- "autoname": "field:title",
+ "autoname": "hash",
  "creation": "2026-11-12 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -46,7 +45,6 @@
    "fieldtype": "Data",
    "label": "Title",
    "reqd": 1,
-   "unique": 1,
    "in_list_view": 1,
    "search_index": 1
   },
@@ -202,11 +200,11 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 09:46:24.634109",
+ "modified": "2026-12-23 10:26:28.283573",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Email Campaign",
- "naming_rule": "By fieldname",
+ "naming_rule": "Random",
  "owner": "Administrator",
  "permissions": [
   {
@@ -235,6 +233,7 @@
   }
  ],
  "search_fields": "title,subject",
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "title_field": "title",

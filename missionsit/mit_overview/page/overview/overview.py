@@ -392,9 +392,9 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 	for c in _list(
 		"Mit Correspondence Email Campaign",
 		{"status": "Scheduled", "scheduled_date": window},
-		["name", "scheduled_date"],
+		["name", "title", "scheduled_date"],
 	):
-		add(c.scheduled_date, "Email goes out", c.name, c.doctype, c.name, "send")
+		add(c.scheduled_date, "Email goes out", c.title or c.name, c.doctype, c.name, "send")
 
 	occasions = []
 	for s in _list(
