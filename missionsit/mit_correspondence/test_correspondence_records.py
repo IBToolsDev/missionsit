@@ -534,6 +534,17 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		draft.append("recipients", {"supporter": supporter})
 		self.assertRaises(frappe.ValidationError, draft.save)
 
+	def test_a_missionary_reads_the_emails_written_for_them(self):
+		email = {"doctype": "Mit Correspondence Email", "recipient": "written-for@example.com"}
+		mine = make({**email, "missionary": self.a, "subject": "Written for them"}).name
+		other = make({**email, "missionary": self.b, "subject": "Written for another"}).name
+		frappe.set_user(self.user_a)
+		listed = frappe.get_list("Mit Correspondence Email", pluck="name")
+		self.assertIn(mine, listed)
+		self.assertNotIn(other, listed)
+		frappe.get_doc("Mit Correspondence Email", mine).check_permission("write")
+		self.assertFalse(frappe.has_permission("Mit Correspondence Email", "read", other))
+
 	def test_log_entries_belong_to_the_supporters_missionary(self):
 		frappe.set_user(self.user_a)
 		mine = frappe.get_doc({"doctype": LOG, "supporter": self.email, "subject": "Letters Note"}).insert()
