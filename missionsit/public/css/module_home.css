@@ -9,8 +9,6 @@
  * face. A module's ink also colours its counts, bars, chart and progress.
  */
 
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap");
-
 .mit-module-home {
 	/* Each module sets --mh-ink below; the default is airmail blue. */
 	--mh-ink: #2d4e9c;

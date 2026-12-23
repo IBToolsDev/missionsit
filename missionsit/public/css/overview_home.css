@@ -8,8 +8,6 @@
  * leaders instead of a wall of number tiles.
  */
 
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap");
-
 .mit-overview-home {
 	--ov-red: #c33a3a;
 	--ov-blue: #2d4e9c;
