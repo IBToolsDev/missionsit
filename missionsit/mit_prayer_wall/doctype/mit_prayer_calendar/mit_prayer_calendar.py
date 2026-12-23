@@ -17,9 +17,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, format_date, getdate, now_datetime
 
-from missionsit.mit_prayer_wall.doctype.mit_prayer_alert.mit_prayer_alert import (
-	get_reachable_people,
-)
+from missionsit.mit_prayer_wall.doctype.mit_prayer_alert.mit_prayer_alert import get_reachable_people
 from missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment import (
 	get_shared_requests,
 )

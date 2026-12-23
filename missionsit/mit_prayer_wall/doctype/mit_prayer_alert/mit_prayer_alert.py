@@ -5,10 +5,10 @@
 evacuation.
 
 Send goes to each member of the team: by email, and by SMS too when the alert asks for it and SMS Settings
-has a gateway. A supporter is emailed only with Email Consent. Each message carries a link of its own. The link opens a page with an "I am praying" button,
-so a mail scanner that opens links does not answer for the person; pressing it marks the person as praying
-and logs a prayer on the alert's request. The alert belongs to its missionary
-(missionsit.missionary_scope), and only someone who may change it sends or resolves it.
+has a gateway. A supporter is emailed only with Email Consent. Each message carries a link of its own. The
+link opens a page with an "I am praying" button, so a mail scanner that opens links does not answer for the
+person; pressing it marks the person as praying and logs a prayer on the alert's request. The alert belongs
+to its missionary (missionsit.missionary_scope), and only someone who may change it sends or resolves it.
 """
 
 import frappe
