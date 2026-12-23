@@ -8,6 +8,8 @@ const props = defineProps({
   raised: { type: Number, default: 0 },
   goal: { type: Number, default: 0 },
   currency: { type: String, default: '' },
+  // For the gifts of someone who matches those of others.
+  matched: { type: Boolean, default: false },
 })
 const pct = computed(() => percent(props.raised, props.goal))
 </script>
@@ -15,12 +17,12 @@ const pct = computed(() => percent(props.raised, props.goal))
 <template>
   <div>
     <div class="flex items-baseline justify-between gap-3 text-sm">
-      <span class="font-semibold text-ink">{{ __('{0} given', [money(raised, currency)]) }}</span>
+      <span class="font-semibold text-ink">{{ matched ? __('{0} matched', [money(raised, currency)]) : __('{0} given', [money(raised, currency)]) }}</span>
       <span v-if="goal" class="text-ink-soft">{{ __('{0}% of {1}', [pct, money(goal, currency)]) }}</span>
     </div>
     <div
       v-if="goal"
-      class="mt-2 h-2 overflow-hidden rounded-full bg-mist"
+      class="mt-2 h-2 overflow-hidden rounded-full bg-ink/5"
       role="progressbar"
       :aria-valuenow="pct"
       aria-valuemin="0"

@@ -16,6 +16,7 @@ from frappe.email.doctype.email_account.email_account import EmailAccount
 from missionsit import module_home as mh
 from missionsit.api.web import _active_campaigns, _donation_pages
 from missionsit.missionary_scope import missionary_for
+from missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign import get_path
 
 SETTINGS = "Mit Configs Web App Settings"
 PROFILE = "Mit Web App Missionary Profile Page"
@@ -199,6 +200,12 @@ def get_attention() -> list:
 			{"is_published": 0, "has_consent": 0},
 			"book-open",
 		),
+		mh.attention(
+			_("Active campaigns past their end date"),
+			CAMPAIGN,
+			{"status": "Active", "end_date": mh.before(mh.today())},
+			"calendar-x",
+		),
 		mh.attention(_("Campaign matches met and not yet paid"), MATCH, {"status": "Met"}, "badge-check"),
 	]
 
@@ -299,6 +306,7 @@ def _giving() -> dict:
 				_("ends {0}").format(frappe.utils.formatdate(c.get("end_date"), "d MMM"))
 				if c.get("end_date")
 				else "",
+				get_path(c.get("name")),
 			),
 			"value": c.get("amount_raised") or 0,
 			"target": c.get("goal_amount") or 0,

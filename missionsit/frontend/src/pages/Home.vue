@@ -140,9 +140,11 @@ const reach = computed(() => {
         <RouterLink to="/give" class="shrink-0 text-sm font-semibold text-airmail hover:underline">{{ __('All ways to give') }}</RouterLink>
       </div>
       <div class="grid gap-6 md:grid-cols-3">
-        <article v-for="c in data.campaigns" :key="c.name" class="rounded-6 border border-ink/10 p-5">
+        <article v-for="c in data.campaigns" :key="c.name" class="group relative rounded-6 border border-ink/10 p-5 hover:border-airmail">
           <p class="text-sm text-ink-soft">{{ __(c.campaign_type || 'Campaign') }}</p>
-          <h3 class="heading t-h3 mt-1">{{ c.campaign_name }}</h3>
+          <h3 class="heading t-h3 mt-1">
+            <RouterLink :to="`/campaigns/${encodeURIComponent(c.name)}`" class="after:absolute after:inset-0 after:rounded-6 group-hover:text-airmail">{{ c.campaign_name }}</RouterLink>
+          </h3>
           <p v-if="c.missionary_name" class="mt-1 text-sm text-ink-soft">{{ __('For {0}', [c.missionary_name]) }}</p>
           <GoalBar class="mt-5" :raised="c.amount_raised" :goal="c.goal_amount" />
         </article>

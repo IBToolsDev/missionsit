@@ -620,9 +620,11 @@ _GIFT_PAGES = [
 ]
 
 _CAMPAIGNS = [
-	# (name, missionary, type, goal, end offset in days)
-	("A Bible for every new believer", "Philip Evangelist", "Special Project", 5000, 45),
-	("A meeting place in Corinth",     "Paul of Tarsus",    "Matching",        10000, 60),
+	# (name, missionary, type, goal, end offset in days, description)
+	("A Bible for every new believer", "Philip Evangelist", "Special Project", 5000, 45,
+	 "Everyone who comes to faith on the coast road gets a Bible in their own language."),
+	("A meeting place in Corinth",     "Paul of Tarsus",    "Matching",        10000, 60,
+	 "The church in Corinth has outgrown the house of Titius Justus. This campaign rents and furnishes a hall for the first year."),
 ]
 
 # Gifts given through the gift pages, so their progress bars move.
@@ -2619,7 +2621,7 @@ def _ensure_gift_pages() -> None:
 
 
 def _ensure_campaigns() -> None:
-	for name, missionary, campaign_type, goal, ends in _CAMPAIGNS:
+	for name, missionary, campaign_type, goal, ends, description in _CAMPAIGNS:
 		if _campaign(name):
 			continue
 		frappe.get_doc(
@@ -2632,6 +2634,7 @@ def _ensure_campaigns() -> None:
 				"start_date": today(),
 				"end_date": add_days(today(), ends),
 				"goal_amount": goal,
+				"description": f"<p>{description}</p>",
 			}
 		).insert(ignore_permissions=True)
 

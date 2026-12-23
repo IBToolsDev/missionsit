@@ -7,10 +7,12 @@ import Drawing from '@/components/Drawing.vue'
 import GoalBar from '@/components/GoalBar.vue'
 import PageState from '@/components/PageState.vue'
 import { pageResource, site } from '@/data'
-import { day, links, plural } from '@/utils'
+import { scrollToHashWhenLoaded } from '@/scrollToHash'
+import { day, daysLeft, links } from '@/utils'
 import { __ } from '@/translation'
 
 const give = pageResource('get_give')
+scrollToHashWhenLoaded(give)
 const query = ref('')
 const monthly = ref(false)
 
@@ -25,13 +27,6 @@ const shown = computed(() => {
 })
 const anyMonthly = computed(() => pages.value.some((p) => p.allow_recurring))
 const giving = computed(() => site.data?.enable_donations !== false)
-
-function daysLeft(end) {
-  if (!end) return ''
-  const days = Math.ceil((new Date(`${end}T23:59:59`) - new Date()) / 86400000)
-  if (days < 0) return ''
-  return days === 0 ? __('Ends today') : plural(days, __('1 day left'), __('{0} days left'))
-}
 
 const WAYS = [
   { to: '/prayer-wall', icon: 'lucide-hand-heart', title: __('Pray'), text: __('Pray for what our missionaries are asking God for, and tell us what to pray for you.') },
@@ -102,20 +97,24 @@ const GIFT_PAGES_IN_DESK = `${links.desk}/mit-stewardship-donation-page`
       </section>
 
       <section v-if="data.campaigns.length" class="mt-14" aria-labelledby="campaigns">
-        <h2 id="campaigns" class="heading t-h2">{{ __('Campaigns') }}</h2>
+        <h2 id="campaigns" class="heading t-h2 scroll-mt-24">{{ __('Campaigns') }}</h2>
         <p class="mt-2 text-ink-soft">{{ __('Projects with a goal and an end date.') }}</p>
         <ul class="mt-5 grid gap-6 md:grid-cols-2">
-          <li v-for="c in data.campaigns" :key="c.name" class="rounded-6 bg-mist p-5">
+          <!-- The whole card opens the campaign. -->
+          <li v-for="c in data.campaigns" :key="c.name" class="group relative flex flex-col rounded-6 bg-mist p-5">
             <p class="flex flex-wrap gap-x-3 text-sm text-ink-soft">
               <span>{{ __(c.campaign_type || 'Campaign') }}</span>
               <span v-if="daysLeft(c.end_date)" class="font-medium text-ink" :title="__('Ends {0}', [day(c.end_date)])">{{ daysLeft(c.end_date) }}</span>
             </p>
-            <h3 class="heading t-h3 mt-1">{{ c.campaign_name }}</h3>
-            <RouterLink v-if="c.profile" :to="`/missionaries/${encodeURIComponent(c.profile.slug)}`" class="mt-1 block text-sm text-ink-soft hover:text-airmail">
+            <h3 class="heading t-h3 mt-1">
+              <RouterLink :to="`/campaigns/${encodeURIComponent(c.name)}`" class="after:absolute after:inset-0 after:rounded-6 group-hover:text-airmail">{{ c.campaign_name }}</RouterLink>
+            </h3>
+            <RouterLink v-if="c.profile" :to="`/missionaries/${encodeURIComponent(c.profile.slug)}`" class="relative z-[1] mt-1 self-start text-sm text-ink-soft hover:text-airmail">
               {{ __('For {0}', [c.missionary_name]) }}
             </RouterLink>
             <p v-else-if="c.missionary_name" class="mt-1 text-sm text-ink-soft">{{ __('For {0}', [c.missionary_name]) }}</p>
-            <GoalBar class="mt-5" :raised="c.amount_raised" :goal="c.goal_amount" />
+            <p v-if="c.description" class="mt-3 line-clamp-3 text-[15px] leading-7 text-ink-soft">{{ c.description }}</p>
+            <GoalBar class="mt-auto pt-5" :raised="c.amount_raised" :goal="c.goal_amount" />
           </li>
         </ul>
       </section>

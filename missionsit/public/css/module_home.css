@@ -650,6 +650,8 @@
 	margin: 2px 0 0;
 	font-size: 13px;
 	color: var(--mh-muted);
+	/* A web address has no space to break at. */
+	overflow-wrap: anywhere;
 }
 
 .mh-track {

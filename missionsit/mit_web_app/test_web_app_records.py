@@ -15,7 +15,11 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
-from missionsit.patches import give_subscribers_email_consent, move_pages_to_free_addresses
+from missionsit.patches import (
+	give_subscribers_email_consent,
+	move_pages_to_free_addresses,
+	point_short_links_at_campaign_pages,
+)
 from missionsit.test_tentmaker_scope import make_user
 from missionsit.www import go
 
@@ -115,6 +119,28 @@ class TestWebAppRecords(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value(link.doctype, link.name, "clicks"), 2)
 		frappe.db.set_value(link.doctype, link.name, "is_active", 0)
 		self.assertRaises(frappe.PageDoesNotExistError, go.get_context, frappe._dict())
+
+	def test_a_short_link_to_a_campaign_opens_its_page(self):
+		_, missionary = make_missionary("web-short-campaign")
+		campaign = make_campaign(missionary, "Web Short Campaign")
+		# Before campaigns had numbers, the name was the ID.
+		old = frappe.rename_doc(CAMPAIGN, campaign, "선교 Bibles/50% off? " * 6)
+		link = make(
+			{
+				"doctype": P + "Short Link",
+				"slug": "web-campaign",
+				"link_to": "Campaign",
+				"campaign": old,
+			}
+		)
+		start = "/missions/campaigns/%EC%84%A0%EA%B5%90%20Bibles%2F50%25%20off%3F%20"
+		self.assertTrue(link.target.startswith(start), link.target)
+		link.db_set("target", "/missions/give#campaigns")
+		modified = link.modified
+		point_short_links_at_campaign_pages.execute()
+		link.reload()
+		self.assertTrue(link.target.startswith(start))
+		self.assertEqual(str(link.modified), str(modified))
 
 	def test_each_profile_page_has_a_web_address_of_its_own(self):
 		def make_page(number: int, title: str, route: str | None = None):

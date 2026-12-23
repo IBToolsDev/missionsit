@@ -3,7 +3,7 @@
 
 """Tests for what visitors send in through the web app: the country they give, the notes for the reviewer,
 who sees how to reach the person behind a Marketplace listing, what a donor reads in the Member Portal, and
-what a visitor reads of a missionary's stories, photos and endorsements."""
+what a visitor reads of a missionary's stories, photos and endorsements, and of a campaign."""
 
 from unittest.mock import patch
 
@@ -28,6 +28,8 @@ PROFILE = "Mit Web App Missionary Profile Page"
 STORY = "Mit Web App Story"
 GALLERY = "Mit Web App Gallery"
 ENDORSEMENT = "Mit Web App Endorsement"
+CAMPAIGN = "Mit Web App Campaign"
+GIFT_PAGE = "Mit Stewardship Donation Page"
 
 
 def use_default(test: IntegrationTestCase, key: str, value: str) -> None:
@@ -358,6 +360,95 @@ class TestWeb(IntegrationTestCase):
 		frappe.set_user("Guest")
 		self.assertRaises(frappe.DoesNotExistError, web.get_story, story)
 		self.assertRaises(frappe.DoesNotExistError, web.get_gallery, gallery)
+
+	def make_campaign(self, missionary: str | None, name: str, **values) -> str:
+		campaign = {"doctype": CAMPAIGN, "campaign_name": name, "status": "Active", "goal_amount": 1000}
+		return make({**campaign, "missionary": missionary, **values}).name
+
+	def test_a_campaign_page_shows_its_news_and_matches(self):
+		missionary, slug = make_published("web-campaign")
+		name = self.make_campaign(
+			missionary,
+			"Web Bibles",
+			campaign_type="Matching",
+			description='<p>A Bible for each</p><script>alert("x")</script>',
+		)
+		supporter = {"doctype": "Mit Contacts Supporter", "full_name": "Web Secret Giver"}
+		supporter = make({**supporter, "missionary": missionary}).name
+		update = {"doctype": "Mit Web App Campaign Update", "campaign": name}
+		for title, posted_on, is_published in (
+			("Web Older", "2026-01-01", 1),
+			("Web Newer", "2026-02-01", 1),
+			("Web Draft", "2026-03-01", 0),
+		):
+			text = '<p>Printed</p><script>alert("x")</script>'
+			values = {"update_title": title, "posted_on": posted_on, "is_published": is_published}
+			make({**update, **values, "update_text": text, "image": "/private/files/web-news.jpg"})
+		match = {"doctype": "Mit Web App Campaign Match", "campaign": name, "cap": 500, "match_ratio": 0.5}
+		make({**match, "matcher_name": "Web Friend", "supporter": supporter, "notes": "Web secret note"})
+		make({**match, "matcher_name": "Web Paid", "status": "Paid"})
+
+		frappe.set_user("Guest")
+		page = web.get_campaign(name)
+		self.assertIn("A Bible for each", page["description"])
+		self.assertEqual([u["title"] for u in page["updates"]], ["Web Newer", "Web Older"])
+		self.assertIn("Printed", page["updates"][0]["content"])
+		self.assertIsNone(page["updates"][0]["image"], "a private picture would show as a broken one")
+		self.assertEqual(
+			[(m.matcher_name, m.match_ratio, m.cap, m.matched_so_far) for m in page["matches"]],
+			[("Web Friend", 0.5, 500, 0)],
+		)
+		self.assertEqual((page["has_ended"], page["profile"]["slug"]), (False, slug))
+		sent = frappe.as_json(page)
+		for hidden in ("<script", supporter, "Web Secret Giver", "Web secret note"):
+			self.assertNotIn(hidden, sent)
+
+	def test_a_campaign_leaves_the_lists_when_it_ends_and_keeps_its_page(self):
+		today = frappe.utils.today()
+		names = {
+			title: self.make_campaign(None, f"Web {title}", status=status, end_date=end_date)
+			for title, status, end_date in (
+				("Open", "Active", None),
+				("Last Day", "Active", today),
+				("Over", "Active", frappe.utils.add_days(today, -1)),
+				("Completed", "Completed", None),
+				("Cancelled", "Cancelled", None),
+				("Draft", "Draft", None),
+			)
+		}
+		frappe.set_user("Guest")
+		listed = {c["name"] for c in web.get_give()["campaigns"]}
+		self.assertEqual([title for title in names if names[title] in listed], ["Open", "Last Day"])
+		ended = {
+			title: web.get_campaign(name)["has_ended"] for title, name in names.items() if title != "Draft"
+		}
+		self.assertEqual(
+			ended, {"Open": False, "Last Day": False, "Over": True, "Completed": True, "Cancelled": True}
+		)
+		self.assertRaises(frappe.DoesNotExistError, web.get_campaign, names["Draft"])
+		frappe.set_user("Administrator")
+		label = "Active campaigns past their end date"
+		waiting = next(row for row in web_app.get_attention() if row and row["label"] == label)
+		counted = frappe.get_all(CAMPAIGN, filters=waiting["filters"], pluck="name")
+		self.assertEqual([title for title in names if names[title] in counted], ["Over"])
+
+	def test_a_campaign_leads_to_a_gift_page_only_while_a_gift_can_be_given(self):
+		missionary, _slug = make_published("web-give")
+		name = self.make_campaign(missionary, "Web Give")
+		use_default(self, "currency", "USD")
+		page = {"doctype": GIFT_PAGE, "missionary": missionary, "is_active": 1}
+		make({**page, "title": "Web A Euro", "slug": "web-give-euro", "currency": "EUR"})
+		make({**page, "title": "Web B Closed", "slug": "web-give-closed", "currency": "USD", "is_active": 0})
+		dollars = make({**page, "title": "Web C Dollar", "slug": "web-give-dollar", "currency": "USD"})
+		frappe.set_user("Guest")
+		with patch.object(web, "_is_giving_ready", return_value=False):
+			self.assertIsNone(web.get_campaign(name)["gift_page"])
+		with patch.object(web, "_is_giving_ready", return_value=True):
+			self.assertEqual(web.get_campaign(name)["gift_page"], "web-give-dollar")
+			frappe.db.set_value(GIFT_PAGE, dollars.name, "is_active", 0)
+			self.assertEqual(web.get_campaign(name)["gift_page"], "web-give-euro")
+			frappe.db.set_value(CAMPAIGN, name, "status", "Completed")
+			self.assertIsNone(web.get_campaign(name)["gift_page"])
 
 	def test_the_menu_has_the_active_links_in_their_order(self):
 		page = {"doctype": web.PAGE, "page_title": "Web Menu", "route": "web-menu"}

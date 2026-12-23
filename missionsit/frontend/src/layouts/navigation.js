@@ -11,13 +11,13 @@ import { __ } from '@/translation'
 
 // The public website.
 export const HOME = { key: 'home', label: __('Home'), icon: 'lucide-house', route: '/', exact: true }
-// Lit on what belongs to a missionary too.
+// Lit on the pages under it too: a missionary's profile, stories and photos, and a campaign.
 export const MISSIONARIES = { key: 'missionaries', label: __('Missionaries'), icon: 'lucide-users-round', route: '/missionaries', names: ['Missionaries', 'Missionary', 'Story', 'Gallery'] }
 export const PRAYER_WALL = { key: 'prayer-wall', label: __('Prayer Wall'), tab: __('Prayer'), icon: 'lucide-hand-heart', route: '/prayer-wall' }
 export const DIRECTORY = { key: 'directory', label: __('Church Directory'), icon: 'lucide-church', route: '/directory' }
 export const MARKETPLACE = { key: 'marketplace', label: __('Marketplace'), icon: 'lucide-store', route: '/marketplace' }
 export const PUBLIC_TRIPS = { key: 'public-trips', label: __('Trips'), icon: 'lucide-plane', route: '/trips' }
-export const GIVE = { key: 'give', label: __('Give'), icon: 'lucide-gift', route: '/give' }
+export const GIVE = { key: 'give', label: __('Give'), icon: 'lucide-gift', route: '/give', names: ['Give', 'Campaign'] }
 export const CONTACT = { key: 'contact', label: __('Contact us'), icon: 'lucide-mail', route: '/contact' }
 export const WEBSITE = [HOME, MISSIONARIES, PRAYER_WALL, DIRECTORY, MARKETPLACE, PUBLIC_TRIPS, GIVE]
 

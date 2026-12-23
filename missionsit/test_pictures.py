@@ -9,7 +9,7 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.api.web import get_missionaries
+from missionsit.api.web import get_campaign, get_missionaries
 from missionsit.mit_correspondence.test_correspondence_records import make, make_missionary, make_supporter
 from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import thank_partners
 from missionsit.patches import publish_shown_pictures
@@ -150,6 +150,22 @@ class TestPictures(IntegrationTestCase):
 		page.save()
 		shown = next(row for row in get_missionaries() if row["name"] == page.name)
 		self.assertTrue(shown["image"].startswith("/files/"))
+
+	def test_a_campaign_shows_its_pictures_once_it_is_no_draft(self):
+		pasted = make_file("campaign.png")
+		campaign = make(
+			{
+				"doctype": "Mit Web App Campaign",
+				"campaign_name": "Pictures",
+				"missionary": self.missionary,
+				"description": f'<p><img src="{pasted}"></p>',
+			}
+		)
+		campaign.reload()
+		self.assertIn(pasted, campaign.description, "a draft keeps its private pictures")
+		campaign.status = "Active"
+		campaign.save()
+		self.assertIn('<img src="/files/campaign', get_campaign(campaign.name)["description"])
 
 	def test_patch_opens_only_what_readers_see(self):
 		seen, draft = self.make_letter(), self.make_letter(title="Pictures Draft")

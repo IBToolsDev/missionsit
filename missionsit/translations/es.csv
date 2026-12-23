@@ -4751,3 +4751,12 @@ waits for a published profile,espera a que haya un perfil publicado
 "a story from the field, shown on the missionary's profile once it is published.","una historia desde el campo, que se muestra en el perfil del misionero una vez publicada."
 "an album of photos from the field, shown on the missionary's profile once it is published.","un álbum de fotos desde el campo, que se muestra en el perfil del misionero una vez publicado."
 "Shown with the trip too, while it is on the Trips page.","Se muestra también con el viaje, mientras está en la página de Viajes."
+That campaign is not published.,Esa campaña no está publicada.
+Active campaigns past their end date,Campañas activas después de su fecha de fin
+"Active: on the Give page until its end date, and on a page of its own. Completed or Cancelled: only on its own page, as ended. Draft: not on the web app.","Activo: en la página Ofrendar hasta su fecha de fin y en una página propia. Completado o Cancelado: solo en su propia página, como terminada. Borrador: no está en la aplicación web."
+Shown on the campaign's page too.,Se muestra también en la página de la campaña.
+This campaign has ended,Esta campaña ha terminado
+"To give to this campaign, contact the office.","Para ofrendar a esta campaña, comuníquese con la oficina."
+Matching gifts,Ofrendas igualadas
+"{0} for every {1} given, up to {2}","{0} por cada {1} ofrendados, hasta {2}"
+{0} matched,{0} igualados

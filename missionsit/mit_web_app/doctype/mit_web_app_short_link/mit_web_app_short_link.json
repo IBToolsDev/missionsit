@@ -114,13 +114,13 @@
   {
    "description": "Where the short address takes a visitor.",
    "fieldname": "target",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Opens",
    "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-19 14:07:01.178921",
+ "modified": "2026-12-23 14:51:19.982740",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Short Link",

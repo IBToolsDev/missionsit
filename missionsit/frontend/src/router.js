@@ -28,6 +28,7 @@ const routes = [
   { path: '/contact', name: 'Contact', component: () => import('./pages/Contact.vue'), meta: { title: __('Contact us') } },
   { path: '/updates', name: 'Updates', component: () => import('./pages/Updates.vue'), meta: { title: __('Updates by email') } },
   { path: '/give', name: 'Give', component: () => import('./pages/Give.vue'), meta: { title: __('Give') } },
+  { path: '/campaigns/:name', name: 'Campaign', component: () => import('./pages/Campaign.vue'), props: true, meta: { title: __('Campaign'), back: '/give' } },
   {
     path: '/portal',
     component: () => import('./layouts/PortalLayout.vue'),
@@ -64,7 +65,7 @@ const routes = [
 
 // Pages that load their content after they open scroll to their own #hash once it has loaded
 // (see scrollToHash.js); other hashes are on the page already.
-const LOADS_THEN_SCROLLS = ['Trips', 'PortalTrips', 'PrayerWall', 'Marketplace']
+const LOADS_THEN_SCROLLS = ['Trips', 'PortalTrips', 'PrayerWall', 'Marketplace', 'Give']
 
 const router = createRouter({
   history: createWebHistory('/missions'),

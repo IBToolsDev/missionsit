@@ -43,6 +43,7 @@
    "label": "Status",
    "options": "Draft\nActive\nCompleted\nCancelled",
    "default": "Draft",
+   "description": "Active: on the Give page until its end date, and on a page of its own. Completed or Cancelled: only on its own page, as ended. Draft: not on the web app.",
    "in_list_view": 1,
    "in_standard_filter": 1
   },
@@ -105,7 +106,7 @@
    "link_fieldname": "campaign"
   }
  ],
- "modified": "2026-12-23 10:32:42.768896",
+ "modified": "2026-12-23 14:51:19.983582",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Campaign",

@@ -4,8 +4,11 @@
 """Campaign: a time-boxed fundraising push toward a goal.
 
 Each gift to the campaign adds up into what it has raised, and moves on what its matches have matched. The
-campaign has no currency of its own: it raises money in the site's.
+campaign has no currency of its own: it raises money in the site's. Its page on the web app shows its news,
+its matches and the way to give, and stays there after it has ended (missionsit.api.web.get_campaign).
 """
+
+from urllib.parse import quote
 
 import frappe
 from frappe.model.document import Document
@@ -45,6 +48,11 @@ class MitWebAppCampaign(Document):
 		"""Store what the campaign has raised, and what its matches have matched."""
 		self.db_set("amount_raised", self.get_amount_raised()[0], update_modified=False)
 		refresh_matches(self.name)
+
+
+def get_path(campaign: str) -> str:
+	"""Where the web app shows *campaign*. An older campaign has its name for an ID, so it can hold any sign."""
+	return "/missions/campaigns/" + quote(campaign, safe="")
 
 
 def refresh_amount_raised(doc, method=None) -> None:

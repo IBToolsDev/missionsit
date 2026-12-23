@@ -75,4 +75,5 @@ missionsit.patches.give_subscribers_email_consent
 missionsit.patches.move_pages_to_free_addresses
 missionsit.patches.fill_answered_dates
 missionsit.patches.mark_trip_reminders_sent
+missionsit.patches.point_short_links_at_campaign_pages
 missionsit.patches.work_out_totals_again #after every other correction

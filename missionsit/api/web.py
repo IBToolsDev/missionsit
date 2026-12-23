@@ -53,6 +53,9 @@ STORY = "Mit Web App Story"
 GALLERY = "Mit Web App Gallery"
 GALLERY_PHOTO = "Mit Web App Gallery Photo"
 ENDORSEMENT = "Mit Web App Endorsement"
+CAMPAIGN = "Mit Web App Campaign"
+CAMPAIGN_UPDATE = "Mit Web App Campaign Update"
+CAMPAIGN_MATCH = "Mit Web App Campaign Match"
 # A story is told only while the people in it agree.
 TOLD = {"is_published": 1, "has_consent": 1}
 # Answered prayer stays on the wall as long as these settings say, as a record of what God has done.
@@ -263,6 +266,43 @@ def get_give() -> dict:
 		profile = profiles.get(row["missionary"])
 		row["profile"] = {"slug": profile["slug"], "image": profile["image"]} if profile else None
 	return {"pages": pages, "campaigns": campaigns}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_campaign(name: str) -> dict:
+	"""One campaign at its own address: what it is for, how far it is, its news and its matches. It stays
+	there after it has ended. A draft is not shown."""
+	campaign = frappe.db.get_value(
+		CAMPAIGN,
+		{"name": name, "status": ["in", ["Active", "Completed", "Cancelled"]]},
+		[
+			"name",
+			"campaign_name",
+			"campaign_type",
+			"status",
+			"description",
+			"goal_amount",
+			"amount_raised",
+			"end_date",
+			"missionary",
+		],
+		as_dict=True,
+	)
+	if not campaign:
+		frappe.throw(_("That campaign is not published."), frappe.DoesNotExistError)
+	missionary = campaign.pop("missionary")
+	is_active = campaign.pop("status") == "Active"
+	has_ended = not is_active or bool(campaign.end_date and campaign.end_date < frappe.utils.getdate())
+	return {
+		**campaign,
+		"description": sanitize_html(campaign.description or "", always_sanitize=True),
+		"has_ended": has_ended,
+		"profile": _profile_link(missionary),
+		"gift_page": None if has_ended else _get_gift_page(missionary),
+		"updates": _campaign_updates(campaign.name),
+		"matches": _campaign_matches(campaign.name),
+		"galleries": _galleries(campaign=campaign.name),
+	}
 
 
 # --- Prayer Wall -----------------------------------------------------------------------------
@@ -785,9 +825,9 @@ def _shown_praise() -> list[dict]:
 
 
 def _as_text(content: str | None) -> str:
-	"""The text of an editor field: the wall prints it as text, so a paragraph ends in a line break and
-	&amp; is an & again."""
-	text = re.sub(r"</p>|</li>|<br\s*/?>", "\n", content or "")
+	"""The text of an editor field: the wall prints it as text, so a paragraph or a heading ends in a line
+	break and &amp; is an & again."""
+	text = re.sub(r"</(p|li|h\d)>|<br\s*/?>", "\n", content or "")
 	return html.unescape(frappe.utils.strip_html(text)).strip()
 
 
@@ -1018,15 +1058,85 @@ def _upcoming_trips(limit: int | None = None, with_description: bool = False) ->
 
 
 def _active_campaigns(limit: int | None = None) -> list[dict]:
+	"""The campaigns that raise money now, each with its description as plain text."""
 	rows = frappe.get_all(
-		"Mit Web App Campaign",
+		CAMPAIGN,
 		filters={"status": "Active"},
-		fields=["name", "campaign_name", "campaign_type", "goal_amount", "amount_raised", "end_date", "missionary"],
+		or_filters=[["end_date", "is", "not set"], ["end_date", ">=", frappe.utils.today()]],
+		fields=[
+			"name",
+			"campaign_name",
+			"campaign_type",
+			"description",
+			"goal_amount",
+			"amount_raised",
+			"end_date",
+			"missionary",
+		],
 		order_by="end_date asc",
 		limit_page_length=limit or 0,
 	)
 	names = _missionary_names([r.missionary for r in rows])
-	return [{**row, "missionary_name": names.get(row.missionary)} for row in rows]
+	return [
+		{**row, "description": _as_text(row.description), "missionary_name": names.get(row.missionary)}
+		for row in rows
+	]
+
+
+def _campaign_updates(campaign: str) -> list[dict]:
+	"""The published news of a campaign, the newest first."""
+	rows = frappe.get_all(
+		CAMPAIGN_UPDATE,
+		filters={"campaign": campaign, "is_published": 1},
+		fields=["name", "update_title", "posted_on", "image", "update_text"],
+		order_by="posted_on desc, creation desc",
+	)
+	return [
+		{
+			"name": r.name,
+			"title": r.update_title,
+			"date": r.posted_on,
+			"image": _public_file(r.image),
+			"content": sanitize_html(r.update_text or "", always_sanitize=True),
+		}
+		for r in rows
+	]
+
+
+def _campaign_matches(campaign: str) -> list[dict]:
+	"""Who matches the gifts to a campaign, by the name that they want to show. Their record as a supporter and
+	the notes stay out."""
+	return frappe.get_all(
+		CAMPAIGN_MATCH,
+		filters={"campaign": campaign, "status": ["in", ["Promised", "Matching", "Met"]]},
+		fields=["name", "matcher_name", "match_ratio", "cap", "matched_so_far", "currency", "starts_on"],
+		order_by="starts_on asc, creation asc",
+	)
+
+
+def _get_gift_page(missionary: str | None) -> str | None:
+	"""The web address of the gift page that takes gifts to this missionary's campaign now. A campaign counts
+	gifts in the site's currency, so a page in that currency comes first."""
+	if not missionary or not _is_giving_ready():
+		return None
+	pages = frappe.get_all(
+		"Mit Stewardship Donation Page",
+		filters={"missionary": missionary, "is_active": 1, "slug": ["is", "set"]},
+		fields=["slug", "currency"],
+		order_by="title asc",
+	)
+	currency = frappe.db.get_default("currency")
+	pages.sort(key=lambda page: (page.currency or currency) != currency)
+	return pages[0].slug if pages else None
+
+
+def _is_giving_ready() -> bool:
+	"""Whether the site can take gifts online."""
+	try:
+		from missionsit.mit_stewardship.online_giving import get_closed_reason
+	except ImportError:
+		return False
+	return get_closed_reason() is None
 
 
 def _donation_pages(limit: int | None = None) -> list[dict]:

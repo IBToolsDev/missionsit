@@ -18,13 +18,16 @@ from frappe.core.doctype.file.file import has_permission
 
 PICTURE_FIELDS = ("Attach Image", "Text Editor", "Code")
 LOOK = "Mit Configs Settings"
+CAMPAIGN = "Mit Web App Campaign"
 IN_TEXT = re.compile(r"""(?<=["'])/private/files/[^"']+""")
 
 
 def is_shown(doc) -> bool:
-	"""True when readers see *doc*: it is published, sent or approved, or its logo and blocks are in letters."""
+	"""True when readers see *doc*: it is published, sent or approved, its logo and blocks are in letters, or it
+	is a campaign with a page on the web app."""
 	return bool(
 		doc.doctype == LOOK
+		or (doc.doctype == CAMPAIGN and doc.status != "Draft")
 		or doc.get("publish_on_web")
 		or doc.get("is_published")
 		or doc.get("status") in ("Sent", "Approved")

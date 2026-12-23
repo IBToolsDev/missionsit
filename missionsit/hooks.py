@@ -290,6 +290,7 @@ doc_events = {
 	},
 	"Mit Web App Campaign": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Furlough": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",

@@ -20,6 +20,7 @@ SHOWN = (
 	"Mit Web App Story",
 	"Mit Web App Gallery",
 	"Mit Web App Page",
+	"Mit Web App Campaign",
 	"Mit Web App Campaign Update",
 	"Mit Web App Endorsement",
 )

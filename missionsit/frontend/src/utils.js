@@ -31,7 +31,7 @@ export function percent(part, whole) {
 
 // Where the existing server-rendered pages live; the web app links out to them.
 export const links = {
-  give: (slug) => `/donate/${encodeURIComponent(slug)}`,
+  give: (slug, campaign) => `/donate/${encodeURIComponent(slug)}${campaign ? `?campaign=${encodeURIComponent(campaign)}` : ''}`,
   apply: (trip) => `/apply/${encodeURIComponent(trip)}`,
   signIn: (to = '/missions/portal') => `/login?redirect-to=${encodeURIComponent(to)}`,
   signUp: (to = '/missions/portal') => `${links.signIn(to)}#signup`,
@@ -57,6 +57,14 @@ export function ago(iso) {
   if (days < 14) return __('{0} days ago', [days])
   if (days < 60) return __('{0} weeks ago', [Math.round(days / 7)])
   return __('on {0}', [day(iso)])
+}
+
+// How long a campaign still runs, up to the end of its last day. Nothing without an end date, or after it.
+export function daysLeft(end) {
+  if (!end) return ''
+  const days = Math.floor((new Date(`${end}T23:59:59`) - new Date()) / 86400000)
+  if (days < 0) return ''
+  return days === 0 ? __('Ends today') : plural(days, __('1 day left'), __('{0} days left'))
 }
 
 // *one* when *n* is 1, else *many* with the number for {0}. Pass each whole phrase through __(),
