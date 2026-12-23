@@ -37,12 +37,13 @@ def publish_shown_pictures(doc, method: str | None = None) -> None:
 		publish_pictures(doc)
 
 
-def publish_pictures(doc) -> None:
-	"""Give the private pictures that *doc* shows a public copy, and show the copies."""
+def publish_pictures(doc, only: str | None = None) -> None:
+	"""Give the private pictures that *doc* shows a public copy, and show the copies. *only* is the one field
+	that readers see, when they do not see all of *doc*."""
 	for row in (doc, *doc.get_all_children()):
 		for field in row.meta.get("fields", {"fieldtype": ["in", PICTURE_FIELDS]}):
 			shown = row.get(field.fieldname) or ""
-			if "/private/files/" not in shown:
+			if "/private/files/" not in shown or (only and field.fieldname != only):
 				continue
 			if field.fieldtype == "Attach Image":
 				public = _get_public_copy(shown, doc, field.fieldname if row is doc else None)

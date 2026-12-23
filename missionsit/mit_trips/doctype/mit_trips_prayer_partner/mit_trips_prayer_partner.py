@@ -16,6 +16,7 @@ from frappe.utils import escape_html
 
 from missionsit.mit_configs.editor import renderer
 from missionsit.mit_correspondence.unsubscribe import get_unsubscribe_options
+from missionsit.pictures import publish_pictures
 
 PARTNER = "Mit Trips Prayer Partner"
 SUPPORTER = "Mit Contacts Supporter"
@@ -104,10 +105,11 @@ def thank_partners(report) -> int:
 	figures = "".join(
 		f"<li>{row.value} {escape_html(_(row.measure))}</li>" for row in report.get("figures") or []
 	)
+	partners = [partner for partner in get_partners_to_email(report.trip) if not partner.thanked_on]
+	if partners:
+		publish_pictures(report, only="summary")
 	sent = 0
-	for partner in get_partners_to_email(report.trip):
-		if partner.thanked_on:
-			continue
+	for partner in partners:
 		message = (
 			f"<p>{escape_html(_('Dear {0},').format(partner.partner_name or ''))}</p>"
 			f"<p>{escape_html(_('Thank you for praying for {0}. Here is what God did.').format(trip_name))}</p>"

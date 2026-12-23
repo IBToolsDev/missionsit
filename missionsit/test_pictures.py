@@ -11,6 +11,7 @@ from frappe.tests import IntegrationTestCase
 
 from missionsit.api.web import get_missionaries
 from missionsit.mit_correspondence.test_correspondence_records import make, make_missionary, make_supporter
+from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import thank_partners
 from missionsit.patches import publish_shown_pictures
 
 LETTER = "Mit Correspondence Prayer Letter"
@@ -117,6 +118,30 @@ class TestPictures(IntegrationTestCase):
 				campaign.send_now()
 			letter.reload()
 			self.assertEqual((letter.status, letter.cover_image), ("Sent", foreign))
+
+	def test_a_trip_report_shows_the_pictures_that_its_email_has(self):
+		trip = make({"doctype": "Mit Trips", "trip_name": "Pictures", "missionary": self.missionary}).name
+		report = make({"doctype": "Mit Trips Report", "trip": trip, "status": "Draft"})
+		pasted, cover = make_file("pasted.png"), make_file("cover.png")
+		report.update({"summary": f'<p><img src="{pasted}"></p>', "cover_photo": cover, "status": "Final"})
+		report.save()
+		report.reload()
+		self.assertIn(pasted, report.summary, "nobody was emailed")
+		partner = {"partner_name": "Lois", "email": "lois@example.com", "send_updates": 1}
+		make(
+			{
+				"doctype": "Mit Trips Participant",
+				"trip": trip,
+				"full_name": "Eunice",
+				"prayer_partners": [partner],
+			}
+		)
+		with patch("frappe.sendmail") as sendmail:
+			self.assertEqual(thank_partners(report), 1)
+		self.assertIn('<img src="/files/pasted', sendmail.call_args.kwargs["message"])
+		report.reload()
+		self.assertIn('<img src="/files/pasted', report.summary)
+		self.assertEqual(report.cover_photo, cover)
 
 	def test_a_published_profile_shows_its_photo(self):
 		photo = make_file("profile.png")
