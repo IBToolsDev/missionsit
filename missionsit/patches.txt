@@ -48,4 +48,5 @@ missionsit.patches.drop_unused_doctypes
 missionsit.patches.fill_outreach_partners
 missionsit.patches.fill_stewardship_missionary
 missionsit.patches.post_gifts_and_expenses_to_ledger
+missionsit.patches.work_out_totals_again
 missionsit.patches.add_custom_church_contact_permissions

@@ -836,6 +836,8 @@ Credentials running out in the next {0} days,Credenciales que vencen en los pró
 Critical,Crítica
 Cross-Cultural,Transcultural
 Currency,Moneda
+1 amount in another currency is not counted.,1 monto en otra moneda no se cuenta.
+{0} amounts in other currencies are not counted.,{0} montos en otras monedas no se cuentan.
 Current,Actual
 Current Home,Hogar actual
 Current Lesson,Lección actual

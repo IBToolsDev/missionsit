@@ -73,6 +73,9 @@ class TestWebAppRecords(IntegrationTestCase):
 		self.assertEqual((menu.url, menu.target), (None, "/missions/our-story"))
 		link = make({"doctype": P + "Short Link", "slug": "Our-Story", "link_to": "Page", "page": page.name})
 		self.assertEqual((link.name, link.target), ("our-story", "/missions/our-story"))
+		frappe.db.set_value(link.doctype, link.name, "clicks", 7, update_modified=False)
+		link.save()
+		self.assertEqual(link.clicks, 7, "clicks while the form was open are kept")
 
 	def test_blocked_sender_message_is_spam(self):
 		self.assertRaises(
@@ -85,6 +88,8 @@ class TestWebAppRecords(IntegrationTestCase):
 		)
 		self.assertEqual((message.is_spam, message.status), (1, "Closed"))
 		self.assertEqual(frappe.db.get_value(P + "Blocked Sender", blocked.name, "refused"), 1)
+		blocked.save()
+		self.assertEqual(blocked.refused, 1, "a message refused while the form was open is counted")
 		fine = make(
 			{"doctype": MESSAGE, "sender_name": "Friend", "email": "f@ok.example", "message": "Hello"}
 		)

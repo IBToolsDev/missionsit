@@ -6,6 +6,7 @@
 It counts the decisions that name it.
 """
 
+from missionsit.mit_outreach.doctype.mit_outreach_decision.mit_outreach_decision import get_decision_count
 from missionsit.mit_outreach.outreach_record import OutreachRecord
 
 
@@ -14,3 +15,7 @@ class MitOutreachCampaign(OutreachRecord):
 
 	linked = ("project", "target_area")
 	date_range = ("start_date", "end_date")
+
+	def validate(self):
+		super().validate()
+		self.decision_count = get_decision_count(self.name)
