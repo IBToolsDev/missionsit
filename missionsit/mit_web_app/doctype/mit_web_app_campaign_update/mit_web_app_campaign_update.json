@@ -17,7 +17,7 @@
   "currency",
   "section_break_13",
   "image",
-  "update"
+  "update_text"
  ],
  "fields": [
   {
@@ -100,13 +100,13 @@
    "make_attachment_public": 1
   },
   {
-   "fieldname": "update",
+   "fieldname": "update_text",
    "fieldtype": "Text Editor",
    "label": "Update"
   }
  ],
  "links": [],
- "modified": "2026-12-23 10:20:11.670875",
+ "modified": "2026-12-23 14:42:13.780877",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Campaign Update",

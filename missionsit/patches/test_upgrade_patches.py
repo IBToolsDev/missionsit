@@ -22,6 +22,7 @@ from missionsit.patches import (
 	mark_emailed_letters_sent,
 	merge_deputation_logs,
 	move_trip_expenses_to_stewardship,
+	rename_campaign_update_text,
 	separate_listing_review_notes,
 	work_out_totals_again,
 )
@@ -264,6 +265,29 @@ class TestUpgradePatches(IntegrationTestCase):
 		look_up_countries_given.execute()
 		for church in churches:
 			self.assertEqual(frappe.db.get_value(CHURCH, church, "visibility"), "Private")
+
+	def test_the_text_of_a_campaign_update_moves_to_its_new_field(self):
+		update = "Mit Web App Campaign Update"
+		frappe.db.rollback()  # A changed table commits what is open.
+		if not frappe.db.has_column(update, "update"):
+			frappe.db.sql_ddl(f"alter table `tab{update}` add column `update` longtext")
+			frappe.client_cache.delete_value(f"table_columns::tab{update}")
+			# The patch runs for real below, so the updates that the site has keep their texts.
+			frappe.db.sql(f"update `tab{update}` set `update` = update_text")
+			frappe.db.commit()
+		_, missionary = make_missionary("upgrade")
+		campaign = {"doctype": "Mit Web App Campaign", "campaign_name": "Upgrade News"}
+		campaign = make({**campaign, "missionary": missionary}).name
+		name = make({"doctype": update, "campaign": campaign, "update_title": "News"}).name
+		frappe.db.sql(f"update `tab{update}` set `update` = '<p>Old</p>' where name = %s", name)
+		with patch.object(frappe.db, "sql_ddl") as sql_ddl:
+			rename_campaign_update_text.execute()
+		self.assertIn("drop column `update`", sql_ddl.call_args.args[0])
+		self.assertEqual(frappe.db.get_value(update, name, "update_text"), "<p>Old</p>")
+		frappe.db.rollback()
+		for _run in range(2):
+			rename_campaign_update_text.execute()
+			self.assertFalse(frappe.db.has_column(update, "update"))
 
 	def test_old_totals_are_worked_out_again(self):
 		account = make_account(self.missionary, "Upgrade Bank", 500)

@@ -62,6 +62,7 @@ missionsit.patches.drop_pledges_committed_card
 missionsit.patches.add_up_gifts_to_pledges
 missionsit.patches.start_follow_up_tasks
 missionsit.patches.mark_emailed_letters_sent
+missionsit.patches.rename_campaign_update_text
 missionsit.patches.publish_shown_pictures
 missionsit.patches.clear_deleted_contacts
 missionsit.patches.count_goal_pledges_in_one_currency

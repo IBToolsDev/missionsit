@@ -9,6 +9,8 @@ missionary reaches only their own web app records, and a profile page stays clos
 from unittest.mock import patch
 
 import frappe
+from frappe.client import set_value
+from frappe.model.document import Document
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
@@ -19,6 +21,7 @@ from missionsit.www import go
 
 P = "Mit Web App "
 CAMPAIGN, MESSAGE, SUBSCRIPTION = P + "Campaign", P + "Contact Message", P + "Subscription"
+UPDATE = P + "Campaign Update"
 LIST_MEMBER = "Mit Correspondence Mailing List Member"
 
 
@@ -281,6 +284,25 @@ class TestWebAppRecords(IntegrationTestCase):
 		self.assertEqual((doc.matched_so_far, doc.status), (300, "Met"))
 		update = make({"doctype": P + "Campaign Update", "campaign": campaign, "update_title": "Halfway"})
 		self.assertEqual((update.missionary, update.raised_when_posted), (missionary, 200))
+
+	def test_a_campaign_update_changes_through_the_api(self):
+		_, missionary = make_missionary("web-update")
+		update = {
+			"doctype": UPDATE,
+			"campaign": make_campaign(missionary, "Web news"),
+			"update_title": "News",
+		}
+		name = make({**update, "update_text": "<p>Half way</p>"}).name
+		set_value(UPDATE, name, {"update_text": "<p>There</p>", "is_published": 0})
+		self.assertEqual(
+			frappe.db.get_value(UPDATE, name, ["update_text", "is_published"]), ("<p>There</p>", 0)
+		)
+
+	def test_no_field_hides_a_method_of_a_record(self):
+		modules = frappe.get_all("Module Def", filters={"app_name": "missionsit"}, pluck="name")
+		for doctype in frappe.get_all("DocType", filters={"module": ["in", modules]}, pluck="name"):
+			hidden = [f.fieldname for f in frappe.get_meta(doctype).fields if hasattr(Document, f.fieldname)]
+			self.assertEqual(hidden, [], doctype)
 
 	def test_settings_carry_the_new_switches(self):
 		from missionsit.api.web import get_site

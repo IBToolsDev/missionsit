@@ -1542,7 +1542,7 @@ _WEB_APP_RECORDS = [
 		{"missionary": "Silas Antiochan", "gallery_title": "On the road to Macedonia", "gallery_date": -20, "photos": [("road", "The road out of Antioch"), ("village", "A village where the team stayed")]},
 	]),
 	("Mit Web App Campaign Update", "update_title", [
-		{"campaign": "A Bible for every new believer", "update_title": "The first 100 Bibles are printed", "posted_on": -1, "image": "class", "update": "<p>The printer in Addis Ababa finished the first 100 this week.</p>"},
+		{"campaign": "A Bible for every new believer", "update_title": "The first 100 Bibles are printed", "posted_on": -1, "image": "class", "update_text": "<p>The printer in Addis Ababa finished the first 100 this week.</p>"},
 	]),
 	("Mit Web App Campaign Match", "matcher_name", [
 		{"campaign": "A meeting place in Corinth", "matcher_name": "A friend in Berea",   "cap": 1000, "match_ratio": 1, "starts_on": -30},
