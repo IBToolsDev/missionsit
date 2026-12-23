@@ -59,6 +59,7 @@ def get_partners_to_email(trip: str) -> list:
 		.select(partner.name, partner.partner_name, partner.email, partner.supporter, partner.thanked_on)
 		.where(
 			(participant.trip == trip)
+			& (participant.status != "Dropped")
 			& (partner.parenttype == PARTICIPANT)
 			& (partner.send_updates == 1)
 			& (partner.email.isnotnull())

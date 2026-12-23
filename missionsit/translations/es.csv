@@ -98,7 +98,7 @@ a local pastor or worker a missionary trains to lead without them.,un pastor u o
 "A missionary asks to use a listing, claim a good or join an event.","Un misionero pide usar un anuncio, reclamar un artículo o asistir a un evento."
 "A missionary's review of a listing they used, read by every member.","La reseña de un misionero sobre un anuncio que usó, que leen todos los miembros."
 "A need a missionary posts for churches, agencies and supporters to answer.","Una necesidad que un misionero publica para que la respondan iglesias, agencias y colaboradores."
-A new participant's fundraising goal starts at this amount.,La meta de recaudación de un nuevo participante empieza con este monto.
+A participant's fundraising goal starts at this amount and follows it until somebody changes the goal.,La meta de recaudación de un participante empieza con este monto y lo sigue hasta que alguien la cambie.
 A payment,Un pago
 A person who comes to a group.,Una persona que asiste a un grupo.
 "A person who gives their time to missionaries, such as for repairs, childcare or rides.","Una persona que da su tiempo a los misioneros, por ejemplo para reparaciones, cuidado de niños o transporte."
@@ -830,7 +830,7 @@ Create,Crear
 Create visits,Crear visitas
 Create your first missionary,Cree su primer misionero
 Created Church,Iglesia creada
-Created Trip Participant {0} for {1}.,Se creó el participante de viaje {0} para {1}.
+Added {0} to the team.,Se agregó a {0} al equipo.
 Credential,Credencial
 Credential runs out,Vence una credencial
 Credentials,Credenciales
@@ -1057,8 +1057,6 @@ Enable Supporter Signup Form,Habilitar formulario de inscripción de sostenedore
 Enable Trip Application Form,Habilitar formulario de solicitud de viajes
 Enable Trip Applications,Habilitar solicitudes de viajes
 End Date,Fecha de fin
-End Date cannot be before Start Date.,La fecha de fin no puede ser anterior a la fecha de inicio.
-End date must be on or after the start date.,La fecha de fin debe ser igual o posterior a la fecha de inicio.
 End of the page: what is below this line does not print,Fin de la página: lo que está debajo de esta línea no se imprime
 Ended,Finalizado
 Ending and Travel (Days),Finales y viajes (días)
@@ -1749,8 +1747,8 @@ Leave empty when the shot was for the missionary.,Déjelo vacío si la vacuna fu
 Leaves,Sale
 Leaving On,Sale en
 Leaving Soon (Days),Salen pronto (días)
-Leaving within 30 days with no emergency plan ready,Salen en menos de 30 días sin plan de emergencia listo
-Leaving within 30 days with no local contact,Salen en menos de 30 días sin contacto local
+Leaving within 30 days or under way with no emergency plan ready,Salen en menos de 30 días o están en viaje sin plan de emergencia listo
+Leaving within 30 days or under way with no local contact,Salen en menos de 30 días o están en viaje sin contacto local
 Leaving within {0} days and under half funded,Salen en {0} días o menos y con menos de la mitad del sostén
 Leaving within {0} days with no prayer partner,Salen dentro de {0} días sin compañero de oración
 Led By,Dirigida por
@@ -4013,7 +4011,6 @@ Trip Feedback,Opiniones del viaje
 Trip Leader,Líder del viaje
 Trip Manifest,Manifiesto del viaje
 Trip Name,Nombre del viaje
-Trip not found or no longer accepting applications.,El viaje no existe o ya no acepta solicitudes.
 Trip Participant,Participante del viaje
 Trip Participants,Participantes del viaje
 Trip payment due soon: {0},Pago del viaje por vencer: {0}
@@ -4463,7 +4460,7 @@ delete its tokens,elimine sus tokens
 {0} home,Inicio de {0}
 {0} incident on {1}: {2},Incidente {0} en {1}: {2}
 {0} is already used by the web app. Choose another web address.,{0} ya lo usa la aplicación web. Elija otra dirección web.
-{0} is due for {1} on {2}. Your gifts are {3} short of it.,{0} de {1} vence el {2}. A sus ofrendas les faltan {3} para cubrirlo.
+{0} is due for {1} on {2}. Your gifts are {3} short of all payments due by then.,{0} de {1} vence el {2}. A sus ofrendas les faltan {3} para cubrir todos los pagos hasta esa fecha.
 {0} is listed twice.,{0} aparece dos veces.
 {0} is marked Do Not Contact.,{0} está marcado como No contactar.
 {0} is not a contact of this missionary.,{0} no es un contacto de este misionero.
@@ -4729,3 +4726,19 @@ You can change only the status and the reply.,Solo puede cambiar el estado y la 
 This is {0} more than the places left for the event.,Son {0} más que los lugares que quedan en el evento.
 Only the missionary who posted the need accepts or declines it.,Solo el misionero que publicó la necesidad la acepta o la rechaza.
 You can change only the status and the notes.,Solo puede cambiar el estado y las notas.
+This trip does not take applications now.,Este viaje no recibe solicitudes ahora.
+1 trip in another currency is not counted.,1 viaje en otra moneda no se cuenta.
+{0} trips in other currencies are not counted.,{0} viajes en otras monedas no se cuentan.
+{0} is already on the team.,{0} ya está en el equipo.
+{0} is on the team as Accepted now.,{0} ahora está en el equipo como Aceptado.
+Flight {0} lands at an earlier time than it leaves. Check that both are local times.,El vuelo {0} llega a una hora anterior a la de salida. Verifique que ambas sean horas locales.
+Local time at the airport,Hora local del aeropuerto
+Requirements Reminded On,Requisitos recordados el
+Payment Reminded For,Pago recordado del
+The due date of the last payment they were reminded of.,La fecha de vencimiento del último pago que se le recordó.
+{0} leaves tomorrow.,{0} sale mañana.
+Tomorrow: {0},Mañana: {0}
+Add a local contact,Agregar un contacto local
+No prayer partner got the update. Saving it again tries once more.,Ningún compañero de oración recibió la noticia. Al guardarla de nuevo se intenta otra vez.
+The update went to 1 prayer partner.,La noticia se envió a 1 compañero de oración.
+The update went to {0} prayer partners.,La noticia se envió a {0} compañeros de oración.

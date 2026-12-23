@@ -6,6 +6,7 @@ Trip Reports, the budget and payment schedule, travel details for leaders only, 
 only their own trips."""
 
 import json
+from unittest.mock import patch
 
 import frappe
 from frappe.desk.search import search_link
@@ -19,7 +20,7 @@ from missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant im
 	get_open_requirements,
 	get_payment_progress,
 )
-from missionsit.mit_trips.page.trips.trips import get_home
+from missionsit.mit_trips.page.trips.trips import _support_raised, _trips_and_team, get_home
 
 TRIP = "Mit Trips"
 PARTICIPANT = "Mit Trips Participant"
@@ -115,13 +116,19 @@ class TestTrips(IntegrationTestCase):
 		end = add_days(today(), 40)
 		participant = frappe._dict(
 			requirements=[
-				frappe._dict(requirement="Passport", status="Approved", expiry_date=add_days(today(), 35)),
-				frappe._dict(requirement="Visa", status="Approved", expiry_date=add_days(today(), 400)),
-				frappe._dict(requirement="Waiver", status="Missing", expiry_date=None),
-				frappe._dict(requirement="Training", status="Not Needed", expiry_date=add_days(today(), 1)),
+				frappe._dict(
+					requirement="Unlisted Passport", status="Approved", expiry_date=add_days(today(), 35)
+				),
+				frappe._dict(
+					requirement="Unlisted Visa", status="Approved", expiry_date=add_days(today(), 400)
+				),
+				frappe._dict(requirement="Unlisted Waiver", status="Missing", expiry_date=None),
+				frappe._dict(
+					requirement="Unlisted Training", status="Not Needed", expiry_date=add_days(today(), 1)
+				),
 			]
 		)
-		self.assertEqual(get_open_requirements(participant, end), ["Passport", "Waiver"])
+		self.assertEqual(get_open_requirements(participant, end), ["Unlisted Passport", "Unlisted Waiver"])
 
 	def test_map_pins_a_trip_at_its_location_or_first_stop_and_numbers_the_stops(self):
 		_user, missionary = make_missionary("map")
@@ -369,3 +376,197 @@ class TestTrips(IntegrationTestCase):
 		shared.missionary = successor
 		shared.save(ignore_permissions=True)
 		self.assertEqual(frappe.db.get_value(expense.doctype, expense.name, "missionary"), missionary)
+
+	def test_a_members_goal_and_raised_amount_are_in_the_trips_currency(self):
+		_user, missionary = make_missionary("currency")
+		euro_trip = trip("Test Euro Trip", missionary, currency="EUR", total_goal=500)
+		goer = make({"doctype": PARTICIPANT, "trip": euro_trip.name, "full_name": "Test Euro Goer"})
+		self.assertEqual(frappe.db.get_value(PARTICIPANT, goer.name, "currency"), "EUR")
+		for doctype, fieldname in ((TRIP, "total_goal"), (PARTICIPANT, "fundraising_goal")):
+			self.assertEqual(frappe.get_meta(doctype).get_field(fieldname).options, "currency")
+
+		euro_trip.currency = "KES"
+		euro_trip.save(ignore_permissions=True)
+		self.assertEqual(frappe.db.get_value(PARTICIPANT, goer.name, "currency"), "KES")
+
+		frappe.db.set_value(PARTICIPANT, goer.name, "currency", None)
+		goer.recalculate_amount_raised()  # what the update runs for each participant
+		self.assertEqual(frappe.db.get_value(PARTICIPANT, goer.name, "currency"), "KES")
+
+	def test_support_raised_leaves_out_trips_in_another_currency(self):
+		user, missionary = make_missionary("share")
+		ours = trip("Test Share Trip", missionary, currency=frappe.db.get_default("currency"), total_goal=100)
+		trip("Test Share Other Trip", missionary, currency="KES", total_goal=100000)
+		goer = make(
+			{"doctype": PARTICIPANT, "trip": ours.name, "full_name": "Test Share Goer", "status": "Confirmed"}
+		)
+		frappe.db.set_value(PARTICIPANT, goer.name, "amount_raised", 50)
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(user)
+		stat = next(s for s in get_home()["stats"] if s and s["label"] == "Support raised")
+		self.assertEqual(stat["value"], "50%")
+		self.assertIn("1 trip", stat["hint"])
+
+		with patch.object(frappe.db, "get_default", return_value=None):
+			stat = _support_raised(*_trips_and_team())
+		self.assertIn("2 trips", stat["hint"], "no site currency, so the two cannot be added")
+
+	def test_home_warns_only_of_trips_it_names(self):
+		user, missionary = make_missionary("warn")
+		self.addCleanup(frappe.set_user, "Administrator")
+
+		def counts():
+			frappe.set_user(user)
+			home = get_home()
+			frappe.set_user("Administrator")
+			found = {a["label"]: a["count"] for a in home["attention"] if a}
+			found["leaving"] = next(s for s in home["stats"] if s and s["label"] == "Upcoming trips")["hint"]
+			return found
+
+		make({"doctype": TRIP, "trip_name": "Test Warn Undated", "missionary": missionary})
+		make({"doctype": "Mit Trips Flight", "trip": "Test Warn Undated", "status": "Held"})
+		under_way = trip(
+			"Test Warn Under Way", missionary, start_date=add_days(today(), -3), end_date=add_days(today(), 4)
+		)
+		make(
+			{
+				"doctype": PARTICIPANT,
+				"trip": under_way.name,
+				"full_name": "Test Away",
+				"status": "Confirmed",
+				"fundraising_goal": 100,
+			}
+		)
+		found = counts()
+		self.assertEqual(found["Trips past their end date still open"], 0)
+		self.assertEqual(found["Held flights to ticket this week"], 0)
+		self.assertEqual(found["Leaving within 60 days and under half funded"], 0)
+		self.assertEqual(found["Leaving within 60 days with no prayer partner"], 0)
+		self.assertTrue(found["leaving"].startswith("0 "))
+		self.assertEqual(found["Leaving within 30 days or under way with no emergency plan ready"], 1)
+		self.assertEqual(found["Leaving within 30 days or under way with no local contact"], 1)
+
+	def test_a_copy_of_a_trip_leaves_the_team_behind(self):
+		_user, missionary = make_missionary("copy")
+		original = trip("Test Copied Trip", missionary)
+		goer = make({"doctype": PARTICIPANT, "trip": original.name, "full_name": "Test Copy Goer"})
+		original.append(
+			"duties", {"duty_date": original.start_date, "duty": "Cook", "participant": goer.name}
+		)
+		original.append("gear", {"item": "Tent", "assigned_to": goer.name, "packed": 1})
+		original.save(ignore_permissions=True)
+
+		copy = frappe.copy_doc(original, ignore_no_copy=False)
+		copy.trip_name = "Test Copy Of Trip"
+		copy.insert(ignore_permissions=True)
+		self.assertEqual((copy.duties, copy.phone_tree, copy.emergency_status), ([], [], "Draft"))
+		self.assertEqual((original.status, copy.status), ("Open", "Planning"))
+		self.assertEqual([(r.item, r.assigned_to, r.packed) for r in copy.gear], [("Tent", None, 0)])
+
+		copy.append("gear", {"item": "Stove", "assigned_to": goer.name})
+		with self.assertRaisesRegex(frappe.ValidationError, "Test Copy Goer is not on this trip"):
+			copy.save(ignore_permissions=True)
+
+	def test_a_team_member_shows_by_name(self):
+		_user, missionary = make_missionary("title")
+		team_trip = trip("Test Title Trip", missionary)
+		goer = make({"doctype": PARTICIPANT, "trip": team_trip.name, "full_name": "Test Title Goer"})
+		self.assertTrue(frappe.get_meta(PARTICIPANT).show_title_field_in_link)
+		found = search_link(PARTICIPANT, "Title Goer", filters={"trip": team_trip.name})
+		self.assertEqual([(r["value"], r["label"]) for r in found], [(goer.name, "Test Title Goer")])
+
+	def test_the_cost_per_person_and_goals_follow_the_team(self):
+		_user, missionary = make_missionary("follow")
+		t = trip(
+			"Test Follow Trip",
+			missionary,
+			budget=[
+				{"category": "Flights", "planned": 1200, "per_person": 1},
+				{"category": "Lodging", "planned": 1000},
+			],
+		)
+		self.assertEqual(t.cost_per_person, 1200)
+
+		def join(name: str, **values):
+			return make(
+				{"doctype": PARTICIPANT, "trip": t.name, "full_name": name, "status": "Confirmed", **values}
+			)
+
+		def goals(*people) -> list:
+			return [frappe.db.get_value(PARTICIPANT, p.name, "fundraising_goal") for p in people]
+
+		first = join("Test First")
+		self.assertEqual((first.fundraising_goal, goals(first)), (2200, [2200]))
+		first.save(ignore_permissions=True)
+		typed = join("Test Typed", fundraising_goal=900)
+		second = join("Test Second")
+		cost = frappe.db.get_value(TRIP, t.name, "cost_per_person")
+		self.assertAlmostEqual(cost, 1200 + 1000 / 3)
+		self.assertEqual([round(g) for g in goals(first, typed, second)], [1533, 900, 1533])
+
+		second.delete(ignore_permissions=True)
+		self.assertEqual(goals(first, typed), [1700, 900])
+
+		t = frappe.get_doc(TRIP, t.name)
+		t.team_size = 4
+		t.save(ignore_permissions=True)
+		self.assertEqual(goals(first, typed), [1450, 900])
+
+	def test_a_requirement_with_no_copy_or_date_is_not_met(self):
+		asked = requirement("Test Full Passport", needs_expiry=1, needs_attachment=1)
+
+		def open_rows(status: str, **values) -> list[str]:
+			row = frappe._dict(requirement=asked, status=status, expiry_date=None, attachment=None)
+			row.update(values)
+			return get_open_requirements(frappe._dict(requirements=[row]), add_days(today(), 40))
+
+		later = add_days(today(), 400)
+		self.assertEqual(open_rows("Approved"), [asked])
+		self.assertEqual(open_rows("Submitted", attachment="/private/files/a.pdf"), [asked])
+		self.assertEqual(open_rows("Approved", expiry_date=later), [asked])
+		self.assertEqual(open_rows("Approved", expiry_date=later, attachment="/private/files/a.pdf"), [])
+		self.assertEqual(open_rows("Not Needed"), [])
+
+	def test_a_moved_participant_gets_the_new_trips_requirements(self):
+		_user, missionary = make_missionary("move")
+		old = trip(
+			"Test Move Old", missionary, requirements=[{"requirement": requirement("Test Move Passport")}]
+		)
+		new = trip("Test Move New", missionary, requirements=[{"requirement": requirement("Test Move Visa")}])
+		goer = make({"doctype": PARTICIPANT, "trip": old.name, "full_name": "Test Mover"})
+		frappe.db.set_value(PARTICIPANT, goer.name, "requirements_reminded_on", today())
+		goer = frappe.get_doc(PARTICIPANT, goer.name)
+		goer.trip = new.name
+		goer.save(ignore_permissions=True)
+		self.assertEqual([(r.idx, r.requirement) for r in goer.requirements], [(1, "Test Move Visa")])
+		self.assertIsNone(goer.requirements_reminded_on)
+
+		goer.requirements[0].status = "Submitted"
+		goer.trip = old.name
+		goer.save(ignore_permissions=True)
+		self.assertEqual(
+			[(r.requirement, r.status) for r in goer.requirements],
+			[("Test Move Visa", "Submitted"), ("Test Move Passport", "Missing")],
+			"what they brought for the other trip stays",
+		)
+
+	def test_a_merged_trip_counts_the_whole_team(self):
+		_user, missionary = make_missionary("merge")
+		budget = [{"category": "Lodging", "planned": 1000}]
+		visa = requirement("Test Merge Visa")
+		kept = trip("Test Merge Kept", missionary, budget=budget, requirements=[{"requirement": visa}])
+		gone = trip("Test Merge Gone", missionary, budget=budget)
+		people = [
+			make({"doctype": PARTICIPANT, "trip": t.name, "full_name": t.name, "status": "Confirmed"})
+			for t in (kept, gone)
+		]
+		frappe.rename_doc(TRIP, gone.name, kept.name, merge=True, force=True)
+		self.assertEqual(frappe.db.get_value(TRIP, kept.name, "cost_per_person"), 500)
+		for person in people:
+			person.reload()
+			self.assertEqual((person.trip, person.fundraising_goal), (kept.name, 500))
+			self.assertEqual([r.requirement for r in person.requirements], [visa])
+
+	def test_the_trip_form_leads_to_its_local_contacts(self):
+		links = [(link.link_doctype, link.link_fieldname) for link in frappe.get_meta(TRIP).links]
+		self.assertIn(("Mit Trips Local Contact", "trip"), links)

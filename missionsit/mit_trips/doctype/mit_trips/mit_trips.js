@@ -2,8 +2,8 @@
 // and is licensed under MIT No Attribution (MIT-0).
 
 // Trip: buttons to see the trip and its itinerary on the Trips Map and to print its Emergency Card, and to plan
-// a team meeting or an activity, book a group flight, record an incident, write an update or the report, and
-// record an expense (kept in Stewardship, naming the trip).
+// a team meeting or an activity, book a group flight, add a local contact, record an incident, write an update
+// or the report, and record an expense (kept in Stewardship, naming the trip).
 // Duties, team gear and the phone tree go only to this trip's team.
 
 frappe.ui.form.on("Mit Trips", {
@@ -33,6 +33,9 @@ frappe.ui.form.on("Mit Trips", {
 		}
 		if (frappe.model.can_create("Mit Trips Flight")) {
 			frm.add_custom_button(__("Book a group flight"), () => frappe.new_doc("Mit Trips Flight", { trip: frm.doc.name }), __("Create"));
+		}
+		if (frappe.model.can_create("Mit Trips Local Contact")) {
+			frm.add_custom_button(__("Add a local contact"), () => frappe.new_doc("Mit Trips Local Contact", { trip: frm.doc.name }), __("Create"));
 		}
 		frm.add_custom_button(__("Emergency Card"), () =>
 			window.open(

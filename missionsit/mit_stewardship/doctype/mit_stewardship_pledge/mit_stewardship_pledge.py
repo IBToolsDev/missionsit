@@ -31,8 +31,7 @@ class MitStewardshipPledge(Document):
 	def validate(self):
 		if flt(self.amount) <= 0:
 			frappe.throw(frappe._("Pledge amount must be greater than zero."))
-		if self.end_date and self.start_date and self.end_date < self.start_date:
-			frappe.throw(frappe._("End Date cannot be before Start Date."))
+		self.validate_from_to_dates("start_date", "end_date")
 		self._sync_missionary_from_supporter()
 		fill_fund(self)
 		self.received, self.last_gift_on, _left_out = self.get_received()

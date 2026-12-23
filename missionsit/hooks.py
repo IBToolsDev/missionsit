@@ -122,7 +122,7 @@ website_route_rules = [
 	{"from_route": "/donate/<slug>", "to_route": "donate"},
 	# A Short Link (mit_web_app_short_link.py).
 	{"from_route": "/go/<slug>", "to_route": "go"},
-	{"from_route": "/apply/<trip>", "to_route": "apply"},
+	{"from_route": "/apply/<path:trip>", "to_route": "apply"},
 	# A team member's feedback after a trip; the key is their own (mit_trips_feedback.py).
 	{"from_route": "/trip-feedback/<key>", "to_route": "trip_feedback"},
 	# A published prayer letter or newsletter (missionsit.mit_configs.editor).

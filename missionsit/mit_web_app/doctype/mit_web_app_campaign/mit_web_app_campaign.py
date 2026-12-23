@@ -26,8 +26,7 @@ class MitWebAppCampaign(Document):
 		self.set_onload("left_out", left_out_text(self.get_amount_raised()[1]))
 
 	def validate(self):
-		if self.start_date and self.end_date and self.end_date < self.start_date:
-			frappe.throw(frappe._("End date must be on or after the start date."))
+		self.validate_from_to_dates("start_date", "end_date")
 		self.amount_raised = self.get_amount_raised()[0]
 
 	def after_rename(self, old: str, new: str, merge: bool = False):

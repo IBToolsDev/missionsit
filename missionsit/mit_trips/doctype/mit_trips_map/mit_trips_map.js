@@ -6,13 +6,13 @@
 // A trip's own "Show on map" button opens this form with that trip chosen.
 
 frappe.ui.form.on("Mit Trips Map", {
-	onload(frm) {
+	refresh(frm) {
+		// The form is loaded once and shown again for each trip, so the trip is read here.
 		if (frappe.route_options?.trip) {
 			frm.doc.trip = frappe.route_options.trip;
+			frm.refresh_field("trip");
 			frappe.route_options = null;
 		}
-	},
-	refresh(frm) {
 		frm.disable_save();
 		frm.page.set_title(__("Trips Map"));
 		frm.page.clear_inner_toolbar();

@@ -29,6 +29,7 @@ from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web
 	is_signup_open,
 )
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_trips.doctype.mit_trips.mit_trips import takes_applications
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
 from missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page import (
 	get_slug,
@@ -858,13 +859,12 @@ def _upcoming_trips(limit: int | None = None, with_description: bool = False) ->
 		order_by="start_date asc",
 		limit_page_length=limit or 0,
 	)
-	portal_open = bool(frappe.db.get_single_value("Mit Configs Web App Settings", "enable_trip_applications"))
 	names = _missionary_names([r.missionary for r in rows])
 	return [
 		{
 			**row,
 			"missionary_name": names.get(row.missionary),
-			"can_apply": portal_open and row.status == "Open",
+			"can_apply": takes_applications(row.status, row.start_date),
 		}
 		for row in rows
 	]
