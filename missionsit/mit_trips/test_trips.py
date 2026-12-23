@@ -458,3 +458,11 @@ class TestTrips(IntegrationTestCase):
 		copy.append("gear", {"item": "Stove", "assigned_to": goer.name})
 		with self.assertRaisesRegex(frappe.ValidationError, "Test Copy Goer is not on this trip"):
 			copy.save(ignore_permissions=True)
+
+	def test_a_team_member_shows_by_name(self):
+		_user, missionary = make_missionary("title")
+		team_trip = trip("Test Title Trip", missionary)
+		goer = make({"doctype": PARTICIPANT, "trip": team_trip.name, "full_name": "Test Title Goer"})
+		self.assertTrue(frappe.get_meta(PARTICIPANT).show_title_field_in_link)
+		found = search_link(PARTICIPANT, "Title Goer", filters={"trip": team_trip.name})
+		self.assertEqual([(r["value"], r["label"]) for r in found], [(goer.name, "Test Title Goer")])
