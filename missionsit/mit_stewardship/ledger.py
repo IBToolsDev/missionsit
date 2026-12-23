@@ -21,6 +21,7 @@ ACCOUNT = "Mit Stewardship Account"
 FUND = "Mit Stewardship Fund"
 # The fields of a ledger line that a record sets; a line is posted again only when one of them changes.
 LINE_FIELDS = (
+	"missionary",
 	"entry_type",
 	"entry_date",
 	"fund",
@@ -40,7 +41,9 @@ def post(doc, lines: list[dict]) -> None:
 		fields=["name", *LINE_FIELDS],
 		order_by="creation asc",
 	)
-	new = [{field: line.get(field) for field in LINE_FIELDS} for line in lines]
+	new = [
+		{field: line.get(field) for field in LINE_FIELDS} | {"missionary": doc.missionary} for line in lines
+	]
 	if [_comparable(line) for line in old] == [_comparable(line) for line in new]:
 		return
 	if old:
@@ -50,7 +53,6 @@ def post(doc, lines: list[dict]) -> None:
 			{
 				"doctype": LEDGER,
 				**line,
-				"missionary": doc.missionary,
 				"reference": doc.name,
 				"source_doctype": doc.doctype,
 				"source_name": doc.name,

@@ -11,11 +11,13 @@ from frappe.utils import today
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship.test_stewardship_records import make_account, make_supporter
 from missionsit.patches import (
+	gift_records_follow_missionary,
 	work_out_totals_again,
 )
 from missionsit.test_module_homes import use_currency
 
 DONATION = "Mit Stewardship Donation"
+LEDGER = "Mit Stewardship General Ledger"
 THANKS = "Mit Correspondence Gift Thank You"
 
 
@@ -42,6 +44,14 @@ class TestUpgradePatches(IntegrationTestCase):
 				**values,
 			}
 		)
+
+	def test_records_of_a_moved_gift_follow_it(self):
+		_, other = make_missionary("upgrade-other")
+		gift = self.make_gift()
+		frappe.db.set_value(DONATION, gift.name, "missionary", other)
+		gift_records_follow_missionary.execute()
+		self.assertEqual(frappe.db.get_value(LEDGER, {"source_name": gift.name}, "missionary"), other)
+		self.assertEqual(frappe.db.get_value(THANKS, {"donation": gift.name}, "missionary"), other)
 
 	def test_old_totals_are_worked_out_again(self):
 		account = make_account(self.missionary, "Upgrade Bank", 500)

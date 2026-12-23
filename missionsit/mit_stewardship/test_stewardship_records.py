@@ -34,7 +34,7 @@ def lines(doc) -> list:
 	return frappe.get_all(
 		LEDGER,
 		filters={"source_doctype": doc.doctype, "source_name": doc.name},
-		fields=["entry_type", "amount", "stewardship_account"],
+		fields=["name", "entry_type", "amount", "stewardship_account"],
 		order_by="amount asc",
 	)
 
@@ -66,6 +66,28 @@ class TestStewardshipRecords(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, entry.save)
 		gift.delete()
 		self.assertEqual(balance(account), 100)
+
+	def test_the_ledger_line_moves_with_its_gift_or_expense(self):
+		user, missionary = make_missionary("steward-moved")
+		other_user, other = make_missionary("steward-right")
+		gift = make(
+			{
+				"doctype": DONATION,
+				"supporter": make_supporter(missionary, "Moved Giver"),
+				"missionary": missionary,
+				"amount": 51,
+				"donation_date": today(),
+			}
+		)
+		expense = make({"doctype": EXPENSE, "missionary": missionary, "expense_date": today(), "amount": 12})
+		for doc in (gift, expense):
+			doc.missionary = other
+			doc.save()
+		names = [line.name for doc in (gift, expense) for line in lines(doc)]
+		self.assertEqual(len(names), 2)
+		for reader, count in ((user, 0), (other_user, 2)):
+			frappe.set_user(reader)
+			self.assertEqual(len(frappe.get_list(LEDGER, filters={"name": ["in", names]})), count)
 
 	def test_transfer_posts_two_lines(self):
 		_, missionary = make_missionary("steward-transfer")

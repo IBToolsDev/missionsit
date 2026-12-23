@@ -52,4 +52,5 @@ missionsit.patches.add_custom_church_contact_permissions
 missionsit.patches.rename_church_user_role
 missionsit.patches.records_follow_missionary
 missionsit.patches.remember_own_names
+missionsit.patches.gift_records_follow_missionary
 missionsit.patches.work_out_totals_again
