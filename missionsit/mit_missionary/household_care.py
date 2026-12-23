@@ -5,7 +5,8 @@
 check-in, and the health profiles and check-ins in Waiting on you.
 
 Health profiles and check-ins are private. Every read here goes through the reader's permissions, so a
-reader who may not see them gets nothing about them, not even a count.
+reader who may not see them gets nothing about them, not even a count. There is one exception: a missionary's
+home shows them the date, and nothing else, of their own next check-in, because the meeting is with them.
 """
 
 import frappe
@@ -51,22 +52,21 @@ def get_care_attention(scope: dict) -> list:
 
 
 def get_next_check_in_row(missionary: str) -> dict | None:
-	"""The *missionary*'s next member care check-in, as a row of their record card, or None when the
-	reader may not read check-ins."""
+	"""The next member care check-in of *missionary*, who is the reader, as a row of their record card, or
+	None when the reader may not read check-ins. The date comes from the latest check-in whoever wrote it, and
+	the row opens it only when the reader may."""
 	if not mh.can_read(CHECK_IN):
 		return None
-	found = mh.rows(
+	latest = frappe.get_all(
 		CHECK_IN,
-		{"missionary": missionary, "has_later_check_in": 0},
-		["name", "next_check_in_date"],
+		filters={"missionary": missionary, "has_later_check_in": 0},
+		fields=["name", "next_check_in_date"],
 		limit=1,
 	)
-	if found and found[0].next_check_in_date:
-		title = frappe.format(found[0].next_check_in_date, {"fieldtype": "Date"})
-		return mh.row(title, CHECK_IN, found[0].name, meta=_("Next member care check-in"))
-	return mh.row(
-		_("Not set"), CHECK_IN, found[0].name if found else None, meta=_("Next member care check-in")
-	)
+	date = latest[0].next_check_in_date if latest else None
+	name = latest[0].name if latest and frappe.has_permission(CHECK_IN, doc=latest[0].name) else None
+	title = frappe.format(date, {"fieldtype": "Date"}) if date else _("Not set")
+	return mh.row(title, CHECK_IN, name, meta=_("Next member care check-in"))
 
 
 def get_family_section(scope: dict, show_missionary: bool) -> dict:

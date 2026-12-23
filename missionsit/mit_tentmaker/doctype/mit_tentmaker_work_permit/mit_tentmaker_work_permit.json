@@ -95,7 +95,7 @@
    "fieldname": "renew_by_date",
    "fieldtype": "Date",
    "label": "Start Renewal By",
-   "description": "Filled in as 60 days before it expires, when left empty."
+   "description": "Filled in as 60 days before it expires, when left empty or when the expiry date changes."
   },
   {
    "fieldname": "section_break_4",
@@ -140,7 +140,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 07:12:08.444036",
+ "modified": "2026-12-23 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Tentmaker",
  "name": "Mit Tentmaker Work Permit",

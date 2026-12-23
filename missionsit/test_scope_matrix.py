@@ -17,6 +17,7 @@ ORGANIZATION = "Mit Directory Organizations"
 TRIP = "Mit Trips"
 PARTICIPANT = "Mit Trips Participant"
 FUND = "Mit Stewardship Fund"
+HEALTH = "Mit Missionary Health Profile"
 # These have rules of their own, tested in their own modules: a contact's row follows its kind, and every
 # member reads what is shared on the Marketplace.
 OWN_RULES = {
@@ -152,6 +153,9 @@ class ScopeMatrixCase(IntegrationTestCase):
 					if row.role in frappe.get_roles(user) and row.get(ptype) and not row.permlevel
 				]
 				reach = REACH[who] | ({None} if doctype == FUND and ptype == "read" else set())
+				if doctype == HEALTH and who == "admin who is a missionary":
+					# The Organization Admin role reads no health profiles, so it adds none to their own.
+					reach = {"other"}
 				expected = {
 					name
 					for name, whose in rows.items()

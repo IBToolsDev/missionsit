@@ -110,8 +110,8 @@ function quiet(text) {
 
 // --- Row actions --------------------------------------------------------------------------
 
-// A row action calls a whitelisted method once. Done rows are remembered by key for as long
-// as the page is open, so a reload of the same data keeps them marked.
+// A row action calls a whitelisted method once. A done row stays marked until the page's data is
+// read again: a row that is still there then has more to do, such as the next month of a bill.
 const done = reactive({});
 const busy = reactive({});
 
@@ -742,8 +742,11 @@ function makeApp(options) {
 
 			async function load() {
 				state.error = "";
+				// A row done while the data is on its way may still wait in that data.
+				const known = Object.keys(done);
 				try {
 					state.data = await frappe.xcall(options.method, {}, "GET");
+					for (const key of known) delete done[key];
 				} catch (err) {
 					state.error = err.message || String(err);
 				} finally {

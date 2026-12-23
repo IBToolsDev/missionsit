@@ -254,17 +254,7 @@
   },
   {
    "group": "Missionary",
-   "link_doctype": "Mit Missionary Health Profile",
-   "link_fieldname": "missionary"
-  },
-  {
-   "group": "Missionary",
    "link_doctype": "Mit Missionary Household Bill",
-   "link_fieldname": "missionary"
-  },
-  {
-   "group": "Missionary",
-   "link_doctype": "Mit Missionary Member Care Check-in",
    "link_fieldname": "missionary"
   },
   {
@@ -281,7 +271,7 @@
    "link_fieldname": "missionary"
   }
  ],
- "modified": "2026-12-23 09:55:44.657901",
+ "modified": "2026-12-23 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Missionaries",

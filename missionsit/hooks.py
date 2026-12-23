@@ -750,7 +750,7 @@ permission_query_conditions = {
 	"Mit Missionary Vaccination": "missionsit.missionary_scope.own_conditions",
 	"Mit Missionary Member Care Check-in": "missionsit.missionary_scope.own_conditions",
 	"Mit Missionary Household Bill": "missionsit.missionary_scope.own_conditions",
-	"Mit Missionary Health Profile": "missionsit.missionary_scope.own_conditions",
+	"Mit Missionary Health Profile": "missionsit.missionary_scope.health_conditions",
 	# Marketplace: who reads requests and shared records (missionsit.mit_marketplace.permissions).
 	"Mit Marketplace Listing": "missionsit.mit_marketplace.permissions.listing_conditions",
 	"Mit Marketplace Request": "missionsit.mit_marketplace.permissions.request_conditions",
@@ -922,7 +922,7 @@ has_permission = {
 	"Mit Missionary Vaccination": "missionsit.missionary_scope.has_own_permission",
 	"Mit Missionary Member Care Check-in": "missionsit.missionary_scope.has_own_permission",
 	"Mit Missionary Household Bill": "missionsit.missionary_scope.has_own_permission",
-	"Mit Missionary Health Profile": "missionsit.missionary_scope.has_own_permission",
+	"Mit Missionary Health Profile": "missionsit.missionary_scope.has_health_permission",
 	"Mit Marketplace Listing": "missionsit.mit_marketplace.permissions.has_listing_permission",
 	"Mit Marketplace Request": "missionsit.mit_marketplace.permissions.has_request_permission",
 	"Mit Marketplace Need": "missionsit.mit_marketplace.permissions.has_shared_permission",
@@ -987,6 +987,7 @@ scheduler_events = {
 		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
 	],
 	"daily": [
+		"missionsit.mit_missionary.doctype.mit_missionary_residence.mit_missionary_residence.leave_moved_out_homes",
 		"missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.advance_due_recurring_donations",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_correspondence_sending_plan.refresh_sending_plans",
 		"missionsit.mit_correspondence.follow_up_tasks.make_follow_up_tasks",
