@@ -111,7 +111,8 @@
   {
    "fieldname": "reference",
    "fieldtype": "Data",
-   "label": "Reference / Check #"
+   "label": "Reference / Check #",
+   "no_copy": 1
   },
   {
    "collapsible": 1,
@@ -177,7 +178,8 @@
   {
    "fieldname": "receipt_sent",
    "fieldtype": "Check",
-   "label": "Receipt Sent"
+   "label": "Receipt Sent",
+   "no_copy": 1
   },
   {
    "fieldname": "notes",
@@ -192,7 +194,7 @@
    "link_fieldname": "donation"
   }
  ],
- "modified": "2026-12-23 09:55:44.647985",
+ "modified": "2026-12-23 10:27:03.131057",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation",

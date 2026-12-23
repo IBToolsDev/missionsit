@@ -415,6 +415,58 @@ class TestStewardshipRecords(IntegrationTestCase):
 				advanced.append(str(gift.next_payment_date))
 			self.assertEqual(advanced, dates)
 
+	def test_a_duplicate_starts_without_the_old_status(self):
+		_, missionary = make_missionary("steward-copy")
+		supporter = make_supporter(missionary, "Copied Giver")
+		period = {"from_date": today(), "to_date": today()}
+		expense = make({"doctype": EXPENSE, "missionary": missionary, "expense_date": today(), "amount": 12})
+		records = {
+			"Donation": {
+				"supporter": supporter,
+				"amount": 5,
+				"donation_date": today(),
+				"receipt_sent": 1,
+				"reference": "Check 12",
+			},
+			"Recurring Donation": {
+				"supporter": supporter,
+				"amount": 5,
+				"start_date": today(),
+				"gateway_subscription_id": "sub_1",
+			},
+			"Reimbursement": {
+				"claim_title": "Copied claim",
+				"status": "Paid",
+				"expenses": [{"expense": expense.name}],
+			},
+			"Giving Statement": {"supporter": supporter, "status": "Sent", **period},
+			"Agency Statement": {
+				"organization": make_organization(),
+				"support_received": 1,
+				"status": "Checked",
+				**period,
+			},
+		}
+		copies = {
+			name: frappe.copy_doc(
+				make({"doctype": P + name, "missionary": missionary, **values}), ignore_no_copy=False
+			)
+			for name, values in records.items()
+		}
+		copies["Expense"] = frappe.copy_doc(expense.reload(), ignore_no_copy=False)
+		cleared = {
+			"Donation": ("receipt_sent", "reference"),
+			"Recurring Donation": ("gateway_subscription_id",),
+			"Reimbursement": ("status", "sent_on", "paid_on", "amount_paid"),
+			"Giving Statement": ("status", "sent_on"),
+			"Agency Statement": ("status",),
+			"Expense": ("status",),
+		}
+		copied = [(name, field) for name in cleared for field in cleared[name] if copies[name].get(field)]
+		self.assertFalse(copied)
+		self.assertEqual(expense.status, "Reimbursed")
+		self.assertEqual(copies["Expense"].insert().status, "Recorded")
+
 	def test_missionary_works_with_the_pledges_that_an_admin_made_for_them(self):
 		user, missionary = make_missionary("steward-pledged")
 		_, other = make_missionary("steward-unpledged")

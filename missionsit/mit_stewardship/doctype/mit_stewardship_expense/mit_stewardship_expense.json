@@ -67,6 +67,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Recorded\nReimbursed"
   },
   {
@@ -125,7 +126,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 10:14:40.991211",
+ "modified": "2026-12-23 10:27:03.132269",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Expense",
