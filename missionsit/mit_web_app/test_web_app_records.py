@@ -12,6 +12,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
+from missionsit.api.web import get_missionaries
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.patches import give_subscribers_email_consent, move_pages_to_free_addresses
 from missionsit.test_tentmaker_scope import make_user
@@ -344,8 +345,10 @@ class TestWebAppRecords(IntegrationTestCase):
 		make({**page, "missionary": missionary})
 		frappe.set_user(user)
 		self.assertEqual(shown(), (1, "of 1 missionary", 1))
+		# Someone who opens no profile page is told nothing about them.
 		frappe.set_user(make_user("web-home-leader@example.com", "Trip Leader"))
-		self.assertIsNone(shown()[2])
+		doctypes = [row["doctype"] for row in get_home()["stats"]]
+		self.assertNotIn(P + "Missionary Profile Page", doctypes)
 
 	def test_missionary_reaches_only_their_own_web_app_records(self):
 		user, missionary = make_missionary("web-own")
@@ -429,20 +432,13 @@ class TestWebAppRecords(IntegrationTestCase):
 			)
 		)
 
-		for reader, listed, opened in ((member, [published], []), (user, [own, published], [own])):
-			with self.subTest(reader=reader):
-				frappe.set_user(reader)
-				pages = [own, hidden, published]
-				self.assertEqual(
-					frappe.get_list(
-						P + "Missionary Profile Page",
-						filters={"name": ["in", pages]},
-						pluck="name",
-						order_by="name",
-					),
-					sorted(listed),
-				)
-				self.assertEqual(
-					[p for p in pages if frappe.has_permission(P + "Missionary Profile Page", "read", p)],
-					opened,
-				)
+		pages = [own, hidden, published]
+		profile = P + "Missionary Profile Page"
+		# A member sees published profiles on the web app, which reads them for them, and lists none.
+		frappe.set_user(member)
+		self.assertFalse(frappe.has_permission(profile, "read"))
+		self.assertRaises(frappe.PermissionError, frappe.get_list, profile)
+		self.assertIn(published, [p["name"] for p in get_missionaries()])
+		frappe.set_user(user)
+		self.assertEqual(frappe.get_list(profile, filters={"name": ["in", pages]}, pluck="name"), [own])
+		self.assertEqual([p for p in pages if frappe.has_permission(profile, "read", p)], [own])

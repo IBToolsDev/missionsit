@@ -86,7 +86,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 10:20:11.670875",
+ "modified": "2026-12-23 14:50:17.600983",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Missionary Profile Page",
@@ -116,18 +116,6 @@
    "role": "Missionary",
    "share": 0,
    "write": 1
-  },
-  {
-   "create": 0,
-   "delete": 0,
-   "email": 0,
-   "export": 0,
-   "print": 0,
-   "read": 1,
-   "report": 1,
-   "role": "All",
-   "share": 0,
-   "write": 0
   },
   {
    "create": 0,

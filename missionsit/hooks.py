@@ -640,7 +640,7 @@ doc_events = {
 permission_query_conditions = {
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.get_permission_query_conditions",
 	"Mit Directory Church Verification": "missionsit.mit_directory.doctype.mit_directory_church_verification.mit_directory_church_verification.get_permission_query_conditions",
-	"Mit Web App Missionary Profile Page": "missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page.get_permission_query_conditions",
+	"Mit Web App Missionary Profile Page": "missionsit.missionary_scope.own_conditions",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.get_permission_query_conditions",
 	"Mit Directory Missionaries": "missionsit.mit_directory.doctype.mit_directory_missionaries.mit_directory_missionaries.get_permission_query_conditions",
 	"Mit Directory Missionary Team": "missionsit.mit_directory.doctype.mit_directory_missionary_team.mit_directory_missionary_team.get_permission_query_conditions",
@@ -815,7 +815,7 @@ has_permission = {
 	"*": "missionsit.missionary_scope.has_stored_permission",
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.has_permission",
 	"Mit Directory Church Verification": "missionsit.mit_directory.doctype.mit_directory_church_verification.mit_directory_church_verification.has_permission",
-	"Mit Web App Missionary Profile Page": "missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page.has_permission",
+	"Mit Web App Missionary Profile Page": "missionsit.missionary_scope.has_own_permission",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.has_permission",
 	"Mit Directory Missionaries": "missionsit.mit_directory.doctype.mit_directory_missionaries.mit_directory_missionaries.has_permission",
 	"Mit Directory Missionary Team": "missionsit.mit_directory.doctype.mit_directory_missionary_team.mit_directory_missionary_team.has_permission",
