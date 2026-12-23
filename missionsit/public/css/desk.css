@@ -7,7 +7,7 @@
 /* A Spacer in a grouped module menu draws a thin line, so Home (and All Contacts) read
  * apart from the groups below them. Frappe draws a Spacer as an empty block with no class of its own: the only
  * menu entry whose anchor is a div and not a section heading. */
-.body-sidebar:is([data-title="Contacts"], [data-title="Directory"], [data-title="Prayer Wall"], [data-title="Correspondence"], [data-title="Trips"], [data-title="Deputation"], [data-title="Furlough"])
+.body-sidebar:is([data-title="Contacts"], [data-title="Directory"], [data-title="Prayer Wall"], [data-title="Correspondence"], [data-title="Trips"], [data-title="Deputation"], [data-title="Furlough"], [data-title="Tentmaker"], [data-title="Marketplace"])
 	.standard-sidebar-item:has(> div.item-anchor:not(.section-break)) {
 	pointer-events: none;
 	background: none;
@@ -15,7 +15,7 @@
 	padding: 0;
 }
 
-.body-sidebar:is([data-title="Contacts"], [data-title="Directory"], [data-title="Prayer Wall"], [data-title="Correspondence"], [data-title="Trips"], [data-title="Deputation"], [data-title="Furlough"])
+.body-sidebar:is([data-title="Contacts"], [data-title="Directory"], [data-title="Prayer Wall"], [data-title="Correspondence"], [data-title="Trips"], [data-title="Deputation"], [data-title="Furlough"], [data-title="Tentmaker"], [data-title="Marketplace"])
 	.standard-sidebar-item
 	> div.item-anchor:not(.section-break) {
 	height: 1px;

@@ -844,6 +844,11 @@ _MARKETPLACE_RECORDS = [
 		{"kind": "Groceries", "value": 100, "currency": "USD", "provider": "Grace Baptist Church", "missionary": "Barnabas Levi", "given_on": -10, "expires_on": 80, "code": "GRACE-0100"},
 		{"kind": "Fuel", "value": 50, "currency": "USD", "provider": "The Harmon family", "expires_on": 120, "code": "FUEL-0050"},
 	]),
+	("Mit Marketplace Loan", "item_name", [
+		{"item_name": "Minivan for a deputation tour", "kind": "Vehicle",   "provider": "The Harmon family",    "listing": "A minivan to borrow on deputation", "missionary": "Silas Antiochan", "status": "Out",      "out_on": -20, "due_on": -3, "condition_out": "Full tank, 84,000 miles.", "handover": "Collect from and return to the Harmons' driveway."},
+		{"item_name": "Projector and screen",          "kind": "Equipment", "provider": "Grace Baptist Church", "missionary": "Barnabas Levi",   "status": "Out",      "out_on": -6,  "due_on": 24, "handover": "From the church office, weekdays 9 to 4."},
+		{"item_name": "Pack and play crib",            "kind": "Baby Gear", "provider": "The Harmon family",    "missionary": "Paul of Tarsus",  "status": "Returned", "out_on": -90, "due_on": -30, "returned_on": -32, "condition_back": "Clean and complete."},
+	]),
 	("Mit Marketplace Classified", "classified_title", [
 		{"missionary": "Paul of Tarsus",  "classified_title": "Washing machine, 220 V", "kind": "For Sale", "price": 150, "currency": "USD", "status": "Available", "country": "Greece", "city": "Corinth", "description": "Five years old and working well. Yours when I leave for furlough."},
 		{"missionary": "Silas Antiochan", "classified_title": "Greek grammar books", "kind": "Give Away", "status": "Available", "country": "Greece", "city": "Berea"},
@@ -966,6 +971,13 @@ _TENTMAKER_RECORDS = [
 	("Mit Tentmaker Security Plan", "plan_name", [
 		{"tentmaker": "Aquila of Pontus", "plan_name": "Corinth", "country": "Greece", "risk_level": "Low", "status": "Active", "reviewed_on": -100, "next_review_date": 265, "public_identity": "We make and sell tents and awnings.", "safe_channels": "Letters carried by friends", "emergency_contact": "Gaius", "check_in": "Weekly"},
 		{"tentmaker": "Aquila of Pontus", "plan_name": "Ephesus", "country": "Türkiye", "risk_level": "Medium", "status": "Draft", "public_identity": "We run a stall in the market.", "words_to_avoid": "Church, mission, convert", "check_in": "Daily"},
+	]),
+	# Weeks of hours, each found by its notes: Aquila logged the last three weeks, Priscilla not last week.
+	("Mit Tentmaker Time Log", "notes", [
+		{"tentmaker": "Aquila of Pontus",     "week_start_date": -7,  "job": "Tent and awning maker", "job_hours": 38, "ministry_hours": 12, "language_hours": 3, "other_hours": 2, "notes": "Awnings for the market; the church met twice in our house."},
+		{"tentmaker": "Aquila of Pontus",     "week_start_date": -14, "job": "Tent and awning maker", "job_hours": 42, "ministry_hours": 9,  "language_hours": 4, "notes": "A busy week at the shop; one new man came to the study."},
+		{"tentmaker": "Aquila of Pontus",     "week_start_date": -21, "job": "Tent and awning maker", "job_hours": 35, "ministry_hours": 14, "language_hours": 2, "other_hours": 4, "notes": "Wrote the autumn report."},
+		{"tentmaker": "Priscilla of Corinth", "week_start_date": -21, "job": "Weaving teacher at the guild", "job_hours": 30, "ministry_hours": 10, "language_hours": 5, "notes": "Guild classes, and the women's study on the first day."},
 	]),
 	("Mit Tentmaker Report", "report_name", [
 		{"tentmaker": "Aquila of Pontus", "report_name": "Autumn at the tent shop", "period": "Quarterly", "status": "Draft", "report_date": -3, "sent_to": "First Baptist Church of Antioch", "blocks": [
@@ -1440,6 +1452,12 @@ _OUTREACH_RECORDS = [
 	]),
 ]
 
+# The missionaries' own funds: (fund, missionary). The install makes the shared General Support fund.
+_FUNDS = [
+	("Field Fund",   "Paul of Tarsus"),
+	("Vehicle Fund", "Philip Evangelist"),
+]
+
 # This year's financial periods, a budget for each missionary line, and ledger entries: (category, amount)
 _BUDGETS = [
 	("Paul of Tarsus",    "General Support", "Housing",  3600),
@@ -1516,8 +1534,8 @@ _WEB_APP_RECORDS = [
 		{"missionary": "Silas Antiochan", "full_name": "Sopater of Berea",   "email": "sopater@example.com", "status": "Confirmed"},
 	]),
 	("Mit Web App Story", "story_title", [
-		{"missionary": "Paul of Tarsus",    "testimony_title": "A household baptized in Corinth", "testimony_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "testimony": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
-		{"missionary": "Philip Evangelist", "testimony_title": "The first Bible class in Meroe",  "testimony_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "testimony": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
+		{"missionary": "Paul of Tarsus",    "story_title": "A household baptized in Corinth", "story_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "story": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
+		{"missionary": "Philip Evangelist", "story_title": "The first Bible class in Meroe",  "story_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "story": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
 	]),
 	("Mit Web App Gallery", "gallery_title", [
 		{"missionary": "Paul of Tarsus",  "gallery_title": "Corinth, this autumn", "gallery_date": -14, "is_published": 1, "description": "The city, the harbour and the market where Paul teaches.", "photos": [("harbour", "The harbour at Cenchreae"), ("market", "The market in Corinth"), ("hills", "The hills above the city")]},
@@ -1634,6 +1652,7 @@ def load_sample_data() -> None:
 	_ensure_missionary_records()
 	_ensure_list_records()
 	_ensure_outreach_records()
+	_ensure_funds()
 	_ensure_stewardship_plans()
 	_ensure_stewardship_records()
 	_ensure_web_app_records()
@@ -3523,6 +3542,18 @@ def _ensure_web_app_records() -> None:
 			if frappe.db.exists(doctype, filters):
 				continue
 			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+
+
+def _ensure_funds() -> None:
+	for fund_name, missionary in _FUNDS:
+		if not frappe.db.exists("Mit Stewardship Fund", fund_name):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Stewardship Fund",
+					"fund_name": fund_name,
+					"missionary": _missionary(missionary),
+				}
+			).insert(ignore_permissions=True)
 
 
 def _ensure_stewardship_plans() -> None:

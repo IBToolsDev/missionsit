@@ -153,6 +153,9 @@
 - Skills and services that tentmakers offer
 - Tentmaker lists for the work behind the visa: job applications, work permits (with a renewal date), credentials, contracts, companies, income, tax filings in each country, security plans, and resumes and reports written in the letter editor
 - A Tentmaker sees only their own jobs and skills; admins see every tentmaker's
+- The menu has three groups of five lists: The Work, Getting Hired, and Staying on the Field
+- Time log: one week of a tentmaker's hours at the job, in ministry, in language study and in other work, saved under its Monday, with the total and the share given to ministry. It shows the job is real work, as the permit and the security plan rely on
+- The Tentmaker home shows where the hours of the last four weeks went, the security plans with any review due and the latest reports, and counts the tentmakers with an active job and no time logged last week
 
 ### Outreach
 - Projects and activities so a missionary can report what the funds are accomplishing on the field, with partners named after the church, missionary, organization or supporter they link to, and milestones for each project

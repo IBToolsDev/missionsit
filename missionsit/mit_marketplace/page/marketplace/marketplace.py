@@ -4,8 +4,9 @@
 """Server side of the Marketplace home, read by the shared module home island.
 
 The listings churches, agencies and missionaries post, and the exchange around them: needs missionaries
-post, requests waiting on a provider, goods to claim, events ahead, and the best-reviewed listings. It
-also lists the posts and flags to review and the listings that cannot be found or reached.
+post, requests waiting on a provider, goods to claim, events ahead, what is out on loan, and the
+best-reviewed listings. It also lists the posts and flags to review, the loans past their return date,
+and the listings that cannot be found or reached.
 """
 
 import frappe
@@ -22,6 +23,7 @@ EVENT = "Mit Marketplace Event"
 FLAG = "Mit Marketplace Flag"
 VOUCHER = "Mit Marketplace Voucher"
 RESPONSE = "Mit Marketplace Response"
+LOAN = "Mit Marketplace Loan"
 MISSIONARY = "Mit Directory Missionaries"
 SETTINGS = ModuleSettings("Mit Configs Marketplace Settings")
 
@@ -101,6 +103,7 @@ def get_home() -> dict:
 			_needs(),
 			_events(ahead),
 			_requests(),
+			_loans(today),
 			_best_reviewed(),
 			_by_type(),
 			_by_place(),
@@ -140,6 +143,12 @@ def get_attention() -> list:
 				"expires_on": ["between", [today, mh.days_ahead(SETTINGS.expiry_days)]],
 			},
 			"ticket",
+		),
+		mh.attention(
+			_("Loans past their return date"),
+			LOAN,
+			{"status": "Out", "due_on": mh.before(today)},
+			"calendar-x",
 		),
 		mh.attention(_("Listings with an unknown status"), LISTING, {"status": "Unknown"}, "circle-help"),
 		mh.attention(
@@ -305,6 +314,39 @@ def _requests() -> dict:
 		],
 		empty=_("No requests waiting."),
 		more=mh.more(_("All requests"), REQUEST, {"status": "Requested"}),
+	)
+
+
+def _loans(today) -> dict:
+	"""What is out on loan now, the one due back first at the top."""
+	found = mh.rows(
+		LOAN,
+		{"status": "Out"},
+		["name", "item_name", "kind", "missionary", "due_on"],
+		order_by="due_on asc",
+		limit=6,
+	)
+	names = mh.titles(MISSIONARY, "missionary_name", [r.missionary for r in found])
+	late = {r.name for r in found if r.due_on and r.due_on < today}
+	return mh.section(
+		"list",
+		"loans",
+		_("Out on loan"),
+		area="side",
+		rows=[
+			mh.row(
+				r.item_name,
+				LOAN,
+				r.name,
+				meta=mh.join(names.get(r.missionary, r.missionary), _(r.kind) if r.kind else ""),
+				date=mh.iso(r.due_on),
+				badge=_("Overdue") if r.name in late else None,
+				tone="red" if r.name in late else None,
+			)
+			for r in found
+		],
+		empty=_("Nothing is out on loan."),
+		more=mh.more(_("All loans"), LOAN),
 	)
 
 
