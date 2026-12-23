@@ -9,6 +9,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import now
 
 from missionsit import missionary_scope
+from missionsit.patches import records_follow_missionary
 
 MISSIONARY = "Mit Directory Missionaries"
 TENTMAKER = "Mit Directory Tentmakers"
@@ -226,6 +227,26 @@ class TestMissionaryMatrix(ScopeMatrixCase):
 			"Mit Contacts Supporter",
 		)
 		self.check_records_stay(sorted(doctypes), parents)
+
+	def test_the_records_of_a_record_go_with_it_to_another_missionary(self):
+		copies = missionary_scope.get_fetched_missionaries()
+		self.assertGreater(len(copies), 20)
+		for doctype, link, source in copies:
+			with self.subTest(doctype=doctype):
+				name = add_row(source, missionary=self.people["own"])
+				moved = add_row(doctype, missionary=self.people["own"], **{link: name})
+				stays = add_row(doctype, missionary=self.people["own"])
+				doc = frappe.get_doc(source, name)
+				doc.flags.update({"ignore_validate": True, "ignore_mandatory": True})
+				doc.missionary = self.people["other"]
+				doc.save()
+				for row, missionary in ((moved, "other"), (stays, "own")):
+					self.assertEqual(frappe.db.get_value(doctype, row, "missionary"), self.people[missionary])
+
+				# A site from before this rule holds copies that stayed behind; its upgrade moves them.
+				frappe.db.set_value(doctype, moved, "missionary", self.people["own"])
+				records_follow_missionary.execute()
+				self.assertEqual(frappe.db.get_value(doctype, moved, "missionary"), self.people["other"])
 
 	def test_every_link_names_only_what_the_user_may_read(self):
 		"""Every link field, on a record or in its tables, to a doctype whose records belong to somebody."""

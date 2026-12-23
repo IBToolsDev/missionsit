@@ -238,6 +238,31 @@ def keep_row_on_its_record(doc, method=None) -> None:
 		frappe.throw(frappe._("A row of a table stays on its own record."), frappe.PermissionError)
 
 
+def move_records_along(doc, method=None) -> None:
+	"""on_update for every doctype: when a record goes to another missionary, the records that fetch their
+	missionary from it follow at once, such as the incidents of a trip and the travel of a furlough. Their
+	copy decides who reads them, and they are not saved now."""
+	before = doc.get_doc_before_save()
+	if not is_ours(doc.doctype) or not before or before.get("missionary") == doc.get("missionary"):
+		return
+	for doctype, link, source in get_fetched_missionaries():
+		if source == doc.doctype:
+			frappe.db.set_value(
+				doctype, {link: doc.name}, "missionary", doc.missionary, update_modified=False
+			)
+
+
+def get_fetched_missionaries() -> list[tuple[str, str, str]]:
+	"""The doctypes that fetch their missionary from another record: (doctype, link field, linked doctype)."""
+	fields = frappe.get_all(
+		"DocField",
+		filters={"fieldname": "missionary", "fetch_from": ["like", "%.missionary"]},
+		fields=["parent", "fetch_from"],
+	)
+	links = [(field.parent, field.fetch_from.split(".")[0]) for field in fields]
+	return [(doctype, link, frappe.get_meta(doctype).get_field(link).options) for doctype, link in links]
+
+
 # --- A record links only to what its user may read ------------------------------------------------------
 
 

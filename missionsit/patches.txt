@@ -50,3 +50,4 @@ missionsit.patches.fill_stewardship_missionary
 missionsit.patches.post_gifts_and_expenses_to_ledger
 missionsit.patches.add_custom_church_contact_permissions
 missionsit.patches.rename_church_user_role
+missionsit.patches.records_follow_missionary
