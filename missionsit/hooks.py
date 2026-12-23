@@ -1011,6 +1011,9 @@ scheduler_events = {
 	"hourly_long": [
 		"missionsit.mit_stewardship.online_giving.check_open_checkouts",
 	],
+	"daily_long": [
+		"missionsit.mit_stewardship.online_giving.check_subscriptions",
+	],
 }
 
 # The unsubscribe headers of the emails a missionary sends (missionsit.mit_correspondence.unsubscribe).

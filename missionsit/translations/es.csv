@@ -4764,3 +4764,23 @@ Enter the amount you want to give.,Escriba el monto que quiere ofrendar.
 The smallest gift on this page is {0}.,La ofrenda mínima en esta página es {0}.
 This amount is too small for a payment by card. Give a larger one.,Este monto es demasiado pequeño para un pago con tarjeta. Escriba uno mayor.
 This amount is too large for a payment by card. Give a smaller one.,Este monto es demasiado grande para un pago con tarjeta. Escriba uno menor.
+This page takes one-time gifts only.,Esta página solo recibe ofrendas de una sola vez.
+"You have no such gift, or it has ended already.","Usted no tiene esa ofrenda, o ya terminó."
+"Stripe charges the giver's card for this gift. When you set it to Paused, Cancelled or Completed, Stripe stops too.","Stripe cobra esta ofrenda a la tarjeta del donante. Cuando la pone En pausa, Cancelado o Completado, Stripe también deja de cobrar."
+Last Payment On,Último pago el
+"Set this gift to Cancelled first, so that Stripe stops charging the giver's card.","Primero ponga esta ofrenda en Cancelado, para que Stripe deje de cobrar a la tarjeta del donante."
+"Your gift could not be stopped. Please try again later, or contact the office.",No se pudo detener su ofrenda. Inténtelo más tarde o comuníquese con la oficina.
+"Stripe could not change this gift, so it stays as it was. Please try again later.","Stripe no pudo cambiar esta ofrenda, así que queda como estaba. Inténtelo más tarde."
+"Stripe does not know this gift any more. If the card is still charged, stop it in Stripe.","Stripe ya no conoce esta ofrenda. Si todavía se cobra a la tarjeta, deténgala en Stripe."
+This gift has ended at Stripe. The giver can start a new one on the gift page.,Esta ofrenda terminó en Stripe. El donante puede empezar una nueva en la página de ofrendas.
+"This gift repeats by itself. To stop it, sign in to the Member Portal with the email that you gave with, or contact the office.","Esta ofrenda se repite sola. Para detenerla, entre al Portal de Miembros con el correo que usó al ofrendar, o comuníquese con la oficina."
+Open the Member Portal,Abrir el Portal de Miembros
+How often,Con qué frecuencia
+Every month,Cada mes
+Every three months,Cada tres meses
+Every year,Cada año
+A gift that repeats is charged to your card until you stop it.,Una ofrenda que se repite se cobra a su tarjeta hasta que usted la detenga.
+Stop this gift,Detener esta ofrenda
+Stop this gift now? Your card is not charged again.,¿Detener esta ofrenda ahora? No se vuelve a cobrar a su tarjeta.
+"Yes, stop it","Sí, detenerla"
+"No, keep it","No, dejarla"

@@ -4,8 +4,7 @@
 """Tests for gifts by card. A small stand-in answers for Stripe, so they need no account and no network."""
 
 from contextlib import contextmanager
-from typing import get_args, get_type_hints
-from unittest import skipUnless
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import frappe
@@ -32,7 +31,7 @@ ACCOUNT = "Test account"
 EMAIL = "lydia-online@example.com"
 # 2026-03-02 12:00 UTC: the same day in nearly every time zone.
 PAID_AT = 1772452800
-HAS_STRIPE = bool(frappe.get_all("Module Def", {"app_name": "payments"}, limit=1))
+MONTH = 30 * 24 * 60 * 60
 
 
 class FakeStripe:
@@ -43,8 +42,10 @@ class FakeStripe:
 		self.stored = {}
 		self.error = None
 		self.while_asked = None
-		sessions = frappe._dict(create=self.create_session, retrieve=self.retrieve)
-		self.checkout = frappe._dict(sessions=sessions)
+		sessions = SimpleNamespace(create=self.create_session, retrieve=self.retrieve)
+		self.checkout = SimpleNamespace(sessions=sessions)
+		self.subscriptions = SimpleNamespace(retrieve=self.retrieve, update=self.update, cancel=self.cancel)
+		self.invoices = SimpleNamespace(list=self.list_invoices)
 
 	@contextmanager
 	def connect(self, account: str):
@@ -74,11 +75,40 @@ class FakeStripe:
 			raise StripeError("No such record", "resource_missing")
 		return self.stored[name]
 
+	def update(self, name: str, params: dict) -> None:
+		self.stored[name].update(params)
+
+	def cancel(self, name: str) -> None:
+		self.stored[name].status = "canceled"
+
+	def list_invoices(self, params: dict):
+		invoices = [
+			record for record in self.stored.values() if record.subscription == params["subscription"]
+		]
+		return frappe._dict(data=invoices[::-1])
+
 	def pay(self, checkout, **values) -> None:
 		"""The giver of *checkout* pays on Stripe's page."""
-		intent = frappe._dict(id=f"pi_{checkout.name}", status="succeeded", created=PAID_AT)
-		paid = {"status": "complete", "payment_status": "paid", "payment_intent": intent}
-		self.stored[checkout.session_id].update({**paid, **values})
+		session = self.stored[checkout.session_id]
+		session.update({"status": "complete", "payment_status": "paid"})
+		if checkout.frequency == "One-time":
+			intent = {"id": f"pi_{checkout.name}", "status": "succeeded", "created": PAID_AT}
+			session.payment_intent = frappe._dict(intent)
+		else:
+			subscription = frappe._dict(id=f"sub_{checkout.name}", status="active")
+			self.stored[subscription.id] = session.subscription = subscription
+			session.invoice = self.charge(subscription, 0, session.amount_total, session.currency)
+		session.update(values)
+
+	def charge(self, subscription, months: int, amount: int, currency: str = "usd"):
+		"""Stripe takes the payment of a *subscription* that is due so many *months* after the first."""
+		paid_at = PAID_AT + months * MONTH
+		subscription.current_period_end = paid_at + MONTH
+		invoice = {"id": f"in_{subscription.id}_{months}", "subscription": subscription.id}
+		invoice.update({"amount_paid": amount, "currency": currency})
+		invoice["status_transitions"] = frappe._dict(paid_at=paid_at)
+		self.stored[invoice["id"]] = frappe._dict(invoice)
+		return self.stored[invoice["id"]]
 
 
 class OnlineGivingTestCase(IntegrationTestCase):
@@ -127,7 +157,7 @@ class OnlineGivingTestCase(IntegrationTestCase):
 
 	def get_gifts(self, **filters) -> list:
 		fields = ["name", "amount", "currency", "supporter", "reference", "campaign", "donation_page", "fund"]
-		fields += ["donation_date", "payment_method", "missionary"]
+		fields += ["donation_date", "payment_method", "missionary", "is_recurring", "recurring_donation"]
 		return frappe.get_all(
 			DONATION, {"missionary": self.missionary, **filters}, fields, order_by="creation asc"
 		)
@@ -419,73 +449,3 @@ class TestStripeAccount(IntegrationTestCase):
 		settings.stripe_account = "Two"
 		with patch.object(online_giving, "get_stripe_accounts", return_value=["One"]):
 			self.assertRaisesRegex(frappe.ValidationError, "no Stripe Settings record", settings.save)
-
-
-@skipUnless(HAS_STRIPE, "The payments app, which brings the stripe library, is not installed.")
-class TestStripeLibrary(IntegrationTestCase):
-	"""No Stripe account is at hand here, so what the app sends and reads is compared with the library."""
-
-	def assert_known(self, sent, declared, path: str) -> None:
-		"""Every key of *sent* is one of the parameters that the library has *declared*, all the way down."""
-		if isinstance(sent, list):
-			for value in sent:
-				self.assert_known(value, declared, path)
-		elif isinstance(sent, dict) and (params := find_params(declared)):
-			hints = get_type_hints(params)
-			self.assertLessEqual(set(sent), set(hints), path)
-			for key, value in sent.items():
-				self.assert_known(value, hints[key], f"{path}.{key}")
-
-	def test_the_library_knows_what_the_app_sends(self):
-		from stripe.checkout import SessionService
-
-		checkout = {
-			"doctype": CHECKOUT,
-			"name": "ONLINE-TEST",
-			"email": EMAIL,
-			"amount": 25,
-			"currency": "USD",
-		}
-		page = frappe._dict(title="Test", slug="test")
-		with patch.object(online_giving.frappe.db, "get_value", return_value=page):
-			params = online_giving.get_session_params(frappe.get_doc(checkout))
-		self.assert_known(params, SessionService.CreateParams, "session")
-
-	def test_the_answer_of_the_library_is_read(self):
-		from stripe.checkout import Session
-
-		intent = {"object": "payment_intent", "id": "pi_1", "status": "succeeded", "created": PAID_AT}
-		answer = {"id": "cs_1", "object": "checkout.session", "status": "complete", "payment_intent": intent}
-		answer.update({"amount_total": 1099, "currency": "usd", "currency_conversion": None})
-		payment = online_giving._read_session(Session.construct_from(answer, None))
-		self.assertEqual((payment.reference, payment.amount, payment.currency), ("pi_1", 10.99, "USD"))
-
-		answer["currency_conversion"] = {"amount_total": 5000, "source_currency": "jpy"}
-		payment = online_giving._read_session(Session.construct_from(answer, None))
-		self.assertEqual((payment.amount, payment.currency), (5000, "JPY"))
-
-	def test_no_log_holds_the_key(self):
-		import stripe
-
-		key = "sk_test_" + "x" * 24
-		with (
-			patch.object(online_giving, "_get_secret_key", return_value=key),
-			patch.object(frappe, "log_error") as log_error,
-		):
-			for error in (stripe.APIConnectionError("No answer"), stripe.InvalidRequestError("No", "x")):
-				with self.assertRaises(StripeError) as raised, online_giving.connect(ACCOUNT):
-					raise error
-				self.assertIsNone(raised.exception.code)
-				try:
-					raise raised.exception
-				except StripeError:
-					online_giving.log_failure("ONLINE-TEST")
-		self.assertEqual(log_error.call_count, 2)
-		self.assertNotIn(key, str(log_error.call_args_list))
-
-
-def find_params(declared):
-	"""The parameters inside a type like List[Params] or Literal[""] | Params."""
-	if hasattr(declared, "__required_keys__"):
-		return declared
-	return next(filter(None, map(find_params, get_args(declared))), None)

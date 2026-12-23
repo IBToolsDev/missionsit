@@ -8,9 +8,12 @@ comes back. The payments app keeps the keys, in Stripe Settings, and brings the 
 page is not used: it charges the amount that the browser sends, counts every currency in hundredths, which is
 wrong for yen, and cannot do the extra check that many banks ask for.
 
+A gift that repeats is a subscription at Stripe and a Recurring Donation here. Stripe charges the card by itself.
+
 There is no webhook to set up, because that step is easy to get wrong. The site asks Stripe instead: when the
-giver comes back, and every hour about each checkout that is still open. Both end in record_payment, under a
-lock on the checkout, so one payment makes one gift. What was paid, and in which currency, is what Stripe says.
+giver comes back, every hour about each checkout that is still open, and every day about each gift that repeats.
+All of them end in record_payment, under a lock on the checkout or the Recurring Donation, so one payment makes
+one gift. What was paid, and in which currency, is what Stripe says.
 """
 
 from contextlib import contextmanager
@@ -19,7 +22,7 @@ from urllib.parse import urlencode
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, flt, get_url, now_datetime
+from frappe.utils import add_days, flt, get_datetime, get_url, now_datetime
 from frappe.utils.data import convert_utc_to_system_timezone
 from frappe.utils.password import get_decrypted_password
 
@@ -29,6 +32,8 @@ from missionsit.mit_contacts.doctype.mit_contacts_supporter.mit_contacts_support
 
 CHECKOUT = "Mit Stewardship Checkout"
 DONATION = "Mit Stewardship Donation"
+RECURRING = "Mit Stewardship Recurring Donation"
+PLEDGE = "Mit Stewardship Pledge"
 GIFT_PAGE = "Mit Stewardship Donation Page"
 CAMPAIGN = "Mit Web App Campaign"
 FUND = "Mit Stewardship Fund"
@@ -36,10 +41,21 @@ WEB_APP = "Mit Configs Web App Settings"
 STRIPE_SETTINGS = "Stripe Settings"
 
 ONE_TIME = "One-time"
+# How often a gift can repeat, in Stripe's words.
+REPEATS = {
+	"Monthly": {"interval": "month", "interval_count": 1},
+	"Quarterly": {"interval": "month", "interval_count": 3},
+	"Annual": {"interval": "year", "interval_count": 1},
+}
 # A checkout that nobody paid keeps the giver's name and email this long.
 KEEP_UNPAID_DAYS = 30
-# What Stripe calls a payment that will not come any more.
+# A gift that ended this many days ago may still have a payment from before that.
+ENDED_LATELY_DAYS = 14
+# What Stripe calls a payment that will not come any more, and a subscription that charges no card any more.
 REFUSED = {"requires_payment_method", "canceled"}
+ENDED = {"canceled", "incomplete_expired"}
+# What the answer about a checkout holds in full, and not only by its ID.
+EXPANDED = {"expand": ["payment_intent", "subscription", "invoice"]}
 # Seconds. A giver waits for the answer.
 TIMEOUT = 20
 # Currencies without cents. Stripe still counts the krona and the shilling in hundredths, always 00.
@@ -172,6 +188,14 @@ def open_checkout(checkout) -> str:
 	return session.url
 
 
+def get_active_campaign(name: str | None, missionary: str) -> dict | None:
+	"""The campaign *name*, when it is an active one of *missionary*."""
+	if not name:
+		return None
+	filters = {"name": name, "missionary": missionary, "status": "Active"}
+	return frappe.db.get_value(CAMPAIGN, filters, ["name", "campaign_name"], as_dict=True)
+
+
 def get_session_params(checkout) -> dict:
 	"""What Stripe's page needs to know about *checkout*."""
 	page = frappe.db.get_value(GIFT_PAGE, checkout.donation_page, ["title", "slug"], as_dict=True)
@@ -183,17 +207,21 @@ def get_session_params(checkout) -> dict:
 		"unit_amount": to_units(checkout.amount, checkout.currency),
 		"product_data": {"name": campaign or page.title},
 	}
+	if checkout.frequency in REPEATS:
+		price["recurring"] = REPEATS[checkout.frequency]
+		kind = {"mode": "subscription", "subscription_data": {"description": checkout.name}}
+	else:
+		# With this address Stripe sends its receipt. It has no such field for a gift that repeats.
+		intent = {"description": checkout.name, "receipt_email": checkout.email}
+		kind = {"mode": "payment", "submit_type": "donate", "payment_intent_data": intent}
 	return {
-		"mode": "payment",
-		"submit_type": "donate",
+		**kind,
 		"line_items": [{"price_data": price, "quantity": 1}],
 		"customer_email": checkout.email,
 		"client_reference_id": checkout.name,
 		# Stripe puts the ID in place of the braces.
 		"success_url": f"{address}?session_id={{CHECKOUT_SESSION_ID}}",
 		"cancel_url": f"{address}?{urlencode(back)}",
-		# With this address Stripe sends its receipt.
-		"payment_intent_data": {"description": checkout.name, "receipt_email": checkout.email},
 	}
 
 
@@ -205,9 +233,7 @@ def check_checkout(name: str) -> str:
 		return "paid"
 	try:
 		with connect(checkout.stripe_account) as stripe:
-			session = stripe.checkout.sessions.retrieve(
-				checkout.session_id, params={"expand": ["payment_intent"]}
-			)
+			session = stripe.checkout.sessions.retrieve(checkout.session_id, params=EXPANDED)
 	except StripeError as error:
 		if not error.is_unknown:
 			raise
@@ -230,25 +256,64 @@ def check_checkout(name: str) -> str:
 
 def _is_refused(session) -> bool:
 	"""Whether the bank said no after its giver had left Stripe's page, as with a payment from an account."""
-	intent = session.payment_intent
-	return session.status == "complete" and bool(intent) and intent.status in REFUSED
+	intent, subscription = session.payment_intent, session.subscription
+	return session.status == "complete" and bool(
+		(intent and intent.status in REFUSED) or (subscription and subscription.status in ENDED)
+	)
 
 
 def _record_checkout(checkout, session) -> None:
 	"""Record what was paid on Stripe's page. The caller holds the lock on *checkout*."""
-	payment = _read_session(session)
-	supporter = find_or_make_supporter(checkout.missionary, checkout.email, checkout.giver_name)
+	payment = _read_invoice(session.invoice) if session.subscription else _read_session(session)
 	# A page, campaign or fund can be deleted while its giver pays.
 	links = {"donation_page": GIFT_PAGE, "campaign": CAMPAIGN, "fund": FUND}
-	given_through = {
+	gift = {
 		field: checkout.get(field)
 		for field, doctype in links.items()
 		if checkout.get(field) and frappe.db.exists(doctype, checkout.get(field))
 	}
-	donation = record_payment(payment, supporter=supporter, missionary=checkout.missionary, **given_through)
+	gift["missionary"] = checkout.missionary
+	gift["supporter"] = find_or_make_supporter(checkout.missionary, checkout.email, checkout.giver_name)
+	if session.subscription:
+		recurring = _start_recurring(checkout, session.subscription, payment, gift)
+		gift |= {"is_recurring": 1, "recurring_donation": recurring}
+		checkout.db_set("recurring_donation", recurring)
+	donation = record_payment(payment, **gift)
 	checkout.db_set(
 		{"status": "Paid", "donation": donation, "amount": payment.amount, "currency": payment.currency}
 	)
+
+
+def _start_recurring(checkout, subscription, payment, gift: dict) -> str:
+	"""Keep a gift that repeats as a Recurring Donation, and return its name."""
+	doc = frappe.get_doc(
+		{
+			"doctype": RECURRING,
+			**{field: value for field, value in gift.items() if field != "campaign"},
+			"pledge": _find_pledge(gift["supporter"]),
+			"amount": payment.amount,
+			"currency": payment.currency,
+			"frequency": checkout.frequency,
+			"start_date": payment.paid_at.date(),
+			"next_payment_date": to_local_time(subscription.current_period_end).date(),
+			"payment_method": "Stripe",
+			"stripe_account": checkout.stripe_account,
+			"gateway_subscription_id": subscription.id,
+			"last_payment_on": payment.paid_at,
+		}
+	)
+	doc.flags.from_stripe = True
+	return doc.insert(ignore_permissions=True).name
+
+
+def _find_pledge(supporter: str) -> str | None:
+	"""The pledge that a new recurring gift of *supporter* pays: their only one, as on the form, unless another
+	recurring gift pays it already."""
+	regular = {"status": ["in", ["Promised", "Giving"]], "frequency": ["!=", ONE_TIME]}
+	pledges = frappe.get_all(PLEDGE, filters={"supporter": supporter, **regular}, pluck="name")
+	if len(pledges) != 1 or frappe.db.exists(RECURRING, {"pledge": pledges[0], "status": "Active"}):
+		return None
+	return pledges[0]
 
 
 def _read_session(session) -> frappe._dict:
@@ -261,6 +326,12 @@ def _read_session(session) -> frappe._dict:
 		units, currency = session.amount_total, session.currency
 	intent = session.payment_intent
 	return _get_payment(intent.id, units, currency, intent.created)
+
+
+def _read_invoice(invoice) -> frappe._dict:
+	"""What was paid for one turn of a gift that repeats."""
+	paid_at = invoice.status_transitions.paid_at
+	return _get_payment(invoice.id, invoice.amount_paid, invoice.currency, paid_at)
 
 
 def _get_payment(reference: str, units: int, currency: str, timestamp: int) -> frappe._dict:
@@ -291,6 +362,84 @@ def record_payment(payment, **gift) -> str:
 	return frappe.get_doc(donation).insert(ignore_permissions=True).name
 
 
+# --- Gifts that repeat -------------------------------------------------------------------------------
+
+
+def check_subscription(name: str) -> None:
+	"""Record what Stripe took for the Recurring Donation *name* since the last payment, and end it when it has
+	ended at Stripe. Only later payments count, so a gift that was deleted here after a refund stays deleted."""
+	gift = frappe.get_doc(RECURRING, name)
+	paid = {"subscription": gift.gateway_subscription_id, "status": "paid", "limit": 100}
+	with connect(gift.stripe_account) as stripe:
+		subscription = stripe.subscriptions.retrieve(gift.gateway_subscription_id)
+		invoices = stripe.invoices.list(params=paid).data
+
+	gift = frappe.get_doc(RECURRING, name, for_update=True)
+	last = get_datetime(gift.last_payment_on)
+	payments = [_read_invoice(invoice) for invoice in invoices if invoice.amount_paid]
+	for payment in sorted(payments, key=lambda payment: payment.paid_at):
+		if payment.paid_at > last:
+			_record_renewal(gift, payment)
+			gift.db_set("last_payment_on", payment.paid_at, update_modified=False)
+
+	# While a card fails, the date stays in the past, and the Stewardship home shows the gift as overdue.
+	if subscription.status == "active":
+		next_date = to_local_time(subscription.current_period_end).date()
+		gift.db_set("next_payment_date", next_date, update_modified=False)
+	elif subscription.status in ENDED and gift.status in ("Active", "Paused"):
+		gift.status = "Cancelled"
+		gift.flags.from_stripe = True
+		gift.save(ignore_permissions=True)
+
+
+def _record_renewal(gift, payment) -> None:
+	"""Record one more *payment* of the Recurring Donation *gift*. Its campaign gets it while it is active."""
+	campaign = frappe.db.get_value(CHECKOUT, {"recurring_donation": gift.name}, "campaign")
+	campaign = get_active_campaign(campaign, gift.missionary)
+	record_payment(
+		payment,
+		supporter=gift.supporter,
+		missionary=gift.missionary,
+		donation_page=gift.donation_page,
+		campaign=campaign.name if campaign else None,
+		fund=gift.fund,
+		is_recurring=1,
+		recurring_donation=gift.name,
+	)
+
+
+def change_subscription(gift) -> None:
+	"""Do at Stripe what the new status of the Recurring Donation *gift* says. When that fails the change is
+	refused, so that nobody believes a gift has stopped while the card is still charged."""
+	name = gift.gateway_subscription_id
+	goes_on = gift.status in ("Active", "Paused")
+	try:
+		with connect(gift.stripe_account) as stripe:
+			ended = stripe.subscriptions.retrieve(name).status in ENDED
+			if goes_on and not ended:
+				# While it is paused, Stripe voids what would be due.
+				pause = {"behavior": "void"} if gift.status == "Paused" else ""
+				stripe.subscriptions.update(name, params={"pause_collection": pause})
+			elif not ended:
+				stripe.subscriptions.cancel(name)
+	except StripeError as error:
+		log_failure(gift.name)
+		if gift.flags.stopped_by_giver:
+			frappe.throw(_("Your gift could not be stopped. Please try again later, or contact the office."))
+		if goes_on or not error.is_unknown:
+			frappe.throw(
+				_("Stripe could not change this gift, so it stays as it was. Please try again later.")
+			)
+		# The site has other keys now. The office can still close the gift here, and hears what is left to do.
+		frappe.msgprint(
+			_("Stripe does not know this gift any more. If the card is still charged, stop it in Stripe."),
+			indicator="orange",
+		)
+		return
+	if goes_on and ended:
+		frappe.throw(_("This gift has ended at Stripe. The giver can start a new one on the gift page."))
+
+
 # --- Jobs --------------------------------------------------------------------------------------------
 
 
@@ -298,6 +447,16 @@ def check_open_checkouts() -> None:
 	"""Hourly job: record the gifts of givers who paid and did not come back, or whose bank was slow. It also
 	runs while online giving is switched off, because somebody may have paid just before."""
 	check_each(CHECKOUT, {"status": "Started"}, check_checkout)
+
+
+def check_subscriptions() -> None:
+	"""Daily job: record the payments of the gifts that repeat, also those from just before one ended."""
+	ended_lately = [">", add_days(now_datetime(), -ENDED_LATELY_DAYS)]
+	for filters in (
+		{"status": ["in", ["Active", "Paused"]]},
+		{"status": ["in", ["Cancelled", "Completed"]], "modified": ended_lately},
+	):
+		check_each(RECURRING, {"stripe_account": ["is", "set"], **filters}, check_subscription)
 
 
 def delete_unpaid_checkouts() -> None:

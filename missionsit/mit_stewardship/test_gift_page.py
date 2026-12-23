@@ -92,6 +92,14 @@ class TestGiftPage(OnlineGivingTestCase):
 		# Another page does not know this payment.
 		self.assertIn(FORM, self.open_page(session_id=checkout.session_id))
 
+	def test_a_page_offers_a_gift_that_repeats_only_when_it_may(self):
+		self.assertNotIn("Every month", self.open_page())
+		page = self.make_page("Repeats", allow_recurring=1)
+		self.assertIn("Every month", self.open_page(page))
+		checkout = self.start_and_get(page, frequency="Monthly")
+		self.stripe.pay(checkout)
+		self.assertIn("This gift repeats by itself", self.open_page(page, session_id=checkout.session_id))
+
 	def test_a_giver_who_paid_does_not_read_that_they_did_not(self):
 		checkout = self.start_and_get()
 		self.stripe.pay(checkout)

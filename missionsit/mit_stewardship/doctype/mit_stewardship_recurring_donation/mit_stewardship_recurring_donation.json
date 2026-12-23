@@ -22,6 +22,8 @@
   "column_break_3",
   "payment_method",
   "gateway_subscription_id",
+  "stripe_account",
+  "last_payment_on",
   "section_break_4",
   "notes"
  ],
@@ -80,13 +82,15 @@
    "label": "Amount",
    "reqd": 1,
    "in_list_view": 1,
-   "options": "currency"
+   "options": "currency",
+   "read_only_depends_on": "eval:doc.stripe_account"
   },
   {
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
-   "options": "Currency"
+   "options": "Currency",
+   "read_only_depends_on": "eval:doc.stripe_account"
   },
   {
    "fieldname": "frequency",
@@ -95,7 +99,8 @@
    "options": "Monthly\nQuarterly\nAnnual",
    "default": "Monthly",
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "read_only_depends_on": "eval:doc.stripe_account"
   },
   {
    "fieldname": "status",
@@ -130,12 +135,30 @@
    "fieldname": "payment_method",
    "fieldtype": "Select",
    "label": "Payment Method",
-   "options": "\nStripe\nPayPal\nBank Transfer\nOther"
+   "options": "\nStripe\nPayPal\nBank Transfer\nOther",
+   "read_only_depends_on": "eval:doc.stripe_account"
   },
   {
    "fieldname": "gateway_subscription_id",
    "fieldtype": "Data",
    "label": "Gateway Subscription ID",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "stripe_account",
+   "description": "Stripe charges the giver's card for this gift. When you set it to Paused, Cancelled or Completed, Stripe stops too.",
+   "fieldname": "stripe_account",
+   "fieldtype": "Data",
+   "label": "Stripe Account",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "stripe_account",
+   "fieldname": "last_payment_on",
+   "fieldtype": "Datetime",
+   "label": "Last Payment On",
    "no_copy": 1,
    "read_only": 1
   },
@@ -150,7 +173,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 13:54:24.938280",
+ "modified": "2026-12-23 15:06:28.179597",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Recurring Donation",

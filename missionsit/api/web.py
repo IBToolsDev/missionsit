@@ -382,7 +382,7 @@ def get_portal() -> dict:
 	user = frappe.session.user
 	if user == "Guest":
 		frappe.throw(_("Sign in to see your member portal."), frappe.PermissionError)
-	email = frappe.db.get_value("User", user, "email") or user
+	email = get_own_email()
 	supporters = frappe.get_all("Mit Contacts Supporter", filters={"email": email}, pluck="name")
 
 	donations, recurring, pledges = [], [], []
@@ -397,8 +397,19 @@ def get_portal() -> dict:
 		recurring = frappe.get_all(
 			"Mit Stewardship Recurring Donation",
 			filters={"supporter": ["in", supporters], "status": ["in", ["Active", "Paused"]]},
-			fields=["name", "amount", "currency", "frequency", "status", "next_payment_date", "missionary"],
+			fields=[
+				"name",
+				"amount",
+				"currency",
+				"frequency",
+				"status",
+				"next_payment_date",
+				"missionary",
+				"stripe_account",
+			],
 		)
+		for row in recurring:
+			row.can_stop = bool(row.pop("stripe_account"))
 		pledges = frappe.get_all(
 			"Mit Stewardship Pledge",
 			filters={"supporter": ["in", supporters], "status": ["in", ["Promised", "Giving", "Paused"]]},
@@ -427,6 +438,11 @@ def get_portal() -> dict:
 		"pledges": pledges,
 		"applications": applications,
 	}
+
+
+def get_own_email() -> str:
+	"""The email of the signed-in member, which finds what is theirs."""
+	return frappe.db.get_value("User", frappe.session.user, "email") or frappe.session.user
 
 
 def _given_this_year(supporters: list[str]) -> list[dict]:

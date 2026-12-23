@@ -11,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import sanitize_html
 
-from missionsit.api.giving import get_campaign, get_page
+from missionsit.api.giving import get_page
 from missionsit.mit_stewardship import online_giving
 from missionsit.mit_stewardship.online_giving import CHECKOUT
 
@@ -40,7 +40,9 @@ def get_context(context):
 	context.state = get_state(checkout) if checkout else "back" if frappe.form_dict.get("back") else "new"
 	if context.state not in ("paid", "waiting"):
 		context.closed_reason = online_giving.get_closed_reason()
-		context.campaign = get_campaign(frappe.form_dict.get("campaign"), page.missionary)
+		context.campaign = online_giving.get_active_campaign(
+			frappe.form_dict.get("campaign"), page.missionary
+		)
 		context.step = online_giving.get_step(page.currency)
 		context.giver = get_giver()
 

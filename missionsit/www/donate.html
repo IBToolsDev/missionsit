@@ -10,12 +10,18 @@
 	{% if state == "paid" %}
 	<h1 class="mb-3">{{ _("Thank you") }}</h1>
 	<p class="done-line text-success">{% include "missionsit/public/drawings/done.svg" %}{{ _("Your gift of {0} for {1} is in.").format(amount, missionary_name) }}</p>
+	{% if checkout.recurring_donation %}
+		<p>{{ _("This gift repeats by itself. To stop it, sign in to the Member Portal with the email that you gave with, or contact the office.") }}</p>
+	{% endif %}
 	{% if page.thank_you_message %}
 		<div class="my-4">{{ page.thank_you_message | safe }}</div>
 	{% endif %}
 	{% else %}
 	<h1 class="mb-3">{{ _("Your gift is on its way") }}</h1>
 	<p>{{ _("The payment of {0} for {1} is not confirmed yet. If you have paid, there is nothing more to do: we record your gift as soon as the payment is confirmed.").format(amount, missionary_name) }}</p>
+	{% endif %}
+	{% if checkout.recurring_donation %}
+	<p class="mt-4"><a href="/missions/portal">{{ _("Open the Member Portal") }}</a></p>
 	{% endif %}
 	<p class="mt-4"><a href="/missions/give">{{ _("See all gift pages") }}</a></p>
 	{% else %}
@@ -47,6 +53,18 @@
 				<small class="form-text text-muted">{{ _("Minimum: {0}").format(frappe.utils.fmt_money(page.minimum_amount, currency=page.currency)) }}</small>
 			{% endif %}
 		</div>
+		{% if page.allow_recurring %}
+		<div class="form-group">
+			<label for="donation-frequency">{{ _("How often") }}</label>
+			<select id="donation-frequency" class="form-control">
+				<option value="One-time">{{ _("Once") }}</option>
+				<option value="Monthly">{{ _("Every month") }}</option>
+				<option value="Quarterly">{{ _("Every three months") }}</option>
+				<option value="Annual">{{ _("Every year") }}</option>
+			</select>
+			<small class="form-text text-muted">{{ _("A gift that repeats is charged to your card until you stop it.") }}</small>
+		</div>
+		{% endif %}
 		<div class="form-group">
 			<label for="donor-name">{{ _("Your name") }}</label>
 			<input type="text" id="donor-name" class="form-control" value="{{ giver.full_name or '' }}" maxlength="140" autocomplete="name" required>
@@ -74,7 +92,8 @@
 	var button = form.querySelector("button");
 	var failed = {{ _("The payment page could not be opened. Please try again, or write to us.")|tojson }};
 	function value(id) {
-		return document.getElementById(id).value;
+		var field = document.getElementById(id);
+		return field ? field.value : "";
 	}
 	form.addEventListener("submit", async function (e) {
 		e.preventDefault();
@@ -85,6 +104,7 @@
 			donation_page: {{ page.name|tojson }},
 			campaign: {{ (campaign.name if campaign else "")|tojson }},
 			amount: value("donation-amount"),
+			frequency: value("donation-frequency"),
 			giver_name: value("donor-name"),
 			email: value("donor-email"),
 			website_url: value("website-url"),
