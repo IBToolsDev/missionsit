@@ -95,7 +95,8 @@
   {
    "fieldname": "date_answered",
    "fieldtype": "Date",
-   "label": "Date Answered"
+   "label": "Date Answered",
+   "no_copy": 1
   },
   {
    "fieldname": "column_break_2",
@@ -187,7 +188,7 @@
    "link_fieldname": "prayer_request"
   }
  ],
- "modified": "2026-12-23 10:20:00.000000",
+ "modified": "2026-12-23 10:40:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Request",

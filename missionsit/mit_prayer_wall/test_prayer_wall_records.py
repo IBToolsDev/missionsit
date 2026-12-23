@@ -12,6 +12,7 @@ from frappe.tests import IntegrationTestCase
 from missionsit.api import web
 from missionsit.mit_prayer_wall.doctype.mit_prayer_alert import mit_prayer_alert
 from missionsit.mit_prayer_wall.doctype.mit_prayer_update import mit_prayer_update
+from missionsit.patches import fill_answered_dates
 
 REQUEST = "Mit Prayer Request"
 LOG = "Mit Prayer Log"
@@ -266,11 +267,62 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		fill_prayer_missionary.execute()
 		self.assertEqual(frappe.db.get_value(REQUEST, name, "missionary"), self.a)
 
+	def test_an_answered_request_gets_a_date(self):
+		request = frappe.get_doc(REQUEST, self.requests["a"])
+		request.status = "Answered"
+		request.save()
+		self.assertEqual(str(request.date_answered), frappe.utils.today())
+		request.status = "Active"
+		request.save()
+		self.assertFalse(request.date_answered)
+		frappe.db.set_value(
+			REQUEST,
+			request.name,
+			{"status": "Answered", "date_answered": None, "modified": "2026-01-02 03:04:05"},
+			update_modified=False,
+		)
+		fill_answered_dates.execute()
+		self.assertEqual(str(frappe.db.get_value(REQUEST, request.name, "date_answered")), "2026-01-02")
+
+	def test_a_request_takes_only_its_missionarys_team(self):
+		request = frappe.get_doc(REQUEST, self.requests["b"])
+		request.prayer_team = self.team
+		self.assertRaises(frappe.ValidationError, request.save)
+
+	def test_a_second_tap_that_read_the_row_before_the_first_logs_nothing(self):
+		alert = frappe.get_doc(
+			{
+				"doctype": ALERT,
+				"alert_title": "Pray Twice",
+				"missionary": self.a,
+				"prayer_team": self.team,
+				"prayer_request": self.requests["a"],
+				"message": "Pray.",
+			}
+		).insert()
+		with patch("frappe.sendmail"):
+			alert.send()
+		stale = mit_prayer_alert._recipient(alert.recipients[0].response_key)
+		logs = frappe.db.count(LOG, {"prayer_request": self.requests["a"]})
+		with patch.object(mit_prayer_alert, "_recipient", return_value=stale):
+			call(mit_prayer_alert.confirm_praying, key="k")
+			call(mit_prayer_alert.confirm_praying, key="k")
+		self.assertEqual(frappe.db.count(LOG, {"prayer_request": self.requests["a"]}), logs + 1)
+
+	def test_a_church_full_of_people_may_answer_from_one_address(self):
+		request = frappe._dict(method="POST", headers={})
+		with patch.object(frappe.local, "request", request, create=True):
+			frappe.local.request_ip = f"test-{frappe.generate_hash(length=8)}"
+			for _n in range(40):
+				mit_prayer_alert.confirm_praying(key=None)
+
 	def test_two_missionaries_may_use_one_team_name(self):
 		teams = []
 		for user in (self.user_a, self.user_b):
 			frappe.set_user(user)
-			teams.append(frappe.get_doc({"doctype": "Mit Prayer Team", "team_name": "Pray Same Name"}).insert())
+			teams.append(
+				frappe.get_doc({"doctype": "Mit Prayer Team", "team_name": "Pray Same Name"}).insert()
+			)
 		self.assertNotEqual(teams[0].name, teams[1].name)
 		self.assertTrue(teams[0].meta.show_title_field_in_link)
 

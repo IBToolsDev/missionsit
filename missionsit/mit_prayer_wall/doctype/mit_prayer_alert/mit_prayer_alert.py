@@ -213,7 +213,8 @@ def _recipient(key: str | None) -> dict | None:
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
-@rate_limit(limit=60, seconds=60 * 60)
+# A church's Wi-Fi is one address for everyone on it, and no one can guess a link's key at this rate.
+@rate_limit(limit=300, seconds=60 * 60)
 def praying(key: str | None = None) -> None:
 	"""The page an alert's link opens: the alert, and a button to answer that you are praying. Reads only."""
 	row = _recipient(key)
@@ -233,14 +234,15 @@ def praying(key: str | None = None) -> None:
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-@rate_limit(limit=30, seconds=60 * 60)
+@rate_limit(limit=300, seconds=60 * 60)
 def confirm_praying(key: str | None = None) -> None:
 	"""Mark the person whose link carries *key* as praying, and log a prayer on the alert's request. Changes
 	data."""
 	row = _recipient(key)
 	if not row:
 		return _page(_("Link not found"), _("This prayer alert link is not valid."), "red")
-	if not row.is_praying:
+	# Two quick taps arrive together. The row lock makes the second one wait and read the first one's answer.
+	if not frappe.db.get_value(RECIPIENT, row.name, "is_praying", for_update=True):
 		frappe.db.set_value(RECIPIENT, row.name, {"is_praying": 1, "praying_on": now_datetime()})
 		count = frappe.db.count(RECIPIENT, {"parenttype": ALERT, "parent": row.parent, "is_praying": 1})
 		frappe.db.set_value(ALERT, row.parent, "praying_count", count, update_modified=False)

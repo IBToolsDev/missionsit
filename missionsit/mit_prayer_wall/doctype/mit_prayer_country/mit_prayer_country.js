@@ -7,7 +7,7 @@ frappe.ui.form.on("Mit Prayer Country", {
 		const missionaries = frm.doc.__onload?.missionaries || [];
 		const field = frm.get_field("missionaries_html");
 		if (!missionaries.length) {
-			field.$wrapper.html(`<p class="text-muted">${__("No missionary has this country as their field.")}</p>`);
+			field.$wrapper.html(`<p class="text-muted">${__("None of the missionaries you can see has this country as their field.")}</p>`);
 			return;
 		}
 		const rows = missionaries.map(
