@@ -7,8 +7,8 @@ Two kinds of record need more than a role:
 
 - Shared records a missionary writes for others to read (needs, reviews, classifieds): every member reads
   them, but only the missionary they name changes them (has_shared_permission).
-- Requests: the missionary who asks reads their own, and a Missions Church User or Agency User reads the
-  requests for the listings, goods and events they posted, so they can answer them (request_conditions and
+- Requests: the missionary who asks reads their own, and whoever posted the listing, good or event (a
+  missionary, church or agency) reads the requests for it, so they can answer them (request_conditions and
   has_request_permission).
 
 - Listings: a member reads the Active listings and their own, so a post from the web app waiting for
@@ -47,18 +47,23 @@ def provider_for(user: str) -> bool:
 
 
 def request_conditions(user: str | None = None, doctype: str | None = None) -> str:
-	"""permission_query_conditions: a missionary's own requests, or the requests a provider answers."""
+	"""permission_query_conditions: a missionary's own requests, and the requests for what the user posted."""
 	user = user or frappe.session.user
+	posted = f"`tab{doctype}`.`provider_user` = {frappe.db.escape(user)}"
 	if provider_for(user):
-		return f"`tab{doctype}`.`provider_user` = {frappe.db.escape(user)}"
-	return own_conditions(user, doctype)
+		return posted
+	own = own_conditions(user, doctype)
+	return own and f"({own} or {posted})"
 
 
 def has_request_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: the missionary who asked, or the provider who posted what is asked for."""
+	"""has_permission: the missionary who asked, or the user who posted what is asked for."""
 	user = user or frappe.session.user
+	# A new record's provider user is what the client sent; only a stored one was taken from the post.
+	if ptype != "create" and not doc.is_new() and doc.get("provider_user") == user:
+		return True
 	if provider_for(user):
-		return doc.get("provider_user") == user
+		return False
 	return has_own_permission(doc, ptype, user)
 
 

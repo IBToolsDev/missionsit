@@ -9,6 +9,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.website.utils import get_home_page
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_marketplace.page.marketplace.marketplace import get_attention
 from missionsit.test_tentmaker_scope import make_user
 
 LISTING = "Mit Marketplace Listing"
@@ -22,6 +23,11 @@ def make_listing(title: str, owner: str = "Administrator") -> str:
 	)
 	listing.db_set("owner", owner)
 	return listing.name
+
+
+def make_as_user(doc: dict):
+	"""Insert *doc* with the session user's own rights, as the form does."""
+	return frappe.get_doc(doc).insert()
 
 
 class TestMarketplaceRecords(IntegrationTestCase):
@@ -56,6 +62,46 @@ class TestMarketplaceRecords(IntegrationTestCase):
 		self.assertFalse(frappe.has_permission(REQUEST, "read", elsewhere.name))
 		frappe.set_user(user)
 		self.assertEqual(frappe.get_list(REQUEST, pluck="name"), [asked.name])
+
+	def test_a_missionary_reads_the_requests_for_what_they_posted(self):
+		poster, _ = make_missionary("market-posts")
+		asker, missionary = make_missionary("market-wants")
+		bystander, _ = make_missionary("market-bystander")
+		for kind, doctype, values in (
+			("Listing", LISTING, {"listing_title": "Loft", "listing_type": "Housing", "status": "Active"}),
+			("Good", "Mit Marketplace Good", {"item_name": "Desk lamp"}),
+			("Event", "Mit Marketplace Event", {"event_name": "Supper", "start_date": "2099-05-01"}),
+		):
+			posted = make({"doctype": doctype, **values})
+			posted.db_set("owner", poster)
+			frappe.set_user(asker)
+			asked = make_as_user(
+				{"doctype": REQUEST, "request_for": kind, kind.lower(): posted.name},
+			)
+			frappe.set_user(poster)
+			self.assertIn(asked.name, frappe.get_list(REQUEST, pluck="name"))
+			self.assertTrue(frappe.has_permission(REQUEST, "write", asked.name))
+			self.assertIn(
+				"Requests for you to answer", [row["label"] for row in get_attention() if row and row["count"]]
+			)
+			frappe.set_user(bystander)
+			self.assertNotIn(asked.name, frappe.get_list(REQUEST, pluck="name"))
+			self.assertFalse(frappe.has_permission(REQUEST, "read", asked.name))
+			# Naming yourself as the provider of a new request does not open another missionary's name.
+			forged = {"doctype": REQUEST, "missionary": missionary, "request_for": kind, "provider_user": bystander}
+			self.assertRaises(frappe.PermissionError, make_as_user, {**forged, kind.lower(): posted.name})
+			frappe.set_user("Administrator")
+
+	def test_a_visitors_listing_shows_how_to_reach_them(self):
+		_, missionary = make_missionary("market-calls")
+		listing = make_listing("Visitor's caravan", owner="Guest")
+		frappe.db.set_value(LISTING, listing, {"contact_name": "Ann Visitor", "phone": "555 0100"})
+		asked = make(
+			{"doctype": REQUEST, "missionary": missionary, "request_for": "Listing", "listing": listing}
+		)
+		self.assertFalse(asked.provider_user)
+		asked.run_method("onload")
+		self.assertEqual(asked.get_onload("contact"), "Ann Visitor, 555 0100")
 
 	def test_request_keeps_only_what_is_asked_for(self):
 		_, missionary = make_missionary("market-keeps")

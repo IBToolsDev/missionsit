@@ -4,8 +4,9 @@
 """Request: a missionary asks to use a listing, claim a good or join an event.
 
 Only the one record asked for is kept, and the request takes its title from it. The user who posted that
-record is kept as its provider user, so a Missions Church User or Agency User reads and answers the
-requests for what they posted (missionsit.mit_marketplace.permissions). An approved request for an event
+record is kept as its provider user, so they read and answer the requests for what they posted
+(missionsit.mit_marketplace.permissions). A listing that a visitor sent from the web app has no provider
+user, and the request shows how to reach the person. An approved request for an event
 takes its people from the event's places left.
 """
 
@@ -26,6 +27,10 @@ TARGETS = {
 class MitMarketplaceRequest(Document):
 	"""A missionary asks to use a listing, claim a good or join an event."""
 
+	def onload(self):
+		if self.listing and self.provider_user in (None, "", "Guest"):
+			self.set_onload("contact", get_contact(self.listing))
+
 	def validate(self):
 		fieldname, doctype, title_field = TARGETS[self.request_for]
 		for other, _doctype, _title in TARGETS.values():
@@ -36,9 +41,9 @@ class MitMarketplaceRequest(Document):
 				_("Choose the {0} you are asking for.").format(_(self.request_for).lower()),
 				frappe.MandatoryError,
 			)
-		self.request_title, self.provider_user = frappe.db.get_value(
-			doctype, self.get(fieldname), [title_field, "owner"]
-		)
+		self.request_title, owner = frappe.db.get_value(doctype, self.get(fieldname), [title_field, "owner"])
+		# Guest is a visitor without an account, who can neither read nor answer.
+		self.provider_user = None if owner == "Guest" else owner
 		check_date_order(self, "from_date", "to_date")
 
 	def on_update(self):
@@ -50,3 +55,13 @@ class MitMarketplaceRequest(Document):
 	def update_event(self) -> None:
 		if self.event:
 			frappe.get_doc("Mit Marketplace Event", self.event).update_places()
+
+
+def get_contact(listing: str) -> str | None:
+	"""How to reach the person behind *listing*, when a visitor without an account sent it."""
+	row = frappe.db.get_value(
+		"Mit Marketplace Listing", listing, ["owner", "contact_name", "phone", "email"], as_dict=True
+	)
+	if not row or row.owner != "Guest":
+		return None
+	return ", ".join(value for value in (row.contact_name, row.phone, row.email) if value)

@@ -126,6 +126,12 @@ def get_attention() -> list:
 		mh.attention(_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"),
 		mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
 		mh.attention(
+			_("Requests for you to answer"),
+			REQUEST,
+			{"status": "Requested", "provider_user": frappe.session.user},
+			"inbox",
+		),
+		mh.attention(
 			_("Requests waiting more than {0} days").format(SETTINGS.waiting_days),
 			REQUEST,
 			{"status": "Requested", "creation": mh.before(mh.days_ago(SETTINGS.waiting_days))},
