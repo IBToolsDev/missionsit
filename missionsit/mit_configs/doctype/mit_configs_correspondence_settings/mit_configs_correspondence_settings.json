@@ -100,7 +100,7 @@
   },
   {
    "default": "1",
-   "description": "Each day, send the email campaigns whose time has come. Turn this off to hold every campaign.",
+   "description": "Every hour, send the email campaigns whose time has come. Turn this off to hold every campaign.",
    "fieldname": "send_campaigns",
    "fieldtype": "Check",
    "label": "Send Scheduled Campaigns"
@@ -121,7 +121,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-20 09:49:00.457822",
+ "modified": "2026-12-23 10:33:15.215270",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Correspondence Settings",

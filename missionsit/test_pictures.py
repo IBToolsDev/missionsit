@@ -97,6 +97,27 @@ class TestPictures(IntegrationTestCase):
 		self.assertIn("/files/sent", message)
 		self.assertNotIn("/private/files/", message)
 
+	def test_a_letter_sent_twice_keeps_a_picture_private_that_its_writer_may_not_open(self):
+		make_supporter(self.missionary, 1, consent_email=1)
+		foreign = make_file("scan.png")
+		frappe.set_user(self.user)
+		letter = self.make_letter(cover_image=foreign)
+		for _time in range(2):
+			frappe.set_user(self.user)
+			campaign = make(
+				{
+					"doctype": CAMPAIGN,
+					"title": "Pictures",
+					"missionary": self.missionary,
+					"prayer_letter": letter.name,
+				}
+			)
+			frappe.set_user("Administrator")  # as the scheduler
+			with patch("frappe.sendmail"):
+				campaign.send_now()
+			letter.reload()
+			self.assertEqual((letter.status, letter.cover_image), ("Sent", foreign))
+
 	def test_a_published_profile_shows_its_photo(self):
 		photo = make_file("profile.png")
 		page = make({"doctype": PROFILE, "page_title": "Pictures", "missionary": self.missionary})

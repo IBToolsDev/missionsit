@@ -7,9 +7,13 @@ does, who is on a list or a mailing, and that a missionary reaches only their ow
 from unittest.mock import patch
 
 import frappe
+from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.tests import IntegrationTestCase
-from frappe.utils import add_days, getdate, today
+from frappe.utils import add_days, add_to_date, getdate, today
 
+from missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler import (
+	send_due_campaigns,
+)
 from missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you import (
 	mit_correspondence_gift_thank_you as thanks,
 )
@@ -19,6 +23,10 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list impor
 from missionsit.mit_correspondence.doctype.mit_correspondence_postal_mailing import (
 	mit_correspondence_postal_mailing as mailings,
 )
+from missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_correspondence_sending_plan import (
+	get_last_sent,
+)
+from missionsit.mit_correspondence.page.correspondence.correspondence import get_attention
 from missionsit.mit_overview.page.overview.overview import get_calendar
 
 DONATION = "Mit Stewardship Donation"
@@ -27,6 +35,7 @@ LIST = "Mit Correspondence Mailing List"
 MAILING = "Mit Correspondence Postal Mailing"
 CAMPAIGN = "Mit Correspondence Email Campaign"
 LETTER = "Mit Correspondence Prayer Letter"
+NEWSLETTER = "Mit Correspondence Newsletter"
 LOG = "Mit Correspondence Log"
 TASK = "Mit Correspondence Ministry Task"
 
@@ -233,6 +242,96 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 			self.assertEqual(len(names), 3)
 			self.assertNotIn(title, names)
 			self.assertEqual(frappe.db.count(doctype, {"title": title}), 3)
+
+	def make_campaign(self, missionary: str, **values):
+		return make(
+			{
+				"doctype": CAMPAIGN,
+				"title": "Letters Due",
+				"missionary": missionary,
+				"content": "<p>News</p>",
+				"status": "Scheduled",
+				"scheduled_date": add_to_date(None, hours=-2),
+				**values,
+			}
+		)
+
+	def test_a_letter_that_a_campaign_emailed_is_sent(self):
+		_user, missionary = make_missionary("marked")
+		make_supporter(missionary, 31, consent_email=1)
+		undated = make({"doctype": LETTER, "title": "Letters Undated", "missionary": missionary})
+		issue = make(
+			{
+				"doctype": NEWSLETTER,
+				"title": "Letters Issue",
+				"missionary": missionary,
+				"issue_date": add_days(today(), -3),
+			}
+		)
+		plan = make(
+			{
+				"doctype": "Mit Correspondence Sending Plan",
+				"plan_title": "Letters Monthly",
+				"missionary": missionary,
+				"piece": "Prayer Letter",
+				"frequency": "Monthly",
+				"start_on": today(),
+			}
+		)
+		with patch("frappe.sendmail"):
+			self.make_campaign(missionary, prayer_letter=undated.name).send_now()
+			self.make_campaign(missionary, newsletter=issue.name).send_now()
+		undated.reload()
+		issue.reload()
+		self.assertEqual((undated.status, str(undated.letter_date)), ("Sent", today()))
+		self.assertEqual((issue.status, str(issue.issue_date)), ("Sent", add_days(today(), -3)))
+		self.assertEqual(str(get_last_sent(plan)), today())
+
+	def test_a_campaign_that_cannot_be_sent_says_why_once(self):
+		user, missionary = make_missionary("unsent")
+		name = "Aquila & Prisca O'Brien"  # a comment stores these characters in another way
+		frappe.db.set_value("Mit Directory Missionaries", missionary, "missionary_name", name)
+		campaign = self.make_campaign(missionary)
+		reasons = {"reference_doctype": CAMPAIGN, "reference_name": campaign.name, "comment_type": "Comment"}
+		send_due_campaigns()
+		send_due_campaigns()
+		self.assertEqual(
+			frappe.get_all("Comment", reasons, pluck="content"),
+			[
+				"This campaign was not sent. No supporter of Aquila &amp; Prisca O'Brien has an email address"
+				" and email consent."
+			],
+		)
+		frappe.set_user(user)
+		waiting = {row["label"]: row["count"] for row in get_attention() if row}
+		self.assertEqual(waiting["Email campaigns past their send time"], 1)
+
+	def test_a_campaign_that_fails_halfway_emails_each_reader_once(self):
+		_user, missionary = make_missionary("halfway")
+		for n in (41, 42):
+			make_supporter(missionary, n, consent_email=1)
+		campaign = self.make_campaign(missionary)
+		queued, sendmail, calls = {"reference_name": campaign.name}, frappe.sendmail, []
+
+		def fail_at_the_second(**kwargs):
+			calls.append(kwargs)
+			if len(calls) == 2:
+				raise ConnectionError("The mail server is away")
+			return sendmail(**kwargs)
+
+		account = patch.object(EmailAccount, "find_outgoing", return_value=EmailAccount.create_dummy())
+		with account, patch("frappe.sendmail", side_effect=fail_at_the_second):
+			send_due_campaigns()
+			self.assertEqual(frappe.db.count("Email Queue", queued), 0)
+			self.assertEqual(frappe.db.get_value(CAMPAIGN, campaign.name, "status"), "Scheduled")
+			send_due_campaigns()
+		self.assertEqual(frappe.db.count("Email Queue", queued), 2)
+		self.assertEqual(frappe.db.get_value(CAMPAIGN, campaign.name, "status"), "Sent")
+
+	def test_a_campaign_goes_out_in_the_hour_it_is_set_for(self):
+		job = frappe.get_doc("Scheduled Job Type", {"method": ["like", "%.send_due_campaigns"]})
+		job.last_execution = "2026-12-24 08:20:00"
+		self.assertEqual(str(job.get_next_execution()), "2026-12-24 09:00:00")
 
 	def test_the_calendar_names_a_campaign_by_its_title(self):
 		campaign = make(

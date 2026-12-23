@@ -198,7 +198,7 @@ def _checklist() -> list[dict]:
 
 
 def _daily_jobs() -> dict | None:
-	"""The daily jobs, each switched on or off on its module's settings page."""
+	"""The daily and hourly jobs, each switched on or off on its module's settings page."""
 	jobs = {key: job for key, job in DAILY_JOBS.items() if mh.can_read(job[0])}
 	if not jobs:
 		return None
@@ -206,7 +206,7 @@ def _daily_jobs() -> dict | None:
 	return mh.section(
 		"switches",
 		"daily_jobs",
-		_("Daily jobs"),
+		_("Automatic jobs"),
 		area="side",
 		rows=[
 			{"field": key, "label": _(label), "hint": _(hint), "on": getattr(ModuleSettings(doctype), field)}
@@ -223,7 +223,7 @@ def _daily_jobs() -> dict | None:
 def set_daily_job(field: str, on: int | str | bool) -> dict:
 	"""Turn one daily job on or off on its module's settings page, as the reader."""
 	if field not in DAILY_JOBS:
-		frappe.throw(_("{0} is not a daily job.").format(field))
+		frappe.throw(_("{0} is not one of the automatic jobs.").format(field))
 	doctype, fieldname = DAILY_JOBS[field][:2]
 	settings = frappe.get_doc(doctype)
 	settings.check_permission("write")

@@ -140,6 +140,13 @@ def get_attention() -> list:
 		mh.attention(_("Bulletin inserts in draft"), INSERT, {"status": "Draft"}, "file-text"),
 		mh.attention(_("Postal mailings in draft"), MAILING, {"status": "Draft"}, "mailbox"),
 		mh.attention(_("Email campaigns in draft"), CAMPAIGN, {"status": "Draft"}, "megaphone"),
+		mh.attention(
+			_("Email campaigns past their send time"),
+			CAMPAIGN,
+			# They go out each hour, so one that is due for less than an hour is not late.
+			{"status": "Scheduled", "scheduled_date": ["<", frappe.utils.add_to_date(None, hours=-1)]},
+			"megaphone",
+		),
 		mh.attention(_("Emails that failed to send"), EMAIL, {"status": "Failed"}, "mail-x"),
 		mh.attention(
 			_("Greeting cards past their Send By Date"),

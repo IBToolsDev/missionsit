@@ -54,7 +54,7 @@ class MitCorrespondenceEmailCampaign(Document):
 			frappe.throw(frappe._("Set the Missionary before you send the campaign."))
 		recipients = self._collect_recipient_rows()
 		if not recipients:
-			frappe.throw(frappe._("No supporters of {0} have email consent.").format(self.missionary))
+			self._refuse_without_readers()
 		publish_pictures(frappe.get_doc(*self._linked()) if self._linked() else self)
 		message, fields = self.get_message(), self._merge_fields()
 		for row in recipients:
@@ -69,7 +69,32 @@ class MitCorrespondenceEmailCampaign(Document):
 			)
 		# This counts as a change, so a form opened before it cannot set the campaign back to unsent.
 		self.db_set({"status": "Sent", "sent_date": frappe.utils.now(), "recipients_count": len(recipients)})
+		self._mark_letter_sent()
 		return {"count": len(recipients)}
+
+	def _refuse_without_readers(self) -> None:
+		if self.mailing_list:
+			list_name = frappe.db.get_value(LIST, self.mailing_list, "list_name")
+			frappe.throw(
+				frappe._("Nobody on the mailing list {0} has an email address and email consent.").format(
+					list_name
+				)
+			)
+		missionary = frappe.db.get_value(renderer.MISSIONARY, self.missionary, "missionary_name")
+		frappe.throw(
+			frappe._("No supporter of {0} has an email address and email consent.").format(missionary)
+		)
+
+	def _mark_letter_sent(self) -> None:
+		"""Mark the linked letter Sent, dated today when it has no date: the Sending Plan finds it by both. Its
+		last writer stays named, because only pictures that this person may open are published."""
+		if not self._linked():
+			return
+		doctype, name = self._linked()
+		date_field = renderer.get_config(doctype)["date_field"]
+		date, writer = frappe.db.get_value(doctype, name, [date_field, "modified_by"])
+		values = {"status": "Sent", date_field: date or frappe.utils.today()}
+		frappe.db.set_value(doctype, name, values, modified_by=writer)
 
 	def get_message(self) -> str:
 		"""The email body: the linked Prayer Letter or Newsletter, else this campaign's own blocks, else its old
