@@ -109,8 +109,11 @@ class MitTripsParticipant(Document):
 		)
 
 	def recalculate_amount_raised(self) -> None:
-		"""Store what the gifts for this participant add up to."""
-		self.db_set("amount_raised", self.get_amount_raised()[0], update_modified=False)
+		"""Store what the gifts for this participant add up to, and the trip's currency it is in."""
+		currency = frappe.db.get_value("Mit Trips", self.trip, "currency")
+		self.db_set(
+			{"currency": currency, "amount_raised": self.get_amount_raised()[0]}, update_modified=False
+		)
 
 
 def _get_supporters(participant) -> set[str]:

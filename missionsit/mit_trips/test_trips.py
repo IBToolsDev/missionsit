@@ -6,6 +6,7 @@ Trip Reports, the budget and payment schedule, travel details for leaders only, 
 only their own trips."""
 
 import json
+from unittest.mock import patch
 
 import frappe
 from frappe.desk.search import search_link
@@ -19,7 +20,7 @@ from missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant im
 	get_open_requirements,
 	get_payment_progress,
 )
-from missionsit.mit_trips.page.trips.trips import get_home
+from missionsit.mit_trips.page.trips.trips import _support_raised, _trips_and_team, get_home
 
 TRIP = "Mit Trips"
 PARTICIPANT = "Mit Trips Participant"
@@ -369,3 +370,37 @@ class TestTrips(IntegrationTestCase):
 		shared.missionary = successor
 		shared.save(ignore_permissions=True)
 		self.assertEqual(frappe.db.get_value(expense.doctype, expense.name, "missionary"), missionary)
+
+	def test_a_members_goal_and_raised_amount_are_in_the_trips_currency(self):
+		_user, missionary = make_missionary("currency")
+		euro_trip = trip("Test Euro Trip", missionary, currency="EUR", total_goal=500)
+		goer = make({"doctype": PARTICIPANT, "trip": euro_trip.name, "full_name": "Test Euro Goer"})
+		self.assertEqual(frappe.db.get_value(PARTICIPANT, goer.name, "currency"), "EUR")
+		for doctype, fieldname in ((TRIP, "total_goal"), (PARTICIPANT, "fundraising_goal")):
+			self.assertEqual(frappe.get_meta(doctype).get_field(fieldname).options, "currency")
+
+		euro_trip.currency = "KES"
+		euro_trip.save(ignore_permissions=True)
+		self.assertEqual(frappe.db.get_value(PARTICIPANT, goer.name, "currency"), "KES")
+
+		frappe.db.set_value(PARTICIPANT, goer.name, "currency", None)
+		goer.recalculate_amount_raised()  # what the update runs for each participant
+		self.assertEqual(frappe.db.get_value(PARTICIPANT, goer.name, "currency"), "KES")
+
+	def test_support_raised_leaves_out_trips_in_another_currency(self):
+		user, missionary = make_missionary("share")
+		ours = trip("Test Share Trip", missionary, currency=frappe.db.get_default("currency"), total_goal=100)
+		trip("Test Share Other Trip", missionary, currency="KES", total_goal=100000)
+		goer = make(
+			{"doctype": PARTICIPANT, "trip": ours.name, "full_name": "Test Share Goer", "status": "Confirmed"}
+		)
+		frappe.db.set_value(PARTICIPANT, goer.name, "amount_raised", 50)
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(user)
+		stat = next(s for s in get_home()["stats"] if s and s["label"] == "Support raised")
+		self.assertEqual(stat["value"], "50%")
+		self.assertIn("1 trip", stat["hint"])
+
+		with patch.object(frappe.db, "get_default", return_value=None):
+			stat = _support_raised(*_trips_and_team())
+		self.assertIn("2 trips", stat["hint"], "no site currency, so the two cannot be added")

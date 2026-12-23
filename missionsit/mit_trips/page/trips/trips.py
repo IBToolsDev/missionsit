@@ -215,8 +215,12 @@ def _count_soon(trips) -> int:
 
 
 def _support_raised(trips, team) -> dict:
-	"""What the teams have raised, as a share of the goals of the upcoming trips that have one."""
-	goals = {t.name: t.total_goal for t in trips if t.total_goal}
+	"""What the teams have raised, as a share of the goals of the upcoming trips that have one. Trips in
+	another currency than the site's are left out, because their amounts cannot be added to the others."""
+	with_goal = [t for t in trips if t.total_goal]
+	currency = frappe.db.get_default("currency") or mh.one_currency(with_goal)
+	goals = {t.name: t.total_goal for t in with_goal if not t.currency or t.currency == currency}
+	others = len(with_goal) - len(goals)
 	raised = sum(p.amount_raised or 0 for p in team if p.trip in goals)
 	total = sum(goals.values())
 	return mh.stat(
@@ -224,8 +228,19 @@ def _support_raised(trips, team) -> dict:
 		f"{min(100, round(raised / total * 100))}%" if total else None,
 		TRIP,
 		{"name": ["in", list(goals)]} if goals else {},
-		hint=_("of the trip goals") if total else _("set a goal on a trip"),
+		hint=_support_hint(total, others),
 	)
+
+
+def _support_hint(total, others: int) -> str:
+	"""What the share of the goals stands for, and how many trips in another currency it leaves out."""
+	if others:
+		return mh.plural(
+			others,
+			_("1 trip in another currency is not counted."),
+			_("{0} trips in other currencies are not counted."),
+		)
+	return _("of the trip goals") if total else _("set a goal on a trip")
 
 
 def _prayer_partners(trips, team) -> dict:
