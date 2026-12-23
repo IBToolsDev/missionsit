@@ -20,7 +20,11 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 
 from missionsit.countries import find_country, get_countries
+from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web_app_settings import (
+	is_signup_open,
+)
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
@@ -50,7 +54,7 @@ def get_site() -> dict:
 		"title": portal.portal_title or _("Missions"),
 		"welcome": portal.welcome_message or "",
 		"footer": portal.footer_text or "",
-		"enable_signups": bool(portal.enable_signups),
+		"enable_signups": is_signup_open(),
 		"enable_donations": bool(portal.enable_donations),
 		"enable_trip_applications": bool(portal.enable_trip_applications),
 		"enable_prayer_requests": _portal_on("enable_prayer_requests"),
@@ -172,7 +176,8 @@ def submit_prayer_request(
 	website_url=None,
 ) -> dict:
 	"""Send a prayer request to the wall. It waits for review, and is shown only once someone on
-	the team sets it to Shown. `website_url` is a honeypot, as on the church form."""
+	the team sets it to Shown. `website_url` is a honeypot, as on the church form, and what a blocked
+	sender sends is dropped in the same way."""
 	if website_url:
 		return {"received": 0}
 	if not _portal_on("enable_prayer_requests"):
@@ -184,6 +189,8 @@ def submit_prayer_request(
 	email = _clean(submitter_email)
 	if email and not frappe.utils.validate_email_address(email):
 		frappe.throw(_("{0} is not an email address.").format(email))
+	if is_blocked(email):
+		return {"received": 0}
 	name = _clean(submitter_name)
 
 	frappe.get_doc(
@@ -273,6 +280,8 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 	submitter_email = _clean(submitter_email)
 	if submitter_email and not frappe.utils.validate_email_address(submitter_email):
 		frappe.throw(_("{0} is not an email address.").format(submitter_email))
+	if is_blocked(submitter_email) or is_blocked(values["email"]):
+		return {"received": 0}
 
 	types = _options(LISTING, "listing_type")
 	frappe.get_doc(
@@ -388,6 +397,8 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 		)
 	if submitter_email and not frappe.utils.validate_email_address(submitter_email):
 		frappe.throw(_("{0} is not an email address.").format(submitter_email))
+	if is_blocked(submitter_email):
+		return {"received": 0}
 
 	source = "List Upload" if len(churches) > 1 else "Single Submission"
 	batch = frappe.generate_hash(length=10) if len(churches) > 1 else None

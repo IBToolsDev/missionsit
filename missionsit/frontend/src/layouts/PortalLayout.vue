@@ -25,9 +25,14 @@ const active = '!bg-airmail-tint !text-airmail'
       <p class="t-lead mt-3 max-w-xl text-ink-soft">
         {{ __('Sign in to see your gifts, monthly giving, trips and applications, and the parts of our work your account is part of.') }}
       </p>
-      <a :href="links.signIn(`/missions${$route.fullPath}`)" class="mt-6 inline-flex rounded-full bg-airmail px-5 py-3 text-sm font-semibold text-white hover:bg-airmail-dark">
-        {{ __('Sign in') }}
-      </a>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a :href="links.signIn(`/missions${$route.fullPath}`)" class="inline-flex rounded-full bg-airmail px-5 py-3 text-sm font-semibold text-white hover:bg-airmail-dark">
+          {{ __('Sign in') }}
+        </a>
+        <a v-if="site.data.enable_signups" :href="links.signUp(`/missions${$route.fullPath}`)" class="inline-flex rounded-full border border-ink/15 px-5 py-3 text-sm font-semibold hover:border-airmail hover:text-airmail">
+          {{ __('Make an account') }}
+        </a>
+      </div>
     </template>
 
     <div v-else-if="site.data" class="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">

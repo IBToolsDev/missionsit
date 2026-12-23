@@ -31,6 +31,7 @@ export const links = {
   give: (slug) => `/donate/${encodeURIComponent(slug)}`,
   apply: (trip) => `/apply/${encodeURIComponent(trip)}`,
   signIn: (to = '/missions/portal') => `/login?redirect-to=${encodeURIComponent(to)}`,
+  signUp: (to = '/missions/portal') => `${links.signIn(to)}#signup`,
   account: '/me',
   desk: '/desk',
 }

@@ -47,6 +47,12 @@ def give(missionary: str, campaign: str, amount: float) -> None:
 	)
 
 
+def roll_back_settings(test: IntegrationTestCase) -> None:
+	"""Undo what one test changes in the settings, in the database and in the cache."""
+	test.addCleanup(frappe.clear_cache)
+	test.addCleanup(frappe.db.rollback)
+
+
 class TestWebAppRecords(IntegrationTestCase):
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -224,11 +230,38 @@ class TestWebAppRecords(IntegrationTestCase):
 		from missionsit.api.web import get_site
 		from missionsit.mit_web_app.page.web_app.web_app import set_switch
 
+		roll_back_settings(self)
 		set_switch("enable_contact_form", 0)
 		self.assertFalse(get_site()["enable_contact_form"])
 		set_switch("enable_contact_form", 1)
 		site = get_site()
 		self.assertTrue(site["enable_contact_form"] and site["enable_subscriptions"])
+
+	def test_the_signup_switch_opens_and_closes_signups(self):
+		from missionsit.api.web import get_site
+		from missionsit.mit_web_app.page.web_app.web_app import get_home, set_switch
+
+		def close_signups(closed: int) -> None:
+			frappe.db.set_single_value("Website Settings", "disable_signup", closed)
+
+		def shown() -> tuple[bool, bool]:
+			switches = next(s for s in get_home()["sections"] if s["key"] == "switches")
+			on = next(row["on"] for row in switches["rows"] if row["field"] == "enable_signups")
+			return on, get_site()["enable_signups"]
+
+		def is_closed() -> int:
+			return frappe.db.get_single_value("Website Settings", "disable_signup")
+
+		roll_back_settings(self)
+		close_signups(1)
+		self.assertEqual(shown(), (False, False))
+		settings = frappe.get_doc("Mit Configs Web App Settings")
+		settings.update({"portal_title": "Our Missions"}).save()
+		self.assertEqual(is_closed(), 1, "another setting does not open signups")
+		self.assertTrue(set_switch("enable_signups", 1)["on"])
+		self.assertEqual((is_closed(), *shown()), (0, True, True))
+		self.assertFalse(set_switch("enable_signups", 0)["on"])
+		self.assertEqual((is_closed(), *shown()), (1, False, False))
 
 	def test_missionary_reaches_only_their_own_web_app_records(self):
 		user, missionary = make_missionary("web-own")

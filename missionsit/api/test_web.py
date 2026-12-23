@@ -12,10 +12,13 @@ from frappe.tests import IntegrationTestCase
 from missionsit.api import portal, web
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.test_tentmaker_scope import make_user
+from missionsit.www.apply import submit_application
 
 CHURCH = "Mit Directory Church"
 SUBMISSION = "Mit Directory Church Submission"
 LISTING = "Mit Marketplace Listing"
+PRAYER = "Mit Prayer Request"
+APPLICATION = "Mit Trips Application"
 
 
 def use_country(test: IntegrationTestCase, country: str) -> None:
@@ -77,6 +80,36 @@ class TestWeb(IntegrationTestCase):
 		self.assertEqual(
 			frappe.db.get_value(CHURCH, church, ["country", "visibility"]), ("Vietnam", "Private")
 		)
+
+	def test_every_form_drops_what_a_blocked_sender_sends(self):
+		blocked = make({"doctype": "Mit Web App Blocked Sender", "sender": "@web-blocked.example"})
+		sender = "bad@web-blocked.example"
+		trip = make(
+			{
+				"doctype": "Mit Trips",
+				"trip_name": "Web Blocked Trip",
+				"destination": "Crete",
+				"status": "Open",
+				"start_date": frappe.utils.add_days(frappe.utils.today(), 30),
+				"end_date": frappe.utils.add_days(frappe.utils.today(), 40),
+			}
+		)
+		counts = [frappe.db.count(doctype) for doctype in (PRAYER, LISTING, SUBMISSION, APPLICATION)]
+		frappe.set_user("Guest")
+		listing = {"listing_title": "Web Blocked", "description": "A room", "phone": "555-0100"}
+		with patch.object(web, "_portal_on", return_value=True):
+			answers = [
+				web.submit_prayer_request("Web Blocked", submitter_email=sender),
+				web.submit_listing(listing, submitter_email=sender),
+				web.submit_listing({**listing, "email": sender}),
+				web.submit_churches([{"church_name": "Web Blocked"}], submitter_email=sender),
+				submit_application(trip.name, "Web Blocked", sender),
+			]
+		self.assertEqual(answers, [{"received": 0}] * 5)
+		frappe.set_user("Administrator")
+		now = [frappe.db.count(doctype) for doctype in (PRAYER, LISTING, SUBMISSION, APPLICATION)]
+		self.assertEqual(now, counts)
+		self.assertEqual(frappe.db.get_value(blocked.doctype, blocked.name, "refused"), 5)
 
 	def test_the_sender_and_the_review_notes_are_for_admins(self):
 		listing = self.submit_listing("Web Private Sender", email="not an address")

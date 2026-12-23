@@ -69,7 +69,7 @@ APPLICATION_TONE = {
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
-	portal = frappe.get_cached_doc(SETTINGS)
+	portal = frappe.get_doc(SETTINGS)
 	on = [label for field, (label, _hint) in SWITCHES.items() if portal.get(field)]
 	address = frappe.utils.get_url(URL)
 	today = frappe.utils.today()

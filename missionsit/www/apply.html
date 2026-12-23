@@ -85,7 +85,7 @@
 				body: new URLSearchParams(payload).toString(),
 			});
 			var data = await response.json();
-			if (data.message && data.message.name) {
+			if (data.message) {
 				ok.style.display = "block";
 				ok.scrollIntoView({ block: "nearest" });
 				form.reset();

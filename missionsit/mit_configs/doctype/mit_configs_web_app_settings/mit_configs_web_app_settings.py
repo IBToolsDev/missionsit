@@ -3,11 +3,31 @@
 
 """Web App Settings: what visitors can do on the web app at /missions, and how its forms answer.
 
-The switches decide which forms the web app shows. The Web App home can flip them too.
+The switches decide which forms the web app shows. The Web App home can flip them too. Member Signups is the
+setting in Frappe's Website Settings that the sign-in page follows: it reads that one, and changes it only when
+somebody flips the switch.
 """
 
+import frappe
 from frappe.model.document import Document
+from frappe.utils import cint
+
+WEBSITE = "Website Settings"
 
 
 class MitConfigsWebAppSettings(Document):
 	"""What visitors can do on the web app."""
+
+	def load_from_db(self):
+		super().load_from_db()
+		self.enable_signups = int(is_signup_open())
+		return self
+
+	def on_update(self):
+		if self.has_value_changed("enable_signups"):
+			frappe.db.set_single_value(WEBSITE, "disable_signup", 0 if self.enable_signups else 1)
+
+
+def is_signup_open() -> bool:
+	"""Whether visitors can make an account on this site."""
+	return not cint(frappe.get_cached_doc(WEBSITE).disable_signup)

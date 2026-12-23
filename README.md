@@ -259,7 +259,7 @@ bench --site your-site.localhost set-config missions_map_style "https://tiles.ex
 
 `bench build` runs the build for you through the root `package.json`. In the desk, **Web App** opens a home page for running it: switch signups, online giving, trip applications, prayer requests, Marketplace posts, the contact form and update signups on or off, and see what is still missing before it looks finished.
 
-The same switches, the web app's title, welcome and footer, and the email that contact messages go to are in **Configs > Web App Settings**. The Web App module also keeps what the web app shows and what comes in through it:
+The same switches, the web app's title, welcome and footer, and the email that contact messages go to are in **Configs > Web App Settings**. Member signups is the site's own signup setting (Website Settings), so on a new site it is off until you switch it on. The Web App module also keeps what the web app shows and what comes in through it:
 
 - **Pages, Menu Links and Announcements**: the mission's own pages (such as About Us), the header and footer links, and a banner across the top for a few days.
 - **Stories, Galleries and Endorsements**: stories from the field (published only when the people in them agreed), photo albums, and a pastor's or supporter's word about a missionary once approved.

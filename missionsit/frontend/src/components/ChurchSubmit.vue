@@ -106,7 +106,8 @@ async function submit() {
       submitter_email: you.email,
       website_url: you.website_url,
     })
-    sent.value = res.received
+    // The answer is 0 for what was dropped, and the form thanks everyone.
+    sent.value = res.received || churches.length
     COLUMNS.forEach((c) => (church[c] = ''))
     listText.value = ''
   } catch (err) {
