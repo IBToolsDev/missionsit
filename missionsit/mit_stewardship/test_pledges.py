@@ -6,6 +6,7 @@ once, a support goal goes up and down with its missionary's pledges, and the Ove
 different frequencies."""
 
 import frappe
+from frappe.desk.search import search_link
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate, today
 
@@ -193,6 +194,16 @@ class TestPledges(IntegrationTestCase):
 		gift = self.gift(100, recurring_donation=self.recurring(100, pledge).name)
 		self.assertEqual(gift.pledge, pledge.name)
 		self.check_received(pledge, 100, today())
+
+	def test_a_list_to_choose_from_tells_two_pledges_apart(self):
+		self.pledge(50)
+		self.pledge(600, frequency="Annual")
+
+		found = search_link(PLEDGE, "", filters={"supporter": self.supporter})
+		self.assertEqual(
+			{tuple(part.strip() for part in row["description"].split(",")[-3:]) for row in found},
+			{("50.0", "Monthly", "Giving"), ("600.0", "Annual", "Giving")},
+		)
 
 	def test_the_home_shows_what_came_in_of_what_was_pledged(self):
 		monthly, yearly = self.pledge(100), self.pledge(1200, frequency="Annual")
