@@ -9,3 +9,10 @@ frappe.ui.form.on("Mit Directory Missionary Team", {
 		}));
 	},
 });
+
+frappe.ui.form.on("Mit Directory Missionary Team Member", {
+	// A new row starts with the user's own name, as every new record does, and the leader is on the team already.
+	members_add(frm, doctype, name) {
+		frappe.model.set_value(doctype, name, "missionary", null);
+	},
+});
