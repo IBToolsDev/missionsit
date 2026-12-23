@@ -188,12 +188,15 @@ class TestUpgradePatches(IntegrationTestCase):
 		self.assertEqual(countries(set_by_hand), ("Thailand", "Public", "Thailand"))
 
 	def test_a_church_under_the_sites_own_country_record_turns_private(self):
-		country = frappe.get_doc({"doctype": "Country", "country_name": "North Korea", "code": "kp"})
-		country.insert(ignore_if_duplicate=True)
-		church = make({"doctype": CHURCH, "church_name": "Upgrade Pyongyang Church", "country": "Japan"}).name
-		frappe.db.set_value(CHURCH, church, "country", "North Korea")
+		churches = []
+		for name in ("North Korea", "Tierra Uno"):
+			country = frappe.get_doc({"doctype": "Country", "country_name": name, "code": "kp"})
+			country.insert(ignore_if_duplicate=True)
+			churches.append(make({"doctype": CHURCH, "church_name": name, "country": "Japan"}).name)
+			frappe.db.set_value(CHURCH, churches[-1], "country", name)
 		look_up_countries_given.execute()
-		self.assertEqual(frappe.db.get_value(CHURCH, church, "visibility"), "Private")
+		for church in churches:
+			self.assertEqual(frappe.db.get_value(CHURCH, church, "visibility"), "Private")
 
 	def test_old_totals_are_worked_out_again(self):
 		account = make_account(self.missionary, "Upgrade Bank", 500)

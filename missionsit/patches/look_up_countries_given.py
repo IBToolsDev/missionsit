@@ -16,8 +16,8 @@ import re
 
 import frappe
 
-from missionsit.countries import find_country, get_countries, get_standard_name
-from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import RESTRICTED_COUNTRIES
+from missionsit.countries import find_country, get_countries
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import is_restricted
 
 CHURCH = "Mit Directory Church"
 SUBMISSION = "Mit Directory Church Submission"
@@ -40,8 +40,7 @@ def execute():
 			frappe.db.set_value(doctype, row.name, "country", country or "", update_modified=False)
 			if doctype == SUBMISSION:
 				correct_church(row.name, country, own_country, given.group(1))
-	names = frappe.get_all("Country", pluck="name")
-	restricted = [name for name in names if get_standard_name(name) in RESTRICTED_COUNTRIES]
+	restricted = [name for name in frappe.get_all("Country", pluck="name") if is_restricted(name)]
 	frappe.db.set_value(
 		CHURCH, {"country": ["in", restricted]}, "visibility", "Private", update_modified=False
 	)
@@ -57,6 +56,6 @@ def correct_church(submission: str, country: str | None, own_country: str | None
 		print(f"Check the country of {CHURCH} {church.name}: the visitor gave {given}.")
 		return
 	values = {"country": country}
-	if get_standard_name(country) in RESTRICTED_COUNTRIES:
+	if is_restricted(country):
 		values["visibility"] = "Private"
 	frappe.db.set_value(CHURCH, church.name, values, update_modified=False)

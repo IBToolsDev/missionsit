@@ -7,7 +7,7 @@ A Country record has one spelling, but people and lists use many. Where a countr
 up with find_country. When it finds none, do not leave the field at None: Frappe then fills in the site's own
 country, and a church in a restricted country would show there on the public map (mit_directory_church.py).
 
-Names in English and Spanish, and the ISO codes, come from Babel. OTHER_NAMES has the rest: old names,
+Names in English and Spanish, and the ISO letter codes, come from Babel. OTHER_NAMES has the rest: old names,
 abbreviations, and parts of a country that people give as one.
 """
 
@@ -44,7 +44,14 @@ OTHER_NAMES = {
 	),
 	"Comoros": ("Comoro Islands", "Comoros Islands", "Comores"),
 	"Congo": ("Congo Republic", "Congo Brazzaville"),
-	"Congo, The Democratic Republic of the": ("DR Congo", "DRC", "RDC", "Congo Kinshasa", "Zaire"),
+	"Congo, The Democratic Republic of the": (
+		"DR Congo",
+		"DRC",
+		"RDC",
+		"Congo Kinshasa",
+		"Democratic Congo",
+		"Zaire",
+	),
 	"Czech Republic": ("Czech", "Czechoslovakia", "Republica Checa"),
 	"Egypt": ("United Arab Republic", "Misr"),
 	"Falkland Islands (Malvinas)": ("Falklands", "Malvinas"),
@@ -114,6 +121,7 @@ OTHER_NAMES = {
 	"Türkiye": ("Turkey", "Turkey Turkiye", "Turkiye Cumhuriyeti", "Turkish", "TRNC", "Northern Cyprus"),
 	"United Arab Emirates": ("UAE", "EAU", "Emirates", "Arab Emirates", "Dubai", "Abu Dhabi", "Sharjah"),
 	"United Kingdom": (
+		"UK",
 		"Britain",
 		"Great Britain",
 		"United Kingdom of Great Britain and Northern Ireland",
@@ -127,6 +135,7 @@ OTHER_NAMES = {
 	"United States": (
 		"United States of America",
 		"America",
+		"State of Georgia",
 		"Estados Unidos de America",
 		"EE UU",
 		"EEUU",
@@ -190,15 +199,17 @@ def _known_names() -> dict[str, str]:
 	codes = {info["code"].upper(): name for name, info in get_all().items()}
 	spellings = [(name, name) for name in codes.values()]
 	spellings += [(name, other) for name, others in OTHER_NAMES.items() for other in others]
-	spellings += [(name, code) for code, name in codes.items()]
+	# Not Namibia's NA: "NA" and "N/A" mostly say that there is no answer.
+	spellings += [(name, code) for code, name in codes.items() if code != "NA"]
 	for language in LANGUAGES:
 		territories = Locale(language).territories
 		spellings += [(name, territories[code]) for code, name in codes.items() if code in territories]
-	# The three-letter and numeric codes, and old codes such as SU.
+	# The three-letter codes that stand for one country. The numeric codes look like calling codes, and the
+	# old two-letter ones like states: CT, MI and NH.
 	spellings += [
-		(codes[current[0]], old)
-		for old, current in get_global("territory_aliases").items()
-		if current[0] in codes
+		(codes[current[0]], code)
+		for code, current in get_global("territory_aliases").items()
+		if len(code) == 3 and code.isalpha() and len(current) == 1 and current[0] in codes
 	]
 	known = {}
 	for name, spelling in spellings:

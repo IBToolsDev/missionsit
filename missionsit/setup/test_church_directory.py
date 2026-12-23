@@ -91,7 +91,7 @@ class TestChurchDirectory(IntegrationTestCase):
 
 	def test_a_church_moved_into_a_restricted_country_turns_private(self):
 		name = self.church("Test Ankara Baptist", visibility="Public")
-		self.write(self.row("Test Ankara Baptist", country="Turkey"))
+		self.write(self.row("Test Ankara Baptist", country="Turkey", location="-96.8 32.9"))
 		directory.update_churches(self.path, save=1)
 		self.assertEqual(frappe.db.get_value(CHURCH, name, ["country", "visibility"]), ("Türkiye", "Private"))
 
@@ -204,6 +204,28 @@ class TestChurchDirectory(IntegrationTestCase):
 			("Vietnam", "Private"),
 		)
 		self.assertTrue(frappe.get_doc(CHURCH, known).accommodations)
+
+	def test_a_public_church_gets_no_pin_when_the_list_puts_it_in_a_restricted_country(self):
+		rows = (("Test Hanoi Baptist", "Viet Nam"), ("Test Lost Baptist", "Atlantis"))
+		names = [self.church(name, location=None) for name, country in rows]
+		private = self.church("Test Havana Baptist", location=None, country="Cuba")
+		self.write(
+			*(self.row(name, country=country) for name, country in rows),
+			self.row("Test Havana Baptist", country="CUB"),
+		)
+		counts = directory.import_churches(self.path)
+		self.assertEqual((counts["held"], counts["pinned"]), (2, 1))
+
+		with open(self.path, "w", newline="", encoding="utf-8") as f:
+			writer = csv.writer(f)
+			writer.writerow(("directory_name", "city", "state", "country", "lat", "lng"))
+			writer.writerows((name, "Testville", "TX", country, 32.9, -96.8) for name, country in rows)
+		counts = directory.import_prophets_chambers(self.path)
+		self.assertEqual((counts["held"], counts["pinned"]), (2, 0))
+
+		for name in names:
+			self.assertFalse(frappe.db.get_value(CHURCH, name, "has_location"))
+		self.assertTrue(frappe.db.get_value(CHURCH, private, "has_location"))
 
 	def test_patch_sets_the_pin_flag_from_the_location(self):
 		pinned = self.church("Test Flag Baptist")

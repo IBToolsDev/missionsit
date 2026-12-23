@@ -76,8 +76,15 @@ SPELLINGS = {
 	"Vietnam": ("Viet Nam", "Socialist Republic of Vietnam", "Viet Nam, Socialist Republic of", "VNM"),
 	"Yemen": ("Republic of Yemen", "Yemen, Rep."),
 	"Congo": ("Republic of the Congo", "Congo-Brazzaville"),
-	"Congo, The Democratic Republic of the": ("DRC", "DR Congo", "Democratic Republic of Congo", "Zaire"),
+	"Congo, The Democratic Republic of the": (
+		"DRC",
+		"DR Congo",
+		"Democratic Republic of Congo",
+		"Democratic Congo",
+		"Zaire",
+	),
 	"Czech Republic": ("Czechia", "República Checa"),
+	"Georgia": ("Republic of Georgia", "GE"),
 	"Germany": ("Alemania", "Federal Republic of Germany", "DE"),
 	"Ireland": ("Republic of Ireland", "Irlanda"),
 	"Ivory Coast": ("Côte d'Ivoire", "Cote d\u2019Ivoire", "Costa de Marfil"),
@@ -93,6 +100,7 @@ SPELLINGS = {
 		"U.S.",
 		"U. S. A.",
 		"United States of America",
+		"State of Georgia",
 		"EE.UU.",
 		"Estados Unidos",
 	),
@@ -110,14 +118,30 @@ class TestCountries(IntegrationTestCase):
 		self.assertLessEqual(OTHER_NAMES.keys() | RESTRICTED_COUNTRIES, get_all().keys())
 
 	def test_a_name_of_two_countries_or_of_none_is_not_guessed(self):
-		for text in ("Korea", "Nort Korea", "Republic", "Islamic Republic", "Atlantis", "-", "", None):
+		nothing = ("Republic", "Islamic Republic", "Atlantis", "N/A", "NA", "-", "", None)
+		for text in ("Korea", "Nort Korea", "+850", "NH", "AN", "Georgia, USA", *nothing):
 			self.assertIsNone(find_country(text), text)
 
 	def test_a_country_the_site_named_itself_is_found(self):
 		for name, code in (("Kurdistan", "iq"), ("Burma", "mm")):
-			frappe.get_doc({"doctype": "Country", "country_name": name, "code": code}).insert()
+			frappe.get_doc({"doctype": "Country", "country_name": name, "code": code}).insert(
+				ignore_if_duplicate=True
+			)
 		self.assertEqual(find_country("the KURDISTAN"), "Kurdistan")
 		self.assertEqual(find_country("Burma"), "Myanmar", "Frappe's own record comes first")
+
+	def test_a_church_is_private_by_the_code_of_its_country_record_too(self):
+		for name, code, visibility in (("Tierra Uno", "kp", "Private"), ("Tierra Dos", "jp", "Public")):
+			frappe.get_doc({"doctype": "Country", "country_name": name, "code": code}).insert()
+			church = frappe.get_doc(
+				{
+					"doctype": "Mit Directory Church",
+					"church_name": name,
+					"country": name,
+					"visibility": "Public",
+				}
+			).insert()
+			self.assertEqual(church.visibility, visibility, name)
 
 	def test_no_spelling_of_a_restricted_country_leaves_a_church_public(self):
 		countries = get_countries()

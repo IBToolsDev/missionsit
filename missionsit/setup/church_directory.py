@@ -25,9 +25,10 @@ Common names repeat: many towns have a Fundamental Baptist Church. So a row whos
 match a church but whose pin is more than a kilometre from it is a different church, unless its pin
 looks wrong or it repeats a listing (see _classify). Those rows are held: neither added nor used to
 change a church. A row whose country is not known is held too, since a church in a restricted country
-must never show on the map (missionsit/countries.py has the spellings it knows). A row with no country
-gets the site's own. Each command here lists the held rows, and writes them to <list>-held.csv beside
-the list.
+must never show on the map (missionsit/countries.py has the spellings it knows). So is a row in a
+restricted country whose church is Public in the directory: correct the country of that church. A row
+with no country gets the site's own. Each command here lists the held rows, and writes them to
+<list>-held.csv beside the list.
 
 To correct the address, country or pin of churches already in the directory from a newer list, run
 update_churches. It shows what it would change, and saves only with save=1:
@@ -56,6 +57,7 @@ import frappe
 from frappe import _
 
 from missionsit.countries import find_country, get_countries
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import is_restricted
 
 DEFAULT_FILE = os.path.join(os.path.dirname(__file__), "data", "cd.csv")
 FIELDS = (
@@ -99,6 +101,10 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 			if kind == "hold":
 				held.append(_held_row(line, values, match, reason))
 				continue
+			country = find_country(values["country"], countries)
+			if reason := _country_to_check(values["country"], country, values["location"], match):
+				held.append(_held_row(line, values, match, reason))
+				continue
 			if match:
 				counts["skipped"] += 1
 				updates = {}
@@ -119,11 +125,6 @@ def import_churches(path: str | None = None, status: str = "Active") -> dict:
 						frappe.log_error(title=f"Church update, line {line}: {values['church_name']}")
 				if writes and writes % COMMIT_EVERY == 0:
 					frappe.db.commit()
-				continue
-
-			country = find_country(values["country"], countries)
-			if values["country"] and not country:
-				held.append(_held_row(line, values, None, _unknown_country(values["country"])))
 				continue
 
 			if not values["location"]:
@@ -220,6 +221,7 @@ def _collect_corrections(path: str) -> tuple[dict, defaultdict, list]:
 			values = {k: (row.get(k) or "").strip() or None for k in FIELDS}
 			if not values["church_name"]:
 				continue
+			values["location"] = _point(values["location"])
 			kind, match, reason = _classify(values)
 			if kind == "hold":
 				held.append(_held_row(line, values, match, reason))
@@ -280,7 +282,7 @@ def _corrections(church, values: dict, counts: defaultdict) -> dict:
 			fields["address_line"] = address
 	if values["country"] and values["country"] != church.country:
 		fields["country"] = values["country"]
-	location = _point(values["location"])
+	location = values["location"]
 	if location and _metres_apart(location, church.location) > PIN_TOLERANCE_METRES:
 		fields["location"] = location
 	return fields
@@ -371,7 +373,7 @@ def _candidates(values: dict) -> list:
 			"city": values["city"] or ["is", "not set"],
 			"state_province": values["state_province"] or ["is", "not set"],
 		},
-		fields=["name", "location", "postal_code", "info_sources"],
+		fields=["name", "location", "postal_code", "info_sources", "visibility"],
 	)
 
 
@@ -408,6 +410,21 @@ def _held_row(line: int, values: dict, church, reason: str) -> dict:
 
 def _unknown_country(country: str) -> str:
 	return _("Country not known: {0}").format(country)
+
+
+def _country_to_check(given: str | None, country: str | None, location: str | None, church) -> str | None:
+	"""Why a person should check the row's country before the row is used, or None. *country* is the record
+	that *given* names.
+
+	A *church* that is there already keeps its country, which can be wrong. So a row must not add its pin
+	to the public map when the list puts it in a restricted country, or in one that is not known."""
+	if church and church.visibility == "Private":
+		return None
+	if church and is_restricted(country):
+		return _("Public in the directory, but the list says {0}").format(country)
+	if given and not country and (not church or (location and not church.location)):
+		return _unknown_country(given)
+	return None
 
 
 def _report_held(held: list, path: str) -> None:
@@ -471,7 +488,7 @@ def import_prophets_chambers(path: str | None = None) -> dict:
 	church that is not there yet is added, Active, with its pin from lat and lng. Each church
 	then gets a Prophet's Chamber accommodation unless it has one already, so the import is
 	safe to re-run. A matched church with no map location gets its pin from the list too.
-	A church that is not there yet and whose country is not known is held for a person to check.
+	A row whose country has to be checked first is held (see _country_to_check).
 	"""
 	path = path or PROPHETS_CHAMBER_FILE
 	if not os.path.exists(path):
@@ -504,16 +521,16 @@ def import_prophets_chambers(path: str | None = None) -> dict:
 			if not values["church_name"]:
 				counts["skipped"] += 1
 				continue
-			name = _find_church(values)
+			church = _find_church(values)
 			country = find_country(values["country"], countries)
-			if not name and values["country"] and not country:
-				held.append(_held_row(line, values, None, _unknown_country(values["country"])))
+			location = _point_from(row.get("lat"), row.get("lng") or row.get("lon") or row.get("long"))
+			if reason := _country_to_check(values["country"], country, location, church):
+				held.append(_held_row(line, values, church, reason))
 				continue
 			values["country"] = country
-			location = _point_from(row.get("lat"), row.get("lng") or row.get("lon") or row.get("long"))
 
 			try:
-				written = _mark_prophets_chamber(name, values, location, source, counts)
+				written = _mark_prophets_chamber(church, values, location, source, counts)
 			except Exception:
 				counts["errors"] += 1
 				frappe.log_error(title=f"Prophet's chamber import, line {line}: {values['church_name']}")
@@ -535,15 +552,12 @@ def import_prophets_chambers(path: str | None = None) -> dict:
 	return counts
 
 
-def _mark_prophets_chamber(
-	name: str | None, values: dict, location: str | None, source: str, counts: dict
-) -> bool:
-	"""Give the church *name* a prophet's chamber, or add the row's church with one. True if anything was
-	saved.
+def _mark_prophets_chamber(church, values: dict, location: str | None, source: str, counts: dict) -> bool:
+	"""Give *church* a prophet's chamber, or add the row's church with one. True if anything was saved.
 
 	*counts* is updated only once the church has been saved."""
-	if name:
-		doc = frappe.get_doc("Mit Directory Church", name)
+	if church:
+		doc = frappe.get_doc("Mit Directory Church", church.name)
 	else:
 		doc = frappe.get_doc(
 			{"doctype": "Mit Directory Church", **values, "status": "Active", "data_source": source}
@@ -556,29 +570,31 @@ def _mark_prophets_chamber(
 	if marked:
 		doc.append("accommodations", {"accommodation_type": PROPHETS_CHAMBER, "available": 1})
 
-	if not name:
+	if not church:
 		doc.insert(ignore_permissions=True)
 	elif pinned or marked:
 		doc.save(ignore_permissions=True)
 
-	if not name:
+	if not church:
 		counts["created"] += 1
 	elif pinned:
 		counts["pinned"] += 1
 	counts["marked" if marked else "already"] += 1
 	if not doc.location:
 		counts["no_location"] += 1
-	return not name or pinned or marked
+	return not church or pinned or marked
 
 
-def _find_church(values: dict) -> str | None:
+def _find_church(values: dict):
 	"""The church in the directory this row names, if there is exactly one."""
 	filters = {"church_name": values["church_name"]}
 	if values["city"]:
 		filters["city"] = values["city"]
 		if values["state_province"]:
 			filters["state_province"] = values["state_province"]
-	found = frappe.get_all("Mit Directory Church", filters=filters, pluck="name", limit=2)
+	found = frappe.get_all(
+		"Mit Directory Church", filters=filters, fields=["name", "location", "visibility"], limit=2
+	)
 	return found[0] if len(found) == 1 else None
 
 
