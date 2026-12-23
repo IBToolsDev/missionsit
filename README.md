@@ -18,7 +18,7 @@
 ## ✨ Features
 
 ### Supporters & giving
-- One missionary manages supporters from first contact through active partnership, moving them through a partnership funnel (Contact, Appointment, Presentation, Partner, Lapsed) that each sending organization can customize
+- One missionary manages supporters from first contact through active partnership, moving them through a partnership funnel (Contact, Appointment, Presentation, Partner, Lapsed) that a System Manager can customize for the site
 - Pledges track each supporter's commitment and frequency, and the pledge progress chart compares pledged amounts against gifts received
 - Donations allocate to named funds (General Support, project funds), roll up to the missionary, and credit any linked pledge automatically
 - Recurring donations advance on their due date through a daily scheduler and record the gateway subscription when they renew

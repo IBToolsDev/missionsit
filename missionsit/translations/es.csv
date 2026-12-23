@@ -4584,3 +4584,7 @@ Create your record,Cree su registro
 Country not known: {0},País no reconocido: {0}
 Set the country before you approve this church.,Indique el país antes de aprobar esta iglesia.
 Fits more than one church in the directory,Corresponde a más de una iglesia del directorio
+A verification cannot be dated after today.,La fecha de una verificación no puede ser posterior a hoy.
+{0} already has a Missionary record: {1}.,{0} ya tiene un registro de misionero: {1}.
+The full church profiles open after an admin approves your request for access.,Los perfiles completos de las iglesias se abren cuando un administrador apruebe su solicitud de acceso.
+Ask for access,Pedir acceso

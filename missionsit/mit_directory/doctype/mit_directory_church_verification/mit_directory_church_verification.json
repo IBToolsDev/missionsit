@@ -54,6 +54,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "__user",
    "fieldname": "verified_by",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -93,7 +94,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:58:10.024902",
+ "modified": "2026-12-23 10:04:36.293043",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Church Verification",

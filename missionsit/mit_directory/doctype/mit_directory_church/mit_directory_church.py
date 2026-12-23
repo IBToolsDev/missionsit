@@ -297,6 +297,18 @@ def has_permission(doc, ptype=None, user=None):
 	return churches is None or doc.name in churches
 
 
+def may_add_church(user: str) -> bool:
+	"""Whether has_permission lets *user*, whose roles add churches, add one. It does not let a missionary
+	without access to the directory, nor an account that has no organization."""
+	return churches_for(user) is None or (is_account(user) and bool(_get_allowed(ORGANIZATION, user)))
+
+
+def hide_new_church(bootinfo) -> None:
+	"""extend_bootinfo: offer "Create a new Church" only to a user who may add one."""
+	if CHURCH in bootinfo.user.can_create and not may_add_church(frappe.session.user):
+		bootinfo.user.can_create.remove(CHURCH)
+
+
 def tell_about_account_without_church(doc, method=None) -> None:
 	"""on_update of a User: tell the administrator what a church or agency account still needs."""
 	if "System Manager" in frappe.get_roles() and is_account(doc.name) and not churches_for(doc.name):

@@ -13,6 +13,10 @@ from frappe import _
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
+	has_full_directory_access,
+	own_church_names,
+)
 from missionsit.mit_directory.resources import RESOURCES
 
 CHURCH = "Mit Directory Church"
@@ -48,10 +52,25 @@ def get_home() -> dict:
 	pct = round(fresh / active * 100) if active else 0
 	on_the_road = _counts(RESOURCES, ACTIVE)
 
-	if active:
-		headline = _("{0} active churches, {1}% checked in the last year.").format(active, pct)
+	if _needs_access():
+		headline = _("The full church profiles open after an admin approves your request for access.")
+		# A missionary may still verify their own sending church and the churches they planted.
+		actions = [
+			mh.action(_("Ask for access"), ACCESS, "key-round", primary=True),
+			mh.action(_("Record a verification"), VERIFICATION, "badge-check")
+			if own_church_names(frappe.session.user)
+			else None,
+		]
 	else:
-		headline = _("The directory is empty. Add a church or upload a list to begin.")
+		headline = (
+			_("{0} active churches, {1}% checked in the last year.").format(active, pct)
+			if active
+			else _("The directory is empty. Add a church or upload a list to begin.")
+		)
+		actions = [
+			mh.action(_("New church"), CHURCH, "church", primary=True),
+			mh.action(_("Record a verification"), VERIFICATION, "badge-check"),
+		]
 
 	return mh.home(
 		module="directory",
@@ -94,11 +113,7 @@ def get_home() -> dict:
 				hint=_("churches sent in"),
 			),
 		],
-		actions=[
-			mh.action(_("New church"), CHURCH, "church", primary=True),
-			mh.action(_("Record a verification"), VERIFICATION, "badge-check"),
-			mh.link_action(_("Open the public map"), "/missions/directory", "map"),
-		],
+		actions=[*actions, mh.link_action(_("Open the public map"), "/missions/directory", "map")],
 		attention_rows=get_attention(),
 		sections=[
 			_submissions(),
@@ -109,6 +124,12 @@ def get_home() -> dict:
 			_group("road", _("On the Road"), RESOURCES, on_the_road, ACTIVE, area="side"),
 		],
 	)
+
+
+def _needs_access() -> bool:
+	"""Whether the reader is a missionary who has no access to the full church profiles yet."""
+	user = frappe.session.user
+	return "Missionary" in frappe.get_roles(user) and not has_full_directory_access(user)
 
 
 def get_attention() -> list:

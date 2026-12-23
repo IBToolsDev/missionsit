@@ -47,7 +47,10 @@ app_include_js = [
 	"/assets/missionsit/js/overview_menu.js",
 	"/assets/missionsit/js/menu_groups.js",
 ]
-extend_bootinfo = "missionsit.mit_configs.editor.api.extend_bootinfo"
+extend_bootinfo = [
+	"missionsit.mit_configs.editor.api.extend_bootinfo",
+	"missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.hide_new_church",
+]
 # PDF links in letters sent before the editor moved out of its doctype folder.
 override_whitelisted_methods = {
 	"missionsit.mit_configs.doctype.mit_configs_editor.mit_configs_editor.download_pdf": (

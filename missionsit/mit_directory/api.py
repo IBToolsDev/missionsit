@@ -157,7 +157,7 @@ def get_missionary_map(view="all"):
 	accommodations = {}
 	for row in frappe.get_all(
 		"Mit Directory Church Accommodation",
-		filters={"parenttype": "Mit Directory Church"},
+		filters={"parenttype": "Mit Directory Church", "available": 1},
 		fields=["parent", "accommodation_type"],
 	):
 		accommodations.setdefault(row.parent, []).append(row.accommodation_type)
