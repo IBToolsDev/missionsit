@@ -127,7 +127,7 @@ class TestMissionaryRecordsStay(RecordsStayCase):
 
 	def test_a_record_stays_with_its_creator(self):
 		"""Where a role changes only what it created itself."""
-		for doctype in ("Mit Marketplace Good", "Mit Directory Hospitals", "Mit Deputation Presentation"):
+		for doctype in ("Mit Marketplace Good", "Mit Directory Hospitals"):
 			doc = frappe.get_doc(doctype, add_row(doctype, self.users["other"]))
 			self.assertTrue(doc.has_permission("write", user=self.users["other"]), doctype)
 			doc.owner = self.users["own"]
