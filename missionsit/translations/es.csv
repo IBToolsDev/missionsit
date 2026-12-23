@@ -827,7 +827,7 @@ Create,Crear
 Create visits,Crear visitas
 Create your first missionary,Cree su primer misionero
 Created Church,Iglesia creada
-Created Trip Participant {0} for {1}.,Se creó el participante de viaje {0} para {1}.
+Added {0} to the team.,Se agregó a {0} al equipo.
 Credential,Credencial
 Credential runs out,Vence una credencial
 Credentials,Credenciales
@@ -4585,3 +4585,5 @@ Set the country before you approve this church.,Indique el país antes de aproba
 This trip does not take applications now.,Este viaje no recibe solicitudes ahora.
 1 trip in another currency is not counted.,1 viaje en otra moneda no se cuenta.
 {0} trips in other currencies are not counted.,{0} viajes en otras monedas no se cuentan.
+{0} is already on the team.,{0} ya está en el equipo.
+{0} is on the team as Accepted now.,{0} ahora está en el equipo como Aceptado.

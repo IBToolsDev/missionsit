@@ -3,12 +3,13 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% macro stars(field, label) %}
-	<div class="col-md-6">
-		<label class="form-label d-block">{{ label }}</label>
-		<div class="btn-group" role="group" aria-label="{{ label }}">
+	<div class="col-md-6 form-group">
+		<label class="d-block">{{ label }}</label>
+		<div class="btn-group btn-group-toggle" data-toggle="buttons" role="group" aria-label="{{ label }}">
 			{% for n in range(1, 6) %}
-				<input type="radio" class="btn-check" name="{{ field }}" id="{{ field }}-{{ n }}" value="{{ n }}">
-				<label class="btn btn-outline-secondary" for="{{ field }}-{{ n }}">{{ n }}</label>
+				<label class="btn btn-outline-secondary border px-3">
+					<input type="radio" name="{{ field }}" id="{{ field }}-{{ n }}" value="{{ n }}" autocomplete="off"> {{ n }}
+				</label>
 			{% endfor %}
 		</div>
 	</div>
@@ -28,34 +29,34 @@
 	{% else %}
 	<p>{{ _("Thank you for going. Tell us how the trip went, so the next team is better prepared. Rate each from 1, poor, to 5, excellent.") }}</p>
 	<form id="trip-feedback-form" class="card p-4">
-		<div class="row g-3">
+		<div class="row">
 			{{ stars("overall_rating", _("The trip")) }}
 			{{ stars("preparation_rating", _("Preparation")) }}
 			{{ stars("leadership_rating", _("Leadership")) }}
 			{{ stars("host_rating", _("The hosts")) }}
-			<div class="col-12">
-				<label for="would-go-again" class="form-label">{{ _("Would you go again?") }}</label>
-				<select id="would-go-again" class="form-select">
+			<div class="col-12 form-group">
+				<label for="would-go-again">{{ _("Would you go again?") }}</label>
+				<select id="would-go-again" class="custom-select">
 					<option value=""></option>
 					<option value="Yes">{{ _("Yes") }}</option>
 					<option value="Maybe">{{ _("Maybe") }}</option>
 					<option value="No">{{ _("No") }}</option>
 				</select>
 			</div>
-			<div class="col-12">
-				<label for="highlights" class="form-label">{{ _("What went well?") }}</label>
+			<div class="col-12 form-group">
+				<label for="highlights">{{ _("What went well?") }}</label>
 				<textarea id="highlights" class="form-control" rows="3" maxlength="2000"></textarea>
 			</div>
-			<div class="col-12">
-				<label for="improvements" class="form-label">{{ _("What should we change next time?") }}</label>
+			<div class="col-12 form-group">
+				<label for="improvements">{{ _("What should we change next time?") }}</label>
 				<textarea id="improvements" class="form-control" rows="3" maxlength="2000"></textarea>
 			</div>
-			<div class="col-12">
-				<label for="comments" class="form-label">{{ _("Anything else?") }}</label>
+			<div class="col-12 form-group">
+				<label for="comments">{{ _("Anything else?") }}</label>
 				<textarea id="comments" class="form-control" rows="2" maxlength="2000"></textarea>
 			</div>
 		</div>
-		<button type="submit" class="btn btn-primary w-100 mt-4">{{ _("Send feedback") }}</button>
+		<button type="submit" class="btn btn-primary w-100 mt-2">{{ _("Send feedback") }}</button>
 		<p id="feedback-error" class="text-danger mt-3" style="display:none"></p>
 	</form>
 	<div id="feedback-thanks" class="card p-4" style="display:none">

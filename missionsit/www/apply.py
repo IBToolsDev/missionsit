@@ -5,6 +5,7 @@
 
 import frappe
 from frappe.rate_limiter import rate_limit
+from frappe.utils import escape_html
 
 from missionsit.mit_trips.doctype.mit_trips.mit_trips import takes_applications
 
@@ -53,8 +54,8 @@ def submit_application(
 			"email": email,
 			"phone": phone,
 			"date_of_birth": date_of_birth or None,
-			"motivation": motivation,
-			"experience": experience,
+			"motivation": _as_paragraphs(motivation),
+			"experience": _as_paragraphs(experience),
 			"emergency_contact": emergency_contact,
 			"application_date": frappe.utils.today(),
 			"status": "Submitted",
@@ -62,3 +63,8 @@ def submit_application(
 	)
 	application.insert(ignore_permissions=True)
 	return {"name": application.name}
+
+
+def _as_paragraphs(text: str) -> str:
+	"""The plain *text* an applicant typed, escaped, as a Text Editor field keeps it: a paragraph a line."""
+	return "".join(f"<p>{escape_html(line) or '<br>'}</p>" for line in (text or "").strip().splitlines())

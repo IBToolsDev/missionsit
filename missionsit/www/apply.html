@@ -22,37 +22,37 @@
 	{% endif %}
 
 	<form id="missionsit-apply-form" class="card p-4">
-		<div class="row g-3">
-			<div class="col-md-6">
-				<label for="applicant-name" class="form-label">{{ _("Full name") }}</label>
+		<div class="row">
+			<div class="col-md-6 form-group">
+				<label for="applicant-name">{{ _("Full name") }}</label>
 				<input type="text" id="applicant-name" class="form-control" required>
 			</div>
-			<div class="col-md-6">
-				<label for="applicant-email" class="form-label">{{ _("Email") }}</label>
+			<div class="col-md-6 form-group">
+				<label for="applicant-email">{{ _("Email") }}</label>
 				<input type="email" id="applicant-email" class="form-control" required>
 			</div>
-			<div class="col-md-6">
-				<label for="applicant-phone" class="form-label">{{ _("Phone") }}</label>
+			<div class="col-md-6 form-group">
+				<label for="applicant-phone">{{ _("Phone") }}</label>
 				<input type="tel" id="applicant-phone" class="form-control">
 			</div>
-			<div class="col-md-6">
-				<label for="applicant-dob" class="form-label">{{ _("Date of birth") }}</label>
+			<div class="col-md-6 form-group">
+				<label for="applicant-dob">{{ _("Date of birth") }}</label>
 				<input type="date" id="applicant-dob" class="form-control">
 			</div>
-			<div class="col-12">
-				<label for="applicant-motivation" class="form-label">{{ _("Why do you want to join this trip?") }}</label>
+			<div class="col-12 form-group">
+				<label for="applicant-motivation">{{ _("Why do you want to join this trip?") }}</label>
 				<textarea id="applicant-motivation" class="form-control" rows="4"></textarea>
 			</div>
-			<div class="col-12">
-				<label for="applicant-experience" class="form-label">{{ _("Prior missions or ministry experience") }}</label>
+			<div class="col-12 form-group">
+				<label for="applicant-experience">{{ _("Prior missions or ministry experience") }}</label>
 				<textarea id="applicant-experience" class="form-control" rows="3"></textarea>
 			</div>
-			<div class="col-12">
-				<label for="applicant-emergency" class="form-label">{{ _("Emergency contact (name and phone)") }}</label>
+			<div class="col-12 form-group">
+				<label for="applicant-emergency">{{ _("Emergency contact (name and phone)") }}</label>
 				<input type="text" id="applicant-emergency" class="form-control">
 			</div>
 		</div>
-		<button type="submit" class="btn btn-primary w-100 mt-4">{{ _("Submit application") }}</button>
+		<button type="submit" class="btn btn-primary w-100 mt-2">{{ _("Submit application") }}</button>
 		<p id="apply-error" class="text-danger mt-3" style="display:none"></p>
 		<div id="apply-success" class="mt-3" style="display:none">
 			<p class="done-line text-success mb-0">{% include "missionsit/public/drawings/done.svg" %}{{ _("Thank you. We will reach out soon.") }}</p>
