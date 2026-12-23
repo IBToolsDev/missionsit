@@ -39,9 +39,12 @@ class MitTripsParticipant(Document):
 		fill_partner_rows(self)
 		self.amount_raised = self.get_amount_raised()[0]
 		if before := self.get_doc_before_save():
-			# Set by the daily reminders, also while the form is open.
+			# Set by the daily reminders and by a trip's report, also while the form is open.
 			self.feedback_key = before.feedback_key
 			self.feedback_requested_on = before.feedback_requested_on
+			thanked = {row.name: row.thanked_on for row in before.prayer_partners}
+			for row in self.prayer_partners:
+				row.thanked_on = thanked.get(row.name, row.thanked_on)
 
 	def _check_new_supporters(self):
 		"""The participant and their prayer partners are supporters of the trip's own missionary, because their

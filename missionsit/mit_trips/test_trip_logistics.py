@@ -333,6 +333,7 @@ class TestTripPlans(IntegrationTestCase):
 		self.assertIn("Dear Partner,", outbox.to("trips-partner-supporter@example.com")[0])
 		self.assertFalse(outbox.to("trips-partner-blocked@example.com"))
 
+		form = frappe.get_doc(anna.doctype, anna.name)
 		with Outbox() as outbox:
 			report = make(
 				{
@@ -348,7 +349,11 @@ class TestTripPlans(IntegrationTestCase):
 		thanks = outbox.to("trips-partner-supporter@example.com")
 		self.assertEqual(len(thanks), 1)
 		self.assertIn("3 Baptisms", thanks[0])
-		self.assertTrue(frappe.db.get_value("Mit Trips Prayer Partner", partner.name, "thanked_on"))
+		form.save()
+		self.assertTrue(
+			frappe.db.get_value("Mit Trips Prayer Partner", partner.name, "thanked_on"),
+			"a form opened before the report keeps who was thanked",
+		)
 
 	def test_emergency_plan_on_the_trip_is_ready_only_when_filled_in(self):
 		_, missionary = make_missionary("plan")
