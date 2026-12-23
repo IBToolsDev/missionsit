@@ -7,7 +7,9 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createResource } from 'frappe-ui'
-import { portalModules } from '@/data'
+import Drawing from '@/components/Drawing.vue'
+import Loading from '@/components/Loading.vue'
+import { portalModules, readOnPull } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
 import { day } from '@/utils'
 import { __ } from '@/translation'
@@ -39,6 +41,7 @@ async function load(more = false) {
   })
   rows.value = more ? [...rows.value, ...data.rows] : data.rows
 }
+readOnPull({ reload: () => load() })
 
 let timer
 watch(search, () => {
@@ -68,9 +71,10 @@ const summary = (row) =>
 
 <template>
   <div>
-    <p v-if="portalModules.loading && !portalModules.data" class="py-16 text-ink-soft">{{ __('Loading…') }}</p>
+    <Loading v-if="portalModules.loading && !portalModules.data" />
     <div v-else-if="!mod" class="py-10">
-      <h1 class="heading t-h2">{{ __('This part of the portal is not open to you') }}</h1>
+      <Drawing name="passport" class="-ml-8 w-24" />
+      <h1 class="heading t-h2 mt-6">{{ __('This part of the portal is not open to you') }}</h1>
       <p class="mt-2 text-ink-soft">{{ __('Your account does not have access to it. Ask the office if you think it should.') }}</p>
     </div>
     <template v-else>
@@ -141,9 +145,11 @@ const summary = (row) =>
           </tbody>
         </table>
         </div>
-        <p v-if="!records.loading && !rows.length" class="py-8 text-ink-soft">
-          {{ search ? __('Nothing matches that name.') : __('Nothing here yet.') }}
-        </p>
+        <p v-if="!records.loading && !rows.length && search" class="py-8 text-ink-soft">{{ __('Nothing matches that name.') }}</p>
+        <div v-else-if="!records.loading && !rows.length" class="py-12 text-center">
+          <Drawing name="folder" />
+          <p class="mt-5 text-ink-soft">{{ __('Nothing here yet.') }}</p>
+        </div>
         <button
           v-if="records.data?.more"
           type="button"

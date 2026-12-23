@@ -3,6 +3,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Avatar } from 'frappe-ui'
+import Drawing from '@/components/Drawing.vue'
 import GoalBar from '@/components/GoalBar.vue'
 import PageState from '@/components/PageState.vue'
 import { pageResource, site } from '@/data'
@@ -119,16 +120,19 @@ const GIFT_PAGES_IN_DESK = `${links.desk}/mit-stewardship-donation-page`
         </ul>
       </section>
 
-      <div v-if="!data.pages.length && !data.campaigns.length" class="mt-10 rounded-7 bg-mist p-6 sm:p-8">
-        <h2 class="heading t-h3">{{ __('There is nowhere to give online yet') }}</h2>
-        <p class="mt-2 max-w-xl text-ink-soft">{{ __('Gift pages appear here once one is made active. Until then, contact the office to give.') }}</p>
-        <a
-          v-if="site.data?.user?.is_desk_user"
-          :href="GIFT_PAGES_IN_DESK"
-          class="mt-5 inline-flex items-center gap-2 rounded-full bg-airmail px-4 py-2 text-sm font-semibold text-white hover:bg-airmail-dark"
-        >
-          <span class="lucide-plus size-4" aria-hidden="true" />{{ __('Make a gift page in the desk') }}
-        </a>
+      <div v-if="!data.pages.length && !data.campaigns.length" class="mt-10 grid gap-6 rounded-7 bg-mist p-6 sm:grid-cols-[auto_1fr] sm:p-8">
+        <Drawing name="wheat" class="in-harvest -ml-6 w-24 sm:ml-0" />
+        <div>
+          <h2 class="heading t-h3">{{ __('There is nowhere to give online yet') }}</h2>
+          <p class="mt-2 max-w-xl text-ink-soft">{{ __('Gift pages appear here once one is made active. Until then, contact the office to give.') }}</p>
+          <a
+            v-if="site.data?.user?.is_desk_user"
+            :href="GIFT_PAGES_IN_DESK"
+            class="mt-5 inline-flex items-center gap-2 rounded-full bg-airmail px-4 py-2 text-sm font-semibold text-white hover:bg-airmail-dark"
+          >
+            <span class="lucide-plus size-4" aria-hidden="true" />{{ __('Make a gift page in the desk') }}
+          </a>
+        </div>
       </div>
     </PageState>
 

@@ -3,6 +3,7 @@
 <script setup>
 import { createResource } from 'frappe-ui'
 import PageState from '@/components/PageState.vue'
+import { readOnPull } from '@/data'
 import { day, money } from '@/utils'
 import { __ } from '@/translation'
 
@@ -11,6 +12,7 @@ const given = __('You have given {0} this year. Thank you.').split('{0}')
 
 // The portal layout only renders this once someone is signed in.
 const portal = createResource({ url: '/api/method/missionsit.api.web.get_portal', auto: true })
+readOnPull(portal)
 
 const STATUS_TONE = {
   Accepted: 'bg-sage-tint text-sage',

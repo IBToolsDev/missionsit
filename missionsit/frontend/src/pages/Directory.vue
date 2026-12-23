@@ -5,11 +5,12 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import ChurchMap from '@/components/ChurchMap.vue'
 import ChurchSubmit from '@/components/ChurchSubmit.vue'
-import { directory, loadDirectory } from '@/data'
+import { directory, loadDirectory, readOnPull } from '@/data'
 import { plural } from '@/utils'
 import { __ } from '@/translation'
 
 loadDirectory()
+readOnPull(directory)
 
 const churches = computed(() => directory.data?.churches || [])
 // ?clusters=off draws plain dots, for checking the map without clustering.
