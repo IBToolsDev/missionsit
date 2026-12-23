@@ -53,6 +53,8 @@ const routes = [
     ],
   },
   { path: '/prayer', redirect: '/prayer-wall' },
+  // The mission's own pages. mit_web_app_page.py keeps them off the addresses above.
+  { path: '/:page', name: 'SitePage', component: () => import('./pages/SitePage.vue'), props: true },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('./pages/NotFound.vue'), meta: { title: __('Page not found') } },
 ]
 

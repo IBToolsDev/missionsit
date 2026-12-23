@@ -1,19 +1,33 @@
 <!-- This source code is freely given for the sake of the gospel (Matthew 10:8)
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
-import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Dropdown } from 'frappe-ui'
 import AccountMenu from './AccountMenu.vue'
+import MenuLink from './MenuLink.vue'
 import { site } from '@/data'
-import { HOME, WEBSITE } from '@/layouts/navigation'
-import { links } from '@/utils'
+import { addedLinks, HOME, WEBSITE } from '@/layouts/navigation'
+import { appPath, links } from '@/utils'
 
 // The site's title is the way home, so the menu starts with Missionaries. On a phone the
 // tab bar takes over from this bar (see AppShell.vue); on a tablet it folds into a menu.
 const nav = WEBSITE.filter((item) => item !== HOME)
+// The links an admin added follow it. The bar has room for two on a wide screen; the others, and all of
+// them on a narrower one, are under More.
+const added = computed(() => addedLinks('header'))
+const inline = computed(() => (added.value.length > 2 ? [] : added.value))
+const more = computed(() => added.value.map((link) => ({ label: link.label, onClick: () => follow(link) })))
 const open = ref(false)
 const route = useRoute()
+const router = useRouter()
 watch(() => route.fullPath, () => (open.value = false))
+
+function follow(link) {
+  if (appPath(link)) router.push(appPath(link))
+  else if (link.new_tab) window.open(link.url, '_blank', 'noopener')
+  else window.location.assign(link.url)
+}
 </script>
 
 <template>
@@ -36,6 +50,17 @@ watch(() => route.fullPath, () => (open.value = false))
         >
           {{ item.label }}
         </RouterLink>
+        <MenuLink
+          v-for="link in inline"
+          :key="link.url + link.label"
+          :link="link"
+          class="hidden max-w-36 truncate rounded-3 px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink aria-[current=page]:!text-airmail xl:block"
+        />
+        <Dropdown v-if="more.length" :options="more">
+          <button type="button" class="flex items-center gap-1 rounded-3 px-2.5 py-2 text-sm font-medium text-ink-soft hover:text-ink" :class="{ 'xl:hidden': inline.length }">
+            {{ __('More') }}<span class="lucide-chevron-down size-4" aria-hidden="true" />
+          </button>
+        </Dropdown>
       </nav>
 
       <div class="ml-auto flex shrink-0 items-center gap-3">
@@ -75,6 +100,12 @@ watch(() => route.fullPath, () => (open.value = false))
       >
         {{ item.label }}
       </RouterLink>
+      <MenuLink
+        v-for="link in added"
+        :key="link.url + link.label"
+        :link="link"
+        class="block rounded-3 px-2 py-3 text-base font-medium aria-[current=page]:text-airmail"
+      />
     </nav>
   </header>
 </template>

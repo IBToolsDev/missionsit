@@ -10,6 +10,7 @@ Links point at pages.
 
 import re
 import unicodedata
+from urllib.parse import urlparse
 
 import frappe
 from frappe import _
@@ -33,6 +34,8 @@ RESERVED = {
 	"prayer-wall",
 	"trips",
 }
+# Addresses that a link on the web app may have, besides a path on this site.
+SAFE_SCHEMES = {"http", "https", "mailto", "tel"}
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
@@ -51,6 +54,21 @@ class MitWebAppPage(Document):
 	@property
 	def path(self) -> str:
 		return PREFIX + self.route
+
+
+def is_safe_link(url: str) -> bool:
+	"""True when *url* only takes a visitor somewhere: it runs no script in the page it is on."""
+	return url.startswith("/") or urlparse(url).scheme in SAFE_SCHEMES
+
+
+def check_link(doc, fieldname: str) -> None:
+	"""Refuse an address in *fieldname* of *doc* that is not safe as a link."""
+	if doc.get(fieldname) and not is_safe_link(doc.get(fieldname)):
+		frappe.throw(
+			_("Enter a web address that starts with https:// in {0}.").format(
+				_(doc.meta.get_label(fieldname))
+			)
+		)
 
 
 def suggest_slug(title: str | None) -> str:

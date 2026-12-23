@@ -14,6 +14,7 @@ def get_context(context):
 	# The token has to be stored now: the page is not cached, and the app posts with it.
 	frappe.db.commit()
 	context.lang = frappe.local.lang
+	context.page = get_page_tags(frappe.form_dict.get("app_path"))
 	context.boot = {
 		"csrf_token": csrf_token,
 		"site_name": frappe.local.site,
@@ -21,6 +22,13 @@ def get_context(context):
 		"translations": get_messages(frappe.local.lang),
 	}
 	return context
+
+
+def get_page_tags(path: str | None) -> dict:
+	"""The title and summary of the mission's own page at *path*, for search engines and link previews. The
+	app itself shows the page."""
+	route = {"route": (path or "").strip("/"), "is_published": 1}
+	return frappe.db.get_value("Mit Web App Page", route, ["page_title", "summary"], as_dict=True) or {}
 
 
 def get_messages(lang: str) -> dict[str, str]:

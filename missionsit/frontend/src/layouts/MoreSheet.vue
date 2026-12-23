@@ -4,6 +4,7 @@
 // The phone's More sheet: every page that is not a tab (the other side of the website and the
 // Member Portal included), then the account.
 import { Avatar, BottomSheet } from 'frappe-ui'
+import MenuLink from '@/components/MenuLink.vue'
 import { signOut, site } from '@/data'
 import { isCurrent, useNavigation } from '@/layouts/navigation'
 import { links } from '@/utils'
@@ -30,6 +31,12 @@ const row = 'flex min-h-12 items-center gap-3 rounded-4 px-2 text-[17px] text-in
               <span :class="item.icon" class="size-5 shrink-0 opacity-80" aria-hidden="true" />
               <span class="min-w-0 flex-1">{{ item.label }}</span>
             </RouterLink>
+          </li>
+          <li v-for="link in section.links || []" :key="link.url + link.label">
+            <MenuLink :link="link" :class="[row, 'aria-[current=page]:!bg-airmail-tint aria-[current=page]:!text-airmail']" @click="open = false">
+              <span class="lucide-file-text size-5 shrink-0 opacity-80" aria-hidden="true" />
+              <span class="min-w-0 flex-1">{{ link.label }}</span>
+            </MenuLink>
           </li>
         </ul>
       </section>

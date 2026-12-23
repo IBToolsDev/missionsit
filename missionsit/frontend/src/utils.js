@@ -39,6 +39,11 @@ export const links = {
   desk: '/desk',
 }
 
+// Where in the web app a link that an admin added goes. Nothing for one that leaves it or opens a new tab.
+export function appPath(link) {
+  return !link.new_tab && /^\/missions(\/|$)/.test(link.url) ? link.url.replace(/^\/missions\/?/, '/') : null
+}
+
 // How long ago a date was, in words: "today", "3 days ago", "2 weeks ago". Past two months it
 // gives the date itself.
 export function ago(iso) {

@@ -21,6 +21,7 @@ import re
 import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
+from frappe.utils.html_utils import sanitize_html
 
 from missionsit.countries import find_country, get_countries
 from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web_app_settings import (
@@ -31,6 +32,7 @@ from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_block
 from missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page import (
 	get_slug,
 )
+from missionsit.mit_web_app.doctype.mit_web_app_page.mit_web_app_page import is_safe_link
 from missionsit.module_home import sum_in_currency
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
@@ -41,6 +43,9 @@ PRAISE = "Mit Prayer Praise Report"
 # "Prayed this week" on the wall counts the prayers logged in this many days.
 PRAYED_WEEK_DAYS = 7
 LISTING = "Mit Marketplace Listing"
+PAGE = "Mit Web App Page"
+MENU_LINK = "Mit Web App Menu Link"
+ANNOUNCEMENT = "Mit Web App Announcement"
 # Answered prayer stays on the wall as long as these settings say, as a record of what God has done.
 PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
 # Who sees how to reach the person offering a Marketplace listing.
@@ -77,6 +82,60 @@ def get_site() -> dict:
 			"countries": len(countries),
 			"trips": len(_upcoming_trips()),
 		},
+		"menu": _menu(),
+		"announcements": _announcements(),
+	}
+
+
+def _menu() -> dict[str, list[dict]]:
+	"""The links an admin added to the header and the footer, in their order. A link to a page that is not
+	published is left out."""
+	menu = {"header": [], "footer": []}
+	names = frappe.get_all(
+		MENU_LINK, filters={"is_active": 1}, order_by="position asc, creation asc", pluck="name"
+	)
+	for name in names:
+		link = frappe.get_doc(MENU_LINK, name)
+		url = link.target
+		if url and is_safe_link(url):
+			menu["footer" if link.location == "Footer" else "header"].append(
+				{"label": link.label, "url": url, "new_tab": bool(link.open_in_new_tab)}
+			)
+	return menu
+
+
+def _announcements() -> list[dict]:
+	"""The banners for today, the newest first."""
+	today = frappe.utils.today()
+	rows = frappe.get_all(
+		ANNOUNCEMENT,
+		filters={"is_active": 1, "starts_on": ["<=", today]},
+		or_filters=[["ends_on", "is", "not set"], ["ends_on", ">=", today]],
+		fields=["name", "message", "tone", "link_label", "link_url"],
+		order_by="starts_on desc, creation desc",
+	)
+	for row in rows:
+		if not (row.link_url and is_safe_link(row.link_url)):
+			row.link_url = None
+	return rows
+
+
+@frappe.whitelist(allow_guest=True)
+def get_page(route: str) -> dict:
+	"""One published page of the mission's own, by its web address."""
+	page = frappe.db.get_value(
+		PAGE,
+		{"route": route, "is_published": 1},
+		["page_title", "summary", "cover_image", "content"],
+		as_dict=True,
+	)
+	if not page:
+		frappe.throw(_("That page is not published."), frappe.DoesNotExistError)
+	return {
+		"title": page.page_title,
+		"summary": page.summary,
+		"image": _public_file(page.cover_image),
+		"content": sanitize_html(page.content or "", always_sanitize=True),
 	}
 
 

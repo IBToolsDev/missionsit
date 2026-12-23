@@ -13,6 +13,7 @@ from missionsit.api import portal, web
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_web_app.page.web_app import web_app
 from missionsit.test_tentmaker_scope import make_user
+from missionsit.www import missions
 from missionsit.www.apply import submit_application
 
 CHURCH = "Mit Directory Church"
@@ -205,6 +206,69 @@ class TestWeb(IntegrationTestCase):
 			trend = web_app._trend()
 		self.assertEqual((sum(trend["values"]), trend["currency"]), (120, "GBP"))
 		self.assertEqual(trend["note"], "1 amount in another currency is not counted.")
+
+	def test_visitors_read_published_pages_only(self):
+		page = {"doctype": web.PAGE, "page_title": "Web & Story", "summary": "Who we are"}
+		content = "<h2>Story</h2><p>Text</p>"
+		page = make({**page, "route": "web-story", "is_published": 1, "content": content})
+		frappe.db.set_value(
+			page.doctype, page.name, "content", content + "<img src=x onerror=alert(1)><script>x</script>"
+		)
+		frappe.set_user("Guest")
+		shown = web.get_page("web-story")
+		self.assertEqual((shown["title"], shown["summary"]), ("Web & Story", "Who we are"))
+		self.assertIn(content, shown["content"])
+		self.assertNotRegex(shown["content"], "script|onerror")
+		self.assertEqual(missions.get_page_tags("web-story").page_title, "Web & Story")
+		frappe.db.set_value(page.doctype, page.name, "is_published", 0)
+		self.assertRaises(frappe.DoesNotExistError, web.get_page, "web-story")
+		self.assertEqual(missions.get_page_tags("web-story"), {})
+
+	def test_the_menu_has_the_active_links_in_their_order(self):
+		page = {"doctype": web.PAGE, "page_title": "Web Menu", "route": "web-menu"}
+		page = make({**page, "is_published": 1})
+		link = {"doctype": web.MENU_LINK, "link_to": "Address", "url": "https://web.example"}
+		make({**link, "label": "Web Second", "position": 902, "open_in_new_tab": 1})
+		make({**link, "label": "Web First", "position": 901, "link_to": "Page", "page": page.name})
+		make(
+			{**link, "label": "Web Foot", "location": "Footer", "link_to": "Site Section", "section": "Trips"}
+		)
+		make({**link, "label": "Web Off", "is_active": 0})
+		unsafe = make({**link, "label": "Web Unsafe"})
+		self.assertRaises(frappe.ValidationError, unsafe.update({"url": "javascript:alert(1)"}).save)
+		frappe.db.set_value(unsafe.doctype, unsafe.name, "url", "javascript:alert(1)")
+
+		def get_menu(place: str) -> list[tuple]:
+			links = web.get_site()["menu"][place]
+			return [(x["label"], x["url"], x["new_tab"]) for x in links if x["label"].startswith("Web ")]
+
+		frappe.set_user("Guest")
+		second = ("Web Second", "https://web.example", True)
+		self.assertEqual(get_menu("header"), [("Web First", "/missions/web-menu", False), second])
+		self.assertEqual(get_menu("footer"), [("Web Foot", "/missions/trips", False)])
+		frappe.db.set_value(page.doctype, page.name, "is_published", 0)
+		self.assertEqual(get_menu("header"), [second])
+
+	def test_an_announcement_shows_between_its_dates(self):
+		today = frappe.utils.today()
+		yesterday, tomorrow = frappe.utils.add_days(today, -1), frappe.utils.add_days(today, 1)
+		for message, starts_on, ends_on, is_active in (
+			("Web Today", today, today, 1),
+			("Web Open End", yesterday, None, 1),
+			("Web Over", yesterday, yesterday, 1),
+			("Web Later", tomorrow, None, 1),
+			("Web Off", today, None, 0),
+		):
+			banner = {"message": message, "starts_on": starts_on, "ends_on": ends_on, "is_active": is_active}
+			make({"doctype": web.ANNOUNCEMENT, **banner})
+		link = {"link_label": "Read", "link_url": "javascript:alert(1)"}
+		unsafe = {"doctype": web.ANNOUNCEMENT, "message": "Web Unsafe", "starts_on": today, **link}
+		self.assertRaises(frappe.ValidationError, make, unsafe)
+		frappe.set_user("Guest")
+		shown = [
+			row["message"] for row in web.get_site()["announcements"] if row["message"].startswith("Web ")
+		]
+		self.assertEqual(shown, ["Web Today", "Web Open End"])
 
 	def test_the_portal_shows_and_finds_records_by_name(self):
 		user, missionary = make_missionary("web-names")

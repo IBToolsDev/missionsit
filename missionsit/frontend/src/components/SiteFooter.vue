@@ -1,7 +1,12 @@
 <!-- This source code is freely given for the sake of the gospel (Matthew 10:8)
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
+import MenuLink from '@/components/MenuLink.vue'
 import { site } from '@/data'
+import { addedLinks, HOME, WEBSITE } from '@/layouts/navigation'
+import { __ } from '@/translation'
+
+const ENTRIES = [...WEBSITE.filter((item) => item !== HOME), { key: 'portal', label: __('Member Portal'), route: '/portal' }]
 </script>
 
 <template>
@@ -14,13 +19,8 @@ import { site } from '@/data'
         </p>
       </div>
       <nav :aria-label="__('Footer')" class="grid content-start gap-2 text-sm">
-        <RouterLink to="/missionaries" class="hover:text-white">{{ __('Missionaries') }}</RouterLink>
-        <RouterLink to="/prayer-wall" class="hover:text-white">{{ __('Prayer Wall') }}</RouterLink>
-        <RouterLink to="/directory" class="hover:text-white">{{ __('Church Directory') }}</RouterLink>
-        <RouterLink to="/marketplace" class="hover:text-white">{{ __('Marketplace') }}</RouterLink>
-        <RouterLink to="/trips" class="hover:text-white">{{ __('Trips') }}</RouterLink>
-        <RouterLink to="/give" class="hover:text-white">{{ __('Give') }}</RouterLink>
-        <RouterLink to="/portal" class="hover:text-white">{{ __('Member Portal') }}</RouterLink>
+        <RouterLink v-for="item in ENTRIES" :key="item.key" :to="item.route" class="hover:text-white">{{ item.label }}</RouterLink>
+        <MenuLink v-for="link in addedLinks('footer', ENTRIES)" :key="link.url + link.label" :link="link" class="hover:text-white" />
       </nav>
       <p class="text-sm leading-6 text-white/60">
         {{ __('"Go ye into all the world, and preach the gospel to every creature."') }}
