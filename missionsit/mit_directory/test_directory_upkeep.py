@@ -20,6 +20,7 @@ from missionsit.patches import copy_newest_church_verification
 CHURCH = "Mit Directory Church"
 VERIFICATION = "Mit Directory Church Verification"
 MISSIONARY = "Mit Directory Missionaries"
+ACCESS = "Mit Directory Access Request"
 
 
 def make(doc: dict):
@@ -126,6 +127,18 @@ class TestDirectoryUpkeep(IntegrationTestCase):
 		bootinfo.user.can_create.append(CHURCH)
 		hide_new_church(bootinfo)
 		self.assertIn(CHURCH, bootinfo.user.can_create)
+
+	def test_a_missionary_reads_a_request_that_an_admin_made_for_them(self):
+		request = make({"doctype": ACCESS, "missionary": self.missionary}).name
+		other = make({"doctype": MISSIONARY, "missionary_name": "Upkeep Other"}).name
+		make({"doctype": ACCESS, "missionary": other})
+		frappe.set_user(self.user)
+		self.assertEqual(frappe.get_list(ACCESS, pluck="name"), [request])
+		doc = frappe.get_doc(ACCESS, request)
+		doc.check_permission("read")
+		doc.status = "Approved"
+		with self.assertRaises(frappe.ValidationError):
+			doc.save()
 
 	def test_a_login_keeps_one_missionary_record(self):
 		second = {"doctype": MISSIONARY, "missionary_name": "Upkeep Again", "user": self.user}
