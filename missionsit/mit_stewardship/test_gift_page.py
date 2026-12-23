@@ -1,59 +1,104 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests for the public gift page: it offers its form only while online giving is switched on and set up."""
+"""Tests for the public gift page: its form, what it says while giving is closed, and the thank-you."""
 
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 import frappe
-from frappe.tests import IntegrationTestCase
 from frappe.utils import set_request
 from frappe.website.serve import get_response
 
-from missionsit.mit_deputation.test_deputation_log import make, make_missionary
-from missionsit.mit_stewardship.doctype.payments import stripe
+from missionsit.api.web import get_site
+from missionsit.mit_deputation.test_deputation_log import make_missionary
+from missionsit.mit_stewardship.online_giving import StripeError
+from missionsit.mit_stewardship.test_online_giving import DONATION, SETTINGS, OnlineGivingTestCase
 
-SETTINGS = "Mit Configs Web App Settings"
 FORM = 'id="missionsit-donate-form"'
 
 
-class TestGiftPage(IntegrationTestCase):
-	def setUp(self):
-		missionary = make_missionary("gift-page")[1]
-		page = {
-			"doctype": "Mit Stewardship Donation Page",
-			"title": "Gift page test",
-			"missionary": missionary,
-		}
-		self.page = make(page)
-
-	def tearDown(self):
-		frappe.set_user("Administrator")
-		frappe.db.rollback()
-		frappe.clear_document_cache(SETTINGS, SETTINGS)
-
-	def open_page(self, giving: int, account: str | None) -> str:
-		frappe.db.set_single_value(SETTINGS, "enable_donations", giving)
-		self.enterContext(patch.object(stripe, "_default_stripe_account", return_value=account))
+class TestGiftPage(OnlineGivingTestCase):
+	def open_page(self, page=None, status: int = 200, **query) -> str:
 		frappe.set_user("Guest")
-		set_request(method="GET", path=f"/donate/{self.page.slug}")
+		set_request(method="GET", path=f"/donate/{(page or self.page).slug}", query_string=urlencode(query))
+		frappe.local.form_dict = frappe._dict(query)
 		response = get_response()
-		self.assertEqual(response.status_code, 200)
+		frappe.local.request = None
+		frappe.set_user("Administrator")
+		self.assertEqual(response.status_code, status)
 		return response.get_data(as_text=True)
 
-	def assert_closed(self, giving: int, account: str | None, reason: str) -> None:
-		html = self.open_page(giving, account)
-		self.assertIn("Gift page test", html)
+	def assert_closed(self, reason: str) -> None:
+		"""Neither the gift page nor the web app offers a gift, and both say why."""
+		site = get_site()
+		self.assertFalse(site["enable_donations"])
+		self.assertIn(reason, site["giving_closed"])
+		html = self.open_page()
+		self.assertIn(self.page.title, html)
 		self.assertIn(reason, html)
 		self.assertNotIn(FORM, html)
-		with self.assertRaisesRegex(frappe.ValidationError, reason):
-			stripe.start_checkout(self.page.name, "gift-page@example.com", 25)
 
 	def test_a_page_takes_no_gifts_while_giving_is_switched_off(self):
-		self.assert_closed(0, "Stripe - USD", "Online giving is paused for now")
+		frappe.db.set_single_value(SETTINGS, "enable_donations", 0)
+		frappe.clear_document_cache(SETTINGS, SETTINGS)
+		self.assert_closed("Online giving is paused for now")
 
-	def test_a_page_takes_no_gifts_without_a_gateway(self):
-		self.assert_closed(1, None, "Online giving is not set up yet")
+	def test_a_page_takes_no_gifts_without_a_stripe_account(self):
+		self.account.return_value = None
+		self.assert_closed("Online giving is not set up yet")
 
 	def test_a_page_offers_its_form_when_giving_works(self):
-		self.assertIn(FORM, self.open_page(1, "Stripe - USD"))
+		self.assertTrue(get_site()["enable_donations"])
+		html = self.open_page()
+		self.assertIn(FORM, html)
+		self.assertIn("Amount (USD)", html)
+		self.assertIn('step="0.01"', html)
+		self.assertIn('step="1"', self.open_page(self.make_page("Yen", currency="JPY")))
+
+	def test_a_page_that_is_closed_is_not_shown(self):
+		self.page.db_set("is_active", 0)
+		self.open_page(status=404)
+
+	def test_a_page_names_the_campaign_of_its_missionary(self):
+		campaign = self.make_campaign(self.missionary)
+		other = self.make_campaign(make_missionary("gift-page-other")[1])
+		self.assertIn(campaign.campaign_name, self.open_page(campaign=campaign.name))
+		self.assertNotIn(campaign.campaign_name, self.open_page(campaign=other.name))
+
+	def test_who_comes_back_unpaid_can_try_again(self):
+		checkout = self.start_and_get()
+		for query in ({"back": 1}, {"session_id": checkout.session_id}):
+			with self.subTest(query):
+				html = self.open_page(**query)
+				self.assertIn("nothing was charged", html)
+				self.assertIn(FORM, html)
+
+	def test_a_giver_is_thanked_in_the_words_of_the_page(self):
+		message = "<p>God <b>bless</b> you</p><script>alert(1)</script>"
+		page = self.make_page("Thanks", thank_you_message=message)
+		checkout = self.start_and_get(page)
+		self.stripe.pay(checkout)
+		# Who paid is thanked, also when the page was closed in the meantime.
+		page.db_set("is_active", 0)
+		html = self.open_page(page, session_id=checkout.session_id)
+		self.assertIn("<p>God <b>bless</b> you</p>", html)
+		self.assertNotIn("alert(1)", html)
+		self.assertIn("$ 25.00", html)
+		self.assertNotIn(FORM, html)
+		self.assertEqual(len(self.get_gifts()), 1)
+		self.commit.assert_called()
+
+		# Another page does not know this payment.
+		self.assertIn(FORM, self.open_page(session_id=checkout.session_id))
+
+	def test_a_giver_who_paid_does_not_read_that_they_did_not(self):
+		checkout = self.start_and_get()
+		self.stripe.pay(checkout)
+		self.stripe.error = StripeError("APIConnectionError")
+		with patch.object(frappe.db, "rollback"):
+			html = self.open_page(session_id=checkout.session_id)
+		self.assertIn("Your gift is on its way", html)
+		self.assertNotIn(FORM, html)
+		self.assertFalse(frappe.db.exists(DONATION, {"missionary": self.missionary}))
+		self.log.assert_called_once_with(checkout.name)

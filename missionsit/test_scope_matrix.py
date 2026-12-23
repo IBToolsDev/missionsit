@@ -28,6 +28,7 @@ OWN_RULES = {
 }
 # The money and the trips of a missionary, which their Organization Admin reads and does not change.
 READ_BY_ORGANIZATION_ADMIN = (
+	"Mit Stewardship Checkout",
 	"Mit Stewardship Donation",
 	"Mit Stewardship Donation Page",
 	"Mit Stewardship Fund",

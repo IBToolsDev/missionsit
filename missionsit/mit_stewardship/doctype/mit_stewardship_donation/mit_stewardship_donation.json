@@ -115,7 +115,8 @@
    "fieldname": "reference",
    "fieldtype": "Data",
    "label": "Reference / Check #",
-   "no_copy": 1
+   "no_copy": 1,
+   "search_index": 1
   },
   {
    "collapsible": 1,
@@ -197,7 +198,7 @@
    "link_fieldname": "donation"
   }
  ],
- "modified": "2026-12-23 13:54:24.939480",
+ "modified": "2026-12-23 14:50:59.811974",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation",

@@ -240,7 +240,6 @@ Add a church,Agregar una iglesia
 Add a fund for gifts,Agregar un fondo para ofrendas
 Add a list with a church_name column and at least one church.,Agregue una lista con una columna church_name y al menos una iglesia.
 Add a participant,Agregar un participante
-Add a Payment Gateway Account for Stripe and make it the default.,Agregue una Cuenta de Pasarela de Pago para Stripe y establézcala como predeterminada.
 Add a request,Agregar una petición
 "Add an email, a phone number or a website, so missionaries can reach you.","Agregue un correo, un teléfono o un sitio web, para que los misioneros puedan contactarle."
 Add another,Agregar otra
@@ -1630,7 +1629,6 @@ Injury,Lesión
 Insert,Inserto
 Insert Date,Fecha del inserto
 Inspection Due,Inspección pendiente
-"Install the <b>payments</b> app, then add a Payment Gateway Account for Stripe.",Instale la aplicación <b>payments</b> y luego agregue una Cuenta de Pasarela de Pago para Stripe.
 Institution,Institución
 Institution Name,Nombre de la institución
 Institution Type,Tipo de institución
@@ -1967,7 +1965,6 @@ Milestones,Hitos
 Milestones past their target date,Hitos que pasaron su fecha objetivo
 Minimum Amount,Monto mínimo
 Minimum amount cannot be negative.,El monto mínimo no puede ser negativo.
-Minimum donation is {0}.,La donación mínima es {0}.
 Minimum: {0},Mínimo: {0}
 Ministries,Ministerios
 Ministry,Ministerio
@@ -4739,3 +4736,31 @@ No prayer partner got the update. Saving it again tries once more.,Ningún compa
 The update went to 1 prayer partner.,La noticia se envió a 1 compañero de oración.
 The update went to {0} prayer partners.,La noticia se envió a {0} compañeros de oración.
 Unknown error,Error desconocido
+Mit Stewardship Checkout,Ofrenda en línea
+Online Gifts,Ofrendas en línea
+one visit of a giver to Stripe's payment page.,una visita de un donante a la página de pago de Stripe.
+"Started: the giver has not paid yet, or the payment is on its way. Expired: nothing was paid.","Iniciada: el donante aún no ha pagado, o el pago está en camino. Vencida: no se pagó nada."
+Started,Iniciada
+Given Through,Ofrendado por medio de
+Checkout Session,Sesión de pago
+Stripe Account,Cuenta de Stripe
+The Stripe Settings record that gifts go to. Leave it empty while there is only one.,El registro de Stripe Settings al que van las ofrendas. Déjelo vacío mientras haya solo uno.
+1. Install the payments app. 2. Add a Stripe Settings record with your two Stripe keys. 3. Choose it here. 4. Switch on Online Giving above.,1. Instale la aplicación payments. 2. Agregue un registro de Stripe Settings con sus dos claves de Stripe. 3. Elíjalo aquí. 4. Active Ofrendas en línea arriba.
+There is no Stripe Settings record named {0}.,No hay ningún registro de Stripe Settings llamado {0}.
+"Add a Stripe Settings record with your two keys. With more than one, choose it in Web App Settings.","Agregue un registro de Stripe Settings con sus dos claves. Si hay más de uno, elíjalo en la configuración de la aplicación web."
+"Install the <b>payments</b> app, then add a Stripe Settings record with your two keys.",Instale la aplicación <b>payments</b> y luego agregue un registro de Stripe Settings con sus dos claves.
+"Set up Stripe first, in Web App Settings. Until then nobody can give online.","Primero configure Stripe, en la configuración de la aplicación web. Hasta entonces nadie puede ofrendar en línea."
+Your gift of {0} for {1} is in.,Recibimos su ofrenda de {0} para {1}.
+Your gift is on its way,Su ofrenda está en camino
+"The payment of {0} for {1} is not confirmed yet. If you have paid, there is nothing more to do: we record your gift as soon as the payment is confirmed.","El pago de {0} para {1} aún no está confirmado. Si ya pagó, no tiene que hacer nada más: registramos su ofrenda en cuanto se confirme el pago."
+See all gift pages,Ver todas las páginas de ofrendas
+"You came back before you paid, so nothing was charged. You can still give here.","Volvió antes de pagar, así que no se cobró nada. Todavía puede ofrendar aquí."
+Your gift goes to the campaign {0}.,Su ofrenda va a la campaña {0}.
+Amount ({0}),Monto ({0})
+The receipt goes to this address.,El recibo se envía a esta dirección.
+"You pay on the next page, which is Stripe's. We never see your card.","Usted paga en la página siguiente, que es de Stripe. Nunca vemos su tarjeta."
+"The payment page could not be opened. Please try again, or write to us.",No se pudo abrir la página de pago. Inténtelo de nuevo o escríbanos.
+Enter the amount you want to give.,Escriba el monto que quiere ofrendar.
+The smallest gift on this page is {0}.,La ofrenda mínima en esta página es {0}.
+This amount is too small for a payment by card. Give a larger one.,Este monto es demasiado pequeño para un pago con tarjeta. Escriba uno mayor.
+This amount is too large for a payment by card. Give a smaller one.,Este monto es demasiado grande para un pago con tarjeta. Escriba uno menor.

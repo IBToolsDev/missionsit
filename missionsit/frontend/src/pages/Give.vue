@@ -49,7 +49,7 @@ const GIFT_PAGES_IN_DESK = `${links.desk}/mit-stewardship-donation-page`
       {{ __('Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.') }}
     </p>
     <p v-if="site.data && !giving" class="mt-4 rounded-4 bg-mist px-4 py-3 text-sm text-ink-soft">
-      {{ __('Online giving is paused for now. To give, contact the office.') }}
+      {{ site.data.giving_closed }}
     </p>
 
     <PageState :resource="give" v-slot="{ data }">

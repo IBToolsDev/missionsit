@@ -29,6 +29,7 @@ from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web
 	is_signup_open,
 )
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_stewardship.online_giving import get_closed_reason
 from missionsit.mit_trips.doctype.mit_trips.mit_trips import takes_applications
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
 from missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page import (
@@ -64,13 +65,15 @@ def get_site() -> dict:
 	portal = frappe.get_cached_doc("Mit Configs Web App Settings")
 	profiles = _published_profiles()
 	countries = {p["field_country"] for p in profiles if p.get("field_country")}
+	giving_closed = get_closed_reason()
 	return {
 		"title": portal.portal_title or _("Missions"),
 		"welcome": portal.welcome_message or "",
 		"footer": portal.footer_text or "",
 		"currency": frappe.db.get_default("currency") or "",
 		"enable_signups": is_signup_open(),
-		"enable_donations": bool(portal.enable_donations),
+		"enable_donations": not giving_closed,
+		"giving_closed": giving_closed or "",
 		"enable_trip_applications": bool(portal.enable_trip_applications),
 		"enable_prayer_requests": _portal_on("enable_prayer_requests"),
 		"enable_marketplace_posts": _portal_on("enable_marketplace_posts"),

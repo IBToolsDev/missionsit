@@ -13,6 +13,9 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from missionsit.mit_contacts.doctype.mit_contacts_supporter.mit_contacts_supporter import (
+	find_or_make_supporter,
+)
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
 
 SUPPORTER = "Mit Contacts Supporter"
@@ -107,7 +110,7 @@ class MitWebAppSubscription(Document):
 
 	def join_list(self) -> None:
 		"""Add the visitor, as a supporter, to the missionary's Web App Subscribers list."""
-		supporter = self.supporter or self.find_or_make_supporter()
+		supporter = self.supporter or find_or_make_supporter(self.missionary, self.email, self.full_name)
 		self.set_email_consent(supporter, True)
 		mailing_list = frappe.db.get_value(LIST, {"missionary": self.missionary, "list_name": LIST_NAME})
 		doc = frappe.get_doc(LIST, mailing_list) if mailing_list else frappe.new_doc(LIST)
@@ -141,23 +144,3 @@ class MitWebAppSubscription(Document):
 			pluck="name",
 		):
 			self.set_email_consent(name, False)
-
-	def find_or_make_supporter(self) -> str:
-		"""The missionary's supporter with this email, made from the subscription when there is none."""
-		found = frappe.db.get_value(SUPPORTER, {"missionary": self.missionary, "email": self.email})
-		if found:
-			return found
-		first, _space, last = self.full_name.strip().partition(" ")
-		doc = frappe.get_doc(
-			{
-				"doctype": SUPPORTER,
-				"missionary": self.missionary,
-				"full_name": self.full_name.strip(),
-				"first_name": first,
-				"last_name": last,
-				"email": self.email,
-				"media_preference": "Email",
-			}
-		)
-		doc.insert(ignore_permissions=True)
-		return doc.name
