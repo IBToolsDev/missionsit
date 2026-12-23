@@ -5,7 +5,7 @@
 
 import frappe
 from frappe.model.document import Document
-from frappe.utils import add_months, flt, getdate, today
+from frappe.utils import add_months, flt, get_last_day, getdate, today
 
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import fill_fund
@@ -33,12 +33,17 @@ class MitStewardshipRecurringDonation(Document):
 			self.missionary = frappe.db.get_value("Mit Contacts Supporter", self.supporter, "missionary")
 
 	def advance_next_payment(self):
-		"""Advance *next_payment_date* by one period and save."""
+		"""Advance *next_payment_date* by one period and save. After a short month the gift goes back to the
+		day that it started on."""
 		if self.status != "Active":
 			return
 		months = FREQUENCY_TO_MONTHS.get(self.frequency, 1)
 		base = getdate(self.next_payment_date or today())
-		self.next_payment_date = add_months(base, months)
+		following = getdate(add_months(base, months))
+		start_day = getdate(self.start_date).day
+		if base == get_last_day(base) and start_day > base.day:
+			following = following.replace(day=min(start_day, get_last_day(following).day))
+		self.next_payment_date = following
 		self.save(ignore_permissions=True)
 
 

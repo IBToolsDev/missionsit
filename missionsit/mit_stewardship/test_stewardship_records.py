@@ -390,6 +390,31 @@ class TestStewardshipRecords(IntegrationTestCase):
 				with self.subTest(doctype=doctype, amount=amount):
 					self.assertRaisesRegex(frappe.ValidationError, "greater than zero", make, doc)
 
+	def test_a_recurring_gift_keeps_its_day_after_a_short_month(self):
+		_, missionary = make_missionary("steward-month")
+		values = {"missionary": missionary, "supporter": make_supporter(missionary, "Monthly Giver")}
+		for start, following, dates in (
+			("2026-01-31", "2026-01-31", ["2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31"]),
+			("2028-01-30", "2028-01-30", ["2028-02-29", "2028-03-30", "2028-04-30", "2028-05-30"]),
+			("2026-01-15", "2026-01-15", ["2026-02-15", "2026-03-15"]),
+			# A next payment that was typed on another day keeps that day.
+			("2026-01-31", "2026-03-10", ["2026-04-10", "2026-05-10"]),
+		):
+			gift = make(
+				{
+					"doctype": P + "Recurring Donation",
+					**values,
+					"amount": 10,
+					"start_date": start,
+					"next_payment_date": following,
+				}
+			)
+			advanced = []
+			for _month in dates:
+				gift.advance_next_payment()
+				advanced.append(str(gift.next_payment_date))
+			self.assertEqual(advanced, dates)
+
 	def test_missionary_works_with_the_pledges_that_an_admin_made_for_them(self):
 		user, missionary = make_missionary("steward-pledged")
 		_, other = make_missionary("steward-unpledged")
