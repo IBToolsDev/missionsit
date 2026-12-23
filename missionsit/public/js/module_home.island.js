@@ -3,8 +3,8 @@
 //
 // Module home: one Vue 3 "island" shared by every module's desk home page (Contacts, Trips,
 // Stewardship, Web App and the rest). Each page's server method returns the same payload shape
-// (see missionsit/module_home.py) and this file draws it. Vue is pulled from esm.sh so no
-// build step is needed, the same as the Overview and Web App islands.
+// (see missionsit/module_home.py) and this file draws it. Vue's browser build is shipped in
+// public/js/lib, so no build step is needed.
 //
 // The Overview is the airmail envelope; each module home is a stamp on it. The header
 // carries the module's stamp in its own ink, the work waiting on the reader comes first,
@@ -20,7 +20,7 @@ import {
 	onBeforeUnmount,
 	nextTick,
 	watch,
-} from "https://esm.sh/vue@3.5.13";
+} from "/assets/missionsit/js/lib/vue.runtime.esm-browser.prod.js";
 
 // --- Helpers ------------------------------------------------------------------------------
 

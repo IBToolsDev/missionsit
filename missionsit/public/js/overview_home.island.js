@@ -2,7 +2,7 @@
 // and is licensed under MIT No Attribution (MIT-0).
 //
 // Overview: a Vue 3 "island" mounted into the Overview desk page.
-// Vue is pulled from esm.sh so no build step is needed.
+// Vue's browser build is shipped in public/js/lib, so no build step is needed.
 //
 // The page reads like airmail from the field: a dispatch at the top (greeting, what is
 // waiting, the verse), then the work waiting on you beside a support ledger, then trends,
@@ -18,7 +18,7 @@ import {
 	ref,
 	watch,
 	nextTick,
-} from "https://esm.sh/vue@3.5.13";
+} from "/assets/missionsit/js/lib/vue.runtime.esm-browser.prod.js";
 
 const API = "missionsit.mit_overview.page.overview.overview.get_dashboard";
 const TREND_API = "missionsit.mit_overview.page.overview.overview.get_trend";
