@@ -119,6 +119,24 @@ class TestTotals(IntegrationTestCase):
 					),
 				)
 
+	def test_totals_follow_a_gift_that_is_changed_moved_and_deleted(self):
+		gift, other = self.gift(100), self.gift(20)
+		self.check((120, 0))
+		gift.amount = 30
+		gift.save()
+		self.check((50, 0))
+		gift.update(self.targets(1))
+		gift.save()
+		self.check((20, 30))
+		gift.update(self.targets(0))
+		gift.save()
+		self.check((50, 0))
+		gift.delete()
+		self.check((20, 0))
+		other.update({"campaign": None, "trip_participant": None, "deposited_to": None})
+		other.save()
+		self.check((0, 0))
+
 	def test_totals_follow_an_expense_that_is_changed_moved_and_deleted(self):
 		expense = self.expense(40)
 		self.check((0, 0), (40, 0))
