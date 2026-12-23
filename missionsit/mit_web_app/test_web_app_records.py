@@ -318,6 +318,11 @@ class TestWebAppRecords(IntegrationTestCase):
 		self.assertEqual((is_closed(), *shown()), (0, True, True))
 		self.assertFalse(set_switch("enable_signups", 0)["on"])
 		self.assertEqual((is_closed(), *shown()), (1, False, False))
+		# frappe.client.set_value gets the value as text.
+		for sent, closed in (("0", 1), ("1", 0), ("0", 1)):
+			settings = frappe.get_doc("Mit Configs Web App Settings")
+			settings.update({"enable_signups": sent}).save()
+			self.assertEqual(is_closed(), closed, sent)
 
 	def test_the_home_counts_the_profile_pages_that_the_reader_looks_after(self):
 		from missionsit.mit_web_app.page.web_app.web_app import get_home

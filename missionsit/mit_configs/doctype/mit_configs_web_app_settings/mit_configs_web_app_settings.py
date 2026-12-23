@@ -23,6 +23,10 @@ class MitConfigsWebAppSettings(Document):
 		self.enable_signups = int(is_signup_open())
 		return self
 
+	def validate(self):
+		# The API can send it as text, and "0" is not empty.
+		self.enable_signups = cint(self.enable_signups)
+
 	def on_update(self):
 		if self.has_value_changed("enable_signups"):
 			frappe.db.set_single_value(WEBSITE, "disable_signup", 0 if self.enable_signups else 1)
