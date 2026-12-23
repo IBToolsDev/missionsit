@@ -12,7 +12,12 @@ their own, and an Organization Admin those of their organizations' missionaries
 
 import frappe
 
-from missionsit.missionary_scope import has_own_permission, is_in_reach, own_conditions
+from missionsit.missionary_scope import (
+	fill_own_missionary,
+	has_own_permission,
+	is_in_reach,
+	own_conditions,
+)
 
 
 def own_missionary(user: str | None = None) -> str | None:
@@ -39,6 +44,7 @@ def set_own_missionary(doc) -> None:
 	under the name of a missionary who is not in their reach."""
 	own = own_missionary()
 	if not own:
+		fill_own_missionary(doc)
 		return
 	if not doc.get("missionary"):
 		doc.missionary = own

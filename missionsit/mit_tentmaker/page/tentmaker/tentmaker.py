@@ -16,6 +16,7 @@ from frappe.utils import getdate
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.tentmaker_scope import ask_for_own_tentmaker, tentmaker_for
 
 JOB = "Mit Tentmaker Job"
 APPLICATION = "Mit Tentmaker Job Application"
@@ -74,8 +75,11 @@ def get_home() -> dict:
 	permits = mh.rows(PERMIT, {"status": "Active"}, ["name", "expiry_date"], order_by="expiry_date asc")
 	earned_filters = {"income_date": [">=", mh.days_ago(SETTINGS.income_days)]}
 	earned = mh.rows(INCOME, earned_filters, ["name", "amount", "currency"])
+	must_start = tentmaker_for(frappe.session.user) == ""
 
-	if active:
+	if must_start:
+		headline = ask_for_own_tentmaker()
+	elif active:
 		headline = mh.plural(
 			active, _("1 job is holding the door open."), _("{0} jobs are holding the door open.")
 		)
@@ -132,7 +136,9 @@ def get_home() -> dict:
 				hint=_("paid work for clients"),
 			),
 		],
-		actions=[
+		actions=[mh.action(_("Create your record"), TENTMAKER, "user-round", primary=True)]
+		if must_start
+		else [
 			mh.action(_("New job"), JOB, "plus", primary=True),
 			mh.action(_("Apply for a job"), APPLICATION, "send"),
 			mh.action(_("Record income"), INCOME, "banknote"),

@@ -117,9 +117,26 @@ def has_own_permission(doc, ptype=None, user=None) -> bool:
 def fill_own_missionary(doc, method=None) -> None:
 	"""before_validate: a Missionary's new record is under their own name. has_permission refuses a
 	record under another missionary's name."""
-	missionary = missionary_for(frappe.session.user)
-	if missionary and not doc.get("missionary"):
-		doc.missionary = missionary
+	fill_own_name(doc, "missionary", missionary_for(frappe.session.user), ask_for_own_missionary())
+
+
+def ask_for_own_missionary() -> str:
+	"""What a Missionary who has no record yet has to do first."""
+	return frappe._(
+		"Create your own record under Missionaries in the Directory first. Every record you add is kept under it."
+	)
+
+
+def fill_own_name(doc, fieldname: str, own: str | None, ask: str) -> None:
+	"""Put *own*, the record that the user works under, in the empty *fieldname* of *doc*. A user who has the
+	role and no record yet could not open again what they add, so their new record waits, and *ask* tells them
+	why. Code that saves with ignore_permissions, such as a public form, is not stopped."""
+	if own is None or doc.get(fieldname):
+		return
+	if own:
+		doc.set(fieldname, own)
+	elif doc.is_new() and not doc.flags.ignore_permissions:
+		frappe.throw(ask)
 
 
 def check_contact_in_reach(

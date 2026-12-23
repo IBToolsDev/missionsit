@@ -14,6 +14,7 @@ import frappe
 
 from missionsit.missionary_scope import (
 	ADMIN_ROLES,
+	fill_own_name,
 	is_new,
 	is_organization_admin,
 	people_for,
@@ -79,6 +80,11 @@ def has_own_permission(doc, ptype=None, user=None) -> bool:
 
 def fill_own_tentmaker(doc, method=None) -> None:
 	"""before_validate: a Tentmaker's new record is under their own name."""
-	tentmaker = tentmaker_for(frappe.session.user)
-	if tentmaker and not doc.get("tentmaker"):
-		doc.tentmaker = tentmaker
+	fill_own_name(doc, "tentmaker", tentmaker_for(frappe.session.user), ask_for_own_tentmaker())
+
+
+def ask_for_own_tentmaker() -> str:
+	"""What a Tentmaker who has no record yet has to do first."""
+	return frappe._(
+		"Create your own record under Tentmakers in the Directory first. Every record you add is kept under it."
+	)

@@ -154,6 +154,7 @@ doc_events = {
 		"after_delete": "missionsit.mit_trips.doctype.mit_trips.mit_trips.refresh_trip_spent",
 	},
 	"Mit Stewardship Donation": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 		"before_insert": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.mark_first_gift",
 		"validate": "missionsit.mit_stewardship.ledger.check_accounts",
 		"on_update": "missionsit.mit_stewardship.ledger.post_donation",
@@ -171,6 +172,7 @@ doc_events = {
 		],
 	},
 	"Mit Stewardship Pledge": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 		"on_update": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
 		"after_delete": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
 	},
@@ -178,8 +180,20 @@ doc_events = {
 		"on_update_after_submit": "missionsit.mit_stewardship.doctype.payments.stripe.on_payment_request_update",
 	},
 	# A church or agency account sees only the churches that a User Permission names (mit_directory_church.py).
+	# A Missionary and a Tentmaker find their own name on new records (missionsit.own_names).
 	"User": {
-		"on_update": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.tell_about_account_without_church",
+		"on_update": [
+			"missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.tell_about_account_without_church",
+			"missionsit.own_names.keep_own_names",
+		],
+	},
+	"Mit Directory Missionaries": {
+		"on_update": "missionsit.own_names.keep_own_names",
+		"after_delete": "missionsit.own_names.keep_own_names",
+	},
+	"Mit Directory Tentmakers": {
+		"on_update": "missionsit.own_names.keep_own_names",
+		"after_delete": "missionsit.own_names.keep_own_names",
 	},
 	# Flow, Frappe's AI agents: the master switch and its rules (missionsit.ai.flow_switch,
 	# missionsit.ai.flow_models). A Frappe without Flow never runs them.
@@ -195,6 +209,27 @@ doc_events = {
 		"after_insert": "missionsit.ai.switch.tell_system_managers_of_new_ai_app",
 	},
 	# A Missionary's new record is under their own name (missionsit.missionary_scope).
+	"Mit Correspondence Interaction": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Log": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Ministry Task": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Correspondence Prayer Letter": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship Donation Page": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Stewardship Recurring Donation": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Web App Missionary Profile Page": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Correspondence Email": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -374,6 +409,7 @@ doc_events = {
 		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
 	},
 	"Mit Contacts Supporter": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 		"on_update": "missionsit.mit_contacts.all_contacts.sync_row",
 		"on_trash": "missionsit.mit_contacts.all_contacts.drop_row",
 	},

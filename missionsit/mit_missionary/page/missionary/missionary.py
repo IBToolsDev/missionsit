@@ -16,6 +16,7 @@ from frappe import _
 from frappe.utils import add_days, getdate, today
 
 from missionsit import module_home as mh
+from missionsit.missionary_scope import ask_for_own_missionary, missionary_for
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_missionary import household_care
 
@@ -76,6 +77,7 @@ BILLS_TO_PAY = {"status": "Active", "is_autopay": 0}
 def get_home() -> dict:
 	own = frappe.db.get_value(MISSIONARY, {"user": frappe.session.user}, "name")
 	me = frappe.get_doc(MISSIONARY, own) if own else None
+	must_start = missionary_for(frappe.session.user) == ""
 	scope = {"missionary": own} if own else {}
 	year = getdate(today()).year
 	this_year = {**scope, "report_date": ["between", [f"{year}-01-01", f"{year}-12-31"]]}
@@ -88,10 +90,12 @@ def get_home() -> dict:
 		lede=_(
 			"Where missionaries serve, who sends them, the support behind them, their family and care, their papers, and the bills to pay."
 		),
-		headline=_headline(me) if me else _all_headline(),
+		headline=ask_for_own_missionary() if must_start else _headline(me) if me else _all_headline(),
 		headline_reads=MISSIONARY,
 		stats=_own_stats(me, this_year) if me else _all_stats(this_year),
-		actions=[
+		actions=[mh.action(_("Create your record"), MISSIONARY, "user-round", primary=True)]
+		if must_start
+		else [
 			mh.action(_("New field report"), FIELD_REPORT, "file-text", primary=True),
 			mh.action(_("New document"), DOCUMENT, "file-badge"),
 			mh.action(_("New ministry goal"), GOAL, "target"),

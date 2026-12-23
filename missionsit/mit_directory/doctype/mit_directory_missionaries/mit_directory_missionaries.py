@@ -28,9 +28,11 @@ class MitDirectoryMissionaries(Document):
 		self._keep_own_user()
 
 	def _keep_own_user(self):
-		"""A Missionary cannot hand their record to another user."""
+		"""A Missionary's own record names their own user, and they cannot hand it to another."""
 		if missionary_for(frappe.session.user) is None:
 			return
+		if self.is_new() and not self.user:
+			self.user = frappe.session.user
 		if self.user != frappe.session.user:
 			frappe.throw(_("Your Missionary record must keep your own user."), frappe.PermissionError)
 
