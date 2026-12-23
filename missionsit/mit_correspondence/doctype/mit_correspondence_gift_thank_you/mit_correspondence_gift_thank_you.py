@@ -51,6 +51,9 @@ class MitCorrespondenceGiftThankYou(Document):
 		elif self.supporter and self.supporter != gift.supporter:
 			# It was written to the first supporter, and may name them.
 			self.message = None
+		if self.due_date and self.donation_date and gift.donation_date:
+			# The time left to thank moves with a corrected gift date.
+			self.due_date = add_days(self.due_date, date_diff(gift.donation_date, self.donation_date))
 		self.update(gift)
 		self.supporter_name = frappe.db.get_value(SUPPORTER, gift.supporter, "full_name")
 		self.due_date = self.due_date or add_days(gift.donation_date or today(), SETTINGS.thank_days)

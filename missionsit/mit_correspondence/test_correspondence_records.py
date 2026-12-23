@@ -182,6 +182,21 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		self.assertEqual([task.supporter for task in tasks], [second])
 		self.assertIn("Letters Supporter 8", tasks[0].title)
 
+	def test_the_due_date_of_a_thank_you_follows_a_corrected_gift_date(self):
+		gift = frappe.get_doc(DONATION, give(make_supporter(self.a, 17), days_ago=2))
+		doc = frappe.get_doc(THANKS, {"donation": gift.name})
+		for days_ago in (6, 1):
+			gift.donation_date = add_days(today(), -days_ago)
+			gift.save()
+			doc.reload()
+			self.assertEqual(
+				getdate(doc.due_date), getdate(add_days(gift.donation_date, thanks.SETTINGS.thank_days))
+			)
+		doc.save()
+		self.assertEqual(
+			getdate(doc.due_date), getdate(add_days(gift.donation_date, thanks.SETTINGS.thank_days))
+		)
+
 	def test_a_thanked_gift_keeps_who_was_thanked(self):
 		first, second = make_supporter(self.a, 9), make_supporter(self.a, 10)
 		gift = frappe.get_doc(DONATION, give(first))
