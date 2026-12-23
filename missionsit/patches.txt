@@ -59,4 +59,5 @@ missionsit.patches.look_up_countries_given
 missionsit.patches.count_goal_pledges_in_one_currency
 missionsit.patches.name_churches_on_deputation_records
 missionsit.patches.copy_newest_church_verification
+missionsit.patches.repair_deputation_records
 missionsit.patches.work_out_totals_again
