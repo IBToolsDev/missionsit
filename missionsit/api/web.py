@@ -25,6 +25,7 @@ from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web
 )
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
+from missionsit.module_home import sum_in_currency
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
@@ -54,6 +55,7 @@ def get_site() -> dict:
 		"title": portal.portal_title or _("Missions"),
 		"welcome": portal.welcome_message or "",
 		"footer": portal.footer_text or "",
+		"currency": frappe.db.get_default("currency") or "",
 		"enable_signups": is_signup_open(),
 		"enable_donations": bool(portal.enable_donations),
 		"enable_trip_applications": bool(portal.enable_trip_applications),
@@ -339,18 +341,35 @@ def get_portal() -> dict:
 	for row in donations + recurring + pledges:
 		row.missionary_name = names.get(row.missionary, row.missionary)
 
-	year_start = frappe.utils.getdate().replace(month=1, day=1)
 	return {
 		"user": _session_user(),
 		"linked": bool(supporters),
-		"given_this_year": sum(
-			d.amount or 0 for d in donations if d.donation_date and d.donation_date >= year_start
-		),
+		"given_this_year": _given_this_year(supporters),
 		"donations": donations,
 		"recurring": recurring,
 		"pledges": pledges,
 		"applications": applications,
 	}
+
+
+def _given_this_year(supporters: list[str]) -> list[dict]:
+	"""What *supporters* gave since 1 January: one amount for each currency, the site's own first."""
+	site_currency = frappe.db.get_default("currency") or ""
+	totals = {}
+	for gift in frappe.get_all(
+		"Mit Stewardship Donation",
+		filters={
+			"supporter": ["in", supporters],
+			"donation_date": [">=", frappe.utils.getdate().replace(month=1, day=1)],
+		},
+		fields=["amount", "currency"],
+	):
+		currency = gift.currency or site_currency
+		totals[currency] = totals.get(currency, 0) + frappe.utils.flt(gift.amount)
+	return [
+		{"currency": currency, "amount": frappe.utils.flt(totals[currency], 2)}
+		for currency in sorted(totals, key=lambda c: (c != site_currency, c))
+	]
 
 
 # Fields a visitor may fill in on a church submission. Everything else (status, review, the
@@ -796,16 +815,19 @@ def _donation_pages(limit: int | None = None) -> list[dict]:
 		order_by="title asc",
 		limit_page_length=limit or 0,
 	)
-	raised = {}
-	if rows:
-		for gift in frappe.get_all(
-			"Mit Stewardship Donation",
-			filters={"donation_page": ["in", [r.name for r in rows]]},
-			fields=["donation_page", "amount"],
-		):
-			raised[gift.donation_page] = raised.get(gift.donation_page, 0) + (gift.amount or 0)
+	gifts = {}
+	for gift in frappe.get_all(
+		"Mit Stewardship Donation",
+		filters={"donation_page": ["in", [r.name for r in rows]]},
+		fields=["donation_page", "amount", "currency"],
+	):
+		gifts.setdefault(gift.donation_page, []).append((gift.amount, gift.currency))
 	names = _missionary_names([r.missionary for r in rows])
 	return [
-		{**row, "raised": raised.get(row.name, 0), "missionary_name": names.get(row.missionary)}
+		{
+			**row,
+			"raised": sum_in_currency(gifts.get(row.name, []), row.currency)[0],
+			"missionary_name": names.get(row.missionary),
+		}
 		for row in rows
 	]

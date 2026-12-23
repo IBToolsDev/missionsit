@@ -252,8 +252,8 @@ def _switches(portal) -> dict:
 def _giving() -> dict:
 	"""Each live gift page and active campaign, with what has come in against its goal. The web API
 	helpers return plain dicts, so their fields are read with get. A campaign carries no currency
-	of its own, so its amounts take the gift pages' currency when they share one."""
-	pages = _donation_pages(limit=4)
+	of its own, because its amounts are in the site's currency."""
+	site_currency = frappe.db.get_default("currency")
 	rows = [
 		{
 			"title": p.get("title"),
@@ -267,9 +267,9 @@ def _giving() -> dict:
 			),
 			"value": p.get("raised") or 0,
 			"target": p.get("goal_amount") or 0,
-			"currency": p.get("currency"),
+			"currency": p.get("currency") or site_currency,
 		}
-		for p in pages
+		for p in _donation_pages(limit=4)
 	] + [
 		{
 			"title": c.get("campaign_name"),
@@ -286,6 +286,7 @@ def _giving() -> dict:
 			),
 			"value": c.get("amount_raised") or 0,
 			"target": c.get("goal_amount") or 0,
+			"currency": site_currency,
 		}
 		for c in _active_campaigns(limit=4)
 	]
@@ -294,7 +295,6 @@ def _giving() -> dict:
 		"giving",
 		_("Giving on the web app"),
 		money=True,
-		currency=mh.one_currency(pages),
 		rows=rows,
 		empty=_("No gift pages or campaigns are live. Make a gift page active to show it on the web app."),
 		more=mh.more(_("All gift pages"), GIFT_PAGE, {"is_active": 1}),
@@ -460,6 +460,8 @@ def _trend() -> dict:
 		{"donation_page": ["is", "set"], "donation_date": [">=", months[0]]},
 		["name", "donation_date", "amount", "currency"],
 	)
+	currency = mh.one_currency(gifts) or frappe.db.get_default("currency")
+	counted = [g for g in gifts if (g.currency or currency) == currency]
 	return mh.section(
 		"chart",
 		"trend",
@@ -467,10 +469,11 @@ def _trend() -> dict:
 		area="full",
 		reads=DONATION,
 		labels=mh.month_labels(months),
-		values=mh.by_month(gifts, "donation_date", months, lambda g: g.amount or 0),
+		values=mh.by_month(counted, "donation_date", months, lambda g: g.amount or 0),
 		type="bar",
 		money=True,
-		currency=mh.one_currency(gifts),
+		currency=currency,
+		note=mh.left_out_text(len(gifts) - len(counted)),
 		total_label=_("given through the web app in the last 12 months"),
 		empty=_("No gifts through the web app in the last 12 months."),
 	)

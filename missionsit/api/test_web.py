@@ -2,7 +2,7 @@
 # and is licensed under MIT No Attribution (MIT-0).
 
 """Tests for what visitors send in through the web app: the country they give, the notes for the reviewer,
-and who sees how to reach the person behind a Marketplace listing."""
+who sees how to reach the person behind a Marketplace listing, and what a donor reads in the Member Portal."""
 
 from unittest.mock import patch
 
@@ -11,6 +11,7 @@ from frappe.tests import IntegrationTestCase
 
 from missionsit.api import portal, web
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_web_app.page.web_app import web_app
 from missionsit.test_tentmaker_scope import make_user
 from missionsit.www.apply import submit_application
 
@@ -19,14 +20,25 @@ SUBMISSION = "Mit Directory Church Submission"
 LISTING = "Mit Marketplace Listing"
 PRAYER = "Mit Prayer Request"
 APPLICATION = "Mit Trips Application"
+DONATION = "Mit Stewardship Donation"
+
+
+def use_default(test: IntegrationTestCase, key: str, value: str) -> None:
+	"""Make *value* the site's own country or currency for one test, which must roll back."""
+	test.addCleanup(frappe.clear_cache)
+	test.addCleanup(frappe.db.rollback)
+	frappe.db.set_default(key, value)
+	frappe.clear_cache()
 
 
 def use_country(test: IntegrationTestCase, country: str) -> None:
-	"""Make *country* the site's own for one test, which must roll back."""
-	test.addCleanup(frappe.clear_cache)
-	test.addCleanup(frappe.db.rollback)
-	frappe.db.set_default("country", country)
-	frappe.clear_cache()
+	use_default(test, "country", country)
+
+
+def make_member(email: str) -> str:
+	"""A user of the website with no role of this app."""
+	user = {"doctype": "User", "email": email, "first_name": "Member", "send_welcome_email": 0}
+	return make({**user, "user_type": "Website User"}).name
 
 
 class TestWeb(IntegrationTestCase):
@@ -110,6 +122,58 @@ class TestWeb(IntegrationTestCase):
 		now = [frappe.db.count(doctype) for doctype in (PRAYER, LISTING, SUBMISSION, APPLICATION)]
 		self.assertEqual(now, counts)
 		self.assertEqual(frappe.db.get_value(blocked.doctype, blocked.name, "refused"), 5)
+
+	def test_a_donor_reads_every_gift_of_the_year_in_its_own_currency(self):
+		use_default(self, "currency", "USD")
+		donor = make_member("web-donor@example.com")
+		_, missionary = make_missionary("web-given")
+		supporter = make(
+			{
+				"doctype": "Mit Contacts Supporter",
+				"full_name": "Web Donor",
+				"email": donor,
+				"missionary": missionary,
+			}
+		)
+		today = frappe.utils.getdate()
+		gifts = [(1, "USD", today)] * 51 + [(0.25, "", today), (0.5, "USD", today), (300, "GBP", today)]
+		gifts += [(90, "USD", today.replace(year=today.year - 1, month=12, day=31))]
+		for amount, currency, date in gifts:
+			gift = {"amount": amount, "currency": currency, "donation_date": date}
+			frappe.get_doc({"doctype": DONATION, "supporter": supporter.name, **gift}).db_insert()
+		frappe.set_user(donor)
+		self.assertEqual(
+			web.get_portal()["given_this_year"],
+			[{"currency": "USD", "amount": 51.75}, {"currency": "GBP", "amount": 300}],
+		)
+
+	def test_amounts_carry_the_currency_they_are_in(self):
+		use_default(self, "currency", "GBP")
+		self.assertEqual(web.get_site()["currency"], "GBP")
+		_, missionary = make_missionary("web-currency")
+		page = make(
+			{
+				"doctype": "Mit Stewardship Donation Page",
+				"title": "Web Currency Page",
+				"slug": "web-currency-page",
+				"missionary": missionary,
+				"currency": "KES",
+				"is_active": 1,
+			}
+		)
+		for amount, currency in ((5000, "KES"), (100, "GBP")):
+			gift = {"amount": amount, "currency": currency, "donation_date": frappe.utils.today()}
+			frappe.get_doc({"doctype": DONATION, "donation_page": page.name, **gift}).db_insert()
+		shown = next(p for p in web.get_give()["pages"] if p["name"] == page.name)
+		self.assertEqual((shown["raised"], shown["currency"]), (5000, "KES"))
+		gifts = [
+			frappe._dict(donation_date=frappe.utils.today(), amount=amount, currency=currency)
+			for amount, currency in ((5000, "KES"), (100, "GBP"), (20, None))
+		]
+		with patch.object(web_app.mh, "rows", return_value=gifts):
+			trend = web_app._trend()
+		self.assertEqual((sum(trend["values"]), trend["currency"]), (120, "GBP"))
+		self.assertEqual(trend["note"], "1 amount in another currency is not counted.")
 
 	def test_the_sender_and_the_review_notes_are_for_admins(self):
 		listing = self.submit_listing("Web Private Sender", email="not an address")

@@ -1,15 +1,18 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
+import { site } from '@/data'
 import { __, lang } from '@/translation'
 
-export function money(value, currency) {
+// An amount in *currency*, else in the site's own, in whole units. With *cents*, an amount that has
+// cents shows them.
+export function money(value, currency, cents = false) {
   const amount = Number(value || 0)
   try {
     return new Intl.NumberFormat(lang, {
       style: 'currency',
-      currency: currency || 'USD',
-      maximumFractionDigits: 0,
+      currency: currency || site.data?.currency,
+      ...(cents && !Number.isInteger(amount) ? {} : { maximumFractionDigits: 0 }),
     }).format(amount)
   } catch {
     return amount.toLocaleString(lang)
