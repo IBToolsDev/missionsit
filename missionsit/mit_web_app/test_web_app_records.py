@@ -225,6 +225,19 @@ class TestWebAppRecords(IntegrationTestCase):
 		)
 		self.assertRaises(frappe.PermissionError, link.insert)
 
+	def test_a_missionary_edits_the_profile_page_that_an_admin_made(self):
+		user, missionary = make_missionary("profile-edit")
+		_, other = make_missionary("profile-edit-other")
+		page = {"doctype": P + "Missionary Profile Page", "page_title": "Web Page"}
+		mine = make({**page, "missionary": missionary})
+		frappe.set_user(user)
+		doc = frappe.get_doc(mine.doctype, mine.name)
+		doc.update({"headline": "Serving in Crete", "is_published": 1}).save()
+		self.assertEqual(frappe.db.get_value(mine.doctype, mine.name, "headline"), "Serving in Crete")
+		self.assertRaises(
+			frappe.PermissionError, frappe.get_doc({**page, "missionary": other, "is_published": 1}).insert
+		)
+
 	def test_a_profile_page_stays_closed_until_it_is_published(self):
 		user, missionary = make_missionary("profile-own")
 		_, second = make_missionary("profile-second")
