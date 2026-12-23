@@ -122,6 +122,7 @@
 - Prayer cards in three sizes (postcard, wallet and bookmark), with a photo, name and tagline on the front and prayer points on the back, printed several to a letter sheet with crop marks for double-sided printing
 - On paper, buttons, videos and the give link print as QR codes, so readers can still follow them
 - Email campaigns with a scheduled send date, to the supporters of their missionary (or of one mailing list) who gave email consent; the daily scheduler sends each campaign when its date is reached
+- An unsubscribe link in campaigns, prayer reminders and trip updates to prayer partners. It needs no login, stops that kind of email, and the same page turns it on again
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
 - Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week. A thank-you that still waits follows its gift when the supporter or the amount is corrected
 - Mailing lists: named groups of a missionary's supporters, filled by how each likes to hear from you. An email campaign can send to one list instead of to every supporter

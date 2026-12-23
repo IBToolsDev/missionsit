@@ -968,6 +968,9 @@ scheduler_events = {
 	],
 }
 
+# The unsubscribe headers of the emails a missionary sends (missionsit.mit_correspondence.unsubscribe).
+make_email_body_message = "missionsit.mit_correspondence.unsubscribe.name_list_headers"
+
 # Only System Managers, Organization Admins and Missions AI Users may use Frappe's MCP server
 # (missionsit.ai.switch).
 auth_hooks = ["missionsit.ai.switch.refuse_mcp_to_other_users"]

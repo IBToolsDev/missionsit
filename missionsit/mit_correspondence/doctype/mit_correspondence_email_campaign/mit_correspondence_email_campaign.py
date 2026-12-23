@@ -11,6 +11,7 @@ from missionsit.mit_configs.editor import renderer
 from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_correspondence_mailing_list import (
 	get_member_supporters,
 )
+from missionsit.mit_correspondence.unsubscribe import SUPPORTER, get_unsubscribe_options
 
 LIST = "Mit Correspondence Mailing List"
 LETTER = "Mit Correspondence Prayer Letter"
@@ -62,6 +63,7 @@ class MitCorrespondenceEmailCampaign(Document):
 				message=renderer.apply_merge(message, names, fields),
 				reference_doctype=self.doctype,
 				reference_name=self.name,
+				**get_unsubscribe_options(SUPPORTER, row.name, row.email),
 			)
 		# This counts as a change, so a form opened before it cannot set the campaign back to unsent.
 		self.db_set({"status": "Sent", "sent_date": frappe.utils.now(), "recipients_count": len(recipients)})
@@ -102,9 +104,7 @@ class MitCorrespondenceEmailCampaign(Document):
 		filters = {"missionary": self.missionary, "consent_email": 1, "status": ["!=", "Do Not Contact"]}
 		if self.mailing_list:
 			filters["name"] = ["in", get_member_supporters(self.mailing_list) or [""]]
-		rows = frappe.get_all(
-			"Mit Contacts Supporter", filters=filters, fields=["email", "first_name", "full_name"]
-		)
+		rows = frappe.get_all(SUPPORTER, filters=filters, fields=["name", "email", "first_name", "full_name"])
 		for row in rows:
 			row.first_name = row.first_name or (row.full_name or "").split(" ")[0]
 		return [row for row in rows if row.email]
