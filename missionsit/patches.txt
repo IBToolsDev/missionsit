@@ -56,4 +56,5 @@ missionsit.patches.gift_records_follow_missionary
 missionsit.patches.fill_deputation_log_series
 missionsit.patches.separate_listing_review_notes
 missionsit.patches.look_up_countries_given
+missionsit.patches.mark_trip_reminders_sent
 missionsit.patches.work_out_totals_again

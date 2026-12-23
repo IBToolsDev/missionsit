@@ -11,6 +11,7 @@ such as Team Training: when a team member has come to as many such meetings as t
 import frappe
 from frappe.model.document import Document
 from frappe.query_builder.functions import Count
+from frappe.utils import get_datetime
 
 from missionsit.mit_trips.doctype.mit_trips_update.mit_trips_update import check_on_trip, check_trip_in_reach
 
@@ -23,7 +24,7 @@ class MitTripsMeeting(Document):
 
 	def validate(self):
 		check_trip_in_reach(self.trip)
-		if self.ends_on and self.starts_on and self.ends_on < self.starts_on:
+		if self.ends_on and self.starts_on and get_datetime(self.ends_on) < get_datetime(self.starts_on):
 			frappe.throw(frappe._("The meeting must end after it starts."))
 		if self.is_new() and not self.get("attendance"):
 			self.add_team()

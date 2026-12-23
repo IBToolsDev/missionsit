@@ -1055,8 +1055,6 @@ Enable Supporter Signup Form,Habilitar formulario de inscripción de sostenedore
 Enable Trip Application Form,Habilitar formulario de solicitud de viajes
 Enable Trip Applications,Habilitar solicitudes de viajes
 End Date,Fecha de fin
-End Date cannot be before Start Date.,La fecha de fin no puede ser anterior a la fecha de inicio.
-End date must be on or after the start date.,La fecha de fin debe ser igual o posterior a la fecha de inicio.
 End of the page: what is below this line does not print,Fin de la página: lo que está debajo de esta línea no se imprime
 Ended,Finalizado
 Ending and Travel (Days),Finales y viajes (días)
@@ -4462,7 +4460,7 @@ delete its tokens,elimine sus tokens
 {0} home,Inicio de {0}
 {0} incident on {1}: {2},Incidente {0} en {1}: {2}
 {0} is already used by the web app. Choose another web address.,{0} ya lo usa la aplicación web. Elija otra dirección web.
-{0} is due for {1} on {2}. Your gifts are {3} short of it.,{0} de {1} vence el {2}. A sus ofrendas les faltan {3} para cubrirlo.
+{0} is due for {1} on {2}. Your gifts are {3} short of all payments due by then.,{0} de {1} vence el {2}. A sus ofrendas les faltan {3} para cubrir todos los pagos hasta esa fecha.
 {0} is listed twice.,{0} aparece dos veces.
 {0} is marked Do Not Contact.,{0} está marcado como No contactar.
 {0} is not a contact of this missionary.,{0} no es un contacto de este misionero.
@@ -4587,3 +4585,10 @@ This trip does not take applications now.,Este viaje no recibe solicitudes ahora
 {0} trips in other currencies are not counted.,{0} viajes en otras monedas no se cuentan.
 {0} is already on the team.,{0} ya está en el equipo.
 {0} is on the team as Accepted now.,{0} ahora está en el equipo como Aceptado.
+Flight {0} lands at an earlier time than it leaves. Check that both are local times.,El vuelo {0} llega a una hora anterior a la de salida. Verifique que ambas sean horas locales.
+Local time at the airport,Hora local del aeropuerto
+Requirements Reminded On,Requisitos recordados el
+Payment Reminded For,Pago recordado del
+The due date of the last payment they were reminded of.,La fecha de vencimiento del último pago que se le recordó.
+{0} leaves tomorrow.,{0} sale mañana.
+Tomorrow: {0},Mañana: {0}

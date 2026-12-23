@@ -38,8 +38,7 @@ class MitTrips(Document):
 		self.set_onload("left_out", left_out_text(self.get_spent()[1]))
 
 	def validate(self):
-		if self.start_date and self.end_date and self.end_date < self.start_date:
-			frappe.throw(frappe._("End date must be on or after the start date."))
+		self.validate_from_to_dates("start_date", "end_date")
 		self.set_budget()
 		self.warn_schedule_against_cost()
 		self.fill_gear()

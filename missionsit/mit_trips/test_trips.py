@@ -444,7 +444,9 @@ class TestTrips(IntegrationTestCase):
 		_user, missionary = make_missionary("copy")
 		original = trip("Test Copied Trip", missionary)
 		goer = make({"doctype": PARTICIPANT, "trip": original.name, "full_name": "Test Copy Goer"})
-		original.append("duties", {"duty_date": original.start_date, "duty": "Cook", "participant": goer.name})
+		original.append(
+			"duties", {"duty_date": original.start_date, "duty": "Cook", "participant": goer.name}
+		)
 		original.append("gear", {"item": "Tent", "assigned_to": goer.name, "packed": 1})
 		original.save(ignore_permissions=True)
 

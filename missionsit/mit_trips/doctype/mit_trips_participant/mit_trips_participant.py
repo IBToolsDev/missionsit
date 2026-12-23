@@ -42,6 +42,8 @@ class MitTripsParticipant(Document):
 			# Set by the daily reminders and by a trip's report, also while the form is open.
 			self.feedback_key = before.feedback_key
 			self.feedback_requested_on = before.feedback_requested_on
+			self.requirements_reminded_on = before.requirements_reminded_on
+			self.payment_reminded_for = before.payment_reminded_for
 			thanked = {row.name: row.thanked_on for row in before.prayer_partners}
 			for row in self.prayer_partners:
 				row.thanked_on = thanked.get(row.name, row.thanked_on)
