@@ -60,19 +60,21 @@ def get_cards(kind: str, fieldname: str, today: date) -> Iterator[dict]:
 
 
 def get_calls(today: date) -> Iterator[dict]:
-	"""A call to each supporter who stopped giving. A task made since the day they stopped counts as this one."""
+	"""A call to each supporter who stopped giving. A task made since the day they stopped, or since their last
+	gift was recorded, counts as this one, also when the number of days is raised later."""
 	last_made, last_gifts, months = get_last_made("Lapsed"), get_last_gifts(), get_months_to_next_gift()
 	for supporter in get_supporters({"status": ["not in", ["Do Not Contact", "Lapsed"]]}):
-		last_gift = last_gifts.get(supporter.name)
-		if not last_gift:
+		gift = last_gifts.get(supporter.name)
+		if not gift:
 			continue
-		stopped_on = add_days(add_months(last_gift, months.get(supporter.name, 0)), SETTINGS.lapsed_days)
+		stopped_on = add_days(add_months(gift.day, months.get(supporter.name, 0)), SETTINGS.lapsed_days)
 		made = last_made.get(supporter.name)
-		if not add_years(today, -1) <= stopped_on <= today or (made and made >= stopped_on):
+		has_call = made and (made >= stopped_on or made > getdate(gift.recorded))
+		if has_call or not add_years(today, -1) <= stopped_on <= today:
 			continue
 		yield {
 			"doctype": TASK,
-			"title": _("Call {0}, who last gave on {1}").format(supporter.full_name, formatdate(last_gift)),
+			"title": _("Call {0}, who last gave on {1}").format(supporter.full_name, formatdate(gift.day)),
 			"task_type": "Call",
 			"tag": "Lapsed",
 			"supporter": supporter.name,
@@ -99,15 +101,16 @@ def get_last_made(tag: str) -> dict[str, date]:
 	return {task.supporter: getdate(task.made) for task in made}
 
 
-def get_last_gifts() -> dict[str, date]:
-	"""The day of each supporter's last gift, to any missionary and in any currency."""
+def get_last_gifts() -> dict[str, dict]:
+	"""The day of each supporter's last gift, to any missionary and in any currency, and when they last had one
+	recorded."""
 	gifts = frappe.get_all(
 		"Mit Stewardship Donation",
-		fields=["supporter", {"MAX": "donation_date", "as": "last"}],
+		fields=["supporter", {"MAX": "donation_date", "as": "day"}, {"MAX": "creation", "as": "recorded"}],
 		group_by="supporter",
 		order_by=None,
 	)
-	return {gift.supporter: gift.last for gift in gifts}
+	return {gift.supporter: gift for gift in gifts}
 
 
 def get_months_to_next_gift() -> dict[str, int]:

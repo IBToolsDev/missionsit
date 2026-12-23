@@ -109,6 +109,20 @@ class TestFollowUpTasks(IntegrationTestCase):
 		self.assertFalse(self.gets_call(self.supporter(800)))
 		self.assertFalse(self.gets_call(self.supporter(200, status="Lapsed")))
 
+	def test_a_lapse_gets_no_second_call_when_the_days_are_raised(self):
+		supporter = self.supporter(95)
+		frappe.db.set_value(DONATION, {"supporter": supporter}, "creation", add_days(self.today, -95))
+		make_follow_up_tasks()
+		frappe.db.set_value(
+			TASK, {"supporter": supporter, "tag": "Lapsed"}, "creation", add_days(self.today, -5)
+		)
+		set_value(SETTINGS, "lapsed_days", 95)
+		self.assertFalse(self.gets_call(supporter))
+		# A gift from before that call, recorded after it, starts a new count.
+		self.gift(supporter, 10)
+		self.assertFalse(self.gets_call(supporter, in_days=84))
+		self.assertTrue(self.gets_call(supporter, in_days=85))
+
 	def test_a_quarterly_or_yearly_gift_is_not_missed_before_it_is_due(self):
 		for doctype, frequency, status, not_yet, missed in (
 			("Mit Stewardship Pledge", "Quarterly", "Giving", 170, 190),
