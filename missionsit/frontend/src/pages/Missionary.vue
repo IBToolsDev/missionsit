@@ -6,6 +6,7 @@ import { Avatar } from 'frappe-ui'
 import GoalBar from '@/components/GoalBar.vue'
 import PageState from '@/components/PageState.vue'
 import PrayerCard from '@/components/PrayerCard.vue'
+import UpdatesForm from '@/components/UpdatesForm.vue'
 import { pageResource, site } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
 import { useIsMobile } from '@/layouts/useIsMobile'
@@ -94,6 +95,14 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
               </li>
             </ul>
           </section>
+          <UpdatesForm v-if="site.data?.enable_subscriptions" :key="profile.slug" :missionary="profile.slug" :name="first" />
+          <RouterLink
+            v-if="site.data?.enable_contact_form"
+            :to="{ path: '/contact', query: { to: profile.slug } }"
+            class="flex items-center justify-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 text-sm font-semibold hover:border-airmail hover:text-airmail"
+          >
+            <span class="lucide-mail size-4" aria-hidden="true" />{{ __('Write to {0}', [first]) }}
+          </RouterLink>
         </aside>
       </div>
     </PageState>

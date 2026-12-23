@@ -17,7 +17,11 @@ export const DIRECTORY = { key: 'directory', label: __('Church Directory'), icon
 export const MARKETPLACE = { key: 'marketplace', label: __('Marketplace'), icon: 'lucide-store', route: '/marketplace' }
 export const PUBLIC_TRIPS = { key: 'public-trips', label: __('Trips'), icon: 'lucide-plane', route: '/trips' }
 export const GIVE = { key: 'give', label: __('Give'), icon: 'lucide-gift', route: '/give' }
+export const CONTACT = { key: 'contact', label: __('Contact us'), icon: 'lucide-mail', route: '/contact' }
 export const WEBSITE = [HOME, MISSIONARIES, PRAYER_WALL, DIRECTORY, MARKETPLACE, PUBLIC_TRIPS, GIVE]
+
+/** The contact form, while it is open. */
+export const openForms = () => (site.data?.enable_contact_form ? [CONTACT] : [])
 
 /** The links an admin added to the 'header' or the 'footer'. One to a section that the menu has
  * already in *entries* is not drawn twice. */
@@ -69,8 +73,8 @@ export function useNavigation() {
 
   const sections = computed(() => {
     // A member has the trips in their portal.
-    const website = site.data?.user ? WEBSITE.filter((item) => item !== PUBLIC_TRIPS) : WEBSITE
-    const links = addedLinks('header')
+    const website = [...WEBSITE.filter((item) => item !== PUBLIC_TRIPS || !site.data?.user), ...openForms()]
+    const links = addedLinks('header', [...WEBSITE, ...openForms()])
     if (inPortal.value) return [{ label: __('Website'), items: website, links }]
     const portal = site.data?.user ? [MY_GIVING, TRIPS, ...(hasWork.value ? [YOUR_WORK] : [])] : []
     return [

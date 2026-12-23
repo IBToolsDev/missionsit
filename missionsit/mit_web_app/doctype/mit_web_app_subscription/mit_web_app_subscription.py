@@ -43,8 +43,10 @@ class MitWebAppSubscription(Document):
 		):
 			frappe.throw(_("{0} already gets these updates.").format(self.email))
 		now = frappe.utils.now_datetime()
-		if self.status == "Confirmed" and not self.confirmed_on:
-			self.confirmed_on = now
+		if self.status == "Confirmed":
+			self.confirmed_on = self.confirmed_on or now
+			# They signed up again, so the next time they stop counts.
+			self.unsubscribed_on = None
 		if self.status == "Unsubscribed" and not self.unsubscribed_on:
 			self.unsubscribed_on = now
 
@@ -58,6 +60,40 @@ class MitWebAppSubscription(Document):
 	def on_trash(self):
 		if self.mailing_list:
 			self.leave_list()
+
+	@property
+	def missionary_name(self) -> str:
+		return frappe.db.get_value("Mit Directory Missionaries", self.missionary, "missionary_name")
+
+	def email_link(self) -> None:
+		"""Email the visitor the page that confirms the signup, or that stops the updates they get already. The
+		email does not repeat the name that was typed, because anyone can type anything there."""
+		if self.status == "Confirmed":
+			subject = _("You get updates from {0}")
+			text = _(
+				"Someone signed up this address for updates from {0}. You get them already, so there is nothing to do."
+			)
+			label = _("Stop or keep these updates")
+		else:
+			subject = _("Confirm that you want updates from {0}")
+			text = _(
+				"Someone signed up this address for updates from {0}. If it was you, confirm it on this page. If not, do nothing, and you get no updates."
+			)
+			label = _("Confirm the signup")
+		url = frappe.utils.get_url(f"/missions/updates?key={self.subscription_key}")
+		try:
+			frappe.sendmail(
+				recipients=[self.email],
+				subject=subject.format(self.missionary_name),
+				message=f"<p>{frappe.utils.escape_html(text.format(self.missionary_name))}</p>"
+				f'<p><a class="btn btn-primary" href="{url}">{label}</a></p><p>{url}</p>',
+				reference_doctype=self.doctype,
+				reference_name=self.name,
+				add_unsubscribe_link=0,
+			)
+		except frappe.OutgoingEmailError:
+			frappe.clear_last_message()
+			frappe.throw(_("We cannot send emails right now, so we cannot sign you up. Try again later."))
 
 	def confirm(self) -> None:
 		"""Confirm the subscription, from the link in its email."""

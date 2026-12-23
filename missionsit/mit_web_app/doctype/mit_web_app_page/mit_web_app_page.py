@@ -22,6 +22,7 @@ RESERVED = {
 	"api",
 	"app",
 	"assets",
+	"contact",
 	"directory",
 	"files",
 	"give",
@@ -33,6 +34,7 @@ RESERVED = {
 	"prayer",
 	"prayer-wall",
 	"trips",
+	"updates",
 }
 # Addresses that a link on the web app may have, besides a path on this site.
 SAFE_SCHEMES = {"http", "https", "mailto", "tel"}

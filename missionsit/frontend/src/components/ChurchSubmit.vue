@@ -134,6 +134,7 @@ const input = 'w-full rounded-4 border border-ink/15 bg-white px-3 py-2 text-[15
       v-if="sent"
       class="mt-6 bg-sage-tint"
       :title="plural(sent, __('Thank you. The church is waiting for review.'), __('Thank you. {0} churches are waiting for review.'))"
+      :text="__('It appears on the map once our team has checked it.')"
       :again="__('Add another')"
       @again="sent = 0"
     />

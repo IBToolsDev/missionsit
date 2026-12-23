@@ -259,7 +259,7 @@ bench --site your-site.localhost set-config missions_map_style "https://tiles.ex
 
 `bench build` runs the build for you through the root `package.json`. In the desk, **Web App** opens a home page for running it: switch signups, online giving, trip applications, prayer requests, Marketplace posts, the contact form and update signups on or off, and see what is still missing before it looks finished.
 
-The same switches, the web app's title, welcome and footer, and the email that contact messages go to are in **Configs > Web App Settings**. Member signups is the site's own signup setting (Website Settings), so on a new site it is off until you switch it on. The Web App module also keeps what the web app shows and what comes in through it:
+The same switches, the web app's title, welcome and footer, the thank you after a form, and the email that contact messages to the mission go to are in **Configs > Web App Settings**. Member signups is the site's own signup setting (Website Settings), so on a new site it is off until you switch it on. The Web App module also keeps what the web app shows and what comes in through it:
 
 - **Pages, Menu Links and Announcements**: the mission's own pages (such as About Us, at `/missions/about`), links in the header and footer besides the web app's own, and a banner across the top between two dates. Visitors see a page, and a link to it, only while it is published.
 - **Stories, Galleries and Endorsements**: stories from the field (published only when the people in them agreed), photo albums, and a pastor's or supporter's word about a missionary once approved.
@@ -271,11 +271,12 @@ A missionary sees only their own stories, galleries, endorsements, campaign upda
 
 The web app's pages:
 
-- **Missionaries**: every missionary whose Missionary Profile Page is published, with a search and a country filter. Each profile shows the missionary's gift pages, trips and prayer requests.
+- **Missionaries**: every missionary whose Missionary Profile Page is published, with a search and a country filter. Each profile shows the missionary's gift pages, trips and prayer requests, and a signup for their updates. The visitor gets an email with a link to `/missions/updates`, where they confirm the signup, and can stop the updates later. Signups need an outgoing Email Account.
 - **Prayer Wall**: prayer requests set to *Shown* in the desk's **On the Prayer Wall** field, with an "I prayed" count and the prayers of the last week on each. The Answered view also shows the praise reports set to show on the wall. Visitors can send a request; it waits as *Waiting for review* until someone shows it.
 - **Church Directory**: the map of churches, a search that flies to a church by name, a "Near me" button, and the form for adding churches.
 - **Marketplace**: free resources for missionaries (a place to stay, a car, care, books, supplies). Anyone can post one; it waits in *Pending Review* until it is made Active. Visitors see what is offered and where; only signed-in missionaries, churches, agencies and admins see how to reach the person offering it, and only admins see who sent it and the review notes.
 - **Trips**: the trips that are being planned or open, with a link to the application form of each one that takes applications. Visitors need no account.
+- **Contact us**: a message to the mission or to one missionary. It is kept under Contact Messages, and whoever answers it gets it by email.
 - **Give**: gift pages and campaigns, each linked to the missionary's profile.
 - **Member Portal**: a signed-in member's gifts, monthly giving, trip applications and upcoming trips. Under **Your work** (`/missions/portal/work`), a read-only list for each desk module their account can open. A list can name a record that the member may not open, such as a church; that row is plain text.
 

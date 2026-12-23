@@ -13,7 +13,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
-from missionsit.patches import give_subscribers_email_consent
+from missionsit.patches import give_subscribers_email_consent, move_pages_to_free_addresses
 from missionsit.test_tentmaker_scope import make_user
 from missionsit.www import go
 
@@ -131,6 +131,14 @@ class TestWebAppRecords(IntegrationTestCase):
 		first.headline = "An older address stays"
 		first.save()
 		self.assertEqual(first.route, "missionaries/José")
+
+	def test_a_page_moves_off_the_addresses_of_the_forms(self):
+		page = make({"doctype": P + "Page", "page_title": "Web Contact", "route": "web-contact"})
+		frappe.db.delete(page.doctype, {"route": ["in", ["contact", "contact-page"]]})
+		frappe.db.set_value(page.doctype, page.name, "route", "contact")
+		for _run in range(2):
+			move_pages_to_free_addresses.execute()
+			self.assertEqual(frappe.db.get_value(page.doctype, page.name, "route"), "contact-page")
 
 	def test_blocked_sender_message_is_spam(self):
 		self.assertRaises(

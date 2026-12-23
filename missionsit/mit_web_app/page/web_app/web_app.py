@@ -11,6 +11,7 @@ links people follow.
 
 import frappe
 from frappe import _
+from frappe.email.doctype.email_account.email_account import EmailAccount
 
 from missionsit import module_home as mh
 from missionsit.api.web import _active_campaigns, _donation_pages
@@ -244,13 +245,18 @@ def _without_profile() -> dict | None:
 
 def _switches(portal) -> dict:
 	can_edit = bool(frappe.has_permission(SETTINGS, "write"))
+	hints = {field: _(hint) for field, (_label, hint) in SWITCHES.items()}
+	if not EmailAccount.find_default_outgoing():
+		hints["enable_subscriptions"] = _(
+			"Set up an outgoing Email Account first. Each signup is confirmed by email."
+		)
 	return mh.section(
 		"switches",
 		"switches",
 		_("What visitors can do"),
 		rows=[
-			{"field": field, "label": _(label), "hint": _(hint), "on": bool(portal.get(field))}
-			for field, (label, hint) in SWITCHES.items()
+			{"field": field, "label": _(label), "hint": hints[field], "on": bool(portal.get(field))}
+			for field, (label, _hint) in SWITCHES.items()
 		],
 		method=SWITCH_API,
 		can_edit=can_edit,

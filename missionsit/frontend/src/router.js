@@ -23,6 +23,8 @@ const routes = [
   { path: '/directory', name: 'Directory', component: () => import('./pages/Directory.vue'), meta: { title: __('Church Directory') } },
   { path: '/marketplace', name: 'Marketplace', component: () => import('./pages/Marketplace.vue'), meta: { title: __('Marketplace') } },
   { path: '/trips', name: 'Trips', component: () => import('./pages/Trips.vue'), meta: { title: __('Trips') } },
+  { path: '/contact', name: 'Contact', component: () => import('./pages/Contact.vue'), meta: { title: __('Contact us') } },
+  { path: '/updates', name: 'Updates', component: () => import('./pages/Updates.vue'), meta: { title: __('Updates by email') } },
   { path: '/give', name: 'Give', component: () => import('./pages/Give.vue'), meta: { title: __('Give') } },
   {
     path: '/portal',
