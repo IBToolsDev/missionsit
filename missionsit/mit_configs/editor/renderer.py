@@ -436,15 +436,11 @@ def get_merge_for_everyone(config: dict) -> dict:
 def _render_sheet(doc, context: dict) -> str:
 	"""A page smaller than a letter, several to a sheet: a card's front and back, or one whole page."""
 	config = context["config"]
-	page = {**context, "fragment": True}
-	if config.get("sides_field"):
-		width, height = paper.get_face_size(paper.get_page(doc, config))
-		front = {**context, "face_width": width, "face_height": height}
-		faces = [frappe.render_template(paper.FRONT_TEMPLATE, front)]
-		if paper.has_back(doc, config):
-			faces.append(frappe.render_template(TEMPLATE, {**page, "parts": config.get("parts", PARTS)}))
-	else:
-		faces = [frappe.render_template(TEMPLATE, page)]
+	width, height = paper.get_face_size(paper.get_page(doc, config))
+	page = {**context, "fragment": True, "face_width": width, "face_height": height}
+	faces = [frappe.render_template(paper.FRONT_TEMPLATE, page)] if config.get("sides_field") else []
+	if not faces or paper.has_back(doc, config):
+		faces.append(frappe.render_template(paper.FACE_TEMPLATE, page))
 	return paper.render_sheet(doc, context, faces)
 
 

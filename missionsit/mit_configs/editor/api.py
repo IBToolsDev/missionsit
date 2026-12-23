@@ -5,8 +5,6 @@
 PDF. Also the Custom Field that gives a doctype added on the Editor tab its blocks table, and the boot info that
 tells the desk which doctypes have the editor."""
 
-import io
-
 import frappe
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
@@ -108,6 +106,7 @@ def get_look(doctype: str, missionary: str | None = None) -> dict:
 		"accent": style.accent_color,
 		"give_url": style.give_url,
 		"give_label": style.give_label,
+		"give_qr": paper.qr_data_uri(style.give_url) if style.give_url else None,
 		"signature": style.signature,
 		"footer": style.footer,
 	}
@@ -131,16 +130,8 @@ def get_share(doctype: str, name: str) -> dict:
 		"url": url,
 		"published": True,
 		"live": _profile_published(letter.get("missionary")),
-		"qr_svg": _qr_svg(url),
+		"qr_svg": paper.get_qr_svg(url, scale=8, quiet_zone=2),
 	}
-
-
-def _qr_svg(text: str) -> str:
-	from pyqrcode import create as qrcreate
-
-	stream = io.BytesIO()
-	qrcreate(text).svg(stream, scale=8, quiet_zone=2, xmldecl=False)
-	return stream.getvalue().decode()
 
 
 @frappe.whitelist(methods=["POST"])

@@ -118,6 +118,22 @@ const CSS = `
 .mle-page.mle-sized { position: relative; max-width: none; border-radius: 0; }
 .mle-page-end { position: absolute; left: -10px; right: -10px; border-top: 2px dashed #f87171; padding-top: 2px;
 	font: 11px ${SANS}; color: #dc2626; text-align: right; pointer-events: none; }
+.mle-page-end span { background: #ffffff; }
+.mle-page-end.mle-end-above { border-top: 0; border-bottom: 2px dashed #f87171; padding: 0 0 2px; transform: translateY(-100%); }
+/* A card's back, and the give link's QR code in the corner of any small page: as face.html prints them. */
+.mle-cardback .mle-body { padding: 14px; }
+.mle-cardback.mle-beside .mle-body { padding-right: 108px; }
+.mle-cardback .mle-list > .mle-block:first-child > :not(.mle-bar) { margin-top: 0; }
+.mle-sized .mle-btnbox { margin: 20px 0; }
+.mle-sized .mle-btnbox, .mle-sized .mle-paperlink { min-height: 88px; }
+.mle-corner { position: absolute; display: flex; align-items: center; justify-content: flex-end; gap: 10px; text-align: right;
+	font-family: ${SANS}; background: rgba(255, 255, 255, 0.85); }
+.mle-corner-column { flex-direction: column; align-items: flex-end; gap: 6px; }
+.mle-corner img { flex: none; display: block; }
+.mle-corner b { display: block; font-size: 15px; line-height: 1.2; margin: 0 0 4px; }
+.mle-corner span { display: block; font-size: 12px; line-height: 1.2; color: #52525b; word-break: break-all; }
+.mle-cardback .mle-corner b { font-size: 11px; }
+.mle-cardback .mle-corner span { font-size: 9px; }
 .mle-side-label { font: 600 11px ${SANS}; letter-spacing: 1px; text-transform: uppercase; color: #71717a; text-align: center; margin: 0 0 6px; }
 .mle-side-label + .mle-page { margin-bottom: 20px; }
 .mle-front { display: flex; flex-direction: column; overflow: hidden; }
@@ -131,16 +147,16 @@ const CSS = `
 .mle-front-words img { height: 40px; width: auto; margin: 0 auto 10px; }
 .mle-front-name { font-weight: bold; line-height: 1.15; margin: 0; }
 .mle-front-rule { width: 48px; height: 3px; margin: 12px auto; }
-.mle-page .mle-front-tag { font: 18px/1.35 ${SANS}; color: #3f3f46; text-align: center; }
+.mle-front .mle-front-tag { line-height: 1.35; color: #3f3f46; }
 .mle-page { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; color: #27272a;
-	font-family: ${SERIF}; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+	letter-spacing: normal; font-family: ${SERIF}; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 .mle-page .mle-sans { font-family: ${SANS}; }
 .mle-masthead { padding: 24px 32px 8px; text-align: center; }
 .mle-masthead img { height: 56px; width: auto; display: block; margin: 0 auto 8px; }
 .mle-org { font: 13px ${SANS}; letter-spacing: 1px; text-transform: uppercase; color: #71717a; margin: 0; }
 .mle-coverbox { padding: 16px 32px 0; }
 .mle-titlebox { padding: 24px 32px 4px; }
-.mle-title { font: bold 28px/1.25 ${SANS}; color: #18181b; }
+.mle-page .mle-in.mle-title { font: bold 28px/1.25 ${SANS}; color: #18181b; }
 .mle-date { font: 14px ${SANS}; color: #71717a; margin: 6px 0 0; }
 .mle-body { padding: 8px 32px 8px; }
 .mle-list { display: flex; flex-direction: column; }
@@ -198,13 +214,13 @@ const CSS = `
 .mle-divider div { border-top: 1px solid #e4e4e7; }
 
 .mle-rich .control-label, .mle-rich .help-box { display: none; }
-.mle-page .mle-rich .form-group, .mle-page .mle-rich .frappe-control { margin: 0; }
+.mle-page .mle-rich .form-group, .mle-page .mle-rich .frappe-control { margin: 0; font: inherit; letter-spacing: inherit; }
 .mle-page .mle-rich .ql-toolbar { display: none; font-family: ${SANS}; font-style: normal; background: #ffffff;
 	border: 1px solid #e4e4e7 !important; border-radius: 6px; margin-bottom: 6px; }
 .mle-block:focus-within .mle-rich .ql-toolbar { display: block; }
 .mle-page .mle-rich .ql-container { border: 0 !important; background: transparent !important; font: inherit; }
 .mle-page .mle-rich .ql-editor { padding: 0; min-height: 1.6em; max-height: none; font: inherit; color: inherit !important;
-	line-height: inherit; background: transparent !important; border-radius: 3px; }
+	line-height: inherit; background: transparent !important; border-radius: 3px; height: auto; resize: none; }
 .mle-page .mle-rich .ql-editor:hover, .mle-page .mle-rich .ql-editor:focus { background: rgba(59, 130, 246, 0.07) !important; }
 .mle-page .mle-rich .ql-editor p { margin: 0 0 1em; }
 .mle-page .mle-rich .ql-editor p:last-child { margin-bottom: 0; }
@@ -338,17 +354,20 @@ function addStyles() {
 
 // --- Inline controls --------------------------------------------------------------------------------------
 
+// Make a box as tall as the text in it, so that a long line wraps the way it prints.
+const grow = (el) => {
+	if (!el) return;
+	el.style.height = "auto";
+	el.style.height = `${el.scrollHeight}px`;
+};
+
 // One line of text that wraps and grows like the text it stands for. Enter does not add a line.
 const Line = {
 	props: ["modelValue", "placeholder", "readonly", "cls"],
 	emits: ["update:modelValue"],
 	setup(props, { emit }) {
 		const el = ref(null);
-		const fit = () => {
-			if (!el.value) return;
-			el.value.style.height = "auto";
-			el.value.style.height = `${el.value.scrollHeight}px`;
-		};
+		const fit = () => grow(el.value);
 		onMounted(fit);
 		onUpdated(fit);
 		return () =>
@@ -371,7 +390,7 @@ const Line = {
 const line = (value, onInput, placeholder, readonly, cls = "") =>
 	h(Line, { modelValue: value, placeholder, readonly, cls, "onUpdate:modelValue": onInput });
 
-// A bulleted list, one input a line: Enter starts the next item, Backspace on an empty item removes it.
+// A bulleted list, one box an item: Enter starts the next item, Backspace on an empty item removes it.
 const Items = {
 	props: ["modelValue", "placeholder", "readonly", "color"],
 	emits: ["update:modelValue"],
@@ -401,12 +420,15 @@ const Items = {
 			return h("div", lines.map((text, i) =>
 				h("div", { class: "mle-item" }, [
 					h("span", { style: { color: props.color } }, "•"),
-					h("input", {
+					h("textarea", {
 						ref: (el) => (inputs[i] = el),
+						rows: 1,
 						class: "mle-in",
 						value: text,
 						placeholder: i === 0 ? props.placeholder : "",
 						readonly: props.readonly,
+						onVnodeMounted: (box) => grow(box.el),
+						onVnodeUpdated: (box) => grow(box.el),
 						onInput: (e) => {
 							lines[i] = e.target.value;
 							save();
@@ -879,7 +901,7 @@ function blockView(block, { readonly, frm, look, selected }) {
 					line(block.caption, set("caption"), __("e.g. $3,200 of $5,000"), readonly),
 				]),
 				block.button_url
-					? h("div", h("span", { class: "mle-btn", style: { background: look.primary } },
+					? h("div", { class: "mle-paperlink" }, h("span", { class: "mle-btn", style: { background: look.primary } },
 							h("input", { class: "mle-in", value: block.button_label, readonly, placeholder: __("Help reach the goal"),
 								size: Math.max((block.button_label || "").length, 18),
 								onInput: (e) => set("button_label")(e.target.value) })))
@@ -893,7 +915,7 @@ function blockView(block, { readonly, frm, look, selected }) {
 					? photo("image")
 					: h("div", { class: "mle-video-thumb" }, [h("img", { src: thumbnail, alt: "" }),
 							h("div", { class: "mle-play" }, h("span", "▶"))]),
-				h("div", h("span", { class: "mle-btn", style: { background: look.primary } },
+				h("div", { class: "mle-paperlink" }, h("span", { class: "mle-btn", style: { background: look.primary } },
 					h("input", { class: "mle-in", value: block.button_label, readonly, placeholder: __("Watch the video"),
 						size: Math.max((block.button_label || "").length, 15),
 						onInput: (e) => set("button_label")(e.target.value) }))),
@@ -1373,14 +1395,40 @@ const Editor = {
 			];
 		};
 
+		// Where the text of a small page ends and its give link's QR code stands, the same as face.html prints it.
+		const corner = (size) => {
+			const card = !!config.sides_field;
+			const [width, height] = size;
+			const [edge, code] = card ? [14, 66] : [28, 88];
+			const give = parts.includes("give") ? look.give_url : "";
+			const beside = !!give && width > height;
+			return { card, edge, code, give, beside, end: height - edge - (give && !beside ? code + 10 : 0), height };
+		};
+		const cornerView = ({ card, edge, code, give, beside, end, height }) =>
+			give
+				? h("div", {
+						class: `mle-corner mle-fixed ${beside ? "mle-corner-column" : ""}`,
+						title: __("Set in Editor settings"),
+						style: beside
+							? { right: `${edge}px`, top: `${edge}px`, width: "84px", height: `${height - 2 * edge}px` }
+							: { right: `${edge}px`, left: `${edge}px`, top: `${end + 10}px`, height: `${code}px` },
+					}, [
+						h("div", [
+							h("b", { style: { color: look.primary } }, look.give_label),
+							h("span", card ? give.replace(/^https?:\/\//, "") : give),
+						]),
+						h("img", { src: look.give_qr, alt: "", width: code, height: code }),
+					])
+				: null;
+
 		// What the letter shows below the blocks, from the look: signature, give button and footer.
-		const pageFoot = () => {
+		const pageFoot = (size) => {
 			const fixed = __("Set in Editor settings");
 			return [
 				look.signature && parts.includes("signature")
 					? h("div", { class: "mle-sign mle-fixed", title: fixed, innerHTML: look.signature })
 					: null,
-				look.give_url && parts.includes("give")
+				look.give_url && parts.includes("give") && !size
 					? h("div", { class: "mle-give mle-fixed", title: fixed },
 							h("span", { class: "mle-btn", style: { background: look.primary } }, look.give_label))
 					: null,
@@ -1559,7 +1607,8 @@ const Editor = {
 							empty: __("Click to add a photo"),
 							"onUpdate:modelValue": (url) => frm.set_value(config.cover_field, url) }))
 					: null,
-				h("div", { class: "mle-front-words" }, [
+				h("div", { class: "mle-front-words",
+					style: { fontSize: `${Math.min(18, Math.max(11, Math.floor(words / 15)))}px` } }, [
 					look.logo ? h("img", { src: look.logo, alt: "" }) : null,
 					h("p", { class: "mle-front-name", style: { color: look.primary,
 						fontSize: `${Math.min(30, Math.max(16, Math.floor(words / 9)))}px` } }, look.display_name || ""),
@@ -1578,12 +1627,14 @@ const Editor = {
 		const pageView = () => {
 			const size = pageSize();
 			const card = !!config.sides_field && size;
+			const place = size && corner(size);
 			return h("div", { class: "mle-canvas" }, [
 				card ? h("div", { class: "mle-side-label" }, __("Front")) : null,
 				card ? frontView(size) : null,
 				card && hasBack() ? h("div", { class: "mle-side-label" }, __("Back")) : null,
 				card && !hasBack() ? null : h("div", {
-					class: `mle-page ${size ? "mle-sized" : ""} ${readonly ? "" : "mle-edit"}`,
+					class: `mle-page ${size ? "mle-sized" : ""} ${card ? "mle-cardback" : ""} ${
+						place?.beside ? "mle-beside" : ""} ${readonly ? "" : "mle-edit"}`,
 					style: sized(size),
 					// A click on the page outside every block shows the letter's own settings.
 					onMousedown: (e) => !e.target.closest(".mle-block, .mle-headgroup") && select(null),
@@ -1607,10 +1658,12 @@ const Editor = {
 							? null
 							: h("div", { class: "mle-empty" }, __("Click a block on the left, or drag it here.")),
 					]),
-					...pageFoot(),
-					size
-						? h("div", { class: "mle-page-end", style: { top: `${size[1]}px` } },
-							__("End of the page: what is below this line does not print"))
+					...pageFoot(size),
+					place ? cornerView(place) : null,
+					place
+						? h("div", { class: `mle-page-end ${place.give && !place.beside ? "mle-end-above" : ""}`,
+								style: { top: `${place.end}px` } },
+							h("span", __("End of the page: what is below this line does not print")))
 						: null,
 				]),
 			]);

@@ -16,6 +16,7 @@ import frappe
 
 SHEET_TEMPLATE = "mit_configs/editor/templates/sheet.html"
 FRONT_TEMPLATE = "mit_configs/editor/templates/card_front.html"
+FACE_TEMPLATE = "mit_configs/editor/templates/face.html"
 DESIGN_PPI = 110  # 17px body text prints at about 11pt
 CSS_PPI = 96
 # width and height in inches, and how many go across and down a letter sheet
@@ -127,10 +128,19 @@ def render_sheet(doc, context: dict, faces: list[str]) -> str:
 	)
 
 
-def qr_data_uri(text: str) -> str:
-	"""A QR code of *text* as an SVG data URI, to print where paper cannot be clicked."""
+def get_qr_svg(text: str, scale: int, quiet_zone: int) -> str:
+	"""A QR code of *text* that is drawn whole at any size. With medium error correction its squares stay
+	large enough to scan on a small card."""
 	from pyqrcode import create as qrcreate
 
 	stream = io.BytesIO()
-	qrcreate(text).svg(stream, scale=4, quiet_zone=1, xmldecl=False)
-	return "data:image/svg+xml;base64," + base64.b64encode(stream.getvalue()).decode()
+	code = qrcreate(text, error="M")
+	code.svg(stream, scale=scale, quiet_zone=quiet_zone, xmldecl=False)
+	size = code.get_png_size(scale, quiet_zone)
+	return stream.getvalue().decode().replace("<svg ", f'<svg viewBox="0 0 {size} {size}" ', 1)
+
+
+def qr_data_uri(text: str) -> str:
+	"""A QR code of *text* as an SVG data URI, to print where paper cannot be clicked."""
+	svg = get_qr_svg(text, scale=4, quiet_zone=1)
+	return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()

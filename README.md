@@ -121,7 +121,7 @@
 - Newsletters: numbered issues of a missionary's news, sent by an Email Campaign and published on the web at their own link (/newsletter/<id>)
 - Bulletin inserts: a half page for a supporting church's Sunday bulletin, printed two to a letter sheet to cut in half
 - Prayer cards in three sizes (postcard, wallet and bookmark), with a photo, name and tagline on the front and prayer points on the back, printed several to a letter sheet with crop marks for double-sided printing
-- On paper, buttons, videos and the give link print as QR codes, so readers can still follow them
+- On paper, buttons, videos and the give link print as QR codes, so readers can still follow them. On cards and inserts the give code keeps the bottom right corner, and a text that is too long is cut before it
 - Email campaigns with a scheduled send date, to the supporters of their missionary (or of one mailing list) who gave email consent; each goes out within an hour of its time, and marks the prayer letter or newsletter it sends as Sent. A campaign that cannot be sent says why in a comment, and the Correspondence home lists it
 - An unsubscribe link in campaigns, prayer reminders and trip updates to prayer partners. It needs no login, stops that kind of email, and the same page turns it on again
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
