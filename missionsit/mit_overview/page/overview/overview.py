@@ -245,8 +245,7 @@ def get_support() -> dict | None:
 	recurring gifts, each turned into a monthly amount. Promised pledges are shown apart, since
 	they are not coming in yet.
 
-	A pledge and a recurring gift for the same commitment would both count. They are separate
-	records with no link between them, so there is nothing to match them on.
+	A recurring gift that pays a giving pledge counts once, with the pledge.
 
 	Only one currency counts, the one that most of the targets are in, and the note says what is left out.
 
@@ -265,17 +264,22 @@ def get_support() -> dict | None:
 
 	names = [m.name for m in targeted]
 
-	def monthly(doctype: str, status: str) -> list[tuple]:
+	def monthly(doctype: str, status: str, *fields: str) -> list[tuple]:
 		rows = frappe.get_list(
 			doctype,
 			filters={"missionary": ["in", names], "status": status, "frequency": ["in", list(PER_MONTH)]},
-			fields=["amount", "frequency", "currency"],
+			fields=["amount", "frequency", "currency", *fields],
 			limit_page_length=0,
 		)
-		return [((r.amount or 0) * PER_MONTH[r.frequency], r.currency) for r in rows]
+		return [
+			((r.amount or 0) * PER_MONTH[r.frequency], r.currency)
+			for r in rows
+			if r.pledge_status != "Giving"
+		]
 
 	committed, other_committed = mh.sum_in_currency(
-		monthly("Mit Stewardship Pledge", "Giving") + monthly("Mit Stewardship Recurring Donation", "Active"),
+		monthly("Mit Stewardship Pledge", "Giving")
+		+ monthly("Mit Stewardship Recurring Donation", "Active", "pledge.status as pledge_status"),
 		currency,
 	)
 	promised, other_promised = mh.sum_in_currency(monthly("Mit Stewardship Pledge", "Promised"), currency)

@@ -340,7 +340,7 @@ function ProgressSection(s) {
 								: figure(r.value, opts);
 						return h("li", { key: `${r.doctype}:${r.name}`, class: "mh-progress__item" }, [
 							h("div", { class: "mh-progress__line" }, [
-								h("button", { type: "button", class: "mh-progress__name", onClick: () => openDoc(r.doctype, r.name) }, r.title),
+								h("button", { type: "button", class: "mh-progress__name", onClick: () => (r.filters ? openList(r.doctype, r.filters) : openDoc(r.doctype, r.name)) }, r.title),
 								h("span", { class: "mh-progress__figures" }, [
 									figures,
 									r.target ? h("span", { class: "mh-progress__pct" }, `${pct}%`) : null,

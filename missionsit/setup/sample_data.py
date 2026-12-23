@@ -1708,6 +1708,12 @@ def _fund(fund_name: str) -> str | None:
 	return frappe.db.get_value("Mit Stewardship Fund", filters)
 
 
+def _pledge(supporter: str, missionary: str) -> str | None:
+	"""Resolve the names of a sample supporter and missionary to the pledge between them."""
+	filters = {"supporter": _supporter(supporter), "missionary": _missionary(missionary)}
+	return frappe.db.get_value("Mit Stewardship Pledge", filters)
+
+
 def _campaign(campaign_name: str | None) -> str | None:
 	"""Resolve a sample web app campaign's name to its record name."""
 	return campaign_name and frappe.db.get_value("Mit Web App Campaign", {"campaign_name": campaign_name})
@@ -1764,6 +1770,7 @@ def _ensure_recurring_donations() -> None:
 				"doctype": "Mit Stewardship Recurring Donation",
 				"supporter": _supporter(full),
 				"missionary": _missionary(row[3]),
+				"pledge": _pledge(full, row[3]),
 				"fund": _fund("General Support"),
 				"amount": row[5],
 				"frequency": "Monthly",
@@ -1788,6 +1795,7 @@ def _ensure_donations() -> None:
 					"doctype": "Mit Stewardship Donation",
 					"supporter": _supporter(full),
 					"missionary": _missionary(missionary),
+					"pledge": _pledge(full, missionary),
 					"fund": _fund("General Support"),
 					"amount": amount,
 					"donation_date": add_days(today(), offset),

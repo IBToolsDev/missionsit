@@ -10,6 +10,7 @@ need a hand.
 
 import frappe
 from frappe import _
+from frappe.utils import get_first_day, get_quarter_start, get_year_start
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
@@ -93,6 +94,7 @@ def get_home() -> dict:
 			_trend(gifts, months),
 			_recent(),
 			_by_fund(months[0]),
+			_pledged(),
 			_budget(),
 			_accounts(),
 			_claims(),
@@ -170,13 +172,73 @@ def _amounts(records, field: str = "amount") -> list[tuple]:
 
 
 def _committed() -> list[tuple]:
-	"""Pledges that are giving and active recurring gifts, each turned into a monthly amount."""
+	"""Pledges that are giving and active recurring gifts, each turned into a monthly amount. A recurring gift
+	that pays a giving pledge counts once, with the pledge."""
 	monthly = {"frequency": ["in", list(mh.PER_MONTH)]}
 	fields = ["name", "amount", "frequency", "currency"]
-	found = mh.rows(PLEDGE, {"status": "Giving", **monthly}, fields) + mh.rows(
-		RECURRING, {"status": "Active", **monthly}, fields
+	pledges = mh.rows(PLEDGE, {"status": "Giving", **monthly}, fields)
+	recurring = mh.rows(
+		RECURRING, {"status": "Active", **monthly}, [*fields, "pledge.status as pledge_status"]
 	)
+	found = pledges + [r for r in recurring if r.pledge_status != "Giving"]
 	return [((r.amount or 0) * mh.PER_MONTH[r.frequency], r.currency) for r in found]
+
+
+def _pledged() -> dict | None:
+	"""What the giving pledges have brought in this month, quarter or year, against what was pledged for it. A
+	one-time pledge has no such period, so it counts every gift."""
+	if not (mh.can_read(PLEDGE) and mh.can_read(DONATION)):
+		return None
+	giving = {"status": "Giving"}
+	pledges, currency, left_out = mh.in_one_currency(
+		mh.rows(PLEDGE, giving, ["name", "amount", "currency", "frequency", "received"])
+	)
+	today = mh.today()
+	year_start = get_year_start(today)
+	gifts = mh.rows(
+		DONATION,
+		{"pledge": ["is", "set"], "donation_date": [">=", year_start]},
+		["name", "pledge", "amount", "currency", "donation_date"],
+	)
+	return mh.section(
+		"progress",
+		"pledged",
+		_("Pledged and received"),
+		area="side",
+		money=True,
+		currency=currency,
+		note=mh.join(_("The gifts recorded with a giving pledge."), mh.left_out_text(left_out)),
+		rows=[
+			{
+				"title": label,
+				"doctype": PLEDGE,
+				"name": frequency,
+				"filters": {**giving, "frequency": frequency},
+				"meta": period,
+				"value": _came_in(own, gifts, since, currency),
+				"target": sum(p.amount or 0 for p in own),
+			}
+			for frequency, label, period, since in (
+				("Monthly", _("Monthly pledges"), _("This month"), get_first_day(today)),
+				("Quarterly", _("Quarterly pledges"), _("This quarter"), get_quarter_start(today)),
+				("Annual", _("Annual pledges"), _("This year"), year_start),
+				("One-time", _("One-time pledges"), _("So far"), None),
+			)
+			if (own := [p for p in pledges if p.frequency == frequency])
+		],
+		empty=_("No pledges are giving yet."),
+		card=True,
+	)
+
+
+def _came_in(pledges, gifts, since, currency) -> float:
+	"""What the *gifts* since *since* add up to for *pledges*, or without a date all that they received."""
+	if not since:
+		return sum(p.received for p in pledges)
+	names = {p.name for p in pledges}
+	return mh.sum_in_currency(
+		[(g.amount, g.currency) for g in gifts if g.pledge in names and g.donation_date >= since], currency
+	)[0]
 
 
 def _trend(gifts, months) -> dict:

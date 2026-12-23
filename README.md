@@ -19,7 +19,7 @@
 
 ### Supporters & giving
 - One missionary manages supporters from first contact through active partnership, moving them through a partnership funnel (Contact, Appointment, Presentation, Partner, Lapsed) that each sending organization can customize
-- Pledges track each supporter's commitment and frequency, and the pledge progress chart compares pledged amounts against gifts received
+- Pledges track each supporter's commitment and frequency, with what has come in so far and the last gift, and the Stewardship home compares what was pledged for this month, quarter and year with the gifts received
 - Donations allocate to named funds (General Support, project funds), roll up to the missionary, and credit any linked pledge automatically
 - Recurring donations advance on their due date through a daily scheduler and record the gateway subscription when they renew
 - Automatic thank-you task on every donation, linked back to the supporter, so no gift goes unacknowledged
@@ -184,7 +184,7 @@
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings
 
 ### Stewardship
-- Funds, pledges, donations and recurring donations tied together so a pledge's balance updates whenever a gift comes in
+- Funds, pledges, donations and recurring donations tied together: a pledge shows what its gifts add up to, in its own currency, and its first gift moves it from Promised to Giving. A recurring gift can name the pledge it pays, and then counts once in the monthly support
 - Expense tracking by category and financial period
 - Budgets, each line measured against what was spent in its own period, fund and currency, and a general ledger view for the missionary's own bookkeeping
 - A default fund, the missionary's own or a shared one, that new gifts, pledges and recurring gifts start with

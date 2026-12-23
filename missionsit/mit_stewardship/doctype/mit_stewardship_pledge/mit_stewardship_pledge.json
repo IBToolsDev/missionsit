@@ -15,6 +15,10 @@
   "currency",
   "frequency",
   "status",
+  "section_break_received",
+  "received",
+  "column_break_received",
+  "last_gift_on",
   "section_break_2",
   "start_date",
   "end_date",
@@ -93,7 +97,33 @@
    "options": "Promised\nGiving\nPaused\nLapsed\nEnded",
    "default": "Promised",
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "description": "A promised pledge changes to Giving when its first gift is recorded."
+  },
+  {
+   "fieldname": "section_break_received",
+   "fieldtype": "Section Break",
+   "label": "Gifts to This Pledge"
+  },
+  {
+   "fieldname": "received",
+   "fieldtype": "Currency",
+   "label": "Received So Far",
+   "options": "currency",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "What the gifts that name this pledge add up to."
+  },
+  {
+   "fieldname": "column_break_received",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_gift_on",
+   "fieldtype": "Date",
+   "label": "Last Gift On",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "section_break_2",
@@ -121,9 +151,14 @@
    "group": "Giving",
    "link_doctype": "Mit Stewardship Donation",
    "link_fieldname": "pledge"
+  },
+  {
+   "group": "Giving",
+   "link_doctype": "Mit Stewardship Recurring Donation",
+   "link_fieldname": "pledge"
   }
  ],
- "modified": "2026-12-23 09:55:44.649219",
+ "modified": "2026-12-23 13:54:24.937113",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Pledge",

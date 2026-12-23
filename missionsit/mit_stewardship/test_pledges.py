@@ -1,24 +1,34 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests for what follows a pledge: a support goal goes up and down with its missionary's pledges, and the
-Overview never adds pledges of different frequencies."""
+"""Tests for what follows a pledge: it keeps what its gifts add up to, a recurring gift that pays it counts
+once, a support goal goes up and down with its missionary's pledges, and the Overview never adds pledges of
+different frequencies."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
-from frappe.utils import today
+from frappe.utils import add_days, getdate, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_overview.page.overview import overview
+from missionsit.mit_stewardship.page.stewardship import stewardship
 from missionsit.mit_stewardship.test_stewardship_records import make_supporter
-from missionsit.patches import drop_pledges_committed_card, reopen_support_goals
+from missionsit.patches import (
+	add_up_gifts_to_pledges,
+	drop_pledges_committed_card,
+	reopen_support_goals,
+)
+from missionsit.test_module_homes import use_currency
 
 PLEDGE = "Mit Stewardship Pledge"
 GOAL = "Mit Deputation Support Goal"
+DONATION = "Mit Stewardship Donation"
+RECURRING = "Mit Stewardship Recurring Donation"
 
 
 class TestPledges(IntegrationTestCase):
 	def setUp(self):
+		use_currency(self, "USD")
 		self.user, self.missionary = make_missionary("pledges")
 		self.supporter = make_supporter(self.missionary, "Pledge Giver")
 
@@ -33,12 +43,45 @@ class TestPledges(IntegrationTestCase):
 				"missionary": self.missionary,
 				"supporter": self.supporter,
 				"amount": amount,
+				"currency": "USD",
 				"frequency": "Monthly",
 				"status": "Giving",
 				"start_date": today(),
 				**values,
 			}
 		)
+
+	def gift(self, amount: float, pledge=None, **values):
+		return make(
+			{
+				"doctype": DONATION,
+				"missionary": self.missionary,
+				"supporter": self.supporter,
+				"pledge": pledge and pledge.name,
+				"amount": amount,
+				"currency": "USD",
+				"donation_date": today(),
+				**values,
+			}
+		)
+
+	def recurring(self, amount: float, pledge=None):
+		return make(
+			{
+				"doctype": RECURRING,
+				"missionary": self.missionary,
+				"supporter": self.supporter,
+				"pledge": pledge and pledge.name,
+				"amount": amount,
+				"currency": "USD",
+				"frequency": "Monthly",
+				"start_date": today(),
+			}
+		)
+
+	def check_received(self, pledge, received: float, last=None) -> None:
+		pledge.reload()
+		self.assertEqual((pledge.received, pledge.last_gift_on), (received, last and getdate(last)))
 
 	def goal(self, amount: float, **values):
 		return make(
@@ -102,3 +145,78 @@ class TestPledges(IntegrationTestCase):
 		drop_pledges_committed_card.execute()
 		self.assertFalse(frappe.db.exists("Number Card", card))
 		self.assertFalse(frappe.get_doc("Dashboard", dashboard).cards)
+
+	def test_a_pledge_keeps_what_its_gifts_add_up_to(self):
+		pledge, other = self.pledge(100), self.pledge(50)
+		opened_earlier = frappe.get_doc(PLEDGE, pledge.name)
+		earlier = add_days(today(), -40)
+		first, second = self.gift(100, pledge, donation_date=earlier), self.gift(30, pledge)
+		self.check_received(pledge, 130, today())
+		opened_earlier.save()
+		self.check_received(pledge, 130, today())
+		second.pledge = other.name
+		second.save()
+		self.check_received(pledge, 100, earlier)
+		self.check_received(other, 30, today())
+		first.delete()
+		self.check_received(pledge, 0)
+
+	def test_a_gift_in_another_currency_does_not_count_and_the_form_says_so(self):
+		pledge = self.pledge(100, status="Promised")
+		self.gift(5000, pledge, currency="KES")
+		self.check_received(pledge, 0)
+		self.assertEqual(pledge.status, "Promised")
+		pledge.run_method("onload")
+		self.assertIn("1 amount in another currency", pledge.get_onload("left_out"))
+
+	def test_the_first_gift_moves_a_promised_pledge_to_giving(self):
+		pledge, paused = self.pledge(100, status="Promised"), self.pledge(100, status="Paused")
+		self.gift(100, pledge)
+		self.gift(100, paused)
+		self.assertEqual((pledge.reload().status, paused.reload().status), ("Giving", "Paused"))
+
+	def test_a_recurring_gift_that_pays_a_giving_pledge_counts_once(self):
+		frappe.db.set_value(
+			"Mit Directory Missionaries", self.missionary, {"full_support_target": 1000, "currency": "USD"}
+		)
+		pledge = self.pledge(100)
+		self.recurring(100, pledge)
+		self.recurring(25)
+		frappe.set_user(self.user)
+		stats = {stat["label"]: stat["value"] for stat in stewardship.get_home()["stats"]}
+		self.assertEqual((overview.get_support()["committed"], stats["Committed a month"]), (125, 125))
+		pledge.db_set("status", "Paused")
+		self.assertEqual(overview.get_support()["committed"], 125)
+
+	def test_a_gift_of_a_recurring_gift_counts_for_its_pledge(self):
+		pledge = self.pledge(100)
+		gift = self.gift(100, recurring_donation=self.recurring(100, pledge).name)
+		self.assertEqual(gift.pledge, pledge.name)
+		self.check_received(pledge, 100, today())
+
+	def test_the_home_shows_what_came_in_of_what_was_pledged(self):
+		monthly, yearly = self.pledge(100), self.pledge(1200, frequency="Annual")
+		one_time, promised = self.pledge(500, frequency="One-time"), self.pledge(70, status="Promised")
+		earlier = add_days(today(), -800)
+		for pledge, amount in ((monthly, 40), (yearly, 300), (one_time, 200)):
+			self.gift(amount, pledge)
+			self.gift(50, pledge, donation_date=earlier)
+		self.gift(10)
+		self.assertEqual(promised.reload().received, 0)
+		frappe.set_user(self.user)
+		block = next(s for s in stewardship.get_home()["sections"] if s["key"] == "pledged")
+		self.assertEqual(
+			{row["name"]: (row["value"], row["target"]) for row in block["rows"]},
+			{"Monthly": (40, 100), "Annual": (300, 1200), "One-time": (250, 500)},
+		)
+		self.assertEqual(block["currency"], "USD")
+
+	def test_pledges_from_before_get_what_they_received(self):
+		pledge, empty = self.pledge(100, status="Promised"), self.pledge(100)
+		self.gift(100, pledge)
+		pledge.db_set({"received": 0, "last_gift_on": None, "status": "Promised"})
+		modified = frappe.db.get_value(PLEDGE, pledge.name, "modified")
+		add_up_gifts_to_pledges.execute()
+		self.check_received(pledge, 100, today())
+		self.check_received(empty, 0)
+		self.assertEqual((pledge.status, pledge.modified), ("Promised", modified))

@@ -1,11 +1,16 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-// What a gift, a pledge and a recurring gift share on the form: the missionary follows the supporter, and a
-// new one starts with the fund of its pledge or gift page, or else the default fund. Each of the three forms
-// includes this file.
+// What a gift, a pledge and a recurring gift share on the form: the missionary follows the supporter, only the
+// supporter's own pledges are offered, and a new one starts with the fund of its pledge or gift page, or else
+// the default fund. Each of the three forms includes this file.
 
 const giftForm = {
+	setup(frm) {
+		if (!frm.fields_dict.pledge) return;
+		frm.set_query("pledge", () => (frm.doc.supporter ? { filters: { supporter: frm.doc.supporter } } : {}));
+	},
+
 	onload(frm) {
 		frm.last_supporter = frm.doc.supporter;
 		frm.filled_fund = null;
@@ -40,14 +45,17 @@ async function supporterMissionary(name) {
 
 // The server fills an empty fund in the same way when the record is saved.
 async function fillFund(frm) {
-	const { fund, missionary, pledge, recurring_donation, donation_page } = frm.doc;
-	if (!frm.is_new() || (fund && fund !== frm.filled_fund)) return;
+	const { missionary, pledge, recurring_donation, donation_page } = frm.doc;
+	const links = { missionary, pledge, recurring_donation, donation_page };
+	const mayFill = () => frm.is_new() && (!frm.doc.fund || frm.doc.fund === frm.filled_fund);
+	if (!mayFill()) return;
 	const starting = await frappe.xcall(
 		"missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund.get_starting_fund",
-		{ missionary, pledge, recurring_donation, donation_page },
+		links,
 		"GET",
 	);
-	if (!frm.is_new() || frm.doc.missionary !== missionary || (frm.doc.fund || null) !== (fund || null)) return;
+	// Another link may have changed in the meantime, and has asked again.
+	if (Object.keys(links).some((field) => frm.doc[field] !== links[field]) || !mayFill()) return;
 	frm.filled_fund = starting;
-	if ((fund || null) !== starting) await frm.set_value("fund", starting);
+	if ((frm.doc.fund || null) !== starting) await frm.set_value("fund", starting);
 }

@@ -4,3 +4,9 @@
 {% include "missionsit/public/js/gift_form.js" %}
 
 frappe.ui.form.on("Mit Stewardship Pledge", giftForm);
+
+frappe.ui.form.on("Mit Stewardship Pledge", {
+	refresh(frm) {
+		frm.set_intro(frm.doc.__onload?.left_out, "orange");
+	},
+});

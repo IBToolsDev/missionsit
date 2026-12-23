@@ -64,10 +64,13 @@
    "options": "Mit Stewardship Fund"
   },
   {
+   "fetch_from": "recurring_donation.pledge",
+   "fetch_if_empty": 1,
    "fieldname": "pledge",
    "fieldtype": "Link",
    "label": "Pledge",
-   "options": "Mit Stewardship Pledge"
+   "options": "Mit Stewardship Pledge",
+   "search_index": 1
   },
   {
    "fieldname": "column_break_1",
@@ -194,7 +197,7 @@
    "link_fieldname": "donation"
   }
  ],
- "modified": "2026-12-23 10:27:03.131057",
+ "modified": "2026-12-23 13:54:24.939480",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation",
