@@ -38,9 +38,3 @@ class TestDeputationSupportGoal(IntegrationTestCase):
 		count_goal_pledges_in_one_currency.execute()
 		goal.reload()
 		self.assertEqual((goal.pledged_monthly, goal.status), (150, "Active"))
-
-		# One that somebody marked as reached stays so when no pledge was left out.
-		frappe.db.delete("Mit Stewardship Pledge", {"missionary": missionary, "currency": "JPY"})
-		goal.db_set("status", "Reached")
-		count_goal_pledges_in_one_currency.execute()
-		self.assertEqual(frappe.db.get_value(GOAL, goal.name, "status"), "Reached")

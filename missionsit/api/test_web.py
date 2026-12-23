@@ -298,7 +298,7 @@ class TestWeb(IntegrationTestCase):
 		self.assertNotIn("Series", fields)
 		frappe.set_user("Administrator")
 		found = portal.get_records("Mit Deputation Church Visit", search="names chap")["rows"]
-		self.assertEqual([(row["name"], row["church"]) for row in found], [(visit, "Webnames Chapel")])
+		self.assertEqual([(row["name"], row["church_name"]) for row in found], [(visit, "Webnames Chapel")])
 		self.assertEqual(portal.get_record("Mit Deputation Church Visit", visit)["title"], "Webnames Chapel")
 		members = {"list_name": "Webnames", "missionary": missionary, "members": [{"supporter": mine}]}
 		mailing_list = make({"doctype": MAILING_LIST, **members}).name

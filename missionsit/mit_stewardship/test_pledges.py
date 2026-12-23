@@ -19,8 +19,8 @@ from missionsit.mit_stewardship.page.stewardship import stewardship
 from missionsit.mit_stewardship.test_stewardship_records import make_supporter
 from missionsit.patches import (
 	add_up_gifts_to_pledges,
+	count_goal_pledges_in_one_currency,
 	drop_pledges_committed_card,
-	reopen_support_goals,
 )
 from missionsit.test_module_homes import use_currency
 
@@ -115,7 +115,7 @@ class TestPledges(IntegrationTestCase):
 	def test_goals_that_stayed_reached_are_worked_out_again(self):
 		goal = self.goal(100)
 		goal.db_set({"status": "Reached", "pledged_monthly": 125, "percent_reached": 100})
-		reopen_support_goals.execute()
+		count_goal_pledges_in_one_currency.execute()
 		self.assertEqual((goal.reload().status, goal.pledged_monthly, goal.percent_reached), ("Active", 0, 0))
 
 	def test_no_card_adds_pledges_of_different_frequencies(self):
