@@ -6,6 +6,7 @@
 import frappe
 from frappe.model.document import Document
 
+from missionsit.mit_deputation import permissions
 from missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material import refresh_counts
 
 
@@ -49,20 +50,8 @@ class MitDeputationChurchVisit(Document):
 
 
 def get_permission_query_conditions(user: str) -> str:
-	"""Limit Missionary role users to visits for their own missionary."""
-	if "System Manager" in frappe.get_roles(user):
-		return ""
-	if "Missionary" not in frappe.get_roles(user):
-		return ""
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	if not missionary:
-		return "1=0"
-	return f"`tabMit Deputation Church Visit`.`missionary` = {frappe.db.escape(missionary)}"
+	return permissions.query_conditions("Mit Deputation Church Visit", user)
 
 
 def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	"""Allow Missionary role only for records linked to their missionary."""
-	if "System Manager" in frappe.get_roles(user):
-		return True
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	return doc.missionary == missionary
+	return permissions.has_missionary_permission(doc, user, permission_type)

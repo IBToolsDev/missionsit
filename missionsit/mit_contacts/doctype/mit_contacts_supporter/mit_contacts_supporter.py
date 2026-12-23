@@ -34,23 +34,3 @@ class MitContactsSupporter(Document):
 				_("{0} {1} belongs to another missionary.").format(_(self.doctype), self.referred_by),
 				frappe.PermissionError,
 			)
-
-
-def get_permission_query_conditions(user: str) -> str:
-	"""Limit Missionary role users to their own missionary's supporters."""
-	if "System Manager" in frappe.get_roles(user):
-		return ""
-	if "Missionary" not in frappe.get_roles(user):
-		return ""
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	if not missionary:
-		return "1=0"
-	return f"`tabMit Contacts Supporter`.`missionary` = {frappe.db.escape(missionary)}"
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	"""Allow Missionary role only for records linked to their missionary."""
-	if "System Manager" in frappe.get_roles(user):
-		return True
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	return doc.missionary == missionary

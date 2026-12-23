@@ -21,6 +21,7 @@ import frappe
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
 
+from missionsit.missionary_scope import ADMIN_ROLES
 from missionsit.mit_trips import emergency
 from missionsit.mit_trips.doctype.mit_trips_packing_list.mit_trips_packing_list import get_packing_items
 from missionsit.mit_trips.doctype.mit_trips_update.mit_trips_update import check_on_trip
@@ -28,7 +29,6 @@ from missionsit.mit_trips.doctype.mit_trips_update.mit_trips_update import check
 PARTICIPANT = "Mit Trips Participant"
 EXPENSE = "Mit Stewardship Expense"
 ON_TEAM = ("Accepted", "Confirmed", "Completed")
-UNLIMITED_ROLES = {"System Manager", "Organization Admin"}
 
 
 class MitTrips(Document):
@@ -133,13 +133,13 @@ def refresh_trip_spent(doc, method=None) -> None:
 
 # --- Trip Leaders and trip money ---------------------------------------------------------------------
 # A Trip Leader records and reads the expenses of trips, in Stewardship, but not a missionary's own expenses
-# (housing, family, office), which name no trip. Admins are not limited here.
+# (housing, family, office), which name no trip. Admins are not limited by this.
 
 
 def is_trip_leader_only(user: str | None = None) -> bool:
 	"""Whether *user* is a Trip Leader and not an admin, so reaches only expenses that name a trip."""
 	roles = set(frappe.get_roles(user or frappe.session.user))
-	return "Trip Leader" in roles and not roles & UNLIMITED_ROLES
+	return "Trip Leader" in roles and not roles & set(ADMIN_ROLES)
 
 
 def trip_expense_conditions(user: str | None = None, doctype: str | None = None) -> str:

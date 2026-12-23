@@ -1,16 +1,20 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""A Missionary reads only their own records of the doctypes here.
+"""Whose records a user may work with: the missionaries in their reach.
 
-Missionaries share only church profiles to work together: the Church Directory (with an approved
-Directory Access Request), Deputation Churches and the Church Map stay open to them. Contacts are never
-shared: a missionary reads only their own, and only the Organization that their Missionary record names.
-The rule works in the desk and in Flow alike, because Flow's tools read with the person's own permissions.
-It follows missionsit.mit_deputation.permissions, which keeps deputation records the same way.
+- A Missionary: their own records only. Missionaries share only church profiles to work together: the Church
+  Directory (with an approved Directory Access Request), Deputation Churches and the Church Map stay open to
+  them. Contacts are never shared.
+- An Organization Admin: the records of the missionaries whose Organization names them as its Admin User, and
+  the records that name no missionary, such as a post from the web app that waits for review. One who is a
+  missionary too also keeps their own.
+- System Managers, and users with neither role, are not limited here.
 
-System Managers, Organization Admins and users without the Missionary role are not limited here. Frappe
-refuses when any has_permission hook returns a falsy value, so a hook that does not apply returns True.
+missionaries_for is the one place with this rule. The list hooks, the form hooks and the other modules'
+permission files all ask it, so a list and a form always agree. Flow follows it too, because Flow's tools
+read with the person's own permissions. Frappe refuses when any has_permission hook returns a falsy value,
+so a hook that does not apply returns True.
 """
 
 import frappe
@@ -18,39 +22,92 @@ import frappe
 MISSIONARY = "Mit Directory Missionaries"
 TRIP = "Mit Trips"
 ORGANIZATION = "Mit Directory Organizations"
-UNLIMITED_ROLES = ("System Manager", "Organization Admin")
+ORGANIZATION_ADMIN = "Organization Admin"
+# Who runs a site or an organization. An Organization Admin still reaches only their own missionaries.
+ADMIN_ROLES = ("System Manager", ORGANIZATION_ADMIN)
+
+
+def missionaries_for(user: str | None = None) -> set[str] | None:
+	"""The missionaries whose records *user* may work with; None when nothing limits them."""
+	return people_for(MISSIONARY, "Missionary", user)
+
+
+def people_for(doctype: str, role: str, user: str | None = None) -> set[str] | None:
+	"""The records of *doctype* (missionaries or tentmakers) in the reach of *user*: their own, and for an
+	Organization Admin those of the organizations they administer. None when nothing limits them: a System
+	Manager, or a user with neither *role* nor Organization Admin. It is one small query, read again each time,
+	so a change of organization counts at once."""
+	user = user or frappe.session.user
+	roles = frappe.get_roles(user)
+	if "System Manager" in roles or not {role, ORGANIZATION_ADMIN} & set(roles):
+		return None
+	person = frappe.qb.DocType(doctype)
+	query = frappe.qb.from_(person).select(person.name)
+	in_reach = person.user == user
+	if ORGANIZATION_ADMIN in roles:
+		organization = frappe.qb.DocType(ORGANIZATION)
+		query = query.left_join(organization).on(organization.name == person.organization)
+		in_reach = in_reach | (organization.admin_user == user)
+	return set(query.where(in_reach).run(pluck=True))
+
+
+def is_organization_admin(user: str | None = None) -> bool:
+	"""Whether *user* is an Organization Admin and not a System Manager, whom nothing limits."""
+	roles = frappe.get_roles(user or frappe.session.user)
+	return ORGANIZATION_ADMIN in roles and "System Manager" not in roles
+
+
+def admin_organizations(user: str) -> list[str] | None:
+	"""The organizations *user* administers; None when they are not an Organization Admin."""
+	if not is_organization_admin(user):
+		return None
+	return frappe.get_all(ORGANIZATION, filters={"admin_user": user}, pluck="name")
 
 
 def missionary_for(user: str) -> str | None:
-	"""The Missionary record of *user*, when the scope applies to them; None when it does not."""
+	"""The one Missionary record that *user* works under: "" when they have the role and no record yet, and
+	None for an admin or a user without the role, who work under nobody's name."""
 	roles = frappe.get_roles(user)
-	if "Missionary" not in roles or any(role in roles for role in UNLIMITED_ROLES):
+	if "Missionary" not in roles or any(role in roles for role in ADMIN_ROLES):
 		return None
 	return frappe.db.get_value(MISSIONARY, {"user": user}, "name") or ""
+
+
+def is_in_reach(missionary: str | None, user: str | None = None) -> bool:
+	"""Whether *user* may work with a saved record that names *missionary*, or names none."""
+	missionaries = missionaries_for(user)
+	if missionaries is None:
+		return True
+	return missionary in missionaries if missionary else is_organization_admin(user)
+
+
+def reach_conditions(column: str, names: set[str] | list[str] | None, with_unnamed: bool = False) -> str:
+	"""The SQL that keeps *column* to *names*, and *with_unnamed* also to the records that name nobody. No
+	condition when *names* is None."""
+	if names is None:
+		return ""
+	rules = [f"ifnull({column}, '') = ''"] if with_unnamed else []
+	if names:
+		rules.append(f"{column} in ({', '.join(map(frappe.db.escape, sorted(names)))})")
+	return f"({' or '.join(rules)})" if rules else "1=0"
 
 
 # --- Records with their own missionary ---------------------------------------------------------------
 
 
 def own_conditions(user: str | None = None, doctype: str | None = None) -> str:
-	"""permission_query_conditions: the records whose missionary is the user's."""
-	missionary = missionary_for(user or frappe.session.user)
-	if missionary is None:
-		return ""
-	if not missionary:
-		return "1=0"
-	return f"`tab{doctype}`.`missionary` = {frappe.db.escape(missionary)}"
+	"""permission_query_conditions: the records of the missionaries in the user's reach."""
+	return reach_conditions(
+		f"`tab{doctype}`.`missionary`", missionaries_for(user), with_unnamed=is_organization_admin(user)
+	)
 
 
 def has_own_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: the record's missionary is the user's. A new record before its missionary is set
-	is theirs: fill_own_missionary fills it in on save."""
-	missionary = missionary_for(user or frappe.session.user)
-	if missionary is None:
+	"""has_permission: the record's missionary is in the user's reach. A new record before its missionary is
+	set is theirs: fill_own_missionary fills it in on save."""
+	if not doc.get("missionary") and is_new(doc, ptype):
 		return True
-	if not doc.get("missionary"):
-		return is_new(doc, ptype)
-	return bool(missionary) and doc.missionary == missionary
+	return is_in_reach(doc.get("missionary"), user)
 
 
 def fill_own_missionary(doc, method=None) -> None:
@@ -84,59 +141,34 @@ def is_new(doc, ptype) -> bool:
 
 
 def fund_conditions(user: str | None = None, doctype: str | None = None) -> str:
-	"""permission_query_conditions: the user's funds, and the shared funds that name no missionary, such
-	as General Support."""
-	missionary = missionary_for(user or frappe.session.user)
-	if missionary is None:
-		return ""
-	shared = f"ifnull(`tab{doctype}`.`missionary`, '') = ''"
-	if not missionary:
-		return shared
-	return f"({shared} or `tab{doctype}`.`missionary` = {frappe.db.escape(missionary)})"
+	"""permission_query_conditions: the funds in the user's reach, and the shared funds that name no
+	missionary, such as General Support."""
+	return reach_conditions(f"`tab{doctype}`.`missionary`", missionaries_for(user), with_unnamed=True)
 
 
 def has_fund_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission: a Missionary reads a shared fund, and reads and changes their own. A fund that a
 	Missionary creates is their own (fill_own_missionary)."""
-	missionary = missionary_for(user or frappe.session.user)
-	if missionary is None:
+	if not doc.get("missionary") and ptype in (None, "read", "select", "print", "email", "export", "report"):
 		return True
-	if not doc.get("missionary"):
-		return is_new(doc, ptype) or ptype in (None, "read", "select", "print", "email", "export", "report")
-	return bool(missionary) and doc.missionary == missionary
+	return has_own_permission(doc, ptype, user)
 
 
 # --- Records that belong to a missionary's trip ------------------------------------------------------
 
 
-def _through_conditions(user, doctype, field, parent) -> str:
-	missionary = missionary_for(user or frappe.session.user)
-	if missionary is None:
-		return ""
-	if not missionary:
-		return "1=0"
-	return (
-		f"`tab{doctype}`.`{field}` in (select `name` from `tab{parent}` "
-		f"where `missionary` = {frappe.db.escape(missionary)})"
-	)
-
-
-def _has_through_permission(doc, user, field, parent) -> bool:
-	missionary = missionary_for(user or frappe.session.user)
-	if missionary is None:
-		return True
-	linked = doc.get(field)
-	return bool(missionary and linked) and frappe.db.get_value(parent, linked, "missionary") == missionary
-
-
 def trip_conditions(user: str | None = None, doctype: str | None = None) -> str:
-	"""permission_query_conditions: the records of the user's own trips."""
-	return _through_conditions(user, doctype, "trip", TRIP)
+	"""permission_query_conditions: the records of the trips in the user's reach."""
+	trips = own_conditions(user, TRIP)
+	return trips and f"`tab{doctype}`.`trip` in (select `name` from `tab{TRIP}` where {trips})"
 
 
 def has_trip_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: the record's trip is the user's."""
-	return _has_through_permission(doc, user, "trip", TRIP)
+	"""has_permission: the record's trip is in the user's reach."""
+	if missionaries_for(user) is None:
+		return True
+	trip = doc.get("trip")
+	return bool(trip) and is_in_reach(frappe.db.get_value(TRIP, trip, "missionary"), user)
 
 
 # --- Organizations: the one a missionary is affiliated with -------------------------------------------
@@ -152,9 +184,7 @@ def organization_conditions(user: str | None = None, doctype: str | None = None)
 	if missionary is None:
 		return ""
 	organization = _own_organization(missionary)
-	if not organization:
-		return "1=0"
-	return f"`tab{doctype}`.`name` = {frappe.db.escape(organization)}"
+	return reach_conditions(f"`tab{doctype}`.`name`", [organization] if organization else [])
 
 
 def has_organization_permission(doc, ptype=None, user=None) -> bool:

@@ -49,6 +49,7 @@
 - Submissions, verifications and access requests are reached from the Directory home and the Church form, not the menu
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
 - A missionary sees and changes only their own record; an organization admin sees their organization's missionaries, and a System Manager sees them all
+- One rule holds in every module: an Organization Admin works with the records of the missionaries whose organization names them as its *Admin User*, and with records that name no missionary, such as a post from the web app that waits for review. An Organization Admin whom no organization names sees no missionary's records, so set the Admin User on each organization
 - Missionary Teams: missionaries who serve together on one field, with a leader, the members' roles and the dates they joined and left. An organization admin manages their organization's teams, and a missionary reads the teams they lead or belong to
 - Organizations: the mission boards, agencies and sending societies that missionaries, teams, churches and trips work under. A missionary sees and changes only the organization their record names
 - Training Institutions: Bible colleges, seminaries, language schools and missionary training centers. Missionary training and languages link to them
@@ -139,20 +140,20 @@
 - Prayer points are short lines a supporter can pray as they stand, each with a category and an optional Scripture and request
 - Prayer meetings meet once, weekly or monthly, in a place or on a video call, with who came. Fasting days set a fast for one need, with who joins. The supporters named must be the missionary's own
 - People Groups, Countries and Prayer Days are shared like the Directory's lists: every missionary reads them and adds to them, and each changes only what they added. A country's profile says how open it is to missionaries and lists the missionaries whose field it is. A prayer day can come back each year
-- Persecuted Church records are kept private: only their missionary and the admins read them, and they name a believer by a first name or an alias and a region, never by a full name or a town
+- Persecuted Church records are kept private: only their missionary and that missionary's admins read them, and they name a believer by a first name or an alias and a region, never by a full name or a town
 - The Prayer Wall home also shows the prayer meetings, fasts and prayer days in the next 30 days, and how many entries each list of The Nations holds
 
 ### Missionary life
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home
 - Furlough lists for the time home, each tied to one furlough: checklists for each stage, travel home and back, housing, loaned vehicles, insurance, medical visits, schooling for the children, supporter visits, debriefs, reviews with the sending church or board, rest, shipments back to the field, and a next term plan written in the letter editor
-- A Missionary sees only their own furloughs and the records of them; admins see every missionary's
+- A Missionary sees only their own furloughs and the records of them; an organization admin sees those of their organization's missionaries
 - The menu has three groups of five lists: Plan, Living at Home, and Care and Connection
 - Field supplies: each thing to buy, or each gift received, while home to take back to the field, with its cost or giver, when it is needed, the shipment it goes in, and whether the giver was thanked
 - The Furlough home shows which parts of the next furlough are in place (somewhere to stay, travel, a car, insurance, checkups, rest, a debrief and the next term plan), what is still to buy for the field and what it comes to, and counts supplies needed within two weeks and gifts not thanked
 - Tentmaker jobs: part-time or full-time work a tentmaker takes abroad, with employer, country, hours, and whether the job provides a visa
 - Skills and services that tentmakers offer
 - Tentmaker lists for the work behind the visa: job applications, work permits (with a renewal date), credentials, contracts, companies, income, tax filings in each country, security plans, and resumes and reports written in the letter editor
-- A Tentmaker sees only their own jobs and skills; admins see every tentmaker's
+- A Tentmaker sees only their own jobs and skills; an organization admin sees those of their organization's tentmakers
 - The menu has three groups of five lists: The Work, Getting Hired, and Staying on the Field
 - Time log: one week of a tentmaker's hours at the job, in ministry, in language study and in other work, saved under its Monday, with the total and the share given to ministry. It shows the job is real work, as the permit and the security plan rely on
 - The Tentmaker home shows where the hours of the last four weeks went, the security plans with any review due and the latest reports, and counts the tentmakers with an active job and no time logged last week
@@ -162,7 +163,7 @@
 - Target areas (villages, neighborhoods and people groups) from Unreached to Church Planted, and campaigns that count the decisions made at them
 - Decisions with their follow up, baptisms, Bible distributions, and groups with a table of members
 - Discipleship lesson by lesson from a lesson library, national leaders in training, and training sessions that count the leaders who came
-- A Missionary sees only their own outreach records, and links only their own projects, groups and campaigns; admins see every missionary's
+- A Missionary sees only their own outreach records, and links only their own projects, groups and campaigns; an organization admin sees those of their organization's missionaries
 - The Outreach home shows your own totals for the last 12 months from another app on the site, such as EvangelizeIT, which gives them through the `ibt_outreach_totals` hook
 
 ### Marketplace
@@ -183,7 +184,7 @@
 - Reimbursements: a claim to the agency or a church with a table of expenses; marking it Paid marks the expenses Reimbursed
 - Giving statements list a supporter's gifts for a period, and mark their receipts sent when the statement is sent
 - Agency statements: the agency's monthly statement, with what is left for ministry and the difference from the gifts recorded here
-- A Missionary sees only their own accounts, budgets, ledger, expenses and statements; admins see every missionary's
+- A Missionary sees only their own accounts, budgets, ledger, expenses and statements; an organization admin sees those of their organization's missionaries
 
 ### Automatic actions
 - A donation creates a thank-you task and credits any linked pledge

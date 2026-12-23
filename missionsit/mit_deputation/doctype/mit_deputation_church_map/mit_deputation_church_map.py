@@ -17,6 +17,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from missionsit.missionary_scope import ADMIN_ROLES
 from missionsit.mit_directory.api import get_missionary_map
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	has_full_directory_access,
@@ -26,7 +27,6 @@ from missionsit.mit_directory.resources import get_resource_pins
 CHURCH = "Mit Directory Church"
 VISIT = "Mit Deputation Church Visit"
 MISSIONARY = "Mit Directory Missionaries"
-ADMIN_ROLES = {"System Manager", "Organization Admin"}
 
 # A missionary is seeking support while on deputation, or while their support model raises it
 # from churches (Deputation, or Blended with tentmaking).
@@ -76,7 +76,7 @@ def map_access(user: str | None = None) -> str:
 	user = user or frappe.session.user
 	if user == "Guest":
 		return "not_for_you"
-	if user == "Administrator" or ADMIN_ROLES & set(frappe.get_roles(user)):
+	if set(ADMIN_ROLES) & set(frappe.get_roles(user)):
 		return "ok"
 	if not is_seeking_support(user):
 		return "not_for_you"
@@ -145,8 +145,8 @@ def _in_view(church: dict, view: str) -> bool:
 def _my_visits() -> dict:
 	"""Each church's latest visit that the reader may see, newest first.
 
-	A missionary sees only their own visits (the Church Visit permission query); an admin
-	sees everyone's, which shows where the organization has already been."""
+	A missionary sees only their own visits (the Church Visit permission query); an admin sees those
+	of the missionaries in their reach, which shows where the organization has already been."""
 	latest = {}
 	for visit in frappe.get_list(
 		VISIT,

@@ -6,8 +6,8 @@
 The work that keeps a tentmaker on the field: the jobs held and the applications out, the permits that let
 them stay, the contracts and income the work brings, and the dates that must not slip (permit renewals,
 credentials running out, tax returns, interviews), where the hours of the last four weeks went, and the
-security plans and reports. A Tentmaker sees their own work; an admin sees every tentmaker's
-(missionsit.tentmaker_scope).
+security plans and reports. A Tentmaker sees their own work, and an admin that of the
+tentmakers in their reach (missionsit.tentmaker_scope).
 """
 
 import frappe

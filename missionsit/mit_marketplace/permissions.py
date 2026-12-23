@@ -15,14 +15,15 @@ Two kinds of record need more than a role:
   review stays with the admins until it is made Active (listing_conditions and has_listing_permission).
 
 Records a provider posts (goods, events, volunteers) need no hook: their roles read every record and
-change only their own ("Only If Creator"). System Managers and Organization Admins are not limited here.
-Frappe refuses when any has_permission hook returns a falsy value, so a hook that does not apply returns
-True.
+change only their own ("Only If Creator"). An Organization Admin reads every listing and every shared
+record, and otherwise works with the missionaries in their reach (missionsit.missionary_scope). System
+Managers are not limited here. Frappe refuses when any has_permission hook returns a falsy value, so a hook
+that does not apply returns True.
 """
 
 import frappe
 
-from missionsit.missionary_scope import UNLIMITED_ROLES, has_own_permission, missionary_for
+from missionsit.missionary_scope import ADMIN_ROLES, has_own_permission, own_conditions
 
 PROVIDER_ROLES = ("Missions Church User", "Agency User")
 READ_TYPES = ("read", "select", "print", "report", "export", "email")
@@ -41,35 +42,30 @@ def provider_for(user: str) -> bool:
 	return (
 		any(role in roles for role in PROVIDER_ROLES)
 		and "Missionary" not in roles
-		and not any(role in roles for role in UNLIMITED_ROLES)
+		and not any(role in roles for role in ADMIN_ROLES)
 	)
 
 
 def request_conditions(user: str | None = None, doctype: str | None = None) -> str:
 	"""permission_query_conditions: a missionary's own requests, or the requests a provider answers."""
 	user = user or frappe.session.user
-	missionary = missionary_for(user)
-	if missionary is not None:
-		return f"`tab{doctype}`.`missionary` = {frappe.db.escape(missionary)}" if missionary else "1=0"
 	if provider_for(user):
 		return f"`tab{doctype}`.`provider_user` = {frappe.db.escape(user)}"
-	return ""
+	return own_conditions(user, doctype)
 
 
 def has_request_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission: the missionary who asked, or the provider who posted what is asked for."""
 	user = user or frappe.session.user
-	if missionary_for(user) is not None:
-		return has_own_permission(doc, ptype, user)
 	if provider_for(user):
 		return doc.get("provider_user") == user
-	return True
+	return has_own_permission(doc, ptype, user)
 
 
 def is_member_only(user: str) -> bool:
 	"""True when *user* reads the Marketplace as a member, not as an admin."""
 	roles = frappe.get_roles(user)
-	return not any(role in roles for role in UNLIMITED_ROLES)
+	return not any(role in roles for role in ADMIN_ROLES)
 
 
 def listing_conditions(user: str | None = None, doctype: str | None = None) -> str:

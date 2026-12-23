@@ -103,6 +103,14 @@ class TestAllContacts(IntegrationTestCase):
 				"roles": [{"role": "Organization Admin"}],
 			}
 		).insert(ignore_permissions=True)
+		organization = frappe.get_doc(
+			{
+				"doctype": "Mit Directory Organizations",
+				"organization_name": "All Contacts Agency",
+				"admin_user": admin.name,
+			}
+		).insert(ignore_permissions=True)
+		frappe.db.set_value("Mit Directory Missionaries", self.missionary, "organization", organization.name)
 		family = get_row("Mit Contacts Family", self.make_family("All Test Admin Family").name)
 		supporter = frappe.get_doc(
 			{

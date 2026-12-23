@@ -182,6 +182,18 @@ doc_events = {
 		"after_insert": "missionsit.ai.switch.tell_system_managers_of_new_ai_app",
 	},
 	# A Missionary's new record is under their own name (missionsit.missionary_scope).
+	"Mit Correspondence Email": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Deputation Presentation": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Deputation Schedule": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Directory Access Request": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Trips": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -539,18 +551,10 @@ doc_events = {
 }
 
 permission_query_conditions = {
-	"Mit Contacts Supporter": "missionsit.mit_contacts.doctype.mit_contacts_supporter.mit_contacts_supporter.get_permission_query_conditions",
-	"Mit Stewardship Pledge": "missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.get_permission_query_conditions",
-	"Mit Stewardship Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.get_permission_query_conditions",
-	"Mit Correspondence Ministry Task": "missionsit.mit_correspondence.doctype.mit_correspondence_ministry_task.mit_correspondence_ministry_task.get_permission_query_conditions",
-	"Mit Correspondence Interaction": "missionsit.mit_correspondence.doctype.mit_correspondence_interaction.mit_correspondence_interaction.get_permission_query_conditions",
-	"Mit Correspondence Prayer Letter": "missionsit.mit_correspondence.doctype.mit_correspondence_prayer_letter.mit_correspondence_prayer_letter.get_permission_query_conditions",
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.get_permission_query_conditions",
 	"Mit Directory Church Verification": "missionsit.mit_directory.doctype.mit_directory_church_verification.mit_directory_church_verification.get_permission_query_conditions",
 	"Mit Web App Missionary Profile Page": "missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page.get_permission_query_conditions",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.get_permission_query_conditions",
-	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.get_permission_query_conditions",
-	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.get_permission_query_conditions",
 	"Mit Directory Missionaries": "missionsit.mit_directory.doctype.mit_directory_missionaries.mit_directory_missionaries.get_permission_query_conditions",
 	"Mit Directory Missionary Team": "missionsit.mit_directory.doctype.mit_directory_missionary_team.mit_directory_missionary_team.get_permission_query_conditions",
 	"Mit Directory Tentmakers": "missionsit.tentmaker_scope.record_conditions",
@@ -562,7 +566,20 @@ permission_query_conditions = {
 	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.get_permission_query_conditions",
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.get_permission_query_conditions",
 	"Mit Deputation Questionnaire": "missionsit.mit_deputation.doctype.mit_deputation_questionnaire.mit_deputation_questionnaire.get_permission_query_conditions",
-	# A Missionary reads only their own records of these; only church profiles stay shared (missionsit.missionary_scope).
+	# Only the records of the missionaries in the user's reach; church profiles stay shared
+	# (missionsit.missionary_scope).
+	"Mit Contacts Supporter": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Pledge": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Donation": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Donation Page": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Recurring Donation": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Ministry Task": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Interaction": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Prayer Letter": "missionsit.missionary_scope.own_conditions",
+	"Mit Correspondence Email": "missionsit.missionary_scope.own_conditions",
+	"Mit Deputation Presentation": "missionsit.missionary_scope.own_conditions",
+	"Mit Deputation Schedule": "missionsit.missionary_scope.own_conditions",
+	"Mit Directory Access Request": "missionsit.missionary_scope.own_conditions",
 	"Mit Trips": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Newsletter": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Bulletin Insert": "missionsit.missionary_scope.own_conditions",
@@ -707,18 +724,10 @@ permission_query_conditions = {
 }
 
 has_permission = {
-	"Mit Contacts Supporter": "missionsit.mit_contacts.doctype.mit_contacts_supporter.mit_contacts_supporter.has_permission",
-	"Mit Stewardship Pledge": "missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.has_permission",
-	"Mit Stewardship Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.has_permission",
-	"Mit Correspondence Ministry Task": "missionsit.mit_correspondence.doctype.mit_correspondence_ministry_task.mit_correspondence_ministry_task.has_permission",
-	"Mit Correspondence Interaction": "missionsit.mit_correspondence.doctype.mit_correspondence_interaction.mit_correspondence_interaction.has_permission",
-	"Mit Correspondence Prayer Letter": "missionsit.mit_correspondence.doctype.mit_correspondence_prayer_letter.mit_correspondence_prayer_letter.has_permission",
 	"Mit Directory Church": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.has_permission",
 	"Mit Directory Church Verification": "missionsit.mit_directory.doctype.mit_directory_church_verification.mit_directory_church_verification.has_permission",
 	"Mit Web App Missionary Profile Page": "missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page.has_permission",
 	"Mit Deputation Church Visit": "missionsit.mit_deputation.doctype.mit_deputation_church_visit.mit_deputation_church_visit.has_permission",
-	"Mit Stewardship Donation Page": "missionsit.mit_stewardship.doctype.mit_stewardship_donation_page.mit_stewardship_donation_page.has_permission",
-	"Mit Stewardship Recurring Donation": "missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.has_permission",
 	"Mit Directory Missionaries": "missionsit.mit_directory.doctype.mit_directory_missionaries.mit_directory_missionaries.has_permission",
 	"Mit Directory Missionary Team": "missionsit.mit_directory.doctype.mit_directory_missionary_team.mit_directory_missionary_team.has_permission",
 	"Mit Directory Tentmakers": "missionsit.tentmaker_scope.has_record_permission",
@@ -730,7 +739,19 @@ has_permission = {
 	"Mit Deputation Material": "missionsit.mit_deputation.doctype.mit_deputation_material.mit_deputation_material.has_permission",
 	"Mit Deputation Support Goal": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.has_permission",
 	"Mit Deputation Questionnaire": "missionsit.mit_deputation.doctype.mit_deputation_questionnaire.mit_deputation_questionnaire.has_permission",
-	# A Missionary reads only their own records of these (missionsit.missionary_scope).
+	# Only the records of the missionaries in the user's reach (missionsit.missionary_scope).
+	"Mit Contacts Supporter": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Pledge": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Donation": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Donation Page": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Recurring Donation": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Ministry Task": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Interaction": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Prayer Letter": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Email": "missionsit.missionary_scope.has_own_permission",
+	"Mit Deputation Presentation": "missionsit.missionary_scope.has_own_permission",
+	"Mit Deputation Schedule": "missionsit.missionary_scope.has_own_permission",
+	"Mit Directory Access Request": "missionsit.missionary_scope.has_own_permission",
 	"Mit Trips": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Newsletter": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Bulletin Insert": "missionsit.missionary_scope.has_own_permission",
