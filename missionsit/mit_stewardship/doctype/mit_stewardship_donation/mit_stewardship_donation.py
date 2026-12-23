@@ -6,6 +6,9 @@
 import frappe
 from frappe.model.document import Document
 
+SUPPORTER = "Mit Contacts Supporter"
+TASK = "Mit Correspondence Ministry Task"
+
 
 class MitStewardshipDonation(Document):
 	"""A recorded gift from a supporter to a missionary fund."""
@@ -31,18 +34,38 @@ def create_thank_you_task(doc, method=None):
 	"""Create a Thank You Ministry Task when a first gift is recorded. Runs on after_insert."""
 	if not doc.is_first_gift:
 		return
-	who = frappe.db.get_value("Mit Contacts Supporter", doc.supporter, "full_name") or doc.supporter
 	task = frappe.get_doc(
 		{
-			"doctype": "Mit Correspondence Ministry Task",
-			"title": frappe._("Thank {0} for their first gift").format(who),
-			"task_type": "Thank You",
-			"tag": "Thank",
-			"supporter": doc.supporter,
-			"missionary": doc.missionary,
+			"doctype": TASK,
+			**get_first_gift_task(doc),
 			"due_date": frappe.utils.add_days(frappe.utils.today(), 3),
 			"status": "Open",
 			"priority": "High",
 		}
 	)
 	task.insert(ignore_permissions=True)
+
+
+def get_first_gift_task(gift) -> dict:
+	"""Whom the task for the first gift *gift* thanks, and whose task it is."""
+	who = frappe.db.get_value(SUPPORTER, gift.supporter, "full_name") or gift.supporter
+	return {
+		"title": frappe._("Thank {0} for their first gift").format(who),
+		"task_type": "Thank You",
+		"tag": "Thank",
+		"supporter": gift.supporter,
+		"missionary": gift.missionary,
+	}
+
+
+def refresh_thank_you_task(doc, method=None) -> None:
+	"""on_update: the open task for a first gift follows it to another supporter or missionary."""
+	before = doc.get_doc_before_save()
+	if not before or not doc.is_first_gift:
+		return
+	old, new = get_first_gift_task(before), get_first_gift_task(doc)
+	if old == new:
+		return
+	del old["title"]
+	for name in frappe.get_all(TASK, filters={**old, "status": "Open"}, pluck="name"):
+		frappe.get_doc(TASK, name).update(new).save(ignore_permissions=True)

@@ -157,16 +157,22 @@ doc_events = {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 		"before_insert": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.mark_first_gift",
 		"validate": "missionsit.mit_stewardship.ledger.check_accounts",
-		"on_update": "missionsit.mit_stewardship.ledger.post_donation",
-		"after_insert": [
-			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.create_thank_you_task",
+		"on_update": [
+			"missionsit.mit_stewardship.ledger.post_donation",
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.refresh_thank_you_task",
+			"missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you.refresh_for_gift",
+		],
+		"after_insert": [
+			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.create_thank_you_task",
 			"missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you.make_for_gift",
 		],
 		"on_trash": [
 			"missionsit.mit_stewardship.ledger.unpost",
 			"missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you.remove_for_gift",
+		],
+		"after_delete": [
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
 		],

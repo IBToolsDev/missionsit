@@ -116,12 +116,12 @@ def _get_supporters(participant) -> set[str]:
 	return {supporter for supporter in named if supporter}
 
 
-def refresh_amount_raised(doc, method=None):
-	"""Donation hook: refresh linked Trip Participant's amount_raised."""
-	if not doc.trip_participant:
-		return
-	participant = frappe.get_doc("Mit Trips Participant", doc.trip_participant)
-	participant.recalculate_amount_raised()
+def refresh_amount_raised(doc, method=None) -> None:
+	"""on_update and after_delete of a Donation: work out again what its trip participant has raised, and the
+	one it was moved from."""
+	for participant in {doc.trip_participant, doc.get_value_before_save("trip_participant")}:
+		if participant and frappe.db.exists(PARTICIPANT, participant):
+			frappe.get_doc(PARTICIPANT, participant).recalculate_amount_raised()
 
 
 def get_trip_requirements(trip: str) -> list[str]:
