@@ -12,6 +12,7 @@ from frappe.desk.doctype.number_card.number_card import get_result as get_card_r
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_web_app.page.web_app.web_app import CAMPAIGN, GIFT_PAGE, PROFILE, _published_profiles
 
 INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
 
@@ -481,14 +482,19 @@ def plan_action(doctype: str, name: str, kind: str, date: str) -> dict:
 	frappe.throw(frappe._("There is nothing to plan for this item."))
 
 
-def get_web_app() -> dict:
-	"""Rough state of the public front: donation pages, campaigns and missionary profiles. None for a list
-	that the reader cannot open."""
-	return {
-		"donation_pages": _safe_count("Mit Stewardship Donation Page"),
-		"campaigns": _safe_count("Mit Web App Campaign"),
-		"missionary_profiles": _safe_count("Mit Web App Missionary Profile Page"),
-	}
+def get_web_app() -> list[dict]:
+	"""What visitors find on the web app: gift pages, campaigns and missionary profiles, counted as on the Web
+	App home. A list that the reader cannot open is left out."""
+	figures = (
+		(frappe._("Donation pages"), GIFT_PAGE, {"is_active": 1}),
+		(frappe._("Active campaigns"), CAMPAIGN, {"status": "Active"}),
+		(frappe._("Missionary profiles"), PROFILE, _published_profiles()),
+	)
+	return [
+		mh.stat(label, mh.count(doctype, filters), doctype, filters)
+		for label, doctype, filters in figures
+		if mh.can_read(doctype)
+	]
 
 
 def get_cards() -> list[dict]:
@@ -794,15 +800,6 @@ def _trips_by_month() -> dict:
 	return _trend(_month_labels(months), _by_month(rows, "start_date", months))
 
 
-def _count(doctype: str, filters: dict, title: str) -> int:
-	"""How many *doctype* records match *filters* that the reader may see."""
-	try:
-		return len(frappe.get_list(doctype, filters=filters, pluck="name", limit_page_length=0))
-	except Exception:
-		frappe.log_error(title=title)
-		return 0
-
-
 def _list(
 	doctype: str,
 	filters: dict,
@@ -850,9 +847,3 @@ def _next_occurrence(date, today):
 		if candidate >= today:
 			return candidate
 	return None
-
-
-def _safe_count(doctype: str) -> int | None:
-	if not mh.can_read(doctype):
-		return None
-	return _count(doctype, {}, title=f"Overview web app {doctype}")
