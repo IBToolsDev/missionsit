@@ -6,6 +6,8 @@ is spam, a confirmed subscription joins the missionary's mailing list, a story n
 needs a photo, a match follows the gifts to its campaign, the settings carry the new switches, a
 missionary reaches only their own web app records, and a profile page stays closed until it is published."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
@@ -13,6 +15,7 @@ from frappe.utils import add_days, today
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.patches import give_subscribers_email_consent
 from missionsit.test_tentmaker_scope import make_user
+from missionsit.www import go
 
 P = "Mit Web App "
 CAMPAIGN, MESSAGE, SUBSCRIPTION = P + "Campaign", P + "Contact Message", P + "Subscription"
@@ -84,6 +87,50 @@ class TestWebAppRecords(IntegrationTestCase):
 		frappe.db.set_value(link.doctype, link.name, "clicks", 7, update_modified=False)
 		link.save()
 		self.assertEqual(link.clicks, 7, "clicks while the form was open are kept")
+
+	def test_a_short_link_follows_a_changed_address_and_counts_every_click(self):
+		_, missionary = make_missionary("web-short")
+		profile = make(
+			{"doctype": P + "Missionary Profile Page", "page_title": "Web Short", "missionary": missionary}
+		)
+		link = make(
+			{
+				"doctype": P + "Short Link",
+				"slug": "web-short",
+				"link_to": "Missionary Profile",
+				"profile_page": profile.name,
+			}
+		)
+		profile.route = "web-moved"
+		profile.save()
+		self.addCleanup(frappe.local.form_dict.pop, "slug", None)
+		frappe.local.form_dict.slug = "web-short"
+		with patch.object(frappe.db, "commit"):
+			for _click in range(2):
+				self.assertRaises(frappe.Redirect, go.get_context, frappe._dict())
+		self.assertEqual(frappe.local.flags.redirect_location, "/missions/missionaries/web-moved")
+		self.assertEqual(frappe.db.get_value(link.doctype, link.name, "clicks"), 2)
+		frappe.db.set_value(link.doctype, link.name, "is_active", 0)
+		self.assertRaises(frappe.PageDoesNotExistError, go.get_context, frappe._dict())
+
+	def test_each_profile_page_has_a_web_address_of_its_own(self):
+		def make_page(number: int, title: str, route: str | None = None):
+			_, missionary = make_missionary(f"web-route-{number}")
+			page = {"doctype": P + "Missionary Profile Page", "page_title": title, "missionary": missionary}
+			return make({**page, "route": route})
+
+		first = make_page(1, "José Núñez Route")
+		self.assertEqual(first.route, "jose-nunez-route")
+		self.assertEqual(make_page(2, "José Núñez Route").route, "jose-nunez-route-2")
+		self.assertEqual(make_page(3, "Typed", " Jose Route/ ").route, "jose-route")
+		self.assertFalse(make_page(4, "선교사").route)
+		self.assertRaises(frappe.ValidationError, make_page, 5, "Same", "jose-nunez-route")
+		self.assertRaises(frappe.ValidationError, make_page, 6, "Signs", "has space/&")
+		frappe.db.set_value(first.doctype, first.name, "route", "missionaries/José")
+		first.reload()
+		first.headline = "An older address stays"
+		first.save()
+		self.assertEqual(first.route, "missionaries/José")
 
 	def test_blocked_sender_message_is_spam(self):
 		self.assertRaises(

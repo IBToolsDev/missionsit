@@ -18,6 +18,7 @@ import { site } from '@/data'
         <RouterLink to="/prayer-wall" class="hover:text-white">{{ __('Prayer Wall') }}</RouterLink>
         <RouterLink to="/directory" class="hover:text-white">{{ __('Church Directory') }}</RouterLink>
         <RouterLink to="/marketplace" class="hover:text-white">{{ __('Marketplace') }}</RouterLink>
+        <RouterLink to="/trips" class="hover:text-white">{{ __('Trips') }}</RouterLink>
         <RouterLink to="/give" class="hover:text-white">{{ __('Give') }}</RouterLink>
         <RouterLink to="/portal" class="hover:text-white">{{ __('Member Portal') }}</RouterLink>
       </nav>

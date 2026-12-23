@@ -239,6 +239,19 @@ class TestWeb(IntegrationTestCase):
 		tables = [f["rows"] for section in record["sections"] for f in section["fields"] if f.get("rows")]
 		self.assertEqual(tables[0][0]["supporter"], "Webnames Mine")
 
+	def test_a_member_opens_only_what_the_portal_says_they_can(self):
+		church = {"doctype": CHURCH, "church_name": "Webopen Chapel", "country": "United States"}
+		church = make({**church, "status": "Active", "visibility": "Public"}).name
+		frappe.set_user(make_member("web-open@example.com"))
+		self.assertEqual([module["name"] for module in portal.get_modules()], ["Directory"])
+		row = portal.get_records(CHURCH, search="Webopen")["rows"][0]
+		self.assertEqual((row["name"], row["can_open"]), (church, False))
+		self.assertRaises(frappe.PermissionError, portal.get_record, CHURCH, church)
+		frappe.set_user("Administrator")
+		modules = {module["name"] for module in portal.get_modules()}
+		self.assertEqual(modules, {sidebar["name"] for sidebar in portal._app_sidebars()})
+		self.assertTrue(portal.get_records(CHURCH, search="Webopen")["rows"][0]["can_open"])
+
 	def test_the_sender_and_the_review_notes_are_for_admins(self):
 		listing = self.submit_listing("Web Private Sender", email="not an address")
 		self.assertIn("not an address", listing.review_notes)

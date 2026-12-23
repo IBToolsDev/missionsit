@@ -12,6 +12,9 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page import (
+	get_slug,
+)
 from missionsit.mit_web_app.doctype.mit_web_app_page.mit_web_app_page import clean_slug
 
 PROFILE = "Mit Web App Missionary Profile Page"
@@ -61,7 +64,7 @@ class MitWebAppShortLink(Document):
 		"""Where the short address takes a visitor."""
 		if self.link_to == "Missionary Profile":
 			route = frappe.db.get_value(PROFILE, self.profile_page, "route") or self.profile_page
-			return "/missions/missionaries/" + route.strip("/").split("/")[-1]
+			return "/missions/missionaries/" + get_slug(route)
 		if self.link_to == "Campaign":
 			return "/missions/give#campaigns"
 		if self.link_to == "Gift Page":

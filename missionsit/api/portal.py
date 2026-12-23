@@ -40,12 +40,13 @@ SKIPPED_TYPES = {
 
 @frappe.whitelist()
 def get_modules() -> list[dict]:
-	"""The modules this member can open, each with the DocTypes in it they can read."""
+	"""The modules this member can open, each with the DocTypes in it they can read. A module whose own
+	DocTypes are all closed to them stays out: Deputation lists churches too, but those are the Directory's."""
 	_require_sign_in()
 	modules = []
 	for sidebar in _app_sidebars():
 		doctypes = [d for d in sidebar["doctypes"] if frappe.has_permission(d["doctype"], "read")]
-		if doctypes:
+		if any(frappe.get_meta(d["doctype"]).module == sidebar["module"] for d in doctypes):
 			modules.append({**sidebar, "doctypes": doctypes})
 	return modules
 
@@ -68,6 +69,8 @@ def get_records(doctype: str, search: str | None = None, start: int = 0) -> dict
 		start=int(start),
 		page_length=LIST_PAGE + 1,
 	)
+	for row in rows[:LIST_PAGE]:
+		row.can_open = bool(frappe.has_permission(doctype, "read", doc=row.name))
 	return {
 		"doctype": doctype,
 		"title_field": meta.title_field or "name",
@@ -225,6 +228,7 @@ def _app_sidebars() -> list[dict]:
 					"name": doc["name"],
 					"title": _(doc.get("title") or doc["name"]),
 					"slug": frappe.scrub(doc["name"]).replace("_", "-"),
+					"module": doc["module"],
 					"icon": doc.get("header_icon"),
 					"doctypes": doctypes,
 				}

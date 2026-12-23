@@ -28,6 +28,9 @@ from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web
 )
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
+from missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page import (
+	get_slug,
+)
 from missionsit.module_home import sum_in_currency
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
@@ -768,7 +771,7 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 		profiles.append(
 			{
 				"name": row.name,
-				"slug": (row.route or row.name).strip("/").split("/")[-1],
+				"slug": get_slug(row.route or row.name),
 				"missionary": row.missionary,
 				"display_name": person.missionary_name or row.page_title,
 				"headline": row.headline,

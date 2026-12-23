@@ -9,6 +9,7 @@ Links point at pages.
 """
 
 import re
+import unicodedata
 
 import frappe
 from frappe import _
@@ -50,6 +51,12 @@ class MitWebAppPage(Document):
 	@property
 	def path(self) -> str:
 		return PREFIX + self.route
+
+
+def suggest_slug(title: str | None) -> str:
+	"""A web address for *title*, with plain letters for letters with accents. Empty when it has neither."""
+	plain = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode().lower()
+	return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
 
 
 def clean_slug(value: str | None, label: str) -> str:

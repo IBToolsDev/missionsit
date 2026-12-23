@@ -15,8 +15,9 @@ export const MISSIONARIES = { key: 'missionaries', label: __('Missionaries'), ic
 export const PRAYER_WALL = { key: 'prayer-wall', label: __('Prayer Wall'), tab: __('Prayer'), icon: 'lucide-hand-heart', route: '/prayer-wall' }
 export const DIRECTORY = { key: 'directory', label: __('Church Directory'), icon: 'lucide-church', route: '/directory' }
 export const MARKETPLACE = { key: 'marketplace', label: __('Marketplace'), icon: 'lucide-store', route: '/marketplace' }
+export const PUBLIC_TRIPS = { key: 'public-trips', label: __('Trips'), icon: 'lucide-plane', route: '/trips' }
 export const GIVE = { key: 'give', label: __('Give'), icon: 'lucide-gift', route: '/give' }
-export const WEBSITE = [HOME, MISSIONARIES, PRAYER_WALL, DIRECTORY, MARKETPLACE, GIVE]
+export const WEBSITE = [HOME, MISSIONARIES, PRAYER_WALL, DIRECTORY, MARKETPLACE, PUBLIC_TRIPS, GIVE]
 
 // The Member Portal.
 export const MY_GIVING = { key: 'portal', label: __('My giving'), icon: 'lucide-heart-handshake', route: '/portal', exact: true }
@@ -60,10 +61,12 @@ export function useNavigation() {
   )
 
   const sections = computed(() => {
-    if (inPortal.value) return [{ label: __('Website'), items: WEBSITE }]
+    // A member has the trips in their portal.
+    const website = site.data?.user ? WEBSITE.filter((item) => item !== PUBLIC_TRIPS) : WEBSITE
+    if (inPortal.value) return [{ label: __('Website'), items: website }]
     const portal = site.data?.user ? [MY_GIVING, TRIPS, ...(hasWork.value ? [YOUR_WORK] : [])] : []
     return [
-      { label: __('Explore'), items: WEBSITE.filter((item) => !tabs.value.includes(item)) },
+      { label: __('Explore'), items: website.filter((item) => !tabs.value.includes(item)) },
       { label: __('Member Portal'), items: portal },
     ].filter((section) => section.items.length)
   })

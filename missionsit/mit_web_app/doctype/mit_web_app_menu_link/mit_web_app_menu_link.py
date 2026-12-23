@@ -16,6 +16,7 @@ SECTION_PATHS = {
 	"Prayer Wall": "/missions/prayer-wall",
 	"Church Directory": "/missions/directory",
 	"Marketplace": "/missions/marketplace",
+	"Trips": "/missions/trips",
 	"Member Portal": "/missions/portal",
 }
 # Goes To: the field that holds where the link goes.

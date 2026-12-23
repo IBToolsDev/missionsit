@@ -8,9 +8,11 @@ import PageState from '@/components/PageState.vue'
 import PrayerCard from '@/components/PrayerCard.vue'
 import { pageResource, site } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
+import { useIsMobile } from '@/layouts/useIsMobile'
 import { day, links } from '@/utils'
 
 const props = defineProps({ slug: { type: String, required: true } })
+const isMobile = useIsMobile()
 const res = pageResource('get_missionary', { slug: props.slug })
 // Moving from one profile to another reuses this page, so fetch the new one.
 watch(
@@ -27,7 +29,7 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
 <template>
   <div class="page pt-2 md:pt-10">
     <!-- On a phone the header has the back button. -->
-    <RouterLink to="/missionaries" class="hidden items-center md:inline-flex gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
+    <RouterLink v-if="!isMobile" to="/missionaries" class="inline-flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-airmail">
       <span class="lucide-chevron-left size-4" aria-hidden="true" />{{ __('All missionaries') }}
     </RouterLink>
 
@@ -85,7 +87,7 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
             <h2 class="heading t-h4">{{ __('Go with {0}', [first]) }}</h2>
             <ul class="mt-3 grid gap-3">
               <li v-for="t in data.trips" :key="t.name">
-                <RouterLink :to="{ path: '/portal/trips', hash: `#${encodeURIComponent(t.name)}` }" class="block hover:text-airmail">
+                <RouterLink :to="{ path: '/trips', hash: `#${encodeURIComponent(t.name)}` }" class="block hover:text-airmail">
                   <span class="font-semibold">{{ t.name }}</span>
                   <span class="block text-sm text-ink-soft">{{ t.destination }}, {{ day(t.start_date) }}</span>
                 </RouterLink>

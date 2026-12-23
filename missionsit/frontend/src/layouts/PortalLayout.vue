@@ -47,7 +47,7 @@ const active = '!bg-airmail-tint !text-airmail'
             <RouterLink to="/portal/work" class="text-xs font-semibold text-ink-soft hover:text-airmail">{{ __('Your work') }}</RouterLink>
           </li>
           <li v-for="m in portalModules.data || []" :key="m.slug">
-            <RouterLink :to="`/portal/${m.slug}`" :class="link" :active-class="active">
+            <RouterLink :to="`/portal/work/${m.slug}`" :class="link" :active-class="active">
               <span :class="moduleIcon(m)" class="size-4 shrink-0" aria-hidden="true" />
               <span class="whitespace-nowrap">{{ m.title }}</span>
             </RouterLink>

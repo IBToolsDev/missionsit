@@ -63,7 +63,9 @@ const cell = (c, row) => {
   if (c.fieldtype === 'Select') return __(row[c.fieldname]) ?? ''
   return row[c.fieldname] ?? ''
 }
-const recordPath = (row) => `/portal/${props.module}/${encodeURIComponent(doctype.value)}/${encodeURIComponent(row.name)}`
+const recordPath = (row) => ({ name: 'Record', params: { module: props.module, doctype: doctype.value, name: row.name } })
+// A list can name a record that the member may not open, such as a church.
+const openRecord = (row) => row.can_open && router.push(recordPath(row))
 // On a phone a record's columns share one line under its name.
 const summary = (row) =>
   [...(records.data?.columns || []).map((c) => cell(c, row)), __('updated {0}', [day(row.modified)])].filter((v) => v !== '').join(' · ')
@@ -107,13 +109,13 @@ const summary = (row) =>
       <div v-else class="mt-4">
         <ul class="md:hidden">
           <li v-for="row in rows" :key="row.name" class="border-b border-ink/10">
-            <RouterLink :to="recordPath(row)" class="flex min-h-14 items-center gap-3 py-3">
+            <component :is="row.can_open ? 'RouterLink' : 'div'" :to="row.can_open ? recordPath(row) : undefined" class="flex min-h-14 items-center gap-3 py-3">
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-semibold text-ink">{{ titleOf(row) }}</span>
                 <span class="block truncate text-sm text-ink-soft">{{ summary(row) }}</span>
               </span>
-              <span class="lucide-chevron-right size-4 shrink-0 text-ink-soft" aria-hidden="true" />
-            </RouterLink>
+              <span v-if="row.can_open" class="lucide-chevron-right size-4 shrink-0 text-ink-soft" aria-hidden="true" />
+            </component>
           </li>
         </ul>
         <div class="hidden overflow-x-auto md:block">
@@ -129,13 +131,15 @@ const summary = (row) =>
             <tr
               v-for="row in rows"
               :key="row.name"
-              class="cursor-pointer border-b border-ink/10 hover:bg-mist"
-              @click="router.push(recordPath(row))"
+              class="border-b border-ink/10"
+              :class="{ 'cursor-pointer hover:bg-mist': row.can_open }"
+              @click="openRecord(row)"
             >
               <td class="py-3 pr-4">
-                <RouterLink :to="recordPath(row)" class="font-semibold text-ink hover:text-airmail" @click.stop>
+                <RouterLink v-if="row.can_open" :to="recordPath(row)" class="font-semibold text-ink hover:text-airmail" @click.stop>
                   {{ titleOf(row) }}
                 </RouterLink>
+                <span v-else class="font-semibold text-ink">{{ titleOf(row) }}</span>
               </td>
               <td v-for="c in records.data?.columns || []" :key="c.fieldname" class="py-3 pr-4 text-ink-soft">
                 {{ cell(c, row) }}

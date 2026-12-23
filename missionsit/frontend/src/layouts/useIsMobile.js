@@ -5,11 +5,16 @@ import { readonly, ref } from 'vue'
 
 // Below Tailwind's md breakpoint (768px) the web app uses the phone layout: a header, the page,
 // and a tab bar at the bottom. One listener for the whole app, shared by every caller.
-const QUERY = '(max-width: 767.98px)'
+const narrow = window.matchMedia('(max-width: 767.98px)')
 
-const media = window.matchMedia(QUERY)
-const isMobile = ref(media.matches)
-media.addEventListener('change', (event) => (isMobile.value = event.matches))
+// A phone turned sideways can be wider than that. It stays a phone: the other layout would draw the
+// page again and lose what someone has typed. The screen counts here and not the window, which the
+// on-screen keyboard can shrink.
+const touch = window.matchMedia('(pointer: coarse)')
+const isPhone = () => narrow.matches || (touch.matches && Math.min(screen.width, screen.height) < 768)
+
+const isMobile = ref(isPhone())
+for (const media of [narrow, touch]) media.addEventListener('change', () => (isMobile.value = isPhone()))
 
 export function useIsMobile() {
   return readonly(isMobile)

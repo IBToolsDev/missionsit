@@ -22,39 +22,43 @@ const routes = [
   { path: '/prayer-wall', name: 'PrayerWall', component: () => import('./pages/PrayerWall.vue'), meta: { title: __('Prayer Wall') } },
   { path: '/directory', name: 'Directory', component: () => import('./pages/Directory.vue'), meta: { title: __('Church Directory') } },
   { path: '/marketplace', name: 'Marketplace', component: () => import('./pages/Marketplace.vue'), meta: { title: __('Marketplace') } },
+  { path: '/trips', name: 'Trips', component: () => import('./pages/Trips.vue'), meta: { title: __('Trips') } },
   { path: '/give', name: 'Give', component: () => import('./pages/Give.vue'), meta: { title: __('Give') } },
   {
     path: '/portal',
     component: () => import('./layouts/PortalLayout.vue'),
     children: [
       { path: '', name: 'Portal', component: () => import('./pages/PortalHome.vue'), meta: { title: __('My giving') } },
-      { path: 'trips', name: 'Trips', component: () => import('./pages/Trips.vue'), meta: { title: __('Trips') } },
+      { path: 'trips', name: 'PortalTrips', component: () => import('./pages/Trips.vue'), meta: { title: __('Trips') } },
       { path: 'work', name: 'Work', component: () => import('./pages/PortalWork.vue'), meta: { title: __('Your work') } },
       {
-        path: ':module',
+        path: 'work/:module',
         name: 'Module',
         component: () => import('./pages/ModulePage.vue'),
         props: true,
         meta: { back: '/portal/work' },
       },
       {
-        path: ':module/:doctype/:name',
+        path: 'work/:module/:doctype/:name',
         name: 'Record',
         component: () => import('./pages/RecordPage.vue'),
         props: true,
-        meta: { back: (route) => ({ path: `/portal/${route.params.module}`, query: { type: route.params.doctype } }) },
+        meta: {
+          back: (route) => ({ name: 'Module', params: { module: route.params.module }, query: { type: route.params.doctype } }),
+        },
       },
+      // The modules were at /portal/:module, where Trips hid the module of that name; keep old links working.
+      { path: ':module', redirect: (to) => ({ name: 'Module', params: to.params, query: to.query }) },
+      { path: ':module/:doctype/:name', redirect: (to) => ({ name: 'Record', params: to.params }) },
     ],
   },
-  // Trips moved into the Member Portal; keep old links working.
-  { path: '/trips', redirect: (to) => ({ path: '/portal/trips', hash: to.hash }) },
   { path: '/prayer', redirect: '/prayer-wall' },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('./pages/NotFound.vue'), meta: { title: __('Page not found') } },
 ]
 
 // Pages that load their content after they open scroll to their own #hash once it has loaded
 // (see scrollToHash.js); other hashes are on the page already.
-const LOADS_THEN_SCROLLS = ['Trips', 'PrayerWall', 'Marketplace']
+const LOADS_THEN_SCROLLS = ['Trips', 'PortalTrips', 'PrayerWall', 'Marketplace']
 
 const router = createRouter({
   history: createWebHistory('/missions'),

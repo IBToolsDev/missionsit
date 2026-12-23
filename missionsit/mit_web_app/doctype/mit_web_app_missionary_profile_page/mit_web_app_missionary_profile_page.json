@@ -47,6 +47,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "The part after /missions/missionaries/, such as paul-silvanus. Letters, numbers and dashes. Leave it empty to take it from the page title.",
    "fieldname": "route",
    "fieldtype": "Data",
    "label": "Route (URL slug)"
@@ -84,7 +85,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:53:23.376887",
+ "modified": "2026-12-23 10:14:46.884319",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Missionary Profile Page",

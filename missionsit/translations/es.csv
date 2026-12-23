@@ -4585,3 +4585,5 @@ Country not known: {0},País no reconocido: {0}
 Set the country before you approve this church.,Indique el país antes de aprobar esta iglesia.
 Make an account,Crear una cuenta
 of 1 missionary,de 1 misionero
+"The part after /missions/missionaries/, such as paul-silvanus. Letters, numbers and dashes. Leave it empty to take it from the page title.","La parte después de /missions/missionaries/, como paul-silvanus. Letras, números y guiones. Déjela vacía para tomarla del título de la página."
+{0} is already the web address of another profile. Choose another one.,{0} ya es la dirección web de otro perfil. Elija otra.

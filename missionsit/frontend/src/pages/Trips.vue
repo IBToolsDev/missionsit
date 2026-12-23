@@ -7,6 +7,7 @@ import DeparturesBoard from '@/components/DeparturesBoard.vue'
 import Drawing from '@/components/Drawing.vue'
 import PageState from '@/components/PageState.vue'
 import { pageResource, site } from '@/data'
+import { isPortalRoute } from '@/layouts/navigation'
 import { day, links } from '@/utils'
 
 const trips = pageResource('get_trips')
@@ -25,7 +26,8 @@ watch(
 </script>
 
 <template>
-  <div>
+  <!-- The Member Portal gives its pages their margins. -->
+  <div :class="{ 'page pt-12': !isPortalRoute(route) }">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
       <div>
         <h1 class="heading t-h1">{{ __('Short-term trips') }}</h1>
