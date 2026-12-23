@@ -813,6 +813,9 @@ Counted from the decisions that name this campaign.,Se cuenta a partir de las de
 Countries,Países
 Country,País
 Country given: {0},País indicado: {0}
+Country not known: {0},País no reconocido: {0}
+"Public in the directory, but the list says {0}","Pública en el directorio, pero la lista dice {0}"
+Set the country before you approve this church.,Indique el país antes de aprobar esta iglesia.
 Country Prayer Profile,Perfil de oración del país
 Country Represented,País representado
 Counts each tap of I prayed on the Prayer Wall.,Cuenta cada toque de Oré en el Muro de Oración.
