@@ -25,6 +25,7 @@ ORGANIZATION = "Mit Directory Organizations"
 ORGANIZATION_ADMIN = "Organization Admin"
 # Who runs a site or an organization. An Organization Admin still reaches only their own missionaries.
 ADMIN_ROLES = ("System Manager", ORGANIZATION_ADMIN)
+WRITE_TYPES = ("write", "submit", "cancel", "delete")
 
 
 def missionaries_for(user: str | None = None) -> set[str] | None:
@@ -195,3 +196,37 @@ def has_organization_permission(doc, ptype=None, user=None) -> bool:
 		return True
 	organization = _own_organization(missionary)
 	return bool(organization) and doc.name == organization
+
+
+# --- Every record stays where it is stored -------------------------------------------------------------
+
+
+def is_ours(doctype: str) -> bool:
+	"""Whether *doctype* is one of this app's, for the hooks that run for every doctype."""
+	return doctype.startswith("Mit ")
+
+
+def has_stored_permission(doc, ptype=None, user=None) -> bool:
+	"""has_permission for every doctype: a record stays with its missionary, trip, organization or church
+	until somebody who may change it moves it. Frappe asks about the edited copy that is being saved, so when
+	a link on it differs from the stored one, this asks about the stored record too. A stored record equals
+	its own row, so the second question ends there."""
+	if ptype not in WRITE_TYPES or not is_ours(doc.doctype) or doc.meta.issingle or is_new(doc, ptype):
+		return True
+	if "System Manager" in frappe.get_roles(user):
+		return True
+	links = [field.fieldname for field in doc.meta.get_link_fields() if not field.is_virtual]
+	stored = links and frappe.db.get_value(doc.doctype, doc.name, links, as_dict=True)
+	if not stored or all((doc.get(field) or None) == (stored[field] or None) for field in links):
+		return True
+	return frappe.has_permission(doc.doctype, ptype, doc=frappe.get_doc(doc.doctype, doc.name), user=user)
+
+
+def keep_row_on_its_record(doc, method=None) -> None:
+	"""before_validate for every doctype: a table row saved on its own does not move to another record. Frappe
+	asks only about the record that the row names now."""
+	if not is_ours(doc.doctype) or not doc.meta.istable:
+		return
+	before = doc.get_doc_before_save()
+	if before and (before.parenttype, before.parent) != (doc.parenttype, doc.parent):
+		frappe.throw(frappe._("A row of a table stays on its own record."), frappe.PermissionError)

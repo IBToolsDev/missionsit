@@ -12,6 +12,7 @@ MISSIONARY = "Mit Directory Missionaries"
 TENTMAKER = "Mit Directory Tentmakers"
 ORGANIZATION = "Mit Directory Organizations"
 TRIP = "Mit Trips"
+PARTICIPANT = "Mit Trips Participant"
 FUND = "Mit Stewardship Fund"
 # These have rules of their own, tested in their own modules: a contact's row follows its kind, and every
 # member reads what is shared on the Marketplace.
@@ -72,6 +73,7 @@ class ScopeMatrixCase(IntegrationTestCase):
 	"""Two organizations: one with a missionary and a colleague, the other with one more missionary."""
 
 	person = MISSIONARY
+	link = "missionary"
 	role = "Missionary"
 
 	@classmethod
@@ -100,8 +102,12 @@ class ScopeMatrixCase(IntegrationTestCase):
 		frappe.db.rollback()
 		super().tearDownClass()
 
+	def setUp(self):
+		frappe.db.savepoint("scope_matrix")
+
 	def tearDown(self):
 		frappe.set_user("Administrator")
+		frappe.db.rollback(save_point="scope_matrix")
 
 	def add_rows(self, doctype: str, link: str, targets: dict) -> dict:
 		"""One row for each of *targets*, made by the missionary it belongs to, if they have a user."""
@@ -141,6 +147,38 @@ class ScopeMatrixCase(IntegrationTestCase):
 		frappe.set_user("Administrator")
 		return set(listed)
 
+	def check_records_stay(self, doctypes: list[str], parents: tuple[str, ...] = ()):
+		"""Nobody saves another person's record by pointing its links at their own records, and its own person
+		still may save it. *parents* are the doctypes that a record can follow besides its person."""
+		users = {"own": self.users["missionary"], "other": self.users["admin who is a missionary"]}
+		mine = {
+			who: {
+				self.person: self.people[who],
+				**{parent: add_row(parent, user, **{self.link: self.people[who]}) for parent in parents},
+			}
+			for who, user in users.items()
+		}
+		for doctype in doctypes:
+			links = [f for f in frappe.get_meta(doctype).get_link_fields() if f.options in mine["own"]]
+			for victim, taker in (("own", "other"), ("other", "own")):
+				values = {field.fieldname: mine[victim][field.options] for field in links}
+				name = add_row(doctype, users[victim], **values)
+				frappe.set_user(users[taker])
+				doc = frappe.get_doc(doctype, name)
+				for field in links:
+					doc.set(field.fieldname, mine[taker][field.options])
+				with self.assertRaises(frappe.PermissionError, msg=f"{taker} takes {doctype} of {victim}"):
+					doc.save()
+				frappe.set_user("Administrator")
+				if self.may_write(doctype, users[victim]):
+					stored = frappe.get_doc(doctype, name)
+					self.assertTrue(stored.has_permission("write", user=users[victim]), doctype)
+
+	def may_write(self, doctype: str, user: str) -> bool:
+		"""Whether a role of *user* gives write on *doctype*."""
+		rows = frappe.get_meta(doctype).permissions
+		return any(row.write and not row.permlevel and row.role in frappe.get_roles(user) for row in rows)
+
 
 class TestMissionaryMatrix(ScopeMatrixCase):
 	def test_every_record_that_names_a_missionary(self):
@@ -176,6 +214,45 @@ class TestMissionaryMatrix(ScopeMatrixCase):
 			if not frappe.get_meta(doctype).has_field("missionary"):
 				self.check(doctype, self.add_rows(doctype, "trip", trips))
 
+	def test_a_record_stays_with_its_missionary(self):
+		doctypes = {*scoped_doctypes("missionary"), *scoped_doctypes("trip")}
+		parents = (
+			TRIP,
+			"Mit Furlough",
+			"Mit Outreach Project",
+			"Mit Web App Campaign",
+			"Mit Contacts Supporter",
+		)
+		self.check_records_stay(sorted(doctypes), parents)
+
+	def test_a_missionary_moves_their_own_record_to_another_trip(self):
+		user = self.users["missionary"]
+		first, second = (add_row(TRIP, missionary=self.people["own"]) for _ in range(2))
+		participant = frappe.get_doc(PARTICIPANT, add_row(PARTICIPANT, trip=first))
+		participant.trip = second
+		self.assertTrue(participant.has_permission("write", user=user))
+		participant.trip = add_row(TRIP, missionary=self.people["other"])
+		self.assertFalse(participant.has_permission("write", user=user))
+
+	def test_a_table_row_stays_on_its_record(self):
+		stops = [
+			frappe.get_doc(
+				{
+					"doctype": TRIP,
+					"trip_name": f"Matrix {whose}",
+					"missionary": self.people[whose],
+					"itinerary": [{"place": f"Matrix Stop {whose}"}],
+				}
+			)
+			.insert()
+			.itinerary[0]
+			for whose in ("own", "other")
+		]
+		row = frappe.get_doc(stops[1].doctype, stops[1].name)
+		row.parent = stops[0].parent
+		frappe.set_user(self.users["missionary"])
+		self.assertRaises(frappe.PermissionError, row.save)
+
 	def test_the_missionaries_themselves(self):
 		self.check(MISSIONARY, {name: whose for whose, name in self.people.items() if name})
 
@@ -184,14 +261,13 @@ class TestMissionaryMatrix(ScopeMatrixCase):
 		other = frappe.get_doc(MISSIONARY, self.people["other"])
 		self.assertFalse(other.has_permission("read", user=admin))
 		first = frappe.db.get_value(MISSIONARY, self.people["own"], "organization")
-		second = other.organization
-		self.addCleanup(frappe.db.set_value, MISSIONARY, other.name, "organization", second)
 		frappe.db.set_value(MISSIONARY, other.name, "organization", first)
 		self.assertTrue(other.has_permission("read", user=admin))
 
 
 class TestTentmakerMatrix(ScopeMatrixCase):
 	person = TENTMAKER
+	link = "tentmaker"
 	role = "Tentmaker"
 
 	def test_every_record_that_names_a_tentmaker(self):
@@ -199,6 +275,11 @@ class TestTentmakerMatrix(ScopeMatrixCase):
 		self.assertGreater(len(doctypes), 10)
 		for doctype in doctypes:
 			self.check(doctype, self.add_rows(doctype, "tentmaker", self.people))
+
+	def test_a_record_stays_with_its_tentmaker(self):
+		self.check_records_stay(
+			scoped_doctypes("tentmaker"), ("Mit Tentmaker Job", "Mit Tentmaker Work Permit")
+		)
 
 	def test_the_tentmakers_themselves(self):
 		self.check(TENTMAKER, {name: whose for whose, name in self.people.items() if name})
