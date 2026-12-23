@@ -60,17 +60,22 @@ def get_records(doctype: str, search: str | None = None, start: int = 0) -> dict
 	shown = [meta.get_field(c["fieldname"]) for c in columns]
 	if meta.title_field:
 		shown.append(meta.get_field(meta.title_field))
+	money = [df for df in shown if df.fieldtype == "Currency"]
+	currency_fields = [df.options for df in money if meta.has_field(df.options or "")]
 
 	rows = frappe.get_list(
 		doctype,
 		or_filters=_search_filters(meta, shown, search.strip()) if search else None,
-		fields=["name", "modified", *[df.fieldname for df in shown]],
+		fields=list(dict.fromkeys(["name", "modified", *[df.fieldname for df in shown], *currency_fields])),
 		order_by="modified desc",
 		start=int(start),
 		page_length=LIST_PAGE + 1,
 	)
 	for row in rows[:LIST_PAGE]:
 		row.can_open = bool(frappe.has_permission(doctype, "read", doc=row.name))
+		# With the sign of the record's own currency, which may not be the site's.
+		for df in money:
+			row[df.fieldname] = frappe.format_value(row[df.fieldname], df, frappe._dict(row, doctype=doctype))
 	return {
 		"doctype": doctype,
 		"title_field": meta.title_field or "name",

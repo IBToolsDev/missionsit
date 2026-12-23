@@ -271,6 +271,20 @@ class TestWeb(IntegrationTestCase):
 		]
 		self.assertEqual(shown, ["Web Today", "Web Open End"])
 
+	def test_a_portal_list_shows_the_sign_of_each_amounts_currency(self):
+		use_default(self, "currency", "GBP")
+		_, missionary = make_missionary("web-signs")
+		giver = {"doctype": "Mit Contacts Supporter", "full_name": "Websigns Giver", "missionary": missionary}
+		giver = make(giver).name
+		gifts = {}
+		for currency in ("GBP", "USD"):
+			gift = {"doctype": DONATION, "supporter": giver, "amount": 5, "currency": currency}
+			gifts[currency] = frappe.get_doc({**gift, "donation_date": frappe.utils.today()}).insert().name
+		rows = {row["name"]: row["amount"] for row in portal.get_records(DONATION)["rows"]}
+		for currency, name in gifts.items():
+			self.assertEqual(rows[name], frappe.utils.fmt_money(5, currency=currency))
+		self.assertNotEqual(rows[gifts["GBP"]], rows[gifts["USD"]])
+
 	def test_the_portal_shows_and_finds_records_by_name(self):
 		user, missionary = make_missionary("web-names")
 		_, other = make_missionary("web-names-other")
