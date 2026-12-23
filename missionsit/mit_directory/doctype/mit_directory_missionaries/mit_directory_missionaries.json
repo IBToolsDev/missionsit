@@ -161,7 +161,8 @@
   {
    "fieldname": "full_support_target",
    "fieldtype": "Currency",
-   "label": "Full Support Target (Monthly)"
+   "label": "Full Support Target (Monthly)",
+   "options": "currency"
   },
   {
    "fieldname": "currency",
@@ -280,7 +281,7 @@
    "link_fieldname": "missionary"
   }
  ],
- "modified": "2026-12-23 09:08:00.000000",
+ "modified": "2026-12-23 09:55:44.657901",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Missionaries",

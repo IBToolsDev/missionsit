@@ -38,12 +38,8 @@ class MitDeputationSupportGoal(Document):
 			else 0
 		)
 		self.last_updated = now_datetime()
-		if (
-			self.status == "Active"
-			and flt(self.monthly_goal)
-			and progress["monthly"] >= flt(self.monthly_goal)
-		):
-			self.status = "Reached"
+		if self.status != "Archived" and flt(self.monthly_goal):
+			self.status = "Reached" if progress["monthly"] >= flt(self.monthly_goal) else "Active"
 
 
 def pledge_progress(missionary: str | None) -> dict:
@@ -65,14 +61,14 @@ def pledge_progress(missionary: str | None) -> dict:
 
 
 def refresh_for_pledge(doc, method=None) -> None:
-	"""A pledge changed: work out its missionary's active goals again (Pledge doc_events)."""
+	"""A pledge changed: work out its missionary's goals again (Pledge doc_events)."""
 	missionaries = {doc.missionary}
 	before = doc.get_doc_before_save() if hasattr(doc, "get_doc_before_save") else None
 	if before and before.missionary:
 		missionaries.add(before.missionary)
 	for missionary in filter(None, missionaries):
 		for name in frappe.get_all(
-			GOAL, filters={"missionary": missionary, "status": "Active"}, pluck="name"
+			GOAL, filters={"missionary": missionary, "status": ["!=", "Archived"]}, pluck="name"
 		):
 			goal = frappe.get_doc(GOAL, name)
 			goal.work_out_progress()

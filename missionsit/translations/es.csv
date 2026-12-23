@@ -938,7 +938,6 @@ Donation Center,Centro de donaciones
 Donation Date,Fecha de donación
 Donation Page,Página de ofrendas
 Donation page not found.,No se encontró la página de ofrendas.
-Donation page {0} is not active.,La página de ofrendas {0} no está activa.
 Donation Pages,Páginas de ofrendas
 Donation pages,Páginas de ofrendas
 Donations,Donaciones
@@ -3380,7 +3379,6 @@ Set by an administrator once the missionary's agency or sending church confirms 
 Set in Editor settings,Se configura en el Editor
 Set the Missionary before you send the campaign.,Indique el Misionero antes de enviar la campaña.
 Set up,Configurar
-Set up a default Stripe Payment Gateway Account before taking online gifts.,Configure una Cuenta de Pasarela de Pago de Stripe predeterminada antes de recibir ofrendas en línea.
 Set up an email account for outgoing mail,Configurar una cuenta de correo para el envío
 Set when the loan is marked Returned.,Se llena cuando el préstamo se marca como devuelto.
 Setting it marks the reference Received.,"Al llenarla, la referencia queda como Recibida."
@@ -4584,3 +4582,56 @@ Create your own record under Tentmakers in the Directory first. Every record you
 Create your record,Cree su registro
 1 amount in another currency is not counted.,1 monto en otra moneda no se cuenta.
 {0} amounts in other currencies are not counted.,{0} montos en otras monedas no se cuentan.
+Country not known: {0},País no reconocido: {0}
+Set the country before you approve this church.,Indique el país antes de aprobar esta iglesia.
+These accounts are in two currencies. Add a General Ledger line for each account instead.,"Estas cuentas están en dos monedas. En su lugar, agregue una línea del Libro mayor para cada cuenta."
+"The account is in {0}. Leave Paid Into empty, and add what it received as a General Ledger line.",La cuenta está en {0}. Deje vacío Pagado en y agregue lo que recibió como una línea del Libro mayor.
+"Enter the amount the account paid, in the account's currency ({0}).","Escriba el monto que pagó la cuenta, en la moneda de la cuenta ({0})."
+"Enter the amount the account received, in the account's currency ({0}).","Escriba el monto que recibió la cuenta, en la moneda de la cuenta ({0})."
+Gifts in Other Currencies,Ofrendas en otras monedas
+Not on this statement. Make another statement in their currency.,No están en este estado. Haga otro estado en su moneda.
+Not counted in Gifts Recorded Here.,No se cuentan en Ofrendas registradas aquí.
+Expenses in Other Currencies,Gastos en otras monedas
+Not part of the total. Claim them in their own currency.,No son parte del total. Reclámelos en su propia moneda.
+Active and Reached follow your pledges. Choose Archived to put the goal away.,Activo y Alcanzado siguen sus promesas. Elija Archivado para guardar la meta.
+"Name both accounts, or leave both empty.",Indique ambas cuentas o deje ambas vacías.
+Row {0}: the expense is already on this claim.,Fila {0}: el gasto ya está en este reclamo.
+The Budget on the Stewardship home leaves a closed period out. Its records can still be changed.,El presupuesto en el inicio de Mayordomía deja fuera un período cerrado. Sus registros aún se pueden cambiar.
+"New gifts, pledges and recurring gifts start with this fund. A missionary's own default fund comes before a shared one.","Las nuevas ofrendas, promesas y ofrendas recurrentes empiezan con este fondo. El fondo predeterminado propio de un misionero va antes que uno compartido."
+From {0} to {1},Del {0} al {1}
+Thank you for your gifts.,Gracias por sus ofrendas.
+This gift page is not active.,Esta página de ofrendas no está activa.
+Another gift page already uses the slug {0}. Choose another one.,Otra página de ofrendas ya usa el slug {0}. Elija otro.
+"Online giving is not set up yet. To give, contact the office.","Las ofrendas en línea aún no están configuradas. Para ofrendar, comuníquese con la oficina."
+Gifts to This Pledge,Ofrendas para esta promesa
+Received So Far,Recibido hasta ahora
+What the gifts that name this pledge add up to.,La suma de las ofrendas que indican esta promesa.
+Last Gift On,Fecha de la última ofrenda
+A promised pledge changes to Giving when its first gift is recorded.,Una promesa en Prometido pasa a Ofrendas cuando se registra su primera ofrenda.
+"The pledge that this gift pays, if any. Your monthly support then counts the two once.","La promesa que esta ofrenda paga, si la hay. Así su sostenimiento mensual cuenta las dos una sola vez."
+Pledged and received,Prometido y recibido
+The gifts recorded with a giving pledge.,Las ofrendas registradas con una promesa activa.
+Monthly pledges,Promesas mensuales
+Quarterly pledges,Promesas trimestrales
+Annual pledges,Promesas anuales
+One-time pledges,Promesas únicas
+This month,Este mes
+This quarter,Este trimestre
+This year,Este año
+So far,Hasta ahora
+No pledges are giving yet.,Todavía no hay promesas activas.
+"Call {0}, who last gave on {1}","Llamar a {0}, que ofrendó por última vez el {1}"
+Morning Tasks,Tareas de cada mañana
+Birthday Tasks,Tareas de cumpleaños
+"Each morning, add a task to send a card to each supporter whose birthday is three days away.","Cada mañana, agrega una tarea para enviar una tarjeta a cada colaborador que cumple años en tres días."
+Anniversary Tasks,Tareas de aniversario
+"Each morning, add a task to send a card to each supporter whose anniversary is three days away.","Cada mañana, agrega una tarea para enviar una tarjeta a cada colaborador cuyo aniversario es en tres días."
+Lapsed Donor Tasks,Tareas de donantes que dejaron de ofrendar
+"Each morning, add a task to call each supporter who gave before and has now stopped. They get one task each time they stop.","Cada mañana, agrega una tarea para llamar a cada colaborador que ofrendaba y dejó de hacerlo. Recibe una tarea cada vez que deja de ofrendar."
+Lapsed After (Days),Dejó de ofrendar después de (días)
+A supporter with no gift in this many days has stopped giving. One who gives every quarter or year has this many days from the day their next gift was due. A lapse of more than a year ago gets no task.,"Un colaborador sin ofrendas en esta cantidad de días dejó de ofrendar. Quien ofrenda cada trimestre o cada año tiene estos días a partir del día en que tocaba su siguiente ofrenda. Si dejó de ofrendar hace más de un año, no se crea ninguna tarea."
+Birthday tasks,Tareas de cumpleaños
+"A task to send each supporter a card, three days before.","Una tarea para enviar una tarjeta a cada colaborador, tres días antes."
+Anniversary tasks,Tareas de aniversario
+Lapsed donor tasks,Tareas de donantes que dejaron de ofrendar
+A task to call each supporter who stopped giving.,Una tarea para llamar a cada colaborador que dejó de ofrendar.

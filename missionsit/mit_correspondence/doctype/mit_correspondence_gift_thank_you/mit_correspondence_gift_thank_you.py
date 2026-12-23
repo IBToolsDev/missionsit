@@ -141,9 +141,13 @@ def make_for_gift(doc, method=None) -> None:
 
 def refresh_for_gift(doc, method=None) -> None:
 	"""on_update of a Donation: its thank-you follows a gift that is corrected."""
-	if not doc.get_doc_before_save() or not any(doc.has_value_changed(field) for field in GIFT_FIELDS):
-		return
-	for name in frappe.get_all(THANKS, filters={"donation": doc.name}, pluck="name"):
+	if doc.get_doc_before_save() and any(doc.has_value_changed(field) for field in GIFT_FIELDS):
+		refresh_thanks(doc.name)
+
+
+def refresh_thanks(gift: str) -> None:
+	"""Save the thank-you of *gift* again, which takes what the gift says now."""
+	for name in frappe.get_all(THANKS, filters={"donation": gift}, pluck="name"):
 		frappe.get_doc(THANKS, name).save(ignore_permissions=True)
 
 

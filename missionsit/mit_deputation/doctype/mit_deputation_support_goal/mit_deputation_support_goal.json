@@ -54,7 +54,8 @@
    "options": "Active\nReached\nArchived",
    "default": "Active",
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "description": "Active and Reached follow your pledges. Choose Archived to put the goal away."
   },
   {
    "fieldname": "column_break_1",
@@ -133,7 +134,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-04 00:00:00.000000",
+ "modified": "2026-12-23 10:10:20.737027",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Support Goal",

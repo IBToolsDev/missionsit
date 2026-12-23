@@ -593,7 +593,7 @@ def _updates() -> dict:
 
 def _expenses() -> dict:
 	since = mh.today().replace(month=1, day=1)
-	bars, currency = mh.sum_rows(
+	bars, currency, left_out = mh.sum_rows(
 		EXPENSE, "category", "amount", {"trip": ["is", "set"], "expense_date": [">=", since]}
 	)
 	return mh.section(
@@ -605,6 +605,7 @@ def _expenses() -> dict:
 		money=True,
 		currency=currency,
 		total_label=_("spent since 1 January"),
+		note=mh.left_out_text(left_out),
 		empty=_("No trip expenses recorded this year."),
 		card=True,
 	)

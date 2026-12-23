@@ -97,7 +97,8 @@
   {
    "fieldname": "additional_support_target",
    "fieldtype": "Currency",
-   "label": "Additional Support Target (Monthly)"
+   "label": "Additional Support Target (Monthly)",
+   "options": "currency"
   },
   {
    "fieldname": "currency",
@@ -198,7 +199,7 @@
    "link_fieldname": "furlough"
   }
  ],
- "modified": "2026-12-18 19:47:46.669093",
+ "modified": "2026-12-23 09:55:52.487152",
  "modified_by": "Administrator",
  "module": "Mit Furlough",
  "name": "Mit Furlough",

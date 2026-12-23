@@ -64,10 +64,13 @@
    "options": "Mit Stewardship Fund"
   },
   {
+   "fetch_from": "recurring_donation.pledge",
+   "fetch_if_empty": 1,
    "fieldname": "pledge",
    "fieldtype": "Link",
    "label": "Pledge",
-   "options": "Mit Stewardship Pledge"
+   "options": "Mit Stewardship Pledge",
+   "search_index": 1
   },
   {
    "fieldname": "column_break_1",
@@ -78,6 +81,7 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
+   "options": "currency",
    "reqd": 1
   },
   {
@@ -110,7 +114,8 @@
   {
    "fieldname": "reference",
    "fieldtype": "Data",
-   "label": "Reference / Check #"
+   "label": "Reference / Check #",
+   "no_copy": 1
   },
   {
    "collapsible": 1,
@@ -176,7 +181,8 @@
   {
    "fieldname": "receipt_sent",
    "fieldtype": "Check",
-   "label": "Receipt Sent"
+   "label": "Receipt Sent",
+   "no_copy": 1
   },
   {
    "fieldname": "notes",
@@ -191,7 +197,7 @@
    "link_fieldname": "donation"
   }
  ],
- "modified": "2026-12-23 08:47:00.000000",
+ "modified": "2026-12-23 13:54:24.939480",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation",

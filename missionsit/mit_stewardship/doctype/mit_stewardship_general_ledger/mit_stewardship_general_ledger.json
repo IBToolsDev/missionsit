@@ -97,6 +97,7 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
+   "options": "currency",
    "reqd": 1
   },
   {
@@ -143,7 +144,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 11:59:52.276466",
+ "modified": "2026-12-23 09:55:44.654271",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship General Ledger",

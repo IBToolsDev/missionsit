@@ -10,6 +10,7 @@ pages. A link that names no missionary belongs to the mission, so only admins se
 
 import frappe
 from frappe import _
+from frappe.desk.search import get_link_title
 from frappe.model.document import Document
 
 from missionsit.mit_web_app.doctype.mit_web_app_page.mit_web_app_page import clean_slug
@@ -51,7 +52,7 @@ class MitWebAppShortLink(Document):
 			if frappe.db.get_value(doctype, self.get(chosen), "missionary") != self.missionary:
 				frappe.throw(
 					_("{0} {1} belongs to another missionary.").format(
-						_(self.meta.get_label(chosen)), self.get(chosen)
+						_(self.meta.get_label(chosen)), get_link_title(doctype, self.get(chosen))
 					),
 					frappe.PermissionError,
 				)

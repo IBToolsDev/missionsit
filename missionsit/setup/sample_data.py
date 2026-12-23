@@ -1479,25 +1479,25 @@ _LEDGER = [
 # Day offsets count from today; a statement's months count back from this one.
 _STEWARDSHIP_RECORDS = [
 	("Mit Stewardship Account", "account_name", [
-		{"missionary": "Paul of Tarsus",  "account_name": "Antioch Sending Society account", "account_type": "Agency", "institution": "Antioch Sending Society", "currency": "USD", "opening_balance": 1500, "opening_date": -200},
-		{"missionary": "Paul of Tarsus",  "account_name": "Bank of Corinth",                 "account_type": "Bank",   "institution": "Bank of Corinth", "last_four": "4410", "currency": "USD", "opening_balance": 300, "opening_date": -200},
-		{"missionary": "Paul of Tarsus",  "account_name": "Cash at home",                    "account_type": "Cash",   "currency": "USD"},
-		{"missionary": "Barnabas Levi",   "account_name": "Bank of Salamis",                 "account_type": "Bank",   "institution": "Bank of Salamis", "currency": "USD", "opening_balance": 800, "opening_date": -100},
+		{"missionary": "Paul of Tarsus",  "account_name": "Antioch Sending Society account", "account_type": "Agency", "institution": "Antioch Sending Society", "opening_balance": 1500, "opening_date": -200},
+		{"missionary": "Paul of Tarsus",  "account_name": "Bank of Corinth",                 "account_type": "Bank",   "institution": "Bank of Corinth", "last_four": "4410", "opening_balance": 300, "opening_date": -200},
+		{"missionary": "Paul of Tarsus",  "account_name": "Cash at home",                    "account_type": "Cash"},
+		{"missionary": "Barnabas Levi",   "account_name": "Bank of Salamis",                 "account_type": "Bank",   "institution": "Bank of Salamis", "opening_balance": 800, "opening_date": -100},
 	]),
 	("Mit Stewardship Fund Transfer", "reason", [
-		{"missionary": "Paul of Tarsus", "transfer_date": -8, "reason": "Money for the month in Corinth", "amount": 400, "currency": "USD", "from_fund": "General Support", "to_fund": "Field Fund", "from_account": "Antioch Sending Society account", "to_account": "Bank of Corinth"},
+		{"missionary": "Paul of Tarsus", "transfer_date": -8, "reason": "Money for the month in Corinth", "amount": 400, "from_fund": "General Support", "to_fund": "Field Fund", "from_account": "Antioch Sending Society account", "to_account": "Bank of Corinth"},
 	]),
 	("Mit Stewardship Reimbursement", "claim_title", [
-		{"missionary": "Barnabas Levi",   "claim_title": "Cyprus journey costs", "paid_by": "Agency", "organization": "Antioch Sending Society", "status": "Paid", "sent_on": -30, "paid_on": -12, "currency": "USD", "deposited_to": "Bank of Salamis", "expenses": ["Travel", "Housing"]},
-		{"missionary": "Silas Antiochan", "claim_title": "Macedonia travel",      "paid_by": "Church", "church": "First Baptist Church of Antioch", "status": "Draft", "currency": "USD", "expenses": ["Travel"]},
+		{"missionary": "Barnabas Levi",   "claim_title": "Cyprus journey costs", "paid_by": "Agency", "organization": "Antioch Sending Society", "status": "Paid", "sent_on": -30, "paid_on": -12, "deposited_to": "Bank of Salamis", "expenses": ["Travel", "Housing"]},
+		{"missionary": "Silas Antiochan", "claim_title": "Macedonia travel",      "paid_by": "Church", "church": "First Baptist Church of Antioch", "status": "Draft", "expenses": ["Travel"]},
 	]),
 	("Mit Stewardship Giving Statement", "supporter", [
 		{"missionary": "Paul of Tarsus", "supporter": "Aquila ben Pontus", "from_date": -365, "to_date": 0, "status": "Draft", "message": "Thank you for your fellowship in the gospel this year."},
 		{"missionary": "Paul of Tarsus", "supporter": "Lydia of Thyatira", "from_date": -365, "to_date": 0, "status": "Sent",  "message": "Your gifts came at the right time. Thank you."},
 	]),
 	("Mit Stewardship Agency Statement", "from_date", [
-		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 1, "status": "Checked",    "support_received": 1700, "admin_fee": 170, "salary_paid": 1000, "currency": "USD"},
-		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 2, "status": "Questioned", "support_received": 600, "admin_fee": 60, "salary_paid": 300, "currency": "USD", "notes": "The gifts on this statement are not recorded here yet."},
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 1, "status": "Checked",    "support_received": 1700, "admin_fee": 170, "salary_paid": 1000},
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 2, "status": "Questioned", "support_received": 600, "admin_fee": 60, "salary_paid": 300, "notes": "The gifts on this statement are not recorded here yet."},
 	]),
 ]
 
@@ -1545,8 +1545,8 @@ _WEB_APP_RECORDS = [
 		{"campaign": "A Bible for every new believer", "update_title": "The first 100 Bibles are printed", "posted_on": -1, "image": "class", "update": "<p>The printer in Addis Ababa finished the first 100 this week.</p>"},
 	]),
 	("Mit Web App Campaign Match", "matcher_name", [
-		{"campaign": "A meeting place in Corinth", "matcher_name": "A friend in Berea",   "cap": 1000, "match_ratio": 1, "starts_on": -30, "currency": "USD"},
-		{"campaign": "A meeting place in Corinth", "matcher_name": "The Antioch elders", "cap": 500,  "match_ratio": 1, "starts_on": -30, "currency": "USD"},
+		{"campaign": "A meeting place in Corinth", "matcher_name": "A friend in Berea",   "cap": 1000, "match_ratio": 1, "starts_on": -30},
+		{"campaign": "A meeting place in Corinth", "matcher_name": "The Antioch elders", "cap": 500,  "match_ratio": 1, "starts_on": -30},
 	]),
 	("Mit Web App Short Link", "slug", [
 		{"missionary": "Paul of Tarsus",  "slug": "paul",       "link_to": "Missionary Profile", "profile_page": "Paul of Tarsus"},
@@ -1701,6 +1701,24 @@ def _supporter(full_name: str | None) -> str | None:
 	return full_name and frappe.db.get_value("Mit Contacts Supporter", {"full_name": full_name}, "name")
 
 
+def _fund(fund_name: str) -> str | None:
+	"""Resolve the name of a sample fund, or of the shared General Support, to its record name."""
+	owner = _missionary(dict(_FUNDS).get(fund_name))
+	filters = {"fund_name": fund_name, "missionary": owner or ["is", "not set"]}
+	return frappe.db.get_value("Mit Stewardship Fund", filters)
+
+
+def _pledge(supporter: str, missionary: str) -> str | None:
+	"""Resolve the names of a sample supporter and missionary to the pledge between them."""
+	filters = {"supporter": _supporter(supporter), "missionary": _missionary(missionary)}
+	return frappe.db.get_value("Mit Stewardship Pledge", filters)
+
+
+def _campaign(campaign_name: str | None) -> str | None:
+	"""Resolve a sample web app campaign's name to its record name."""
+	return campaign_name and frappe.db.get_value("Mit Web App Campaign", {"campaign_name": campaign_name})
+
+
 def _ensure_supporters(org: str) -> None:
 	for full, first, last, missionary, stage, _amount in _SUPPORTERS:
 		if _supporter(full):
@@ -1732,7 +1750,7 @@ def _ensure_pledges() -> None:
 				"doctype": "Mit Stewardship Pledge",
 				"supporter": _supporter(full),
 				"missionary": _missionary(missionary),
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"frequency": "Monthly",
 				"status": "Giving",
@@ -1752,7 +1770,8 @@ def _ensure_recurring_donations() -> None:
 				"doctype": "Mit Stewardship Recurring Donation",
 				"supporter": _supporter(full),
 				"missionary": _missionary(row[3]),
-				"fund": "General Support",
+				"pledge": _pledge(full, row[3]),
+				"fund": _fund("General Support"),
 				"amount": row[5],
 				"frequency": "Monthly",
 				"status": "Active",
@@ -1776,7 +1795,8 @@ def _ensure_donations() -> None:
 					"doctype": "Mit Stewardship Donation",
 					"supporter": _supporter(full),
 					"missionary": _missionary(missionary),
-					"fund": "General Support",
+					"pledge": _pledge(full, missionary),
+					"fund": _fund("General Support"),
 					"amount": amount,
 					"donation_date": add_days(today(), offset),
 					"payment_method": "Online" if i % 2 == 0 else "Check",
@@ -1915,7 +1935,7 @@ def _ensure_trip_gifts() -> None:
 				"doctype": "Mit Stewardship Donation",
 				"supporter": _supporter(giver),
 				"missionary": frappe.db.get_value("Mit Trips", trip_name, "missionary"),
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"donation_date": add_days(today(), -15),
 				"payment_method": "Online",
@@ -2579,9 +2599,7 @@ def _ensure_gift_pages() -> None:
 	for missionary, title, slug, goal, recurring in _GIFT_PAGES:
 		if not _missionary(missionary):
 			continue
-		if frappe.db.exists("Mit Stewardship Donation Page", title) or frappe.db.exists(
-			"Mit Stewardship Donation Page", {"slug": slug}
-		):
+		if frappe.db.exists("Mit Stewardship Donation Page", {"slug": slug}):
 			continue
 		frappe.get_doc(
 			{
@@ -2590,9 +2608,8 @@ def _ensure_gift_pages() -> None:
 				"missionary": _missionary(missionary),
 				"slug": slug,
 				"is_active": 1,
-				"fund": "General Support" if frappe.db.exists("Mit Stewardship Fund", "General Support") else None,
+				"fund": _fund("General Support"),
 				"goal_amount": goal,
-				"currency": "USD" if frappe.db.exists("Currency", "USD") else None,
 				"allow_recurring": recurring,
 				"description": f"<p>{title}. Every gift goes to the work.</p>",
 			}
@@ -2601,7 +2618,7 @@ def _ensure_gift_pages() -> None:
 
 def _ensure_campaigns() -> None:
 	for name, missionary, campaign_type, goal, ends in _CAMPAIGNS:
-		if frappe.db.exists("Mit Web App Campaign", name):
+		if _campaign(name):
 			continue
 		frappe.get_doc(
 			{
@@ -2632,13 +2649,13 @@ def _ensure_page_gifts() -> None:
 				"doctype": "Mit Stewardship Donation",
 				"supporter": _supporter(supporter),
 				"missionary": page.missionary,
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"currency": page.currency,
 				"donation_date": add_days(today(), offset),
 				"payment_method": "Online",
 				"donation_page": page.name,
-				"campaign": campaign if campaign and frappe.db.exists("Mit Web App Campaign", campaign) else None,
+				"campaign": _campaign(campaign),
 				"reference": ref,
 			}
 		).insert(ignore_permissions=True)
@@ -3230,7 +3247,7 @@ def _ensure_church_pledges() -> None:
 				"supporter": _supporter(supporter),
 				"missionary": _missionary(missionary),
 				"church": _church_name(church_name),
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"frequency": frequency,
 				"status": status,
@@ -3470,6 +3487,8 @@ def _ensure_stewardship_records() -> None:
 		"church": _church_name,
 		"from_account": _account,
 		"to_account": _account,
+		"from_fund": _fund,
+		"to_fund": _fund,
 		"deposited_to": _account,
 	}
 	for doctype, key, rows in _STEWARDSHIP_RECORDS:
@@ -3498,8 +3517,11 @@ def _ensure_stewardship_records() -> None:
 				continue
 			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
 	paul, agency = _missionary("Paul of Tarsus"), _account("Antioch Sending Society account")
+	currency = frappe.db.get_value("Mit Stewardship Account", agency, "currency")
 	for name in frappe.get_all(
-		"Mit Stewardship Donation", {"missionary": paul, "deposited_to": ["is", "not set"]}, pluck="name"
+		"Mit Stewardship Donation",
+		{"missionary": paul, "deposited_to": ["is", "not set"], "currency": currency},
+		pluck="name",
 	):
 		gift = frappe.get_doc("Mit Stewardship Donation", name)
 		gift.deposited_to = agency
@@ -3518,6 +3540,7 @@ def _ensure_web_app_records() -> None:
 			"Mit Web App Missionary Profile Page", {"missionary": _missionary(name)}
 		),
 		"donation_page": lambda slug: frappe.db.get_value("Mit Stewardship Donation Page", {"slug": slug}),
+		"campaign": _campaign,
 	}
 	for doctype, key, rows in _WEB_APP_RECORDS:
 		for row in rows:
@@ -3546,7 +3569,7 @@ def _ensure_web_app_records() -> None:
 
 def _ensure_funds() -> None:
 	for fund_name, missionary in _FUNDS:
-		if not frappe.db.exists("Mit Stewardship Fund", fund_name):
+		if not _fund(fund_name):
 			frappe.get_doc(
 				{
 					"doctype": "Mit Stewardship Fund",
@@ -3582,7 +3605,7 @@ def _ensure_stewardship_plans() -> None:
 		filters = {"missionary": _missionary(missionary), "category": category, "period": periods["Annual"]}
 		if filters["missionary"] and not frappe.db.exists("Mit Stewardship Budget", filters):
 			frappe.get_doc(
-				{"doctype": "Mit Stewardship Budget", **filters, "fund": fund, "amount": amount}
+				{"doctype": "Mit Stewardship Budget", **filters, "fund": _fund(fund), "amount": amount}
 			).insert(ignore_permissions=True)
 	for days_ago, missionary, entry_type, fund, amount, description in _LEDGER:
 		entry_date = add_days(today(), -days_ago)
@@ -3594,7 +3617,7 @@ def _ensure_stewardship_plans() -> None:
 				"doctype": "Mit Stewardship General Ledger",
 				**values,
 				"entry_date": entry_date,
-				"fund": fund,
+				"fund": _fund(fund),
 				"period": periods["Monthly"] if getdate(entry_date) >= month_start else periods["Annual"],
 				"amount": amount,
 			}

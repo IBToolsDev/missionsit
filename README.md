@@ -19,12 +19,12 @@
 
 ### Supporters & giving
 - One missionary manages supporters from first contact through active partnership, moving them through a partnership funnel (Contact, Appointment, Presentation, Partner, Lapsed) that each sending organization can customize
-- Pledges track each supporter's commitment and frequency, and the pledge progress chart compares pledged amounts against gifts received
+- Pledges track each supporter's commitment and frequency, with what has come in so far and the last gift, and the Stewardship home compares what was pledged for this month, quarter and year with the gifts received
 - Donations allocate to named funds (General Support, project funds), roll up to the missionary, and credit any linked pledge automatically
 - Recurring donations advance on their due date through a daily scheduler and record the gateway subscription when they renew
 - Automatic thank-you task on every donation, linked back to the supporter, so no gift goes unacknowledged
 - Referred By on each supporter names who introduced them, so a missionary can thank that person, and the referrer's Connections list everyone they introduced
-- Birthday, partnership anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar
+- Birthday, anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar. Each kind has its own switch, and the 90 days are set, under Correspondence in Configs
 
 ### Missionary
 - A home that shows a missionary their own record and next member care check-in, support, goals, family and papers, and shows admins every missionary they may see: who waits to be verified, what expires or falls due soon, field reports to send, bills to pay, each family with their next booster and any missing health profile, goals and salvations each month. Field reports can be marked sent, bills marked paid, and missionaries verified, from the home. How far ahead it warns is set under Missionary in Configs
@@ -185,12 +185,13 @@
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings
 
 ### Stewardship
-- Funds, pledges, donations and recurring donations tied together so a pledge's balance updates whenever a gift comes in
+- Funds, pledges, donations and recurring donations tied together: a pledge shows what its gifts add up to, in its own currency, and its first gift moves it from Promised to Giving. A recurring gift can name the pledge it pays, and then counts once in the monthly support
 - Expense tracking by category and financial period
-- Budgets and a general ledger view for the missionary's own bookkeeping
+- Budgets, each line measured against what was spent in its own period, fund and currency, and a general ledger view for the missionary's own bookkeeping
+- A default fund, the missionary's own or a shared one, that new gifts, pledges and recurring gifts start with
 - Gifts, expenses, fund transfers and paid reimbursements post their own general ledger lines; a posted line is changed only through the record it comes from
 - Accounts (bank, cash, agency, card or mobile money) with a balance kept from the ledger, and fund transfers between funds or accounts
-- Amounts in different currencies are never added together: a balance, what a campaign or a trip participant has raised, and what a trip has spent leave the others out, and the form says how many
+- Amounts in different currencies are never added together: an account takes only amounts in its own currency, and balances, statements, claims and the totals on a page leave the others out and say how many
 - Reimbursements: a claim to the agency or a church with a table of expenses; marking it Paid marks the expenses Reimbursed
 - Giving statements list a supporter's gifts for a period, and mark their receipts sent when the statement is sent
 - Agency statements: the agency's monthly statement, with what is left for ministry and the difference from the gifts recorded here
@@ -200,7 +201,7 @@
 - A donation creates a thank-you task and credits any linked pledge
 - An accepted trip application promotes the applicant to a trip participant
 - A paid payment request records a donation (and a recurring donation on renewals) by itself
-- The daily scheduler advances recurring donations that are due, sends scheduled email campaigns, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
+- The daily scheduler advances recurring donations that are due, sends scheduled email campaigns, and creates follow-up tasks for birthdays, anniversaries and lapsed donors
 - The Configs menu has a settings page for each module, with that module's daily jobs and the number of days its home looks ahead or back (receipts due, trips leaving soon, permits to renew and more). Each starts at the number the app has always used
 
 ### Privacy and AI

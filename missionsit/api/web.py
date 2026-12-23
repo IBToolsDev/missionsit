@@ -19,6 +19,7 @@ import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
 
+from missionsit import module_home as mh
 from missionsit.countries import find_country, get_countries
 from missionsit.mit_configs.settings import ModuleSettings
 
@@ -329,6 +330,9 @@ def get_portal() -> dict:
 	names = _missionary_names([r.missionary for r in donations + recurring + pledges])
 	for row in donations + recurring + pledges:
 		row.missionary_name = names.get(row.missionary, row.missionary)
+	funds = mh.titles("Mit Stewardship Fund", "fund_name", [r.fund for r in donations])
+	for row in donations:
+		row.fund = funds.get(row.fund)
 
 	year_start = frappe.utils.getdate().replace(month=1, day=1)
 	return {

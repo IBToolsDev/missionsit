@@ -13,6 +13,20 @@ a Recurring Donation with the Stripe subscription id, so later charges can be re
 import frappe
 from frappe.utils import flt, today
 
+from missionsit.mit_configs.settings import ModuleSettings
+
+WEB_APP = ModuleSettings("Mit Configs Web App Settings")
+GATEWAY_ACCOUNT = "Payment Gateway Account"
+
+
+def get_closed_reason() -> str | None:
+	"""Why nobody can give online now, in words for a visitor, or None when they can."""
+	if not WEB_APP.enable_donations:
+		return frappe._("Online giving is paused for now. To give, contact the office.")
+	if not _default_stripe_account():
+		return frappe._("Online giving is not set up yet. To give, contact the office.")
+	return None
+
 
 @frappe.whitelist(allow_guest=True)
 def start_checkout(
@@ -23,9 +37,11 @@ def start_checkout(
 	frequency: str = "Monthly",
 ) -> dict:
 	"""Start a Stripe checkout for a public Donation Page. Returns *{payment_url}*."""
+	if reason := get_closed_reason():
+		frappe.throw(reason)
 	page = frappe.get_doc("Mit Stewardship Donation Page", donation_page)
 	if not page.is_active:
-		frappe.throw(frappe._("Donation page {0} is not active.").format(donation_page))
+		frappe.throw(frappe._("This gift page is not active."))
 	amount = flt(amount)
 	if page.minimum_amount and amount < page.minimum_amount:
 		frappe.throw(frappe._("Minimum donation is {0}.").format(page.minimum_amount))
@@ -158,13 +174,8 @@ def _supporter_for_payment(doc) -> str | None:
 	return frappe.db.get_value("Mit Contacts Supporter", {"email": doc.email_to}, "name")
 
 
-def _default_stripe_account() -> str:
-	"""Return the Payment Gateway Account record for Stripe."""
-	account = frappe.db.get_value(
-		"Payment Gateway Account",
-		{"payment_gateway": "Stripe", "is_default": 1},
-		"name",
-	)
-	if not account:
-		frappe.throw(frappe._("Set up a default Stripe Payment Gateway Account before taking online gifts."))
-	return account
+def _default_stripe_account() -> str | None:
+	"""The default Payment Gateway Account for Stripe. The doctype is another app's, so a site may lack it."""
+	if not frappe.db.exists("DocType", GATEWAY_ACCOUNT):
+		return None
+	return frappe.db.get_value(GATEWAY_ACCOUNT, {"payment_gateway": "Stripe", "is_default": 1}, "name")

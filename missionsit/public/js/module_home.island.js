@@ -340,7 +340,7 @@ function ProgressSection(s) {
 								: figure(r.value, opts);
 						return h("li", { key: `${r.doctype}:${r.name}`, class: "mh-progress__item" }, [
 							h("div", { class: "mh-progress__line" }, [
-								h("button", { type: "button", class: "mh-progress__name", onClick: () => openDoc(r.doctype, r.name) }, r.title),
+								h("button", { type: "button", class: "mh-progress__name", onClick: () => (r.filters ? openList(r.doctype, r.filters) : openDoc(r.doctype, r.name)) }, r.title),
 								h("span", { class: "mh-progress__figures" }, [
 									figures,
 									r.target ? h("span", { class: "mh-progress__pct" }, `${pct}%`) : null,
@@ -373,6 +373,8 @@ function ProgressSection(s) {
 // A breakdown as horizontal bars, each opening the list it counts.
 function BarsSection(s) {
 	const max = Math.max(...s.rows.map((r) => r.value || 0), 0);
+	// Amounts in another currency have a scale of their own.
+	const scale = (r) => Math.max(...s.rows.filter((o) => o.currency === r.currency).map((o) => o.value || 0));
 	// When any bar has its own colour, every label keeps a dot's width so the labels line up.
 	const dotted = s.rows.some((r) => r.color);
 	const total = s.rows.reduce((sum, r) => sum + (r.value || 0), 0);
@@ -406,12 +408,12 @@ function BarsSection(s) {
 											h("span", {
 												class: "mh-bar__fill",
 												style: {
-													width: `${Math.max(((r.value || 0) / max) * 100, r.value ? 2 : 0)}%`,
+													width: `${Math.max(((r.value || 0) / (scale(r) || 1)) * 100, r.value ? 2 : 0)}%`,
 													background: r.color || null,
 												},
 											}),
 										]),
-										h("span", { class: "mh-bar__value" }, figure(r.value, s)),
+										h("span", { class: "mh-bar__value" }, figure(r.value, { ...s, currency: r.currency ?? s.currency })),
 									],
 								),
 							),

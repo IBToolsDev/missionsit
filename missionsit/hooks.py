@@ -160,12 +160,14 @@ doc_events = {
 	},
 	"Mit Stewardship Donation": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
-		"before_insert": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.mark_first_gift",
 		"validate": "missionsit.mit_stewardship.ledger.check_accounts",
+		"before_save": "missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.mark_first_gift",
 		"on_update": [
 			"missionsit.mit_stewardship.ledger.post_donation",
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_agency_statement.mit_stewardship_agency_statement.refresh_for_gift",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.refresh_for_gift",
 			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.refresh_thank_you_task",
 			"missionsit.mit_correspondence.doctype.mit_correspondence_gift_thank_you.mit_correspondence_gift_thank_you.refresh_for_gift",
 		],
@@ -180,6 +182,9 @@ doc_events = {
 		"after_delete": [
 			"missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant.refresh_amount_raised",
 			"missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign.refresh_amount_raised",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_agency_statement.mit_stewardship_agency_statement.refresh_for_gift",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.refresh_for_gift",
+			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.drop_first_gift",
 		],
 	},
 	"Mit Stewardship Pledge": {
@@ -965,6 +970,7 @@ scheduler_events = {
 		"missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation.advance_due_recurring_donations",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
 		"missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_correspondence_sending_plan.refresh_sending_plans",
+		"missionsit.mit_correspondence.follow_up_tasks.make_follow_up_tasks",
 		"missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment.send_reminders",
 		"missionsit.mit_trips.reminders.send_reminders",
 	],

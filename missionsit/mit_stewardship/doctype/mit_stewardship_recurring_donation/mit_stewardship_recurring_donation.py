@@ -5,9 +5,10 @@
 
 import frappe
 from frappe.model.document import Document
-from frappe.utils import add_months, getdate, today
+from frappe.utils import add_months, flt, get_last_day, getdate, today
 
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import fill_fund
 
 SETTINGS = ModuleSettings("Mit Configs Stewardship Settings")
 
@@ -19,9 +20,10 @@ class MitStewardshipRecurringDonation(Document):
 	"""A scheduled gift that repeats on a frequency."""
 
 	def validate(self):
-		if self.amount and self.amount <= 0:
+		if flt(self.amount) <= 0:
 			frappe.throw(frappe._("Recurring donation amount must be greater than zero."))
 		self._sync_missionary_from_supporter()
+		fill_fund(self)
 		if not self.next_payment_date:
 			self.next_payment_date = self.start_date
 
@@ -31,13 +33,18 @@ class MitStewardshipRecurringDonation(Document):
 			self.missionary = frappe.db.get_value("Mit Contacts Supporter", self.supporter, "missionary")
 
 	def advance_next_payment(self):
-		"""Advance *next_payment_date* by one period and save."""
+		"""Advance *next_payment_date* by one period and store it. After a short month the gift goes back to
+		the day that it started on. Only the date is stored, so an older gift that could not be saved now,
+		such as one with an amount of 0, does not stop the daily job for the others."""
 		if self.status != "Active":
 			return
 		months = FREQUENCY_TO_MONTHS.get(self.frequency, 1)
 		base = getdate(self.next_payment_date or today())
-		self.next_payment_date = add_months(base, months)
-		self.save(ignore_permissions=True)
+		following = getdate(add_months(base, months))
+		start_day = getdate(self.start_date).day
+		if base == get_last_day(base) and start_day > base.day:
+			following = following.replace(day=min(start_day, get_last_day(following).day))
+		self.db_set("next_payment_date", following)
 
 
 def advance_due_recurring_donations():

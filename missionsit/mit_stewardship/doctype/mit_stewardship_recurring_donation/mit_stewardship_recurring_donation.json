@@ -8,6 +8,7 @@
   "naming_series",
   "supporter",
   "missionary",
+  "pledge",
   "donation_page",
   "fund",
   "column_break_1",
@@ -51,6 +52,13 @@
    "in_standard_filter": 1
   },
   {
+   "fieldname": "pledge",
+   "fieldtype": "Link",
+   "label": "Pledge",
+   "options": "Mit Stewardship Pledge",
+   "description": "The pledge that this gift pays, if any. Your monthly support then counts the two once."
+  },
+  {
    "fieldname": "donation_page",
    "fieldtype": "Link",
    "label": "Donation Page",
@@ -71,7 +79,8 @@
    "fieldtype": "Currency",
    "label": "Amount",
    "reqd": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "options": "currency"
   },
   {
    "fieldname": "currency",
@@ -127,6 +136,7 @@
    "fieldname": "gateway_subscription_id",
    "fieldtype": "Data",
    "label": "Gateway Subscription ID",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -140,7 +150,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 08:47:00.000000",
+ "modified": "2026-12-23 13:54:24.938280",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Recurring Donation",

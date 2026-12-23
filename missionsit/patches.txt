@@ -56,4 +56,10 @@ missionsit.patches.gift_records_follow_missionary
 missionsit.patches.fill_deputation_log_series
 missionsit.patches.separate_listing_review_notes
 missionsit.patches.look_up_countries_given
+missionsit.patches.count_one_currency_in_statements
+missionsit.patches.reopen_support_goals
+missionsit.patches.give_ledger_lines_their_period
+missionsit.patches.drop_pledges_committed_card
+missionsit.patches.add_up_gifts_to_pledges
+missionsit.patches.start_follow_up_tasks
 missionsit.patches.work_out_totals_again

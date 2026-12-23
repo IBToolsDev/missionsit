@@ -1,14 +1,12 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
+{% include "missionsit/public/js/gift_form.js" %}
+
+frappe.ui.form.on("Mit Stewardship Pledge", giftForm);
+
 frappe.ui.form.on("Mit Stewardship Pledge", {
-	supporter(frm) {
-		if (frm.doc.supporter && !frm.doc.missionary) {
-			frappe.db.get_value("Mit Contacts Supporter", frm.doc.supporter, "missionary").then(({ message }) => {
-				if (message && message.missionary) {
-					frm.set_value("missionary", message.missionary);
-				}
-			});
-		}
+	refresh(frm) {
+		frm.set_intro(frm.doc.__onload?.left_out, "orange");
 	},
 });

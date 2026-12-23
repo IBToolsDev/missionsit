@@ -27,7 +27,8 @@ def _seed_partnership_stages():
 
 
 def _seed_default_fund():
-	if not frappe.db.exists("Mit Stewardship Fund", "General Support"):
+	shared = {"fund_name": "General Support", "missionary": ["is", "not set"]}
+	if not frappe.db.exists("Mit Stewardship Fund", shared):
 		frappe.get_doc(
 			{
 				"doctype": "Mit Stewardship Fund",

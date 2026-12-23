@@ -44,6 +44,24 @@ DAILY_JOBS = {
 		"Email campaigns",
 		"Scheduled campaigns go out when their time comes.",
 	),
+	"birthday_tasks": (
+		"Mit Configs Correspondence Settings",
+		"birthday_tasks",
+		"Birthday tasks",
+		"A task to send each supporter a card, three days before.",
+	),
+	"anniversary_tasks": (
+		"Mit Configs Correspondence Settings",
+		"anniversary_tasks",
+		"Anniversary tasks",
+		"A task to send each supporter a card, three days before.",
+	),
+	"lapsed_tasks": (
+		"Mit Configs Correspondence Settings",
+		"lapsed_tasks",
+		"Lapsed donor tasks",
+		"A task to call each supporter who stopped giving.",
+	),
 	"recurring_gifts": (
 		"Mit Configs Stewardship Settings",
 		"advance_recurring",
