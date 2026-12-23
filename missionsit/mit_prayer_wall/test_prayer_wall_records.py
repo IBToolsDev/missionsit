@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.utils import today
 
 from missionsit.api import web
 from missionsit.mit_prayer_wall.doctype.mit_prayer_alert import mit_prayer_alert
@@ -114,6 +115,22 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		form.request_text = "Saved after someone prayed."
 		form.save()
 		self.assertEqual(frappe.db.get_value(REQUEST, form.name, "prayed_count"), result["prayed"])
+
+	def test_a_commitment_form_opened_earlier_keeps_the_last_reminder(self):
+		commitment = make(
+			{
+				"doctype": "Mit Prayer Commitment",
+				"missionary": self.a,
+				"person_name": "Pray Reminded",
+				"frequency": "Daily",
+				"start_date": today(),
+			}
+		)
+		form = frappe.get_doc(commitment.doctype, commitment.name)
+		# As the daily reminders write it.
+		frappe.db.set_value(form.doctype, form.name, "last_reminded_on", today(), update_modified=False)
+		form.save()
+		self.assertEqual(str(frappe.db.get_value(form.doctype, form.name, "last_reminded_on")), today())
 
 	def test_missionary_sees_and_logs_only_own_requests(self):
 		frappe.set_user(self.user_a)

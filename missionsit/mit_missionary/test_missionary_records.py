@@ -95,6 +95,16 @@ class TestMissionaryRecords(IntegrationTestCase):
 		frappe.get_doc(VACCINATION, entered_late.name).delete()
 		self.assertEqual(done(new.name), 1)
 
+	def test_a_shot_form_opened_before_a_later_shot_keeps_the_booster_done(self):
+		_, missionary = make_missionary("records-booster-open")
+		shot = {"doctype": VACCINATION, "missionary": missionary, "vaccine": "Typhoid"}
+		first = make({**shot, "given_on": add_days(today(), -1000)})
+		form = frappe.get_doc(VACCINATION, first.name)
+		make({**shot, "given_on": today()})
+		form.notes = "Saved after the later shot."
+		self.assertRaises(frappe.TimestampMismatchError, form.save)
+		self.assertEqual(frappe.db.get_value(VACCINATION, first.name, "is_booster_done"), 1)
+
 	def test_vaccination_refuses_a_booster_before_the_shot_and_another_household(self):
 		_, missionary = make_missionary("records-shot")
 		_, other = make_missionary("records-shot-other")
