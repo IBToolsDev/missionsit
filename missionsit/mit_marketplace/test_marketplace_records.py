@@ -82,13 +82,19 @@ class TestMarketplaceRecords(IntegrationTestCase):
 			self.assertIn(asked.name, frappe.get_list(REQUEST, pluck="name"))
 			self.assertTrue(frappe.has_permission(REQUEST, "write", asked.name))
 			self.assertIn(
-				"Requests for you to answer", [row["label"] for row in get_attention() if row and row["count"]]
+				"Requests for you to answer",
+				[row["label"] for row in get_attention() if row and row["count"]],
 			)
 			frappe.set_user(bystander)
 			self.assertNotIn(asked.name, frappe.get_list(REQUEST, pluck="name"))
 			self.assertFalse(frappe.has_permission(REQUEST, "read", asked.name))
 			# Naming yourself as the provider of a new request does not open another missionary's name.
-			forged = {"doctype": REQUEST, "missionary": missionary, "request_for": kind, "provider_user": bystander}
+			forged = {
+				"doctype": REQUEST,
+				"missionary": missionary,
+				"request_for": kind,
+				"provider_user": bystander,
+			}
 			self.assertRaises(frappe.PermissionError, make_as_user, {**forged, kind.lower(): posted.name})
 			frappe.set_user("Administrator")
 

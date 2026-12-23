@@ -22,7 +22,8 @@ class MitMarketplaceLoan(Document):
 	def validate(self):
 		if self.returned_on:
 			self.status = "Returned"
-		if self.status in ("Out", "Returned") and not self.out_on:
+		# A loan returned without the day it went out keeps none; today could be after its Due Back.
+		if self.status == "Out" and not self.out_on:
 			self.out_on = today()
 		if self.status == "Returned" and not self.returned_on:
 			self.returned_on = today()

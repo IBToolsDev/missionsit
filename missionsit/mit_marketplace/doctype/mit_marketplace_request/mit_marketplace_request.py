@@ -6,7 +6,10 @@
 Only the one record asked for is kept, and the request takes its title from it. The user who posted that
 record is kept as its provider user, so they read and answer the requests for what they posted
 (missionsit.mit_marketplace.permissions). A listing that a visitor sent from the web app has no provider
-user, and the request shows how to reach the person. An approved request for an event
+user, and the request shows how to reach the person.
+
+The provider approves or declines and replies; the missionary who asks cancels, or says it was used. For a
+visitor's listing the missionary records the answer they got by phone or mail. An approved request for an event
 takes its people from the event's places left.
 """
 
@@ -15,6 +18,12 @@ from frappe import _
 from frappe.model.document import Document
 
 from missionsit.mit_marketplace.doctype.mit_marketplace_need.mit_marketplace_need import check_date_order
+from missionsit.mit_marketplace.permissions import has_changes_beyond, is_admin_of, is_record_missionary
+
+# The statuses of an approved request, which takes a good or places at an event.
+TAKEN = ("Approved", "Used")
+GOOD = "Mit Marketplace Good"
+EVENT = "Mit Marketplace Event"
 
 # What can be asked for: the field that names it, its doctype, and the field that titles it.
 TARGETS = {
@@ -45,16 +54,82 @@ class MitMarketplaceRequest(Document):
 		# Guest is a visitor without an account, who can neither read nor answer.
 		self.provider_user = None if owner == "Guest" else owner
 		check_date_order(self, "from_date", "to_date")
+		self.check_who_answers()
+		self.warn_over_places()
+
+	def check_who_answers(self) -> None:
+		"""Let only the one who posted what is asked for answer the request."""
+		if self.flags.ignore_permissions or is_admin_of(self):
+			return
+		before = self.get_doc_before_save()
+		old = before.status if before else "Requested"
+		asks = is_record_missionary(self)
+		# A visitor without an account posted the listing, so nobody else can answer.
+		visitor_listing = self.request_for == "Listing" and not self.provider_user
+		if not (frappe.session.user == self.provider_user or (asks and visitor_listing)):
+			allowed = self.status in (old, "Requested", "Cancelled") or (self.status, old) == (
+				"Used",
+				"Approved",
+			)
+			if not allowed or (self.reply or "") != ((before and before.reply) or ""):
+				frappe.throw(
+					_("Only the person who posted it can approve, decline or reply."), frappe.PermissionError
+				)
+			asked = ("request_for", "listing", "good", "event", "people", "from_date", "to_date")
+			if old in TAKEN and any(self.has_value_changed(field) for field in asked):
+				frappe.throw(_("This request is approved. Cancel it and make a new one."))
+		if (
+			not asks
+			and before
+			and has_changes_beyond(self, "status", "reply", "request_title", "provider_user")
+		):
+			frappe.throw(_("You can change only the status and the reply."), frappe.PermissionError)
+
+	def warn_over_places(self) -> None:
+		"""Say so when an approval goes over the event's places. The provider may have room after all."""
+		before = self.get_doc_before_save()
+		if not self.event or self.status not in TAKEN or (before and before.status in TAKEN):
+			return
+		left = frappe.get_doc(EVENT, self.event).get_places_left()
+		if left is not None and (self.people or 0) > left:
+			frappe.msgprint(
+				_("This is {0} more than the places left for the event.").format(self.people - left),
+				indicator="orange",
+			)
 
 	def on_update(self):
-		self.update_event()
+		before = self.get_doc_before_save()
+		for event in {self.event, before and before.event} - {None, ""}:
+			frappe.get_doc(EVENT, event).update_places()
+		claimed = self.good if self.status in TAKEN else None
+		was_claimed = before.good if before and before.status in TAKEN else None
+		if claimed != was_claimed:
+			release_good(was_claimed)
+			claim_good(claimed)
 
-	def on_trash(self):
-		self.update_event()
-
-	def update_event(self) -> None:
+	def after_delete(self):
 		if self.event:
-			frappe.get_doc("Mit Marketplace Event", self.event).update_places()
+			frappe.get_doc(EVENT, self.event).update_places()
+		if self.status in TAKEN:
+			release_good(self.good)
+
+
+def claim_good(good: str | None) -> None:
+	"""Mark a single item Claimed once a request for it is approved."""
+	_move_single_good(good, "Available", "Claimed")
+
+
+def release_good(good: str | None) -> None:
+	"""Offer a single item again when no approved request for it is left."""
+	if good and not frappe.db.exists("Mit Marketplace Request", {"good": good, "status": ["in", TAKEN]}):
+		_move_single_good(good, "Claimed", "Available")
+
+
+def _move_single_good(good: str | None, from_status: str, to_status: str) -> None:
+	row = good and frappe.db.get_value(GOOD, good, ["status", "quantity"], as_dict=True)
+	# Of a larger quantity, only the provider knows what is left.
+	if row and row.status == from_status and (row.quantity or 0) <= 1:
+		frappe.db.set_value(GOOD, good, "status", to_status)
 
 
 def get_contact(listing: str) -> str | None:

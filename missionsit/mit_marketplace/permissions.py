@@ -22,8 +22,15 @@ that does not apply returns True.
 """
 
 import frappe
+from frappe.model import no_value_fields
 
-from missionsit.missionary_scope import ADMIN_ROLES, has_own_permission, own_conditions
+from missionsit.missionary_scope import (
+	ADMIN_ROLES,
+	has_own_permission,
+	is_organization_admin,
+	missionaries_for,
+	own_conditions,
+)
 
 PROVIDER_ROLES = ("Missions Church User", "Agency User")
 READ_TYPES = ("read", "select", "print", "report", "export", "email")
@@ -60,11 +67,36 @@ def has_request_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission: the missionary who asked, or the user who posted what is asked for."""
 	user = user or frappe.session.user
 	# A new record's provider user is what the client sent; only a stored one was taken from the post.
-	if ptype != "create" and not doc.is_new() and doc.get("provider_user") == user:
+	if ptype not in ("create", "delete") and not doc.is_new() and doc.get("provider_user") == user:
 		return True
 	if provider_for(user):
 		return False
 	return has_own_permission(doc, ptype, user)
+
+
+def is_record_missionary(doc, user: str | None = None) -> bool:
+	"""Whether *doc* names a missionary whom *user* is or administers. False for a church or agency account,
+	which no reach limits."""
+	reach = missionaries_for(user)
+	return reach is not None and doc.missionary in reach
+
+
+def is_admin_of(doc, user: str | None = None) -> bool:
+	"""Whether *user* is a System Manager, or the Organization Admin of *doc*'s missionary."""
+	user = user or frappe.session.user
+	return "System Manager" in frappe.get_roles(user) or (
+		is_organization_admin(user) and is_record_missionary(doc, user)
+	)
+
+
+def has_changes_beyond(doc, *editable: str) -> bool:
+	"""Whether the saved *doc* gets a new value in a field other than *editable*."""
+	before = doc.get_doc_before_save()
+	return any(
+		doc.has_value_changed(field.fieldname) and (doc.get(field.fieldname) or before.get(field.fieldname))
+		for field in doc.meta.fields
+		if field.fieldtype not in no_value_fields and field.fieldname not in editable
+	)
 
 
 def is_member_only(user: str) -> bool:

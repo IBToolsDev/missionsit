@@ -177,10 +177,10 @@
 ### Marketplace
 - Listings posted by churches, organizations and missionaries: ministry opportunities, resources and short-term housing, with map location and host church
 - Providers kept once (church, agency, business or person) and linked from their listings, goods, events, volunteers and vouchers
-- Requests: a missionary asks to use a listing, claim a good or join an event; whoever posted it reads and answers them, and an event counts its places left. A listing sent from the web app without an account has nobody to answer it here, so the request shows how to reach the person
+- Requests: a missionary asks to use a listing, claim a good or join an event; whoever posted it approves or declines them and replies, the missionary cancels or says it was used, an event counts its places left, and a single donated item is marked Claimed. An approval over the places of an event is warned about. A listing sent from the web app without an account has nobody to answer it here, so the request shows how to reach the person, and the missionary records the answer
 - A church or an agency posts and answers through its own login, with the Missions Church User or Agency User role, which opens on the Marketplace home
 - Reviews read by every member, which give each listing its average rating; flags for listings that are closed, wrong or unsafe
-- Needs a missionary posts for churches and supporters to answer; an accepted response marks the need met
+- Needs a missionary posts for churches and supporters to answer; the missionary accepts a response, which marks the need met until the offer is withdrawn or removed
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings
 
 ### Stewardship
