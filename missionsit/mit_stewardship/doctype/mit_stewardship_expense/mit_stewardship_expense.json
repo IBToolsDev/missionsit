@@ -78,6 +78,7 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
+   "options": "currency",
    "reqd": 1
   },
   {
@@ -124,7 +125,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:08:00.000000",
+ "modified": "2026-12-23 09:55:44.651688",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Expense",

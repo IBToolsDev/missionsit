@@ -70,7 +70,8 @@
    "fieldtype": "Currency",
    "label": "Amount",
    "reqd": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "options": "currency"
   },
   {
    "fieldname": "currency",
@@ -122,7 +123,7 @@
    "link_fieldname": "pledge"
   }
  ],
- "modified": "2026-12-23 09:53:42.364331",
+ "modified": "2026-12-23 09:55:44.649219",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Pledge",

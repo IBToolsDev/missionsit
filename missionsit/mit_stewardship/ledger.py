@@ -19,6 +19,8 @@ from missionsit.module_home import sum_in_currency
 LEDGER = "Mit Stewardship General Ledger"
 ACCOUNT = "Mit Stewardship Account"
 FUND = "Mit Stewardship Fund"
+EXPENSE = "Mit Stewardship Expense"
+CLAIM = "Mit Stewardship Reimbursement"
 # The fields of a ledger line that a record sets; a line is posted again only when one of them changes.
 LINE_FIELDS = (
 	"missionary",
@@ -110,6 +112,33 @@ def check_accounts(doc, method=None) -> None:
 				_("{0} {1} belongs to another missionary.").format(_(df.label), value),
 				frappe.PermissionError,
 			)
+	check_currency(doc)
+
+
+def check_currency(doc) -> None:
+	"""Refuse an amount in another currency than its account's, because the balance would leave it out. A
+	record that has both already can still be saved."""
+	fields = [df.fieldname for df in doc.meta.get_link_fields() if df.options == ACCOUNT]
+	if doc.flags.from_source or not any(doc.has_value_changed(field) for field in (*fields, "currency")):
+		return
+	currencies = {
+		frappe.db.get_value(ACCOUNT, doc.get(field), "currency") or frappe.db.get_default("currency")
+		for field in fields
+		if doc.get(field)
+	}
+	if len(currencies) > 1:
+		text = _("These accounts are in two currencies. Add a General Ledger line for each account instead.")
+	elif not currencies or not doc.currency or doc.currency in currencies:
+		return
+	elif doc.doctype == CLAIM:
+		text = _(
+			"The account is in {0}. Leave Paid Into empty, and add what it received as a General Ledger line."
+		)
+	elif doc.doctype == EXPENSE or doc.get("entry_type") == "Expense":
+		text = _("Enter the amount the account paid, in the account's currency ({0}).")
+	else:
+		text = _("Enter the amount the account received, in the account's currency ({0}).")
+	frappe.throw(text.format(currencies.pop()))
 
 
 # --- What each record posts ---------------------------------------------------------------------

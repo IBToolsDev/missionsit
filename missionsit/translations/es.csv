@@ -4583,3 +4583,12 @@ Create your record,Cree su registro
 {0} amounts in other currencies are not counted.,{0} montos en otras monedas no se cuentan.
 Country not known: {0},País no reconocido: {0}
 Set the country before you approve this church.,Indique el país antes de aprobar esta iglesia.
+These accounts are in two currencies. Add a General Ledger line for each account instead.,"Estas cuentas están en dos monedas. En su lugar, agregue una línea del Libro mayor para cada cuenta."
+"The account is in {0}. Leave Paid Into empty, and add what it received as a General Ledger line.",La cuenta está en {0}. Deje vacío Pagado en y agregue lo que recibió como una línea del Libro mayor.
+"Enter the amount the account paid, in the account's currency ({0}).","Escriba el monto que pagó la cuenta, en la moneda de la cuenta ({0})."
+"Enter the amount the account received, in the account's currency ({0}).","Escriba el monto que recibió la cuenta, en la moneda de la cuenta ({0})."
+Gifts in Other Currencies,Ofrendas en otras monedas
+Not on this statement. Make another statement in their currency.,No están en este estado. Haga otro estado en su moneda.
+Not counted in Gifts Recorded Here.,No se cuentan en Ofrendas registradas aquí.
+Expenses in Other Currencies,Gastos en otras monedas
+Not part of the total. Claim them in their own currency.,No son parte del total. Reclámelos en su propia moneda.

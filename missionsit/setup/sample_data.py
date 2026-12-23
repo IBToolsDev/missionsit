@@ -1479,25 +1479,25 @@ _LEDGER = [
 # Day offsets count from today; a statement's months count back from this one.
 _STEWARDSHIP_RECORDS = [
 	("Mit Stewardship Account", "account_name", [
-		{"missionary": "Paul of Tarsus",  "account_name": "Antioch Sending Society account", "account_type": "Agency", "institution": "Antioch Sending Society", "currency": "USD", "opening_balance": 1500, "opening_date": -200},
-		{"missionary": "Paul of Tarsus",  "account_name": "Bank of Corinth",                 "account_type": "Bank",   "institution": "Bank of Corinth", "last_four": "4410", "currency": "USD", "opening_balance": 300, "opening_date": -200},
-		{"missionary": "Paul of Tarsus",  "account_name": "Cash at home",                    "account_type": "Cash",   "currency": "USD"},
-		{"missionary": "Barnabas Levi",   "account_name": "Bank of Salamis",                 "account_type": "Bank",   "institution": "Bank of Salamis", "currency": "USD", "opening_balance": 800, "opening_date": -100},
+		{"missionary": "Paul of Tarsus",  "account_name": "Antioch Sending Society account", "account_type": "Agency", "institution": "Antioch Sending Society", "opening_balance": 1500, "opening_date": -200},
+		{"missionary": "Paul of Tarsus",  "account_name": "Bank of Corinth",                 "account_type": "Bank",   "institution": "Bank of Corinth", "last_four": "4410", "opening_balance": 300, "opening_date": -200},
+		{"missionary": "Paul of Tarsus",  "account_name": "Cash at home",                    "account_type": "Cash"},
+		{"missionary": "Barnabas Levi",   "account_name": "Bank of Salamis",                 "account_type": "Bank",   "institution": "Bank of Salamis", "opening_balance": 800, "opening_date": -100},
 	]),
 	("Mit Stewardship Fund Transfer", "reason", [
-		{"missionary": "Paul of Tarsus", "transfer_date": -8, "reason": "Money for the month in Corinth", "amount": 400, "currency": "USD", "from_fund": "General Support", "to_fund": "Field Fund", "from_account": "Antioch Sending Society account", "to_account": "Bank of Corinth"},
+		{"missionary": "Paul of Tarsus", "transfer_date": -8, "reason": "Money for the month in Corinth", "amount": 400, "from_fund": "General Support", "to_fund": "Field Fund", "from_account": "Antioch Sending Society account", "to_account": "Bank of Corinth"},
 	]),
 	("Mit Stewardship Reimbursement", "claim_title", [
-		{"missionary": "Barnabas Levi",   "claim_title": "Cyprus journey costs", "paid_by": "Agency", "organization": "Antioch Sending Society", "status": "Paid", "sent_on": -30, "paid_on": -12, "currency": "USD", "deposited_to": "Bank of Salamis", "expenses": ["Travel", "Housing"]},
-		{"missionary": "Silas Antiochan", "claim_title": "Macedonia travel",      "paid_by": "Church", "church": "First Baptist Church of Antioch", "status": "Draft", "currency": "USD", "expenses": ["Travel"]},
+		{"missionary": "Barnabas Levi",   "claim_title": "Cyprus journey costs", "paid_by": "Agency", "organization": "Antioch Sending Society", "status": "Paid", "sent_on": -30, "paid_on": -12, "deposited_to": "Bank of Salamis", "expenses": ["Travel", "Housing"]},
+		{"missionary": "Silas Antiochan", "claim_title": "Macedonia travel",      "paid_by": "Church", "church": "First Baptist Church of Antioch", "status": "Draft", "expenses": ["Travel"]},
 	]),
 	("Mit Stewardship Giving Statement", "supporter", [
 		{"missionary": "Paul of Tarsus", "supporter": "Aquila ben Pontus", "from_date": -365, "to_date": 0, "status": "Draft", "message": "Thank you for your fellowship in the gospel this year."},
 		{"missionary": "Paul of Tarsus", "supporter": "Lydia of Thyatira", "from_date": -365, "to_date": 0, "status": "Sent",  "message": "Your gifts came at the right time. Thank you."},
 	]),
 	("Mit Stewardship Agency Statement", "from_date", [
-		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 1, "status": "Checked",    "support_received": 1700, "admin_fee": 170, "salary_paid": 1000, "currency": "USD"},
-		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 2, "status": "Questioned", "support_received": 600, "admin_fee": 60, "salary_paid": 300, "currency": "USD", "notes": "The gifts on this statement are not recorded here yet."},
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 1, "status": "Checked",    "support_received": 1700, "admin_fee": 170, "salary_paid": 1000},
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 2, "status": "Questioned", "support_received": 600, "admin_fee": 60, "salary_paid": 300, "notes": "The gifts on this statement are not recorded here yet."},
 	]),
 ]
 
@@ -1545,8 +1545,8 @@ _WEB_APP_RECORDS = [
 		{"campaign": "A Bible for every new believer", "update_title": "The first 100 Bibles are printed", "posted_on": -1, "image": "class", "update": "<p>The printer in Addis Ababa finished the first 100 this week.</p>"},
 	]),
 	("Mit Web App Campaign Match", "matcher_name", [
-		{"campaign": "A meeting place in Corinth", "matcher_name": "A friend in Berea",   "cap": 1000, "match_ratio": 1, "starts_on": -30, "currency": "USD"},
-		{"campaign": "A meeting place in Corinth", "matcher_name": "The Antioch elders", "cap": 500,  "match_ratio": 1, "starts_on": -30, "currency": "USD"},
+		{"campaign": "A meeting place in Corinth", "matcher_name": "A friend in Berea",   "cap": 1000, "match_ratio": 1, "starts_on": -30},
+		{"campaign": "A meeting place in Corinth", "matcher_name": "The Antioch elders", "cap": 500,  "match_ratio": 1, "starts_on": -30},
 	]),
 	("Mit Web App Short Link", "slug", [
 		{"missionary": "Paul of Tarsus",  "slug": "paul",       "link_to": "Missionary Profile", "profile_page": "Paul of Tarsus"},
@@ -2592,7 +2592,6 @@ def _ensure_gift_pages() -> None:
 				"is_active": 1,
 				"fund": "General Support" if frappe.db.exists("Mit Stewardship Fund", "General Support") else None,
 				"goal_amount": goal,
-				"currency": "USD" if frappe.db.exists("Currency", "USD") else None,
 				"allow_recurring": recurring,
 				"description": f"<p>{title}. Every gift goes to the work.</p>",
 			}
@@ -3498,8 +3497,11 @@ def _ensure_stewardship_records() -> None:
 				continue
 			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
 	paul, agency = _missionary("Paul of Tarsus"), _account("Antioch Sending Society account")
+	currency = frappe.db.get_value("Mit Stewardship Account", agency, "currency")
 	for name in frappe.get_all(
-		"Mit Stewardship Donation", {"missionary": paul, "deposited_to": ["is", "not set"]}, pluck="name"
+		"Mit Stewardship Donation",
+		{"missionary": paul, "deposited_to": ["is", "not set"], "currency": currency},
+		pluck="name",
 	):
 		gift = frappe.get_doc("Mit Stewardship Donation", name)
 		gift.deposited_to = agency

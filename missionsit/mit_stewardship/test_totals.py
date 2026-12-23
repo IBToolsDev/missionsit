@@ -215,9 +215,11 @@ class TestTotals(IntegrationTestCase):
 
 	def test_other_currencies_are_left_out_and_said_so(self):
 		self.gift(100)
-		self.gift(5000, currency="KES")
 		self.expense(40)
-		self.expense(3000, currency="KES")
+		# An account takes no other currency now; these were recorded before that rule.
+		for doc in (self.gift(5000), self.expense(3000)):
+			frappe.db.set_value(doc.doctype, doc.name, "currency", "KES")
+			doc.reload().save()
 		self.check((100, 0), (40, 0))
 		left_out = {}
 		for doctype, names in (
@@ -235,7 +237,7 @@ class TestTotals(IntegrationTestCase):
 
 	def test_a_trip_in_another_currency_counts_its_own(self):
 		self.gift(100)
-		self.gift(5000, currency="KES")
+		self.gift(5000, currency="KES", deposited_to=None)
 		trip = frappe.get_doc(TRIP, self.trips[0])
 		trip.currency = "KES"
 		trip.save()

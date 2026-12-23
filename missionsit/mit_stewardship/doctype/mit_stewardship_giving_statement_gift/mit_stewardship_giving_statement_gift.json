@@ -40,12 +40,13 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
+   "options": "currency",
    "read_only": 1
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-12-19 11:58:37.900623",
+ "modified": "2026-12-23 09:55:44.655443",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Giving Statement Gift",

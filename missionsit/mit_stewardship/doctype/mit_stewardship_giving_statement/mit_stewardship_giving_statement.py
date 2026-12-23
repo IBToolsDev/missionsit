@@ -5,13 +5,15 @@
 
 Until it is sent, its gifts are filled in from the supporter's gifts to the missionary in the period. When
 it is marked Sent, the gifts on it are marked as having had their receipt sent, and from then on it keeps
-the gifts it was sent with.
+the gifts it was sent with. Gifts in another currency than the statement's need a statement of their own.
 """
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, getdate, today
+
+from missionsit.module_home import in_one_currency
 
 DONATION = "Mit Stewardship Donation"
 
@@ -30,9 +32,9 @@ class MitStewardshipGivingStatement(Document):
 			self.sent_on = self.sent_on or today()
 
 	def fill_gifts(self) -> None:
-		"""The supporter's gifts to the missionary in the period, oldest first."""
+		"""The supporter's gifts to the missionary in the period, in one currency, oldest first."""
 		self.set("gifts", [])
-		for gift in frappe.get_all(
+		gifts = frappe.get_all(
 			DONATION,
 			filters={
 				"supporter": self.supporter,
@@ -41,7 +43,9 @@ class MitStewardshipGivingStatement(Document):
 			},
 			fields=["name", "donation_date", "fund", "amount", "currency"],
 			order_by="donation_date asc",
-		):
+		)
+		gifts, self.currency, self.gifts_left_out = in_one_currency(gifts, self.currency)
+		for gift in gifts:
 			self.append(
 				"gifts",
 				{
@@ -51,7 +55,6 @@ class MitStewardshipGivingStatement(Document):
 					"amount": gift.amount,
 				},
 			)
-			self.currency = gift.currency or self.currency
 
 	def on_update(self):
 		before = self.get_doc_before_save()

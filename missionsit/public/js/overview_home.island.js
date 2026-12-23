@@ -118,6 +118,7 @@ const SupportLevel = {
 							__("Another {0} a month is promised but not yet giving.", [money(s.promised, s.currency)]),
 					  )
 					: null,
+				s.note ? h("p", { class: "ov-support__note" }, s.note) : null,
 			]);
 		};
 	},
@@ -699,6 +700,7 @@ const TrendPanel = {
 						? h("p", { class: "ov-trends__summary" }, [
 								h("span", { class: "ov-trends__total" }, amount(trend.value.total)),
 								h("span", {}, current ? __(current.total) : ""),
+								trend.value.note ? h("span", {}, trend.value.note) : null,
 						  ])
 						: null,
 					failed.value

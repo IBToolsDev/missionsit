@@ -19,6 +19,7 @@
   "gifts",
   "total",
   "currency",
+  "gifts_left_out",
   "section_break_10",
   "message"
  ],
@@ -116,6 +117,15 @@
    "options": "Currency"
   },
   {
+   "depends_on": "eval:doc.gifts_left_out",
+   "description": "Not on this statement. Make another statement in their currency.",
+   "fieldname": "gifts_left_out",
+   "fieldtype": "Int",
+   "label": "Gifts in Other Currencies",
+   "print_hide_if_no_value": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "section_break_10",
    "fieldtype": "Section Break"
   },
@@ -127,7 +137,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:05:00.000000",
+ "modified": "2026-12-23 09:55:52.490257",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Giving Statement",

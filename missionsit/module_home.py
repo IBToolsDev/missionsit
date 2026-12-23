@@ -22,6 +22,8 @@ open in the desk. A figure or a block about a list that the reader cannot open i
 doctype that is missing or fails to read gives nothing rather than blanking the page.
 """
 
+from collections import Counter
+
 import frappe
 from frappe import _
 from frappe.utils import comma_and, flt, fmt_money
@@ -128,6 +130,19 @@ def sum_in_currency(amounts, currency: str | None = None) -> tuple[float, int]:
 	return flt(sum(flt(amount) for amount in counted), 9), len(amounts) - len(counted)
 
 
+def in_one_currency(records, currency: str | None = None) -> tuple[list, str | None, int]:
+	"""Those of *records* that are in *currency*, that currency, and how many are in another one and left out.
+	Without *currency*, or when none of the records are in it, it is the one that most of them have. An empty
+	currency counts as *currency*, or else as the site's own."""
+	records = list(records)
+	own = currency or frappe.db.get_default("currency")
+	found = Counter(r.get("currency") or own for r in records)
+	if not currency or own not in found:
+		currency = max(found, key=lambda name: (found[name], name == own), default=own)
+	counted = [r for r in records if (r.get("currency") or own) == currency]
+	return counted, currency, len(records) - len(counted)
+
+
 def left_out_text(count: int) -> str:
 	"""What to say beside a total that leaves *count* amounts in other currencies out; empty when none."""
 	if not count:
@@ -139,7 +154,7 @@ def left_out_text(count: int) -> str:
 	)
 
 
-def amounts_text(amounts) -> str:
+def amounts_text(amounts, precision: int | None = None) -> str:
 	"""*amounts*, pairs of (amount, currency), added up for each currency, such as "$ 100.00 and
 	KSh 10,000.00", with the site's own currency first. An empty currency counts as the site's own.
 	Empty when nothing adds up to an amount."""
@@ -150,7 +165,7 @@ def amounts_text(amounts) -> str:
 		totals[currency] = totals.get(currency, 0) + flt(amount)
 	return comma_and(
 		[
-			fmt_money(totals[currency], currency=currency)
+			fmt_money(totals[currency], precision=precision, currency=currency)
 			for currency in sorted(totals, key=lambda c: (c != site_currency, c))
 			if totals[currency]
 		],
@@ -221,6 +236,19 @@ def stat(label: str, value, doctype: str | None = None, filters: dict | None = N
 	if doctype and not can_read(doctype):
 		return None
 	return {"label": label, "value": value or 0, "doctype": doctype, "filters": filters or {}, **extra}
+
+
+def money_stat(label: str, amounts, doctype: str, filters: dict | None = None, **extra) -> dict | None:
+	"""A money figure over *amounts*, pairs of (amount, currency). Amounts in different currencies cannot be
+	added, so they are written as one amount for each."""
+	site_currency = frappe.db.get_default("currency")
+	amounts = [(amount, currency or site_currency) for amount, currency in amounts if amount]
+	currencies = {currency for _amount, currency in amounts}
+	if len(currencies) > 1:
+		return stat(label, amounts_text(amounts), doctype, filters, **extra)
+	currency = currencies.pop() if currencies else site_currency
+	total = flt(sum(flt(amount) for amount, _currency in amounts), 2)
+	return stat(label, total, doctype, filters, money=True, currency=currency, **extra)
 
 
 def action(label: str, doctype: str, icon: str = "plus", primary: bool = False) -> dict:
@@ -310,9 +338,10 @@ def bar_rows(
 
 
 def sum_rows(doctype: str, field: str, amount: str, filters: dict | None = None, limit: int = 0):
-	"""Totals of *amount* on *doctype* grouped by *field*, largest first, and their currency."""
+	"""Totals of *amount* on *doctype* grouped by *field*, largest first, their currency, and how many
+	records in other currencies are left out."""
 	totals = {}
-	found = rows(doctype, filters, ["name", field, amount, "currency"])
+	found, currency, left_out = in_one_currency(rows(doctype, filters, ["name", field, amount, "currency"]))
 	for r in found:
 		key = r.get(field) or ""
 		totals[key] = totals.get(key, 0) + (r.get(amount) or 0)
@@ -328,7 +357,7 @@ def sum_rows(doctype: str, field: str, amount: str, filters: dict | None = None,
 		}
 		for k in keys
 	]
-	return bars, one_currency(found)
+	return bars, currency, left_out
 
 
 def month_keys(months: int = MONTHS, ahead: int = 0) -> list:

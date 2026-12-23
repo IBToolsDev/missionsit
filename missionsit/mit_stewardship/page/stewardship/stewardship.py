@@ -37,16 +37,12 @@ def get_home() -> dict:
 		{"donation_date": [">=", months[0]]},
 		["name", "donation_date", "amount", "currency", "supporter", "fund"],
 	)
-	currency = mh.one_currency(gifts)
 	this_month = [g for g in gifts if g.donation_date and frappe.utils.getdate(g.donation_date) >= months[-1]]
-	given_month = sum(g.amount or 0 for g in this_month)
-	given_year = sum(g.amount or 0 for g in gifts)
-	monthly, monthly_currency = _committed()
 	givers = len({g.supporter for g in gifts if g.supporter})
 
 	if gifts:
 		headline = _("{0} given in the last 12 months, from {1} givers.").format(
-			_money(given_year, currency), givers
+			mh.amounts_text(_amounts(gifts), precision=0), givers
 		)
 	else:
 		headline = _("No gifts recorded in the last 12 months. Record the first one.")
@@ -63,31 +59,25 @@ def get_home() -> dict:
 		headline=headline,
 		headline_reads=DONATION,
 		stats=[
-			mh.stat(
+			mh.money_stat(
 				_("Given this month"),
-				given_month,
+				_amounts(this_month),
 				DONATION,
 				{"donation_date": [">=", months[-1]]},
-				money=True,
-				currency=mh.one_currency(this_month) or currency,
 				hint=_("since the 1st"),
 			),
-			mh.stat(
+			mh.money_stat(
 				_("Last 12 months"),
-				given_year,
+				_amounts(gifts),
 				DONATION,
 				{"donation_date": [">=", months[0]]},
-				money=True,
-				currency=currency,
 				hint=_("all gifts"),
 			),
-			mh.stat(
+			mh.money_stat(
 				_("Committed a month"),
-				monthly,
+				_committed(),
 				PLEDGE,
 				{"status": "Giving"},
-				money=True,
-				currency=monthly_currency,
 				hint=_("giving pledges and active recurring gifts"),
 			),
 			_on_hand(),
@@ -100,7 +90,7 @@ def get_home() -> dict:
 		],
 		attention_rows=get_attention(),
 		sections=[
-			_trend(gifts, months, currency),
+			_trend(gifts, months),
 			_recent(),
 			_by_fund(months[0]),
 			_budget(),
@@ -152,13 +142,11 @@ def get_attention() -> list:
 def _spent_this_month(since) -> dict:
 	"""What the expenses recorded since *since* add up to."""
 	expenses = mh.rows(EXPENSE, {"expense_date": [">=", since]}, ["name", "amount", "currency"])
-	return mh.stat(
+	return mh.money_stat(
 		_("Spent this month"),
-		sum(e.amount or 0 for e in expenses),
+		_amounts(expenses),
 		EXPENSE,
 		{"expense_date": [">=", since]},
-		money=True,
-		currency=mh.one_currency(expenses),
 		hint=mh.plural(len(expenses), _("1 expense"), _("{0} expenses")),
 	)
 
@@ -166,36 +154,33 @@ def _spent_this_month(since) -> dict:
 def _on_hand() -> dict:
 	"""What the active accounts hold between them."""
 	accounts = mh.rows(ACCOUNT, {"is_active": 1}, ["name", "current_balance", "currency"])
-	return mh.stat(
+	return mh.money_stat(
 		_("Money on hand"),
-		sum(a.current_balance or 0 for a in accounts),
+		_amounts(accounts, "current_balance"),
 		ACCOUNT,
 		{"is_active": 1},
-		money=True,
-		currency=mh.one_currency(accounts),
 		hint=mh.plural(len(accounts), _("in 1 account"), _("across {0} accounts"))
 		if accounts
 		else _("no accounts yet"),
 	)
 
 
-def _money(amount, currency) -> str:
-	"""*amount* as money, in *currency* when there is one."""
-	if currency:
-		return frappe.utils.fmt_money(amount, precision=0, currency=currency)
-	return f"{round(amount):,}"
+def _amounts(records, field: str = "amount") -> list[tuple]:
+	return [(r.get(field), r.currency) for r in records]
 
 
-def _committed() -> tuple[float, str | None]:
+def _committed() -> list[tuple]:
 	"""Pledges that are giving and active recurring gifts, each turned into a monthly amount."""
-	found = mh.rows(PLEDGE, {"status": "Giving"}, ["name", "amount", "frequency", "currency"]) + mh.rows(
-		RECURRING, {"status": "Active"}, ["name", "amount", "frequency", "currency"]
+	monthly = {"frequency": ["in", list(mh.PER_MONTH)]}
+	fields = ["name", "amount", "frequency", "currency"]
+	found = mh.rows(PLEDGE, {"status": "Giving", **monthly}, fields) + mh.rows(
+		RECURRING, {"status": "Active", **monthly}, fields
 	)
-	total = sum((r.amount or 0) * mh.PER_MONTH.get(r.frequency, 0) for r in found)
-	return round(total, 2), mh.one_currency(found)
+	return [((r.amount or 0) * mh.PER_MONTH[r.frequency], r.currency) for r in found]
 
 
-def _trend(gifts, months, currency) -> dict:
+def _trend(gifts, months) -> dict:
+	gifts, currency, left_out = mh.in_one_currency(gifts)
 	return mh.section(
 		"chart",
 		"trend",
@@ -208,6 +193,7 @@ def _trend(gifts, months, currency) -> dict:
 		money=True,
 		currency=currency,
 		total_label=_("given in the last 12 months"),
+		note=mh.left_out_text(left_out),
 		empty=_("No gifts recorded in the last 12 months."),
 	)
 
@@ -255,7 +241,9 @@ def _recent() -> dict:
 
 
 def _by_fund(since) -> dict:
-	bars, currency = mh.sum_rows(DONATION, "fund", "amount", {"donation_date": [">=", since]}, limit=8)
+	bars, currency, left_out = mh.sum_rows(
+		DONATION, "fund", "amount", {"donation_date": [">=", since]}, limit=8
+	)
 	return mh.section(
 		"bars",
 		"funds",
@@ -266,6 +254,7 @@ def _by_fund(since) -> dict:
 		money=True,
 		currency=currency,
 		total_label=_("by fund, the last 12 months"),
+		note=mh.left_out_text(left_out),
 		empty=_("No gifts in the last 12 months."),
 		card=True,
 	)
@@ -329,7 +318,7 @@ def _budget() -> dict:
 
 
 def _accounts() -> dict:
-	"""Each active account's balance, the largest first."""
+	"""Each active account's balance, the largest first, and their total when they share a currency."""
 	found = mh.rows(
 		ACCOUNT,
 		{"is_active": 1},
@@ -337,6 +326,7 @@ def _accounts() -> dict:
 		order_by="current_balance desc",
 		limit=8,
 	)
+	_same, currency, others = mh.in_one_currency(found)
 	return mh.section(
 		"bars",
 		"accounts",
@@ -347,14 +337,15 @@ def _accounts() -> dict:
 			{
 				"label": a.account_name or a.name,
 				"value": round(a.current_balance or 0, 2),
+				"currency": a.currency,
 				"doctype": ACCOUNT,
 				"filters": {"name": a.name},
 			}
 			for a in found
 		],
 		money=True,
-		currency=mh.one_currency(found),
-		total_label=_("on hand in active accounts"),
+		currency=currency,
+		total_label=None if others else _("on hand in active accounts"),
 		empty=_("No accounts yet. Add the bank, cash or agency accounts the money sits in."),
 		card=True,
 	)

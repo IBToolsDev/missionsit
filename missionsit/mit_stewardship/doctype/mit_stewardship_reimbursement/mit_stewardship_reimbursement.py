@@ -3,8 +3,8 @@
 
 """Reimbursement: a claim to the agency or a church to pay back a missionary's expenses.
 
-Its total is the sum of the expenses claimed. An expense is claimed on one reimbursement at a time, unless
-that one was refused. When it is marked Paid, its expenses are marked Reimbursed and the amount paid posts
+Its total is the sum of the expenses in its currency. An expense is claimed on one reimbursement at a time,
+unless that one was refused. When it is marked Paid, its expenses are marked Reimbursed and the amount paid posts
 an income line to the General Ledger (missionsit.mit_stewardship.ledger). Moved off Paid, or deleted, it
 puts them back.
 """
@@ -15,6 +15,7 @@ from frappe.model.document import Document
 from frappe.utils import flt, today
 
 from missionsit.mit_stewardship import ledger
+from missionsit.module_home import in_one_currency
 
 EXPENSE = "Mit Stewardship Expense"
 CLAIM_ROW = "Mit Stewardship Reimbursement Expense"
@@ -30,12 +31,17 @@ class MitStewardshipReimbursement(Document):
 			if paid_by != self.paid_by:
 				self.set(fieldname, None)
 		self.check_expenses()
-		self.total = sum(flt(row.amount) for row in self.expenses)
+		self.set_total()
 		if self.status in ("Sent", "Paid") and not self.sent_on:
 			self.sent_on = today()
 		if self.status == "Paid":
 			self.paid_on = self.paid_on or today()
 			self.amount_paid = self.amount_paid or self.total
+
+	def set_total(self) -> None:
+		"""What the expenses in the claim's currency add up to, and how many are in another one."""
+		rows, self.currency, self.expenses_left_out = in_one_currency(self.expenses, self.currency)
+		self.total = sum(flt(row.amount) for row in rows)
 
 	def check_expenses(self) -> None:
 		"""Refuse an expense of another missionary, or one already claimed on a reimbursement not refused."""
