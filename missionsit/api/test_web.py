@@ -341,6 +341,32 @@ class TestWeb(IntegrationTestCase):
 			{"Open": "Web Open Church", "Quiet": None, "Shut": None},
 		)
 
+	def test_what_an_editor_wrote_is_cleaned_wherever_it_shows(self):
+		missionary, slug = make_published("web-clean")
+		start = frappe.utils.add_days(frappe.utils.today(), 30)
+		trip = {"doctype": "Mit Trips", "trip_name": "Web Clean", "destination": "Crete", "status": "Open"}
+		trip = make({**trip, "missionary": missionary, "start_date": start}).name
+		written = "<p>Text</p><img src=x onerror=alert(1)><script>x</script>"
+		page = frappe.db.get_value(PROFILE, {"route": slug})
+		frappe.db.set_value(PROFILE, page, "bio", written)
+		frappe.db.set_value("Mit Trips", trip, "description", written)
+		record = portal.get_record("Mit Trips", trip)
+		texts = {
+			"trip in the portal": next(
+				field["value"]
+				for section in record["sections"]
+				for field in section["fields"]
+				if field["fieldname"] == "description"
+			)
+		}
+		frappe.set_user("Guest")
+		texts["trip"] = next(t["description"] for t in web.get_trips() if t["name"] == trip)
+		texts["profile"] = web.get_missionary(slug)["profile"]["bio"]
+		for place, text in texts.items():
+			with self.subTest(place):
+				self.assertIn("<p>Text</p>", text)
+				self.assertNotRegex(text, "script|onerror")
+
 	def test_nothing_shows_of_a_missionary_without_a_published_profile(self):
 		missionary, slug = make_published("web-closed")
 		story = {"doctype": STORY, "missionary": missionary, "is_published": 1, "has_consent": 1}

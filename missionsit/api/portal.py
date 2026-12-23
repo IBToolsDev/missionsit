@@ -17,12 +17,15 @@ import os
 import frappe
 from frappe import _
 from frappe.desk.link_title import get_link_title_field, get_link_titles
+from frappe.utils.html_utils import sanitize_html
 
 # Modules the portal leaves out: Overview is the desk's own home, and Web App is the portal.
 SKIPPED_SIDEBARS = {"Overview", "Web App"}
 LIST_PAGE = 20
 LIST_COLUMNS = 4
 TEXT_TYPES = {"Text Editor", "HTML Editor", "Markdown Editor", "Text", "Long Text", "Code", "JSON"}
+# The portal shows these as HTML.
+RICH_TYPES = ("Text Editor", "HTML Editor")
 LINK_TYPES = ("Link", "Dynamic Link")
 SKIPPED_TYPES = {
 	"Section Break",
@@ -122,6 +125,8 @@ def get_record(doctype: str, name: str) -> dict:
 				continue
 		elif df.fieldtype in LINK_TYPES:
 			entry["value"] = named[df.fieldname]
+		elif df.fieldtype in RICH_TYPES:
+			entry["value"] = sanitize_html(value, always_sanitize=True)
 		else:
 			entry["value"] = value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
 		current["fields"].append(entry)

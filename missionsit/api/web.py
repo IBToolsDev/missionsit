@@ -185,7 +185,7 @@ def get_missionary(slug: str) -> dict:
 		frappe.throw(_("That missionary profile is not published."), frappe.DoesNotExistError)
 	missionary = profile["missionary"]
 	return {
-		"profile": profile,
+		"profile": {**profile, "bio": sanitize_html(profile["bio"] or "", always_sanitize=True)},
 		"pages": [p for p in _donation_pages() if p["missionary"] == missionary],
 		"trips": [t for t in _upcoming_trips() if t["missionary"] == missionary],
 		"prayers": _wall_requests(missionary=missionary),
@@ -1052,6 +1052,11 @@ def _upcoming_trips(limit: int | None = None, with_description: bool = False) ->
 			**row,
 			"missionary_name": names.get(row.missionary),
 			"can_apply": takes_applications(row.status, row.start_date),
+			**(
+				{"description": sanitize_html(row.description or "", always_sanitize=True)}
+				if with_description
+				else {}
+			),
 		}
 		for row in rows
 	]
