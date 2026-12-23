@@ -11,6 +11,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.patches import give_subscribers_email_consent
 
 P = "Mit Web App "
 CAMPAIGN, MESSAGE, SUBSCRIPTION = P + "Campaign", P + "Contact Message", P + "Subscription"
@@ -124,13 +125,58 @@ class TestWebAppRecords(IntegrationTestCase):
 		self.assertEqual(
 			frappe.db.get_value("Mit Contacts Supporter", sub.supporter, "email"), "ann@example.com"
 		)
-		self.assertTrue(
-			frappe.db.exists(LIST_MEMBER, {"parent": sub.mailing_list, "supporter": sub.supporter})
+		mailing_list = sub.mailing_list
+		member = {"parent": mailing_list, "supporter": sub.supporter}
+		self.assertTrue(frappe.db.exists(LIST_MEMBER, member))
+		campaign = make(
+			{
+				"doctype": "Mit Correspondence Email Campaign",
+				"title": "Spring news",
+				"missionary": missionary,
+				"mailing_list": mailing_list,
+			}
 		)
+		self.assertEqual(campaign._collect_recipients(), ["ann@example.com"])
 		sub.unsubscribe()
-		self.assertFalse(
-			frappe.db.exists(LIST_MEMBER, {"parent": sub.mailing_list, "supporter": sub.supporter})
+		self.assertFalse(frappe.db.exists(LIST_MEMBER, member))
+		self.assertEqual(campaign._collect_recipients(), [])
+		campaign.mailing_list = None
+		self.assertEqual(campaign._collect_recipients(), [], "no email to all supporters either")
+		sub.reload()
+		sub.confirm()
+		sub.delete()
+		self.assertFalse(frappe.db.exists(LIST_MEMBER, member))
+
+	def test_a_known_supporter_who_subscribes_gives_email_consent(self):
+		_, missionary = make_missionary("web-known")
+		known = make(
+			{
+				"doctype": "Mit Contacts Supporter",
+				"full_name": "Known Reader",
+				"email": "known-reader@example.com",
+				"missionary": missionary,
+			}
 		)
+		sub = make(
+			{
+				"doctype": SUBSCRIPTION,
+				"missionary": missionary,
+				"full_name": "K. Reader",
+				"email": known.email,
+				"status": "Confirmed",
+			}
+		)
+		self.assertEqual(sub.supporter, known.name)
+		known.reload()
+		self.assertEqual((known.consent_email, str(known.consent_email_date)), (1, today()))
+		# Before Email Consent came with a subscription, only the patch gives it to a confirmed reader.
+		known.db_set({"consent_email": 0, "consent_email_date": None})
+		give_subscribers_email_consent.execute()
+		known.reload()
+		self.assertEqual((known.consent_email, str(known.consent_email_date)), (1, today()))
+		known.db_set("consent_email", 0)
+		give_subscribers_email_consent.execute()
+		self.assertFalse(frappe.db.get_value(known.doctype, known.name, "consent_email"))
 
 	def test_story_needs_consent_and_gallery_needs_a_photo(self):
 		_, missionary = make_missionary("web-story")
