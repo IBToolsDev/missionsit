@@ -365,6 +365,33 @@ class TestTrips(IntegrationTestCase):
 			self.assertEqual(editor.get_look(UPDATE, update.missionary)["display_name"], "Trips chosen")
 			self.assertTrue(editor.preview(UPDATE, update.as_dict()))
 
+	def test_who_only_reads_an_update_sees_it_as_it_is_saved(self):
+		_user, missionary = make_missionary("shown")
+		admin = make(
+			{
+				"doctype": "User",
+				"email": "trips-admin@example.com",
+				"first_name": "Trips Admin",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Organization Admin"}],
+			}
+		).name
+		organization = {"doctype": ORGANIZATION, "organization_name": "Trips Shown Agency"}
+		organization = make({**organization, "admin_user": admin}).name
+		ours = make(
+			{"doctype": UPDATE, "trip": trip("Test Shown Trip", missionary).name, "title": "As Saved"}
+		)
+		edited = {**ours.as_dict(), "title": "Not Saved"}
+		self.assertIn("Not Saved", editor.preview(UPDATE, edited))
+		with self.set_user(admin):
+			self.assertRaises(frappe.PermissionError, editor.preview, UPDATE, edited)
+		frappe.db.set_value(MISSIONARY, missionary, "organization", organization)
+		with self.set_user(admin):
+			self.assertFalse(frappe.has_permission(UPDATE, "write", doc=ours.name))
+			shown = editor.preview(UPDATE, edited)
+		self.assertIn("As Saved", shown)
+		self.assertNotIn("Not Saved", shown)
+
 	def test_an_expense_takes_the_missionary_of_its_trip_and_keeps_it(self):
 		_user, missionary = make_missionary("spender")
 		_user, successor = make_missionary("successor")
