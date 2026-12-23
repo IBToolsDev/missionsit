@@ -4,9 +4,8 @@
 """Reimbursement: a claim to the agency or a church to pay back a missionary's expenses.
 
 Its total is the sum of the expenses in its currency. An expense is claimed on one reimbursement at a time,
-unless that one was refused. When it is marked Paid, its expenses are marked Reimbursed and the amount paid posts
-an income line to the General Ledger (missionsit.mit_stewardship.ledger). Moved off Paid, or deleted, it
-puts them back.
+unless that one was refused, and is Reimbursed while a paid claim counts it. The amount paid posts an income
+line to the General Ledger (missionsit.mit_stewardship.ledger).
 """
 
 import frappe
@@ -34,9 +33,15 @@ class MitStewardshipReimbursement(Document):
 		self.set_total()
 		if self.status in ("Sent", "Paid") and not self.sent_on:
 			self.sent_on = today()
+		before = self.get_doc_before_save()
 		if self.status == "Paid":
 			self.paid_on = self.paid_on or today()
 			self.amount_paid = self.amount_paid or self.total
+		elif before and before.status == "Paid":
+			self.paid_on = None
+			# An amount that was typed in stays; the total is filled in again when the claim is paid.
+			if self.amount_paid == before.total:
+				self.amount_paid = 0
 
 	def set_total(self) -> None:
 		"""What the expenses in the claim's currency add up to, and how many are in another one."""
@@ -44,10 +49,17 @@ class MitStewardshipReimbursement(Document):
 		self.total = sum(flt(row.amount) for row in rows)
 
 	def check_expenses(self) -> None:
-		"""Refuse an expense of another missionary, or one already claimed on a reimbursement not refused."""
+		"""Refuse an expense of another missionary, the same one twice, or one already claimed on another
+		reimbursement, unless one of the two was refused."""
+		seen = set()
 		for row in self.expenses:
+			if row.expense in seen:
+				frappe.throw(_("Row {0}: the expense is already on this claim.").format(row.idx))
+			seen.add(row.expense)
 			if frappe.db.get_value(EXPENSE, row.expense, "missionary") != self.missionary:
 				frappe.throw(_("Row {0}: the expense belongs to another missionary.").format(row.idx))
+			if self.status == "Refused":
+				continue
 			claimed = frappe.get_all(
 				CLAIM_ROW,
 				filters={"expense": row.expense, "parent": ["!=", self.name or ""]},
@@ -61,15 +73,15 @@ class MitStewardshipReimbursement(Document):
 				)
 
 	def on_update(self):
-		is_paid = self.status == "Paid"
-		for row in self.expenses:
-			frappe.db.set_value(EXPENSE, row.expense, "status", "Reimbursed" if is_paid else "Recorded")
-		ledger.post(self, [self.paid_line()] if is_paid else [])
+		before = self.get_doc_before_save()
+		mark_expenses(self.expenses + (before.expenses if before else []))
+		ledger.post(self, [self.paid_line()] if self.status == "Paid" else [])
 
 	def on_trash(self):
-		for row in self.expenses:
-			frappe.db.set_value(EXPENSE, row.expense, "status", "Recorded")
 		ledger.unpost(self)
+
+	def after_delete(self):
+		mark_expenses(self.expenses)
 
 	def paid_line(self) -> dict:
 		return {
@@ -81,3 +93,27 @@ class MitStewardshipReimbursement(Document):
 			"currency": self.currency,
 			"description": self.claim_title,
 		}
+
+
+def mark_expenses(rows) -> None:
+	"""Mark the expense of each of the claim *rows* Reimbursed when a paid claim counts it, or else Recorded."""
+	expenses = {row.expense for row in rows}
+	claims = frappe.get_all(
+		CLAIM_ROW, filters={"expense": ["in", expenses]}, fields=["expense", "parent", "currency"]
+	)
+	paid = dict(
+		frappe.get_all(
+			ledger.CLAIM,
+			filters={"name": ["in", {row.parent for row in claims}], "status": "Paid"},
+			fields=["name", "currency"],
+			as_list=True,
+		)
+	)
+	reimbursed = {
+		row.expense
+		for row in claims
+		if row.parent in paid and (row.currency or paid[row.parent]) == paid[row.parent]
+	}
+	for expense in expenses:
+		status = "Reimbursed" if expense in reimbursed else "Recorded"
+		frappe.db.set_value(EXPENSE, expense, "status", status)

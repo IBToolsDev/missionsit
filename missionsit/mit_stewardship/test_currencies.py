@@ -114,6 +114,10 @@ class TestCurrencies(IntegrationTestCase):
 		for amount, currency in ((120, "USD"), (8000, "KES")):
 			self.assertIn(fmt_money(amount, currency=currency), text)
 		self.assertIn("Expenses in Other Currencies", text)
+		claim.status = "Paid"
+		claim.save()
+		statuses = [frappe.db.get_value(EXPENSE, row.expense, "status") for row in claim.expenses]
+		self.assertEqual((claim.amount_paid, statuses), (120, ["Reimbursed", "Recorded"]))
 
 		# As they were saved before: every amount added up.
 		for doc, totals in (

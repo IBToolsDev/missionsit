@@ -117,6 +117,22 @@ class TestStewardshipRecords(IntegrationTestCase):
 		)
 		self.assertRaises(frappe.ValidationError, same.insert)
 
+	def test_a_transfer_names_both_accounts_or_none(self):
+		_, missionary = make_missionary("steward-one-side")
+		account = make_account(missionary, "One side", 500)
+		funds = {
+			f"{side}_fund": make(
+				{"doctype": P + "Fund", "fund_name": f"One side {side}", "missionary": missionary}
+			).name
+			for side in ("from", "to")
+		}
+		values = {"doctype": P + "Fund Transfer", "missionary": missionary, "reason": "Funds", "amount": 200}
+		for side in ("from_account", "to_account"):
+			with self.assertRaisesRegex(frappe.ValidationError, "Name both accounts"):
+				make({**values, **funds, side: account})
+		make({**values, **funds})
+		self.assertEqual(balance(account), 500)
+
 	def test_paid_claim_marks_its_expenses(self):
 		_, missionary = make_missionary("steward-claim")
 		account = make_account(missionary, "Claim bank")
@@ -155,6 +171,73 @@ class TestStewardshipRecords(IntegrationTestCase):
 		claim.save()
 		self.assertEqual(frappe.db.get_value(EXPENSE, expense.name, "status"), "Recorded")
 		self.assertEqual(balance(account), 0)
+
+	def test_an_expense_follows_every_claim_that_names_it(self):
+		_, missionary = make_missionary("steward-claims")
+		food, fuel = (
+			make(
+				{"doctype": EXPENSE, "missionary": missionary, "expense_date": today(), "amount": amount}
+			).name
+			for amount in (120, 80)
+		)
+
+		def claim(title: str, *expenses, **values):
+			rows = [{"expense": name} for name in expenses]
+			values = {"missionary": missionary, "claim_title": title, "expenses": rows, **values}
+			return make({"doctype": P + "Reimbursement", **values})
+
+		def statuses() -> list:
+			return [frappe.db.get_value(EXPENSE, name, "status") for name in (food, fuel)]
+
+		with self.assertRaisesRegex(frappe.ValidationError, "Row 2: the expense is already on this claim"):
+			claim("Twice", food, food)
+		refused = claim("Refused", food, status="Refused")
+		paid = claim("Paid", food, fuel, status="Paid")
+		self.assertEqual(statuses(), ["Reimbursed", "Reimbursed"])
+		refused.notes = "They paid it on the next claim."
+		refused.save()
+		refused.delete()
+		self.assertEqual(statuses(), ["Reimbursed", "Reimbursed"])
+		paid.set("expenses", [row for row in paid.expenses if row.expense == food])
+		paid.save()
+		self.assertEqual(statuses(), ["Reimbursed", "Recorded"])
+		paid.delete()
+		self.assertEqual(statuses(), ["Recorded", "Recorded"])
+
+	def test_a_claim_paid_again_takes_its_new_total(self):
+		_, missionary = make_missionary("steward-again")
+		account = make_account(missionary, "Paid again")
+		expenses = [
+			{
+				"expense": make(
+					{"doctype": EXPENSE, "missionary": missionary, "expense_date": today(), "amount": amount}
+				).name
+			}
+			for amount in (120, 80)
+		]
+		claim = make(
+			{
+				"doctype": P + "Reimbursement",
+				"missionary": missionary,
+				"claim_title": "Paid again",
+				"status": "Paid",
+				"deposited_to": account,
+				"expenses": expenses[:1],
+			}
+		)
+		self.assertEqual((claim.amount_paid, balance(account)), (120, 120))
+		claim.status = "Draft"
+		claim.append("expenses", expenses[1])
+		claim.save()
+		self.assertEqual((claim.amount_paid, claim.paid_on), (0, None))
+		claim.status = "Paid"
+		claim.save()
+		self.assertEqual((claim.amount_paid, balance(account)), (200, 200))
+		claim.update({"amount_paid": 150})
+		claim.save()
+		claim.status = "Sent"
+		claim.save()
+		self.assertEqual(claim.amount_paid, 150)
 
 	def test_statement_lists_gifts_and_marks_receipts(self):
 		_, missionary = make_missionary("steward-statement")
