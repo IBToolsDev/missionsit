@@ -255,6 +255,7 @@ doc_events = {
 	},
 	"Mit Stewardship Donation Page": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Stewardship Recurring Donation": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -279,6 +280,7 @@ doc_events = {
 	},
 	"Mit Trips": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Correspondence Newsletter": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",

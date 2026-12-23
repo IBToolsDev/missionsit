@@ -151,13 +151,51 @@ class TestPictures(IntegrationTestCase):
 		shown = next(row for row in get_missionaries() if row["name"] == page.name)
 		self.assertTrue(shown["image"].startswith("/files/"))
 
+	def test_a_trip_and_a_gift_page_show_the_pictures_in_their_text_while_visitors_see_them(self):
+		pasted = make_file("pasted.png")
+		text = f'<p><img src="{pasted}"></p>'
+		trip = {"doctype": "Mit Trips", "trip_name": "Pictures", "description": text}
+		page = {"doctype": "Mit Stewardship Donation Page", "title": "Pictures", "description": text}
+		for values, hidden, shown in (
+			(trip, {"status": "Cancelled"}, {"status": "Open"}),
+			({**page, "thank_you_message": text}, {"is_active": 0}, {"is_active": 1}),
+		):
+			doc = make({**values, "missionary": self.missionary, **hidden})
+			self.assertIn(pasted, frappe.db.get_value(doc.doctype, doc.name, "description"))
+			doc.update(shown)
+			doc.save()
+			doc.reload()
+			for field in {"description", "thank_you_message"} & values.keys():
+				self.assertIn('<img src="/files/pasted', doc.get(field), doc.doctype)
+
+	def test_a_prayer_update_shows_the_pictures_that_its_email_has(self):
+		supporter = make_supporter(self.missionary, 1, consent_email=1)
+		about = {"missionary": self.missionary}
+		team = {"doctype": "Mit Prayer Team", "team_name": "Pictures", "members": [{"supporter": supporter}]}
+		update = make(
+			{
+				"doctype": "Mit Prayer Update",
+				"update_title": "Pictures",
+				"prayer_team": make({**team, **about}).name,
+				"body": f'<p><img src="{make_file("pasted.png")}"></p>',
+				**about,
+			}
+		)
+		with patch("frappe.sendmail") as sendmail:
+			update.send()
+		self.assertIn('<img src="/files/pasted', sendmail.call_args.kwargs["message"])
+		self.assertIn('<img src="/files/pasted', update.reload().body)
+
 	def test_patch_opens_only_what_readers_see(self):
 		seen, draft = self.make_letter(), self.make_letter(title="Pictures Draft")
 		cover = make_file("old.png")
 		frappe.db.set_value(LETTER, [seen.name, draft.name], "cover_image", cover)
 		frappe.db.set_value(LETTER, seen.name, "status", "Sent")
 		before = frappe.db.get_value(LETTER, seen.name, "modified")
+		trip = make({"doctype": "Mit Trips", "trip_name": "Pictures", "missionary": self.missionary}).name
+		frappe.db.set_value("Mit Trips", trip, {"status": "Open", "description": f'<img src="{cover}">'})
 		publish_shown_pictures.execute()
+		self.assertIn('src="/files/old', frappe.db.get_value("Mit Trips", trip, "description"))
 		public = frappe.db.get_value(LETTER, seen.name, "cover_image")
 		self.assertTrue(public.startswith("/files/"))
 		self.assertEqual(frappe.db.get_value(LETTER, draft.name, "cover_image"), cover)
