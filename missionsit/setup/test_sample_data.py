@@ -8,7 +8,7 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.setup.sample_data import load_sample_data
+from missionsit.setup.sample_data import _ensure_login, load_sample_data
 
 
 def count_records() -> dict[str, int]:
@@ -31,3 +31,12 @@ class TestSampleData(IntegrationTestCase):
 		load_sample_data()
 
 		self.assertEqual(count_records(), records)
+
+	def test_a_sample_login_finds_its_own_name_on_new_records(self):
+		missionary = frappe.get_doc({"doctype": "Mit Directory Missionaries", "missionary_name": "Login Test"})
+		missionary.insert(ignore_mandatory=True)
+		login = {"email": "login-test@example.com", "first_name": "Login", "last_name": "Test"}
+
+		_ensure_login(login, "Missionary", missionary.doctype, missionary.name)
+
+		self.assertEqual(frappe.defaults.get_user_default("missionary", login["email"]), missionary.name)

@@ -16,6 +16,8 @@ import frappe
 from frappe.utils import add_days, add_months, getdate, today
 from frappe.utils.password import update_password
 
+from missionsit.own_names import remember_own_names
+
 _ORG = {"organization_name": "Antioch Sending Society", "organization_type": "Mission Board"}
 
 _CHURCHES = [
@@ -3782,13 +3784,15 @@ def _ensure_tentmaker_records() -> None:
 
 
 def _ensure_login(login: dict, role: str, doctype: str, record: str | None) -> None:
-	"""Create the user in *login* with *role*, and link it to *record*. A login that exists keeps its
-	password."""
+	"""Create the user in *login* with *role*, link it to *record* and give it its own name on new records.
+	A login that exists keeps its password."""
 	if not record:
 		return
 	_ensure_user(login, role)
 	if not frappe.db.get_value(doctype, record, "user"):
 		frappe.db.set_value(doctype, record, "user", login["email"])
+	# The link above skips the record's save, which sets the user default.
+	remember_own_names(login["email"])
 
 
 def _ensure_user(login: dict, role: str) -> None:
