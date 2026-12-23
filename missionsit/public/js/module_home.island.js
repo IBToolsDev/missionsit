@@ -127,7 +127,7 @@ async function runAction(row) {
 		done[key] = true;
 		frappe.show_alert?.({ message: __(row.action.done), indicator: "green" });
 	} catch (err) {
-		frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+		frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 	} finally {
 		busy[key] = false;
 	}
@@ -658,7 +658,7 @@ async function flip(s, r) {
 			indicator: res.on ? "green" : "orange",
 		});
 	} catch (err) {
-		frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+		frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 	} finally {
 		busy[key] = false;
 	}
@@ -743,7 +743,7 @@ function makeApp(options) {
 				try {
 					state.data = await frappe.xcall(options.method, {}, "GET");
 				} catch (err) {
-					state.error = err.message || String(err);
+					state.error = err?.message || __("Unknown error");
 				} finally {
 					state.loading = false;
 				}

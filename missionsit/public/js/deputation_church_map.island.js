@@ -385,7 +385,7 @@ export function mount(target, options = {}) {
 			[L, data] = await Promise.all([L || loadLeaflet(), frappe.xcall(METHOD, filters, "GET")]);
 		} catch (err) {
 			if (id !== loadId) return;
-			say(__("The church map could not load: {0}", [err.message || err]));
+			say(__("The church map could not load: {0}", [err?.message || __("Unknown error")]));
 			return;
 		}
 		if (id !== loadId) return;
@@ -410,7 +410,7 @@ export function mount(target, options = {}) {
 			framed = true;
 		} catch (err) {
 			console.error("Church map", err);
-			say(__("The church map could not draw: {0}", [err.message || err]));
+			say(__("The church map could not draw: {0}", [err?.message || __("Unknown error")]));
 			return;
 		}
 		drawLegend(data.layers);
@@ -476,7 +476,7 @@ export function mountRoute(target, options = {}) {
 		try {
 			[L, data] = await Promise.all([loadLeaflet(), frappe.xcall(ROUTE_METHOD, { name: options.name }, "GET")]);
 		} catch (err) {
-			if (id === loadId) say(__("The route map could not load: {0}", [err.message || err]));
+			if (id === loadId) say(__("The route map could not load: {0}", [err?.message || __("Unknown error")]));
 			return;
 		}
 		if (id !== loadId) return;

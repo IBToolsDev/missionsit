@@ -195,7 +195,7 @@ const Calendar = {
 					cache.set(daysAhead, data);
 					if (range.value === daysAhead) items.value = data;
 				} catch (err) {
-					failed.value = err.message || String(err);
+					failed.value = err?.message || __("Unknown error");
 				} finally {
 					loading.value = false;
 				}
@@ -221,7 +221,7 @@ const Calendar = {
 				item.planned = true;
 				frappe.show_alert?.({ message: __(res.label), indicator: "green" });
 			} catch (err) {
-				frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+				frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 			} finally {
 				busy.value = "";
 			}
@@ -388,7 +388,7 @@ const PrayerWall = {
 				counts.answered += 1;
 				frappe.show_alert?.({ message: __("Marked answered. Praise God!"), indicator: "green" });
 			} catch (err) {
-				frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+				frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 			} finally {
 				busy.value = "";
 			}
@@ -641,7 +641,7 @@ const TrendPanel = {
 				// Only show it if the reader has not moved on while it loaded.
 				if (key === `${subject.value}:${view.value}`) trend.value = data;
 			} catch (err) {
-				failed.value = err.message || String(err);
+				failed.value = err?.message || __("Unknown error");
 			} finally {
 				loading.value = false;
 			}
@@ -747,7 +747,7 @@ const App = {
 					web_app: data.web_app || {},
 				});
 			} catch (err) {
-				state.error = err.message || String(err);
+				state.error = err?.message || __("Unknown error");
 			} finally {
 				state.loading = false;
 			}
@@ -832,7 +832,7 @@ const App = {
 											key: card.name,
 											label: card.label,
 											value: card.value,
-											onOpen: () => openList(card.document_type),
+											onOpen: () => openList(card.document_type, card.filters),
 										}),
 									),
 								),
