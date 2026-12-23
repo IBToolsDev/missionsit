@@ -48,7 +48,7 @@
    "fieldname": "tag",
    "fieldtype": "Select",
    "label": "Tag",
-   "options": "\nThank\nPartnership Challenge\nFollow-up\nBirthday\nLapsed\nOther"
+   "options": "\nThank\nPartnership Challenge\nFollow-up\nBirthday\nAnniversary\nLapsed\nOther"
   },
   {
    "fieldname": "status",
@@ -125,7 +125,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 16:44:00.000000",
+ "modified": "2026-12-23 14:03:15.055370",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Ministry Task",

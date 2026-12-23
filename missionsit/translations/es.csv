@@ -4617,3 +4617,18 @@ This quarter,Este trimestre
 This year,Este año
 So far,Hasta ahora
 No pledges are giving yet.,Todavía no hay promesas activas.
+"Call {0}, who last gave on {1}","Llamar a {0}, que ofrendó por última vez el {1}"
+Morning Tasks,Tareas de cada mañana
+Birthday Tasks,Tareas de cumpleaños
+"Each morning, add a task to send a card to each supporter whose birthday is three days away.","Cada mañana, agrega una tarea para enviar una tarjeta a cada colaborador que cumple años en tres días."
+Anniversary Tasks,Tareas de aniversario
+"Each morning, add a task to send a card to each supporter whose anniversary is three days away.","Cada mañana, agrega una tarea para enviar una tarjeta a cada colaborador cuyo aniversario es en tres días."
+Lapsed Donor Tasks,Tareas de donantes que dejaron de ofrendar
+"Each morning, add a task to call each supporter who gave before and has now stopped. They get one task each time they stop.","Cada mañana, agrega una tarea para llamar a cada colaborador que ofrendaba y dejó de hacerlo. Recibe una tarea cada vez que deja de ofrendar."
+Lapsed After (Days),Dejó de ofrendar después de (días)
+A supporter with no gift in this many days has stopped giving. One who gives every quarter or year has this many days from the day their next gift was due. A lapse of more than a year ago gets no task.,"Un colaborador sin ofrendas en esta cantidad de días dejó de ofrendar. Quien ofrenda cada trimestre o cada año tiene estos días a partir del día en que tocaba su siguiente ofrenda. Si dejó de ofrendar hace más de un año, no se crea ninguna tarea."
+Birthday tasks,Tareas de cumpleaños
+"A task to send each supporter a card, three days before.","Una tarea para enviar una tarjeta a cada colaborador, tres días antes."
+Anniversary tasks,Tareas de aniversario
+Lapsed donor tasks,Tareas de donantes que dejaron de ofrendar
+A task to call each supporter who stopped giving.,Una tarea para llamar a cada colaborador que dejó de ofrendar.

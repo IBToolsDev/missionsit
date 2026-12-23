@@ -434,54 +434,49 @@ def _card_title(kind: str, name: str) -> str:
 
 
 def _planned_cards(supporters: list[str], today, until) -> set[tuple[str, str]]:
-	"""(supporter, kind) pairs that already have an open card task due before the occasion."""
+	"""(supporter, kind) pairs that already have a card task due before the occasion, open or done."""
 	if not supporters:
 		return set()
 	tasks = _list(
 		"Mit Correspondence Ministry Task",
 		{
 			"supporter": ["in", supporters],
-			"status": "Open",
+			"tag": ["in", ["Birthday", "Anniversary"]],
+			"status": ["!=", "Cancelled"],
 			"due_date": ["between", [frappe.utils.add_days(today, -CARD_LEAD_DAYS), until]],
 		},
-		["supporter", "tag", "title"],
+		["supporter", "tag"],
 	)
-	planned = set()
-	for task in tasks:
-		if task.tag == "Birthday":
-			planned.add((task.supporter, "Birthday"))
-		elif "anniversary" in (task.title or "").lower():
-			planned.add((task.supporter, "Anniversary"))
-	return planned
+	return {(task.supporter, task.tag) for task in tasks}
+
+
+def get_card_task(supporter, kind: str, date) -> dict:
+	"""The task to send *supporter* a card for their birthday or anniversary on *date*, due a few days before
+	so that it arrives in time."""
+	return {
+		"doctype": "Mit Correspondence Ministry Task",
+		"title": _card_title(kind, supporter.full_name or supporter.name),
+		"task_type": "Letter",
+		"tag": kind,
+		"supporter": supporter.name,
+		"missionary": supporter.missionary,
+		"due_date": max(frappe.utils.getdate(), frappe.utils.add_days(date, -CARD_LEAD_DAYS)),
+		"status": "Open",
+		"priority": "Medium",
+	}
 
 
 @frappe.whitelist(methods=["POST"])
 def plan_action(doctype: str, name: str, kind: str, date: str) -> dict:
 	"""Create the task behind a Coming up action and say what was made.
 
-	A card for a birthday or anniversary is a Letter task, due a few days before so it arrives
-	in time. A church visit's follow-up is a Call task due two days after the visit, linked back
-	to the visit. Both are inserted as the reader, so their own permissions apply.
+	A card for a birthday or anniversary is a Letter task. A church visit's follow-up is a Call task
+	due two days after the visit, linked back to the visit. Both are inserted as the reader, so their own permissions apply.
 	"""
-	date = frappe.utils.getdate(date)
-	today = frappe.utils.getdate()
-
 	if doctype == "Mit Contacts Supporter" and kind in ("Birthday", "Anniversary"):
 		supporter = frappe.get_doc(doctype, name)
 		supporter.check_permission("read")
-		task = frappe.get_doc(
-			{
-				"doctype": "Mit Correspondence Ministry Task",
-				"title": _card_title(kind, supporter.full_name or supporter.name),
-				"task_type": "Letter",
-				"tag": "Birthday" if kind == "Birthday" else "Other",
-				"supporter": supporter.name,
-				"missionary": supporter.missionary,
-				"due_date": max(today, frappe.utils.add_days(date, -CARD_LEAD_DAYS)),
-				"status": "Open",
-				"priority": "Medium",
-			}
-		).insert()
+		task = frappe.get_doc(get_card_task(supporter, kind, frappe.utils.getdate(date))).insert()
 		return {"task": task.name, "label": frappe._("Card planned")}
 
 	if doctype == "Mit Deputation Church Visit" and kind == "Church visit":

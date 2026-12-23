@@ -24,7 +24,7 @@
 - Recurring donations advance on their due date through a daily scheduler and record the gateway subscription when they renew
 - Automatic thank-you task on every donation, linked back to the supporter, so no gift goes unacknowledged
 - Referred By on each supporter names who introduced them, so a missionary can thank that person, and the referrer's Connections list everyone they introduced
-- Birthday, partnership anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar
+- Birthday, anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar. Each kind has its own switch, and the 90 days are set, under Correspondence in Configs
 
 ### Missionary
 - A home that shows a missionary their own record and next member care check-in, support, goals, family and papers, and shows admins every missionary they may see: who waits to be verified, what expires or falls due soon, field reports to send, bills to pay, each family with their next booster and any missing health profile, goals and salvations each month. Field reports can be marked sent, bills marked paid, and missionaries verified, from the home. How far ahead it warns is set under Missionary in Configs
@@ -200,7 +200,7 @@
 - A donation creates a thank-you task and credits any linked pledge
 - An accepted trip application promotes the applicant to a trip participant
 - A paid payment request records a donation (and a recurring donation on renewals) by itself
-- The daily scheduler advances recurring donations that are due, sends scheduled email campaigns, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
+- The daily scheduler advances recurring donations that are due, sends scheduled email campaigns, and creates follow-up tasks for birthdays, anniversaries and lapsed donors
 - The Configs menu has a settings page for each module, with that module's daily jobs and the number of days its home looks ahead or back (receipts due, trips leaving soon, permits to renew and more). Each starts at the number the app has always used
 
 ### Privacy and AI
