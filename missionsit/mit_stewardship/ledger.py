@@ -152,19 +152,20 @@ def check_accounts(doc, method=None) -> None:
 
 
 def check_currency(doc) -> None:
-	"""Refuse an amount in another currency than its account's, because the balance would leave it out. A
-	record that has both already can still be saved."""
+	"""Refuse an amount in another currency than its account's, because the balance would leave it out. An
+	empty currency is the site's own. A record that has both already can still be saved."""
 	fields = [df.fieldname for df in doc.meta.get_link_fields() if df.options == ACCOUNT]
 	if doc.flags.from_source or not any(doc.has_value_changed(field) for field in (*fields, "currency")):
 		return
+	site_currency = frappe.db.get_default("currency")
 	currencies = {
-		frappe.db.get_value(ACCOUNT, doc.get(field), "currency") or frappe.db.get_default("currency")
+		frappe.db.get_value(ACCOUNT, doc.get(field), "currency") or site_currency
 		for field in fields
 		if doc.get(field)
 	}
 	if len(currencies) > 1:
 		text = _("These accounts are in two currencies. Add a General Ledger line for each account instead.")
-	elif not currencies or not doc.currency or doc.currency in currencies:
+	elif not currencies or (doc.currency or site_currency) in currencies:
 		return
 	elif doc.doctype == CLAIM:
 		text = _(

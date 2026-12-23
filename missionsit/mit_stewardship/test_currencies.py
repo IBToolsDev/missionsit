@@ -52,7 +52,7 @@ class TestCurrencies(IntegrationTestCase):
 
 	def test_an_account_takes_only_its_own_currency(self):
 		dollars, shillings = self.account("USD"), self.account("KES")
-		expense = self.expense(20, "USD").name
+		expense = self.expense(20, "KES").name
 		refused = {
 			"received": [
 				(DONATION, {"supporter": self.supporter, "deposited_to": dollars}),
@@ -74,8 +74,10 @@ class TestCurrencies(IntegrationTestCase):
 				with self.subTest(doctype=doctype, text=text):
 					with self.assertRaisesRegex(frappe.ValidationError, text):
 						self.add(doctype, amount=5000, currency="KES", **values)
-		self.gift(5000, "KES", deposited_to=shillings)
+		gift = self.gift(5000, "KES", deposited_to=shillings)
 		self.assertEqual(frappe.db.get_value(ACCOUNT, shillings, "current_balance"), 5000)
+		gift.currency = None
+		self.assertRaises(frappe.ValidationError, gift.save)
 
 	def test_a_gift_that_was_in_another_currency_before_the_rule_still_saves(self):
 		gift = self.gift(5000, "KES")
@@ -131,6 +133,26 @@ class TestCurrencies(IntegrationTestCase):
 		self.assertEqual((giving.reload().total, giving.gifts_left_out), (5000, 1))
 		self.assertEqual((agency.reload().recorded_gifts, agency.difference), (100, 0))
 		self.assertEqual((claim.reload().total, claim.expenses_left_out), (120, 1))
+
+	def test_a_claim_takes_the_currency_of_its_expenses_until_it_is_paid(self):
+		dollars = self.account("USD")
+		values = {"claim_title": "Shillings", "currency": "USD", "status": "Paid"}
+		expenses = [{"expense": self.expense(12000, "KES").name}]
+		with self.assertRaisesRegex(frappe.ValidationError, "Leave Paid Into empty"):
+			self.add(CLAIM, **values, expenses=expenses, deposited_to=dollars)
+		claim = self.add(CLAIM, **values, expenses=expenses)
+		self.assertEqual((claim.currency, claim.amount_paid), ("KES", 12000))
+
+		# As it was saved before: paid back in dollars, into an account in dollars.
+		claim.update({"currency": "USD", "amount_paid": 120, "deposited_to": dollars})
+		claim.save()
+		claim.db_set({"total": 12000, "expenses_left_out": 0})
+		count_one_currency_in_statements.execute()
+		claim.reload().notes = "They paid in dollars."
+		claim.save()
+		self.assertEqual((claim.currency, claim.total, claim.expenses_left_out), ("USD", 0, 1))
+		self.assertEqual(frappe.db.get_value(ACCOUNT, dollars, "current_balance"), 120)
+		self.assertEqual(frappe.db.get_value(EXPENSE, expenses[0]["expense"], "status"), "Reimbursed")
 
 	def test_a_statement_starts_in_the_currency_of_the_gifts(self):
 		for amount in (3000, 2000):

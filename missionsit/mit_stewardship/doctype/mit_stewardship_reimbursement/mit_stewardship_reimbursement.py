@@ -25,12 +25,12 @@ class MitStewardshipReimbursement(Document):
 	"""A claim to have a missionary's expenses paid back."""
 
 	def validate(self):
-		ledger.check_accounts(self)
 		for paid_by, fieldname in PAYERS.items():
 			if paid_by != self.paid_by:
 				self.set(fieldname, None)
 		self.check_expenses()
 		self.set_total()
+		ledger.check_accounts(self)
 		if self.status in ("Sent", "Paid") and not self.sent_on:
 			self.sent_on = today()
 		before = self.get_doc_before_save()
@@ -44,8 +44,13 @@ class MitStewardshipReimbursement(Document):
 				self.amount_paid = 0
 
 	def set_total(self) -> None:
-		"""What the expenses in the claim's currency add up to, and how many are in another one."""
-		rows, self.currency, self.expenses_left_out = in_one_currency(self.expenses, self.currency)
+		"""What the expenses in the claim's currency add up to, and how many are in another one. A claim takes
+		the currency of its expenses, but one that was paid keeps the currency that it was paid in."""
+		rows, currency, left_out = in_one_currency(self.expenses, self.currency)
+		was_paid = frappe.db.get_value(self.doctype, self.name, "status") == "Paid"
+		if was_paid and self.currency and currency != self.currency:
+			rows, currency, left_out = [], self.currency, len(self.expenses)
+		self.currency, self.expenses_left_out = currency, left_out
 		self.total = sum(flt(row.amount) for row in rows)
 
 	def check_expenses(self) -> None:
@@ -96,23 +101,25 @@ class MitStewardshipReimbursement(Document):
 
 
 def mark_expenses(rows) -> None:
-	"""Mark the expense of each of the claim *rows* Reimbursed when a paid claim counts it, or else Recorded."""
+	"""Mark the expense of each of the claim *rows* Reimbursed when a paid claim counts it, or else Recorded.
+	A claim without a total was paid in another currency than its expenses, and paid them all."""
 	expenses = {row.expense for row in rows}
 	claims = frappe.get_all(
 		CLAIM_ROW, filters={"expense": ["in", expenses]}, fields=["expense", "parent", "currency"]
 	)
-	paid = dict(
-		frappe.get_all(
+	paid = {
+		claim.name: claim
+		for claim in frappe.get_all(
 			ledger.CLAIM,
 			filters={"name": ["in", {row.parent for row in claims}], "status": "Paid"},
-			fields=["name", "currency"],
-			as_list=True,
+			fields=["name", "currency", "total"],
 		)
-	)
+	}
 	reimbursed = {
 		row.expense
 		for row in claims
-		if row.parent in paid and (row.currency or paid[row.parent]) == paid[row.parent]
+		if (claim := paid.get(row.parent))
+		and (not claim.total or (row.currency or claim.currency) == claim.currency)
 	}
 	for expense in expenses:
 		status = "Reimbursed" if expense in reimbursed else "Recorded"
