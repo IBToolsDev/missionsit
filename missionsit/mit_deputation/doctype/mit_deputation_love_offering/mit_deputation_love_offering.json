@@ -133,6 +133,7 @@
    "fieldname": "thank_you_sent",
    "fieldtype": "Check",
    "label": "Thank-you Sent",
+   "no_copy": 1,
    "default": "0"
   },
   {
@@ -154,7 +155,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:58:10.024902",
+ "modified": "2026-12-23 15:23:16.728347",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Love Offering",

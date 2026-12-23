@@ -110,12 +110,14 @@
    "fieldname": "is_thanked",
    "fieldtype": "Check",
    "label": "Thank-you Sent",
+   "no_copy": 1,
    "in_standard_filter": 1
   },
   {
    "fieldname": "thanked_on",
    "fieldtype": "Date",
    "label": "Thanked On",
+   "no_copy": 1,
    "depends_on": "eval:doc.is_thanked"
   },
   {
@@ -130,7 +132,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 16:41:00.000000",
+ "modified": "2026-12-23 15:23:16.747034",
  "modified_by": "Administrator",
  "module": "Mit Contacts",
  "name": "Mit Contacts Gift in Kind",

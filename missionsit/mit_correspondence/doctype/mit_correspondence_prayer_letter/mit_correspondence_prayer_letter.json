@@ -108,6 +108,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
+   "no_copy": 1,
    "options": "Draft\nSent",
    "default": "Draft",
    "in_list_view": 1,
@@ -168,7 +169,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 10:26:28.145187",
+ "modified": "2026-12-23 15:23:16.720139",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Prayer Letter",

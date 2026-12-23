@@ -545,6 +545,34 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		frappe.get_doc("Mit Correspondence Email", mine).check_permission("write")
 		self.assertFalse(frappe.has_permission("Mit Correspondence Email", "read", other))
 
+	def test_a_duplicate_starts_without_what_sending_wrote(self):
+		sent = {"status": "Sent"}
+		dated = {**sent, "sent_on": today()}
+		written = {
+			"Mit Correspondence Email Campaign": {**sent, "sent_date": today(), "recipients_count": 3},
+			"Mit Correspondence Greeting Card": {**dated, "correspondence_log": "LOG-1"},
+			"Mit Correspondence Newsletter": sent,
+			"Mit Correspondence Postal Mailing": sent,
+			"Mit Correspondence Prayer Letter": sent,
+			"Mit Correspondence Text Message": {**dated, "recipient_count": 3},
+			"Mit Correspondence Gift Thank You": {"status": "Thanked"},
+			"Mit Trips Update": sent,
+			"Mit Trips Report": {"status": "Final"},
+			"Mit Missionary Field Report": sent,
+			"Mit Tentmaker Report": sent,
+			"Mit Deputation Questionnaire": dated,
+			"Mit Deputation Love Offering": {"thank_you_sent": 1},
+			"Mit Furlough Field Supply": {"thank_you_sent": 1},
+			"Mit Furlough Supporter Visit": {"is_thanked": 1},
+			"Mit Contacts Gift in Kind": {"is_thanked": 1, "thanked_on": today()},
+		}
+		for doctype, values in written.items():
+			copy = frappe.copy_doc(frappe.get_doc({"doctype": doctype, **values}), ignore_no_copy=False)
+			copy._set_defaults()
+			for field, value in values.items():
+				self.assertNotEqual(copy.get(field), value, f"{doctype} {field}")
+			self.assertTrue(copy.get("status") or "status" not in values, doctype)
+
 	def test_log_entries_belong_to_the_supporters_missionary(self):
 		frappe.set_user(self.user_a)
 		mine = frappe.get_doc({"doctype": LOG, "supporter": self.email, "subject": "Letters Note"}).insert()

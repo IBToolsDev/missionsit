@@ -79,6 +79,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Draft\nSent",
    "read_only": 1
   },
@@ -154,7 +155,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 10:39:24.193369",
+ "modified": "2026-12-23 15:23:16.715756",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Postal Mailing",
