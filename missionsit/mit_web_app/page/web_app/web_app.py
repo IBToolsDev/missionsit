@@ -15,7 +15,7 @@ from frappe.email.doctype.email_account.email_account import EmailAccount
 
 from missionsit import module_home as mh
 from missionsit.api.web import _active_campaigns, _donation_pages
-from missionsit.missionary_scope import missionary_for
+from missionsit.missionary_scope import missionary_for, reach_filters
 
 SETTINGS = "Mit Configs Web App Settings"
 PROFILE = "Mit Web App Missionary Profile Page"
@@ -76,7 +76,7 @@ def get_home() -> dict:
 	address = frappe.utils.get_url(URL)
 	today = frappe.utils.today()
 	upcoming = {"status": ["in", ["Planning", "Open", "Full"]], "start_date": [">=", today]}
-	missionaries = mh.count(MISSIONARY)
+	missionaries = mh.count(MISSIONARY, reach_filters())
 
 	if on:
 		headline = _("The web app is live, with {0} on.").format(_join([_(label).lower() for label in on]))
@@ -233,7 +233,7 @@ def _without_profile() -> dict | None:
 	if not mh.can_read(MISSIONARY) or not mh.can_read(PROFILE):
 		return None
 	profiled = {r.missionary for r in mh.rows(PROFILE, {"is_published": 1}, ["name", "missionary"])}
-	missing = [r.name for r in mh.rows(MISSIONARY, {}, ["name"]) if r.name not in profiled]
+	missing = [r.name for r in mh.rows(MISSIONARY, reach_filters(), ["name"]) if r.name not in profiled]
 	return {
 		"label": _("Missionaries without a published profile"),
 		"doctype": MISSIONARY,

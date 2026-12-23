@@ -13,6 +13,8 @@ from frappe import _
 from frappe.model.document import Document
 
 from missionsit.missionary_scope import (
+	READ_TYPES,
+	care_missionaries_for,
 	is_new,
 	is_organization_admin,
 	missionaries_for,
@@ -49,13 +51,14 @@ class MitDirectoryMissionaries(Document):
 
 
 def get_permission_query_conditions(user: str | None = None) -> str:
-	"""permission_query_conditions: a Missionary's own record, or an Organization Admin's missionaries."""
-	return reach_conditions("`tabMit Directory Missionaries`.`name`", missionaries_for(user))
+	"""permission_query_conditions: a Missionary's own record, or an Organization Admin's missionaries.
+	Member Care reads them all."""
+	return reach_conditions("`tabMit Directory Missionaries`.`name`", care_missionaries_for(user))
 
 
 def has_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission: the same records as the list. A Missionary creates a record only when they have none."""
-	missionaries = missionaries_for(user)
+	missionaries = care_missionaries_for(user) if ptype in READ_TYPES else missionaries_for(user)
 	if missionaries is None:
 		return True
 	if is_new(doc, ptype):

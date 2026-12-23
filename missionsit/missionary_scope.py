@@ -86,6 +86,13 @@ def is_in_reach(missionary: str | None, user: str | None = None) -> bool:
 	return missionary in missionaries if missionary else is_organization_admin(user)
 
 
+def reach_filters() -> dict:
+	"""The filters that keep a list of missionaries to those in the reader's reach. Member Care reads every
+	Missionary record, but not everything that is kept about each missionary."""
+	missionaries = missionaries_for()
+	return {} if missionaries is None else {"name": ["in", sorted(missionaries)]}
+
+
 def reach_conditions(column: str, names: set[str] | list[str] | None, with_unnamed: bool = False) -> str:
 	"""The SQL that keeps *column* to *names*, and *with_unnamed* also to the records that name nobody. No
 	condition when *names* is None."""
@@ -161,15 +168,46 @@ def is_new(doc, ptype) -> bool:
 	return ptype == "create" or bool(getattr(doc, "is_new", lambda: False)())
 
 
+# --- Member Care: reads the care records of every missionary ------------------------------------------
+
+# Roles add up: what Member Care may do, another role of the same user does not take away.
+
+
+def care_missionaries_for(user: str | None = None) -> set[str] | None:
+	"""missionaries_for, for the records that the Member Care role reads: no limit for Member Care."""
+	if "Member Care" in frappe.get_roles(user or frappe.session.user):
+		return None
+	return missionaries_for(user)
+
+
+def care_conditions(user: str | None = None, doctype: str | None = None) -> str:
+	"""permission_query_conditions: own_conditions, and every record for Member Care."""
+	if care_missionaries_for(user) is None:
+		return ""
+	return own_conditions(user, doctype)
+
+
+def has_care_permission(doc, ptype=None, user=None) -> bool:
+	"""has_permission for a check-in, which Member Care reads and writes for every missionary."""
+	return "Member Care" in frappe.get_roles(user) or has_own_permission(doc, ptype, user)
+
+
+def has_household_permission(doc, ptype=None, user=None) -> bool:
+	"""has_permission: Member Care reads every household, and changes only those in their own reach."""
+	if ptype in READ_TYPES and "Member Care" in frappe.get_roles(user):
+		return True
+	return has_own_permission(doc, ptype, user)
+
+
 # --- Health profiles: private to their missionary and Member Care --------------------------------------
 
 
 def health_missionaries_for(user: str | None = None) -> set[str] | None:
 	"""missionaries_for, for health profiles. The Organization Admin role reads none of them, so an
 	Organization Admin who is a missionary too reads only their own."""
-	missionaries = missionaries_for(user)
-	if missionaries is None or "Member Care" in frappe.get_roles(user):
-		return missionaries
+	missionaries = care_missionaries_for(user)
+	if missionaries is None:
+		return None
 	return set(frappe.get_all(MISSIONARY, filters={"user": user or frappe.session.user}, pluck="name"))
 
 

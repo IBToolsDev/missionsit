@@ -11,6 +11,7 @@ import frappe
 from frappe.desk.doctype.number_card.number_card import get_result as get_card_result
 
 from missionsit import module_home as mh
+from missionsit.missionary_scope import reach_filters
 from missionsit.mit_configs.settings import ModuleSettings
 
 INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
@@ -238,7 +239,7 @@ def get_attention() -> list[dict]:
 
 
 def get_support() -> dict | None:
-	"""Monthly support committed against the target, for the missionaries the reader can see.
+	"""Monthly support committed against the target, for the missionaries in the reader's reach.
 
 	A Missionary user sees their own record. An Organization Admin sees the organization's
 	missionaries, added together. Committed support is pledges that are giving plus active
@@ -255,6 +256,7 @@ def get_support() -> dict | None:
 		return None
 	missionaries = frappe.get_list(
 		"Mit Directory Missionaries",
+		filters=reach_filters(),
 		fields=["name", "missionary_name", "full_support_target", "currency"],
 		limit_page_length=0,
 	)

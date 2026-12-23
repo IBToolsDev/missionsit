@@ -26,7 +26,10 @@ FAMILY_ROWS = 8
 
 
 def get_care_attention(scope: dict) -> list:
-	"""Check-ins and health profiles to act on. Only a missionary's latest check-in counts."""
+	"""Check-ins and health profiles to act on. Only a missionary's latest check-in counts. Member Care looks
+	after every missionary, also when they are a missionary too."""
+	if "Member Care" in frappe.get_roles():
+		scope = {}
 	latest = {**scope, "has_later_check_in": 0}
 	today = mh.today()
 	return [
