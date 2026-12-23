@@ -562,6 +562,13 @@ class TestFirstGifts(IntegrationTestCase):
 		first.delete()
 		self.check(self.giver, second, tasks=1)
 
+	def test_a_gift_form_opened_before_the_first_gift_went_keeps_the_mark(self):
+		first, second = self.gift(self.giver), self.gift(self.giver)
+		form = frappe.get_doc(DONATION, second.name)
+		first.delete()
+		form.save()
+		self.check(self.giver, second, tasks=1)
+
 	def test_first_gifts_are_judged_again_when_the_supporter_is_corrected(self):
 		first, second = self.gift(self.giver), self.gift(self.giver)
 		first.supporter = self.other

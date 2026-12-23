@@ -37,6 +37,9 @@ def mark_first_gift(doc, method=None):
 	if doc.has_value_changed("supporter"):
 		others = {"supporter": doc.supporter, "name": ["!=", doc.name]}
 		doc.is_first_gift = 0 if frappe.db.exists(DONATION, others) else 1
+	else:
+		# Set when another gift of the supporter goes, also while this form is open.
+		doc.is_first_gift = doc.get_doc_before_save().is_first_gift
 
 
 def create_thank_you_task(doc, method=None):
