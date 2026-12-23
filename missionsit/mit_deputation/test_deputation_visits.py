@@ -11,7 +11,7 @@ from frappe.utils import add_days, today
 from missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputation_meeting_request import (
 	book_visit,
 )
-from missionsit.mit_deputation.page.deputation.deputation import get_home
+from missionsit.mit_deputation.page.deputation.deputation import get_attention, get_home
 from missionsit.mit_overview.page.overview.overview import get_coming_up
 
 VISIT = "Mit Deputation Church Visit"
@@ -106,3 +106,14 @@ class TestDeputationVisits(IntegrationTestCase):
 				self.assertEqual(coming, ["follow_up"] if offered else [None])
 				ahead = [bool(row["action"]) for row in home["ahead"]["rows"] if row["name"] == visit.name]
 				self.assertEqual(ahead, [offered])
+
+	def test_a_request_without_a_follow_up_date_is_not_due(self):
+		def due() -> int:
+			return next(row["count"] for row in get_attention() if row["doctype"] == REQUEST)
+
+		before = due()
+		values = {"doctype": REQUEST, "church": self.church, "missionary": self.missionary}
+		make(values)
+		self.assertEqual(due(), before)
+		make({**values, "next_follow_up": today()})
+		self.assertEqual(due(), before + 1)
