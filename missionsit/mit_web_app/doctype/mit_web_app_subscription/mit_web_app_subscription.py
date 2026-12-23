@@ -53,9 +53,10 @@ class MitWebAppSubscription(Document):
 	def on_update(self):
 		if self.status == "Confirmed" and not self.mailing_list:
 			self.join_list()
-		elif self.status == "Unsubscribed" and self.mailing_list:
-			self.leave_list()
-			self.set_email_consent(self.supporter, False)
+		elif self.status == "Unsubscribed" and self.has_value_changed("status"):
+			if self.mailing_list:
+				self.leave_list()
+			self.take_back_consent()
 
 	def on_trash(self):
 		if self.mailing_list:
@@ -130,6 +131,16 @@ class MitWebAppSubscription(Document):
 		if bool(doc.consent_email) != consent:
 			doc.update({"consent_email": int(consent), "consent_email_date": None})
 			doc.save(ignore_permissions=True)
+
+	def take_back_consent(self) -> None:
+		"""Nothing more goes to this address: not for the supporter, and not for another one who shares it."""
+		for name in frappe.get_all(
+			SUPPORTER,
+			filters={"missionary": self.missionary, "consent_email": 1},
+			or_filters={"name": self.supporter or "", "email": self.email},
+			pluck="name",
+		):
+			self.set_email_consent(name, False)
 
 	def find_or_make_supporter(self) -> str:
 		"""The missionary's supporter with this email, made from the subscription when there is none."""

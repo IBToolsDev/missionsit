@@ -109,6 +109,27 @@ class TestContact(IntegrationTestCase):
 		self.assertEqual(contact.change_subscription(key, 1)["status"], "Confirmed")
 		self.assertFalse(frappe.db.get_value(SUBSCRIPTION, {"subscription_key": key}, "unsubscribed_on"))
 
+	def test_a_reader_who_says_no_gets_no_more_emails(self):
+		"""Also when they say so before they confirm, and when two supporters share the address."""
+		reader = {"missionary": self.missionary, "email": "ann@contact.example"}
+		frappe.set_user("Administrator")
+		for full_name in ("Ann Reader", "Bob Reader"):
+			make({"doctype": SUPPORTER, **reader, "full_name": full_name, "consent_email": 1})
+		frappe.set_user("Guest")
+
+		def count_consents() -> int:
+			return frappe.db.count(SUPPORTER, {**reader, "consent_email": 1})
+
+		self.sign_up()
+		key = self.get_key()
+		self.assertEqual(count_consents(), 2)
+		contact.change_subscription(key, 0)
+		self.assertEqual(count_consents(), 0)
+		contact.change_subscription(key, 1)
+		self.assertEqual(count_consents(), 1)
+		contact.change_subscription(key, 0)
+		self.assertEqual(count_consents(), 0)
+
 	def test_every_signup_gets_the_same_answer(self):
 		answers = [self.sign_up(), self.sign_up()]
 		key = self.get_key()
