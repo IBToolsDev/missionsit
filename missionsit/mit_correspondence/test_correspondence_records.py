@@ -11,6 +11,7 @@ from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, add_to_date, getdate, today
 
+from missionsit.api import portal
 from missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler import (
 	send_due_campaigns,
 )
@@ -28,6 +29,7 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_c
 )
 from missionsit.mit_correspondence.page.correspondence.correspondence import get_attention
 from missionsit.mit_overview.page.overview.overview import get_calendar
+from missionsit.patches import space_mailing_addresses
 
 DONATION = "Mit Stewardship Donation"
 THANKS = "Mit Correspondence Gift Thank You"
@@ -463,6 +465,16 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		}
 		labels = {label["name"]: label for label in doc.get_labels()}
 		self.assertEqual(sorted(labels), ["Letters Supporter 53", "The Letters Family"])
+		# The table shows the address as lines, and the Member Portal as one line.
+		child = "Mit Correspondence Postal Mailing Recipient"
+		self.assertEqual(frappe.get_meta(child).get_field("address_display").fieldtype, "Text Editor")
+		table = next(
+			field
+			for section in portal.get_record(MAILING, doc.name)["sections"]
+			for field in section["fields"]
+			if field["fieldname"] == "recipients"
+		)
+		self.assertIn("PO Box 9, Oak & 5th, Greece", [row["address_display"] for row in table["rows"]])
 		self.assertEqual(labels["The Letters Family"], family)
 		self.assertEqual(doc.mark_sent(), 3)
 		logged = frappe.get_all(LOG, {"missionary": missionary}, pluck="supporter")
@@ -494,6 +506,16 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		home.save(ignore_permissions=True)
 		doc.save()
 		self.assertEqual(doc.recipients[0].address_display, "PO Box 10, Greece")
+
+	def test_patch_spaces_the_lines_of_a_stored_mailing_address(self):
+		_user, missionary = make_missionary("spaces")
+		doc = self.make_mailing(missionary, [make_supporter(missionary, 57, address=True)])
+		child = doc.recipients[0].doctype
+		frappe.db.set_value(child, doc.recipients[0].name, "address_display", "1 Road<br>Corinth")
+		for _run in range(2):
+			space_mailing_addresses.execute()
+			stored = frappe.db.get_value(child, doc.recipients[0].name, "address_display")
+			self.assertEqual(stored, "1 Road<br>\nCorinth")
 
 	def test_a_label_shows_the_address_as_it_is_and_always_fits(self):
 		_user, missionary = make_missionary("labels")

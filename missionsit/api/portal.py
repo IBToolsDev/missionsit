@@ -11,12 +11,15 @@ what they could see in the desk, and nothing more.
 """
 
 import glob
+import html
 import json
 import os
+import re
 
 import frappe
 from frappe import _
 from frappe.desk.link_title import get_link_title_field, get_link_titles
+from frappe.utils import strip_html_tags
 
 # Modules the portal leaves out: Overview is the desk's own home, and Web App is the portal.
 SKIPPED_SIDEBARS = {"Overview", "Web App"}
@@ -284,12 +287,18 @@ def _table(df, rows) -> dict:
 	cols = [
 		c
 		for c in child.fields
-		if c.in_list_view and not c.hidden and c.fieldtype not in SKIPPED_TYPES | TEXT_TYPES
+		# A Text Editor column, such as a mailing address, is short enough to show as one line.
+		if c.in_list_view and not c.hidden and c.fieldtype not in SKIPPED_TYPES | TEXT_TYPES - {"Text Editor"}
 	][:LIST_COLUMNS]
 	named = _with_titles(cols, [row.as_dict() for row in rows])
 	return {
 		"columns": [{"fieldname": c.fieldname, "label": _(c.label)} for c in cols],
-		"rows": [
-			{c.fieldname: frappe.format_value(row.get(c.fieldname), c, row) for c in cols} for row in named
-		],
+		"rows": [{c.fieldname: _cell(c, row) for c in cols} for row in named],
 	}
+
+
+def _cell(df, row) -> str:
+	if df.fieldtype != "Text Editor":
+		return frappe.format_value(row.get(df.fieldname), df, row)
+	lines = re.sub(r"<br\s*/?>|</p>|</div>", "\n", row.get(df.fieldname) or "")
+	return ", ".join(line.strip() for line in html.unescape(strip_html_tags(lines)).splitlines() if line.strip())
