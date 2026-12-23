@@ -109,7 +109,7 @@ def get_home() -> dict:
 		actions=[
 			mh.action(_("New partnership stage"), STAGE, "layers"),
 			mh.action(_("New gift page"), PAGE, "globe"),
-			mh.action(_("New question"), FAQ, "message-circle-question"),
+			mh.action(_("New question"), FAQ, "message-circle-question-mark"),
 		],
 		attention_rows=get_attention(),
 		sections=[
@@ -335,7 +335,7 @@ def get_attention() -> list:
 				_("Published questions with no answer"),
 				FAQ,
 				{"is_published": 1, "answer": ["is", "not set"]},
-				"message-circle-question",
+				"message-circle-question-mark",
 			),
 		]
 	if mh.can_read(ARTICLE) and frappe.has_permission(ARTICLE, "write"):

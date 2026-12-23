@@ -1,0 +1,7 @@
+# Checks on the files that a commit changes. `pre-commit install` runs them on each commit.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.1
+    hooks:
+      - id: ruff
+      - id: ruff-format

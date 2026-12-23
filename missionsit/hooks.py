@@ -6,7 +6,7 @@ app_title = "MissionsIT"
 app_publisher = "MissionsIT"
 app_description = "Missionary and ministry fundraising and supporter management."
 app_email = "admin@missionsit.com"
-app_license = "mit"
+app_license = "mit-0"
 
 add_to_apps_screen = [
 	{
