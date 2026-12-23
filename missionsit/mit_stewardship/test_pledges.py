@@ -8,10 +8,13 @@ different frequencies."""
 import frappe
 from frappe.desk.search import search_link
 from frappe.tests import IntegrationTestCase
-from frappe.utils import add_days, getdate, today
+from frappe.utils import add_days, add_months, getdate, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_overview.page.overview import overview
+from missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation import (
+	advance_due_recurring_donations,
+)
 from missionsit.mit_stewardship.page.stewardship import stewardship
 from missionsit.mit_stewardship.test_stewardship_records import make_supporter
 from missionsit.patches import (
@@ -66,7 +69,7 @@ class TestPledges(IntegrationTestCase):
 			}
 		)
 
-	def recurring(self, amount: float, pledge=None):
+	def recurring(self, amount: float, pledge=None, **values):
 		return make(
 			{
 				"doctype": RECURRING,
@@ -77,6 +80,7 @@ class TestPledges(IntegrationTestCase):
 				"currency": "USD",
 				"frequency": "Monthly",
 				"start_date": today(),
+				**values,
 			}
 		)
 
@@ -184,10 +188,26 @@ class TestPledges(IntegrationTestCase):
 		self.recurring(100, pledge)
 		self.recurring(25)
 		frappe.set_user(self.user)
-		stats = {stat["label"]: stat["value"] for stat in stewardship.get_home()["stats"]}
-		self.assertEqual((overview.get_support()["committed"], stats["Committed a month"]), (125, 125))
+
+		def committed() -> tuple:
+			stats = {stat["label"]: stat["value"] for stat in stewardship.get_home()["stats"]}
+			return overview.get_support()["committed"], stats["Committed a month"]
+
+		self.assertEqual(committed(), (125, 125))
+		# Neither a paused pledge nor a one-time one is part of the month, so the recurring gift is.
 		pledge.db_set("status", "Paused")
-		self.assertEqual(overview.get_support()["committed"], 125)
+		self.assertEqual(committed(), (125, 125))
+		pledge.db_set({"status": "Giving", "frequency": "One-time"})
+		self.assertEqual(committed(), (125, 125))
+
+	def test_an_older_gift_of_nothing_does_not_stop_the_daily_job(self):
+		yesterday = add_days(today(), -1)
+		gifts = [self.recurring(10, start_date=yesterday) for _number in range(3)]
+		gifts[1].db_set("amount", 0)
+		advance_due_recurring_donations()
+		self.assertEqual(
+			{gift.reload().next_payment_date for gift in gifts}, {getdate(add_months(yesterday, 1))}
+		)
 
 	def test_a_gift_of_a_recurring_gift_counts_for_its_pledge(self):
 		pledge = self.pledge(100)

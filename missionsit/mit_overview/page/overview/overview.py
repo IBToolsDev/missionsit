@@ -245,7 +245,7 @@ def get_support() -> dict | None:
 	recurring gifts, each turned into a monthly amount. Promised pledges are shown apart, since
 	they are not coming in yet.
 
-	A recurring gift that pays a giving pledge counts once, with the pledge.
+	A recurring gift that pays one of those pledges counts once, with the pledge.
 
 	Only one currency counts, the one that most of the targets are in, and the note says what is left out.
 
@@ -264,25 +264,24 @@ def get_support() -> dict | None:
 
 	names = [m.name for m in targeted]
 
-	def monthly(doctype: str, status: str, *fields: str) -> list[tuple]:
-		rows = frappe.get_list(
+	def regular(doctype: str, status: str, *fields: str) -> list:
+		return frappe.get_list(
 			doctype,
 			filters={"missionary": ["in", names], "status": status, "frequency": ["in", list(PER_MONTH)]},
-			fields=["amount", "frequency", "currency", *fields],
+			fields=["name", "amount", "frequency", "currency", *fields],
 			limit_page_length=0,
 		)
-		return [
-			((r.amount or 0) * PER_MONTH[r.frequency], r.currency)
-			for r in rows
-			if r.pledge_status != "Giving"
-		]
 
-	committed, other_committed = mh.sum_in_currency(
-		monthly("Mit Stewardship Pledge", "Giving")
-		+ monthly("Mit Stewardship Recurring Donation", "Active", "pledge.status as pledge_status"),
-		currency,
-	)
-	promised, other_promised = mh.sum_in_currency(monthly("Mit Stewardship Pledge", "Promised"), currency)
+	def monthly(rows) -> tuple[float, int]:
+		return mh.sum_in_currency(
+			[((r.amount or 0) * PER_MONTH[r.frequency], r.currency) for r in rows], currency
+		)
+
+	giving = regular("Mit Stewardship Pledge", "Giving")
+	counted = {pledge.name for pledge in giving}
+	recurring = regular("Mit Stewardship Recurring Donation", "Active", "pledge")
+	committed, other_committed = monthly(giving + [gift for gift in recurring if gift.pledge not in counted])
+	promised, other_promised = monthly(regular("Mit Stewardship Pledge", "Promised"))
 	target = sum(m.full_support_target for m in targeted)
 
 	return {
@@ -470,8 +469,9 @@ def get_card_task(supporter, kind: str, date) -> dict:
 def plan_action(doctype: str, name: str, kind: str, date: str) -> dict:
 	"""Create the task behind a Coming up action and say what was made.
 
-	A card for a birthday or anniversary is a Letter task. A church visit's follow-up is a Call task
-	due two days after the visit, linked back to the visit. Both are inserted as the reader, so their own permissions apply.
+	A card for a birthday or anniversary is a Letter task. A church visit's follow-up is a Call task due two
+	days after the visit, linked back to the visit. Both are inserted as the reader, so their own permissions
+	apply.
 	"""
 	if doctype == "Mit Contacts Supporter" and kind in ("Birthday", "Anniversary"):
 		supporter = frappe.get_doc(doctype, name)

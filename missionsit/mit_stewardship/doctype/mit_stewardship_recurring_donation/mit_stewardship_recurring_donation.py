@@ -33,8 +33,9 @@ class MitStewardshipRecurringDonation(Document):
 			self.missionary = frappe.db.get_value("Mit Contacts Supporter", self.supporter, "missionary")
 
 	def advance_next_payment(self):
-		"""Advance *next_payment_date* by one period and save. After a short month the gift goes back to the
-		day that it started on."""
+		"""Advance *next_payment_date* by one period and store it. After a short month the gift goes back to
+		the day that it started on. Only the date is stored, so an older gift that could not be saved now,
+		such as one with an amount of 0, does not stop the daily job for the others."""
 		if self.status != "Active":
 			return
 		months = FREQUENCY_TO_MONTHS.get(self.frequency, 1)
@@ -43,8 +44,7 @@ class MitStewardshipRecurringDonation(Document):
 		start_day = getdate(self.start_date).day
 		if base == get_last_day(base) and start_day > base.day:
 			following = following.replace(day=min(start_day, get_last_day(following).day))
-		self.next_payment_date = following
-		self.save(ignore_permissions=True)
+		self.db_set("next_payment_date", following)
 
 
 def advance_due_recurring_donations():

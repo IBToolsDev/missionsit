@@ -173,14 +173,13 @@ def _amounts(records, field: str = "amount") -> list[tuple]:
 
 def _committed() -> list[tuple]:
 	"""Pledges that are giving and active recurring gifts, each turned into a monthly amount. A recurring gift
-	that pays a giving pledge counts once, with the pledge."""
+	that pays one of those pledges counts once, with the pledge."""
 	monthly = {"frequency": ["in", list(mh.PER_MONTH)]}
 	fields = ["name", "amount", "frequency", "currency"]
 	pledges = mh.rows(PLEDGE, {"status": "Giving", **monthly}, fields)
-	recurring = mh.rows(
-		RECURRING, {"status": "Active", **monthly}, [*fields, "pledge.status as pledge_status"]
-	)
-	found = pledges + [r for r in recurring if r.pledge_status != "Giving"]
+	counted = {pledge.name for pledge in pledges}
+	recurring = mh.rows(RECURRING, {"status": "Active", **monthly}, [*fields, "pledge"])
+	found = pledges + [gift for gift in recurring if gift.pledge not in counted]
 	return [((r.amount or 0) * mh.PER_MONTH[r.frequency], r.currency) for r in found]
 
 
