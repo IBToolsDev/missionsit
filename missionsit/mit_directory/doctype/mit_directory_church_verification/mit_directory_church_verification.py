@@ -5,11 +5,14 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from missionsit.missionary_scope import reach_conditions
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
+	churches_for,
 	has_full_directory_access,
 	own_church_names,
-	reads_only_public,
 )
+
+VERIFICATION = "Mit Directory Church Verification"
 
 
 class MitDirectoryChurchVerification(Document):
@@ -46,23 +49,16 @@ def get_permission_query_conditions(user=None):
 	"""A verification is as closed as the full profile of its church, and names the person who recorded it.
 	A missionary without access to the directory reads those of their own churches and their own ones."""
 	user = user or frappe.session.user
-	if has_full_directory_access(user):
-		return ""
-	if "Missionary" in frappe.get_roles(user):
-		own = ", ".join(frappe.db.escape(name) for name in own_church_names(user)) or "''"
-		return (
-			f"(`tabMit Directory Church Verification`.`church` in ({own}) "
-			f"or `tabMit Directory Church Verification`.`owner` = {frappe.db.escape(user)})"
-		)
-	# User Permissions scope church and agency accounts, as they do for the church.
-	return "1=0" if reads_only_public(user) else ""
+	conditions = reach_conditions(f"`tab{VERIFICATION}`.`church`", churches_for(user))
+	if conditions and "Missionary" in frappe.get_roles(user):
+		return f"({conditions} or `tab{VERIFICATION}`.`owner` = {frappe.db.escape(user)})"
+	return conditions
 
 
 def has_permission(doc, ptype=None, user=None):
 	"""The same rules as the list. A new verification is checked in validate, which names the reason."""
 	user = user or frappe.session.user
-	if has_full_directory_access(user):
+	churches = churches_for(user)
+	if churches is None or doc.church in churches:
 		return True
-	if "Missionary" in frappe.get_roles(user):
-		return doc.is_new() or doc.owner == user or doc.church in own_church_names(user)
-	return not reads_only_public(user)
+	return "Missionary" in frappe.get_roles(user) and (doc.is_new() or doc.owner == user)

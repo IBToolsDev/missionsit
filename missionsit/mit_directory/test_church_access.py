@@ -4,7 +4,8 @@
 """Tests for who reads which churches: a member who is not a missionary, a church or agency account or
 an admin lists only the Active Public churches, never their email, phone, notes, updates or places to
 stay, and opens no church. A verification is as closed as the full profile of its church. A missionary
-names a church that is Active and Public, or one that they may open."""
+names a church that is Active and Public, or one that they may open. A church or agency account opens the
+churches that its User Permissions name."""
 
 import frappe
 from frappe.client import get as get_church
@@ -13,10 +14,14 @@ from frappe.desk.search import search_widget
 from frappe.permissions import add_user_permission
 from frappe.tests import IntegrationTestCase
 
-from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import search_churches
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
+	is_account,
+	search_churches,
+)
 
 CHURCH = "Mit Directory Church"
 MISSIONARY = "Mit Directory Missionaries"
+ORGANIZATION = "Mit Directory Organizations"
 VERIFICATION = "Mit Directory Church Verification"
 
 
@@ -139,6 +144,64 @@ class TestChurchAccess(IntegrationTestCase):
 		self.assertEqual(
 			self.child_values("Mit Directory Church Accommodation", "contact_phone"), ["+1 555 0101"]
 		)
+
+	def test_account_reads_only_the_churches_its_user_permissions_name(self):
+		organization = (
+			frappe.get_doc({"doctype": ORGANIZATION, "organization_name": "Access Test Agency"})
+			.insert(ignore_permissions=True)
+			.name
+		)
+		frappe.db.set_value(CHURCH, self.closed, "organization", organization)
+		for role in ("Missions Church User", "Agency User"):
+			with self.subTest(role=role):
+				account = make_user(f"access-{frappe.scrub(role)}@example.com", role)
+				self.assertTrue(is_account(account))
+				frappe.set_user(account)
+				self.assertEqual(self.listed(), [])
+				for church in self.churches:
+					self.assertFalse(frappe.has_permission(CHURCH, "read", church))
+
+				frappe.set_user("Administrator")
+				add_user_permission(ORGANIZATION, organization, account)
+				frappe.set_user(account)
+				self.assertEqual(self.listed(pluck="name"), [self.closed])
+				for church in self.churches:
+					self.assertEqual(frappe.has_permission(CHURCH, "write", church), church == self.closed)
+				frappe.set_user("Administrator")
+
+	def test_agency_adds_a_church_only_for_its_own_organization(self):
+		organization = (
+			frappe.get_doc({"doctype": ORGANIZATION, "organization_name": "Access Test Mission"})
+			.insert(ignore_permissions=True)
+			.name
+		)
+		account = make_user("access-adding@example.com", "Agency User")
+
+		def add_church():
+			frappe.set_user(account)
+			return frappe.get_doc({"doctype": CHURCH, "church_name": "Access Test added"}).insert()
+
+		with self.assertRaises(frappe.PermissionError):
+			add_church()
+		self.assertIn("only for its own organization", frappe.get_message_log()[-1].message)
+
+		frappe.set_user("Administrator")
+		add_user_permission(ORGANIZATION, organization, account)
+		church = add_church()
+		self.assertEqual(church.organization, organization)
+		self.assertTrue(frappe.has_permission(CHURCH, "write", church.name))
+
+	def test_administrator_hears_that_an_account_has_no_church(self):
+		account = make_user("access-told@example.com", "Missions Church User")
+
+		def told() -> bool:
+			frappe.clear_messages()
+			frappe.get_doc("User", account).save()
+			return any("sees no churches yet" in message.message for message in frappe.get_message_log())
+
+		self.assertTrue(told())
+		add_user_permission(CHURCH, self.open, account)
+		self.assertFalse(told())
 
 	def test_verifications_follow_the_church(self):
 		missionary = make_user("access-missionary@example.com", "Missionary")

@@ -4,6 +4,14 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.permissions import get_allowed_docs_for_doctype, get_user_permissions, push_perm_check_log
+
+from missionsit.missionary_scope import is_new, reach_conditions
+
+CHURCH = "Mit Directory Church"
+ORGANIZATION = "Mit Directory Organizations"
+# The roles of a church's or an agency's own login. A User Permission says which churches are theirs.
+ACCOUNT_ROLES = {"Missions Church User", "Agency User"}
 
 # Tier 1 countries: a public church listing can put the church in danger. A church in one of them
 # is always Private, however it was added. Names are spelled as in Frappe's Country list.
@@ -190,52 +198,87 @@ def search_churches(
 		.offset(start)
 		.limit(page_len)
 	)
-	if not has_full_directory_access(user):
+	churches = churches_for(user)
+	if churches is not None:
 		is_public = (church.status == "Active") & (church.visibility == "Public")
-		query = query.where(is_public | church.name.isin(own_church_names(user) or [""]))
+		query = query.where(is_public | church.name.isin(churches or [""]))
 	return query.run()
+
+
+def _get_reading_roles(user: str) -> set[str]:
+	"""The roles of *user* that read churches in full, so not the All row, which every signed-in user has."""
+	return {perm.role for perm in frappe.get_meta(CHURCH).permissions if perm.read and not perm.permlevel} & (
+		set(frappe.get_roles(user)) - {"All"}
+	)
 
 
 def reads_only_public(user: str) -> bool:
 	"""True when *user* reads churches only through the All row, as every signed-in user does. They list
 	the Active Public churches, and only the fields at permission level 0: no email, phone, notes, updates
 	or places to stay."""
-	roles = set(frappe.get_roles(user)) - {"All"}
-	return not any(
-		perm.role in roles and perm.read and not perm.permlevel
-		for perm in frappe.get_meta("Mit Directory Church").permissions
-	)
+	return not _get_reading_roles(user)
+
+
+def is_account(user: str) -> bool:
+	"""Whether *user* is a church's or an agency's own login, and has no other role that reads churches."""
+	roles = _get_reading_roles(user)
+	return bool(roles) and roles <= ACCOUNT_ROLES
+
+
+def _get_allowed(doctype: str, user: str) -> list[str]:
+	"""The records of *doctype* that the User Permissions of *user* name for churches."""
+	return get_allowed_docs_for_doctype(get_user_permissions(user).get(doctype) or [], CHURCH)
+
+
+def churches_for(user: str) -> set[str] | None:
+	"""The churches that *user* opens in full; None when nothing limits them. An admin and an approved
+	missionary open every church, and another missionary their own. A church or agency account opens those
+	that its User Permissions name, and those of an organization that they name."""
+	if has_full_directory_access(user):
+		return None
+	if "Missionary" in frappe.get_roles(user):
+		return own_church_names(user)
+	if reads_only_public(user):
+		return set()
+	if not is_account(user):
+		return None
+	churches = set(_get_allowed(CHURCH, user))
+	if organizations := _get_allowed(ORGANIZATION, user):
+		churches.update(frappe.get_all(CHURCH, filters={"organization": ["in", organizations]}, pluck="name"))
+	return churches
 
 
 def get_permission_query_conditions(user):
-	if not user:
-		user = frappe.session.user
-	if has_full_directory_access(user):
-		return ""
-	if "Missionary" in frappe.get_roles(user):
-		own = own_church_names(user)
-		if not own:
-			return "1=0"
-		quoted = ", ".join(frappe.db.escape(name) for name in own)
-		return f"`tabMit Directory Church`.`name` in ({quoted})"
-	if reads_only_public(user):
-		return (
-			"`tabMit Directory Church`.`status` = 'Active' "
-			"and `tabMit Directory Church`.`visibility` = 'Public'"
-		)
-	# Church and agency accounts are scoped by User Permissions
-	# naming their church or their organization's churches.
-	return ""
+	user = user or frappe.session.user
+	churches = churches_for(user)
+	if churches is not None and reads_only_public(user):
+		return f"`tab{CHURCH}`.`status` = 'Active' and `tab{CHURCH}`.`visibility` = 'Public'"
+	return reach_conditions(f"`tab{CHURCH}`.`name`", churches)
 
 
 def has_permission(doc, ptype=None, user=None):
 	"""The same rules as the list, but a user who reads only public churches opens none: the form's
-	history and timeline show the values of the fields they cannot read. Frappe refuses when a hook
-	returns a falsy value, so a rule that does not apply returns True."""
-	if not user:
-		user = frappe.session.user
-	if has_full_directory_access(user):
-		return True
-	if "Missionary" in frappe.get_roles(user):
-		return doc.name in own_church_names(user)
-	return not reads_only_public(user)
+	history and timeline show the values of the fields they cannot read. An account adds a church only for
+	an organization of its own, because it could not open another one. Frappe refuses when a hook returns a
+	falsy value, so a rule that does not apply returns True."""
+	user = user or frappe.session.user
+	if is_new(doc, ptype) and is_account(user):
+		if doc.get("organization") in _get_allowed(ORGANIZATION, user):
+			return True
+		push_perm_check_log(
+			_("Your account adds churches only for its own organization, so choose that organization first.")
+		)
+		return False
+	churches = churches_for(user)
+	return churches is None or doc.name in churches
+
+
+def tell_about_account_without_church(doc, method=None) -> None:
+	"""on_update of a User: tell the administrator what a church or agency account still needs."""
+	if "System Manager" in frappe.get_roles() and is_account(doc.name) and not churches_for(doc.name):
+		frappe.msgprint(
+			_(
+				"{0} sees no churches yet. Add a User Permission that names their church, or their organization."
+			).format(doc.name),
+			indicator="orange",
+		)

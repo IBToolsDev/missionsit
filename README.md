@@ -42,7 +42,8 @@
 
 ### Directory
 - Churches, with submissions, verifications and access requests
-- Admins and approved missionaries read every church. Another missionary reads their own sending church and church plants, and a church or agency account reads the churches that its User Permissions allow. Every other member sees only Active Public churches in lists and reports, without their email, phone, notes, updates or places to stay. They cannot open a church, because its history shows those details
+- Admins and approved missionaries read every church. Another missionary reads their own sending church and church plants, and a church or agency account reads the churches that its User Permissions name. Every other member sees only Active Public churches in lists and reports, without their email, phone, notes, updates or places to stay. They cannot open a church, because its history shows those details
+- To set up a church or agency account, give its user the Missions Church User or Agency User role, and add a *User Permission* for it that names their church, or their organization to give it all the churches of that organization. Without one the account sees no church, and saving the user says so. An agency adds churches for its own organization
 - A verification is open to those who read its church in full, and to the missionary who recorded it
 - A church finder for EvangelizeIT (the `ibt_church_finder` hook): the Active Public churches nearest a map point, nearest first and at most 20 at a time, with their place, website and phone
 - Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report

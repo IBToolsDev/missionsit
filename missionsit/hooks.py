@@ -176,6 +176,10 @@ doc_events = {
 	"Payment Request": {
 		"on_update_after_submit": "missionsit.mit_stewardship.doctype.payments.stripe.on_payment_request_update",
 	},
+	# A church or agency account sees only the churches that a User Permission names (mit_directory_church.py).
+	"User": {
+		"on_update": "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.tell_about_account_without_church",
+	},
 	# Flow, Frappe's AI agents: the master switch and its rules (missionsit.ai.flow_switch,
 	# missionsit.ai.flow_models). A Frappe without Flow never runs them.
 	# AI apps over Frappe's MCP server (missionsit.ai.switch): closed while AI is off, for AI roles only,

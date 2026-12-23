@@ -4573,3 +4573,5 @@ Ask an administrator to set it.,Pida a un administrador que la ponga.
 You cannot open the church {0} yet. Ask an administrator to set it on this project.,Todavía no puede abrir la iglesia {0}. Pida a un administrador que la ponga en este proyecto.
 Your own sending church. You find the public churches here; ask an administrator to set a private one.,La iglesia que lo envía a usted. Aquí encuentra las iglesias públicas; pida a un administrador que ponga una privada.
 Set by an administrator.,Lo pone un administrador.
+"Your account adds churches only for its own organization, so choose that organization first.","Su cuenta agrega iglesias solo para su propia organización, así que elija primero esa organización."
+"{0} sees no churches yet. Add a User Permission that names their church, or their organization.",{0} todavía no ve ninguna iglesia. Agregue un Permiso de usuario que nombre su iglesia o su organización.
