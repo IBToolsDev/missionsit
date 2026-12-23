@@ -6,6 +6,7 @@ reviews, a need met by an accepted response, and an event's places left."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.website.utils import get_home_page
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.test_tentmaker_scope import make_user
@@ -26,6 +27,16 @@ def make_listing(title: str, owner: str = "Administrator") -> str:
 class TestMarketplaceRecords(IntegrationTestCase):
 	def tearDown(self):
 		frappe.set_user("Administrator")
+
+	def test_church_and_agency_accounts_land_on_the_marketplace(self):
+		for key, role in (("church", "Missions Church User"), ("agency", "Agency User")):
+			user = make_user(f"market-lands-{key}@example.com", role)
+			self.assertEqual(frappe.db.get_value("User", user, "user_type"), "System User")
+			frappe.set_user(user)
+			frappe.cache.hdel("home_page", user)
+			self.assertEqual(get_home_page(), "desk/marketplace")
+			self.assertTrue(frappe.has_permission(LISTING, "create"))
+			frappe.set_user("Administrator")
 
 	def test_requests_reach_their_missionary_and_provider_only(self):
 		provider = make_user("market-provider@example.com", "Missions Church User")
