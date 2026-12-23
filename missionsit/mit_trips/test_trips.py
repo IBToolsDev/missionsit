@@ -116,13 +116,19 @@ class TestTrips(IntegrationTestCase):
 		end = add_days(today(), 40)
 		participant = frappe._dict(
 			requirements=[
-				frappe._dict(requirement="Passport", status="Approved", expiry_date=add_days(today(), 35)),
-				frappe._dict(requirement="Visa", status="Approved", expiry_date=add_days(today(), 400)),
-				frappe._dict(requirement="Waiver", status="Missing", expiry_date=None),
-				frappe._dict(requirement="Training", status="Not Needed", expiry_date=add_days(today(), 1)),
+				frappe._dict(
+					requirement="Unlisted Passport", status="Approved", expiry_date=add_days(today(), 35)
+				),
+				frappe._dict(
+					requirement="Unlisted Visa", status="Approved", expiry_date=add_days(today(), 400)
+				),
+				frappe._dict(requirement="Unlisted Waiver", status="Missing", expiry_date=None),
+				frappe._dict(
+					requirement="Unlisted Training", status="Not Needed", expiry_date=add_days(today(), 1)
+				),
 			]
 		)
-		self.assertEqual(get_open_requirements(participant, end), ["Passport", "Waiver"])
+		self.assertEqual(get_open_requirements(participant, end), ["Unlisted Passport", "Unlisted Waiver"])
 
 	def test_map_pins_a_trip_at_its_location_or_first_stop_and_numbers_the_stops(self):
 		_user, missionary = make_missionary("map")
@@ -468,3 +474,99 @@ class TestTrips(IntegrationTestCase):
 		self.assertTrue(frappe.get_meta(PARTICIPANT).show_title_field_in_link)
 		found = search_link(PARTICIPANT, "Title Goer", filters={"trip": team_trip.name})
 		self.assertEqual([(r["value"], r["label"]) for r in found], [(goer.name, "Test Title Goer")])
+
+	def test_the_cost_per_person_and_goals_follow_the_team(self):
+		_user, missionary = make_missionary("follow")
+		t = trip(
+			"Test Follow Trip",
+			missionary,
+			budget=[
+				{"category": "Flights", "planned": 1200, "per_person": 1},
+				{"category": "Lodging", "planned": 1000},
+			],
+		)
+		self.assertEqual(t.cost_per_person, 1200)
+
+		def join(name: str, **values):
+			return make(
+				{"doctype": PARTICIPANT, "trip": t.name, "full_name": name, "status": "Confirmed", **values}
+			)
+
+		def goals(*people) -> list:
+			return [frappe.db.get_value(PARTICIPANT, p.name, "fundraising_goal") for p in people]
+
+		first = join("Test First")
+		self.assertEqual((first.fundraising_goal, goals(first)), (2200, [2200]))
+		first.save(ignore_permissions=True)
+		typed = join("Test Typed", fundraising_goal=900)
+		second = join("Test Second")
+		cost = frappe.db.get_value(TRIP, t.name, "cost_per_person")
+		self.assertAlmostEqual(cost, 1200 + 1000 / 3)
+		self.assertEqual([round(g) for g in goals(first, typed, second)], [1533, 900, 1533])
+
+		second.delete(ignore_permissions=True)
+		self.assertEqual(goals(first, typed), [1700, 900])
+
+		t = frappe.get_doc(TRIP, t.name)
+		t.team_size = 4
+		t.save(ignore_permissions=True)
+		self.assertEqual(goals(first, typed), [1450, 900])
+
+	def test_a_requirement_with_no_copy_or_date_is_not_met(self):
+		asked = requirement("Test Full Passport", needs_expiry=1, needs_attachment=1)
+
+		def open_rows(status: str, **values) -> list[str]:
+			row = frappe._dict(requirement=asked, status=status, expiry_date=None, attachment=None)
+			row.update(values)
+			return get_open_requirements(frappe._dict(requirements=[row]), add_days(today(), 40))
+
+		later = add_days(today(), 400)
+		self.assertEqual(open_rows("Approved"), [asked])
+		self.assertEqual(open_rows("Submitted", attachment="/private/files/a.pdf"), [asked])
+		self.assertEqual(open_rows("Approved", expiry_date=later), [asked])
+		self.assertEqual(open_rows("Approved", expiry_date=later, attachment="/private/files/a.pdf"), [])
+		self.assertEqual(open_rows("Not Needed"), [])
+
+	def test_a_moved_participant_gets_the_new_trips_requirements(self):
+		_user, missionary = make_missionary("move")
+		old = trip(
+			"Test Move Old", missionary, requirements=[{"requirement": requirement("Test Move Passport")}]
+		)
+		new = trip("Test Move New", missionary, requirements=[{"requirement": requirement("Test Move Visa")}])
+		goer = make({"doctype": PARTICIPANT, "trip": old.name, "full_name": "Test Mover"})
+		frappe.db.set_value(PARTICIPANT, goer.name, "requirements_reminded_on", today())
+		goer = frappe.get_doc(PARTICIPANT, goer.name)
+		goer.trip = new.name
+		goer.save(ignore_permissions=True)
+		self.assertEqual([(r.idx, r.requirement) for r in goer.requirements], [(1, "Test Move Visa")])
+		self.assertIsNone(goer.requirements_reminded_on)
+
+		goer.requirements[0].status = "Submitted"
+		goer.trip = old.name
+		goer.save(ignore_permissions=True)
+		self.assertEqual(
+			[(r.requirement, r.status) for r in goer.requirements],
+			[("Test Move Visa", "Submitted"), ("Test Move Passport", "Missing")],
+			"what they brought for the other trip stays",
+		)
+
+	def test_a_merged_trip_counts_the_whole_team(self):
+		_user, missionary = make_missionary("merge")
+		budget = [{"category": "Lodging", "planned": 1000}]
+		visa = requirement("Test Merge Visa")
+		kept = trip("Test Merge Kept", missionary, budget=budget, requirements=[{"requirement": visa}])
+		gone = trip("Test Merge Gone", missionary, budget=budget)
+		people = [
+			make({"doctype": PARTICIPANT, "trip": t.name, "full_name": t.name, "status": "Confirmed"})
+			for t in (kept, gone)
+		]
+		frappe.rename_doc(TRIP, gone.name, kept.name, merge=True, force=True)
+		self.assertEqual(frappe.db.get_value(TRIP, kept.name, "cost_per_person"), 500)
+		for person in people:
+			person.reload()
+			self.assertEqual((person.trip, person.fundraising_goal), (kept.name, 500))
+			self.assertEqual([r.requirement for r in person.requirements], [visa])
+
+	def test_the_trip_form_leads_to_its_local_contacts(self):
+		links = [(link.link_doctype, link.link_fieldname) for link in frappe.get_meta(TRIP).links]
+		self.assertIn(("Mit Trips Local Contact", "trip"), links)

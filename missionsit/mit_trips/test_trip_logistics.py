@@ -17,6 +17,9 @@ from missionsit.mit_trips.doctype.mit_trips_feedback.mit_trips_feedback import (
 	get_participant_for_key,
 	save_feedback,
 )
+from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import (
+	get_partners_to_email,
+)
 from missionsit.mit_trips.page.trips.trips import get_home
 from missionsit.mit_trips.test_trips import make, make_missionary, requirement, trip
 from missionsit.patches.mark_trip_reminders_sent import execute as mark_trip_reminders_sent
@@ -691,3 +694,67 @@ class TestTripReminders(IntegrationTestCase):
 		mark_trip_reminders_sent()
 		self.assertEqual(self.run_job(address), [])
 		self.assertIn("7 days", self.run_job(address, 13)[0])
+
+
+class TestTripFollowUp(IntegrationTestCase):
+	def test_training_is_taken_back_with_the_attendance(self):
+		_user, missionary = make_missionary("untick")
+		training = requirement("Untick Training", category="Training")
+		t = trip("Untick Trip", missionary, requirements=[{"requirement": training}])
+		anna, ben = member(t.name, "Anna"), member(t.name, "Ben")
+		ben = frappe.get_doc(PARTICIPANT, ben.name)
+		ben.requirements[0].status = "Approved"
+		ben.save()
+
+		def status(person) -> str:
+			return frappe.db.get_value("Mit Trips Participant Requirement", {"parent": person.name}, "status")
+
+		meeting = make(
+			{
+				"doctype": MEETING,
+				"trip": t.name,
+				"title": "Untick",
+				"starts_on": f"{today()} 19:00:00",
+				"requirement": training,
+			}
+		)
+
+		def tick(attended: int, **values):
+			for row in meeting.attendance:
+				row.attended = attended if row.participant == anna.name else 0
+			meeting.update(values)
+			meeting.save()
+
+		tick(1)
+		self.assertEqual(status(anna), "Approved")
+		tick(0)
+		self.assertEqual((status(anna), status(ben)), ("Missing", "Approved"))
+		tick(1)
+		tick(1, status="Cancelled")
+		self.assertEqual(status(anna), "Missing")
+		tick(1, status="Planned")
+		meeting.delete()
+		self.assertEqual((status(anna), status(ben)), ("Missing", "Approved"))
+
+	def test_an_update_no_email_left_for_is_tried_again(self):
+		_user, missionary = make_missionary("unsent")
+		t = trip("Unsent Trip", missionary)
+		member(t.name, "Anna", prayer_partners=[{"partner_name": "Lois", "email": "trips-lois@example.com"}])
+		update = make({"doctype": "Mit Trips Update", "title": "News", "trip": t.name, "status": "Draft"})
+		update.status = "Sent"
+		with patch("frappe.sendmail", side_effect=frappe.OutgoingEmailError):
+			update.save()
+		self.assertFalse(frappe.db.get_value(update.doctype, update.name, "partners_emailed_on"))
+		with Outbox() as outbox:
+			update.save()
+		self.assertEqual(len(outbox.to("trips-lois@example.com")), 1)
+		self.assertTrue(frappe.db.get_value(update.doctype, update.name, "partners_emailed_on"))
+
+	def test_the_partners_of_a_member_who_dropped_out_get_no_updates(self):
+		_user, missionary = make_missionary("dropped")
+		t = trip("Dropped Trip", missionary)
+		for name, status in (("Anna", "Applied"), ("Ben", "Dropped")):
+			email = f"trips-{name.lower()}-partner@example.com"
+			member(t.name, name, status=status, prayer_partners=[{"partner_name": name, "email": email}])
+		found = [p.email for p in get_partners_to_email(t.name)]
+		self.assertEqual(found, ["trips-anna-partner@example.com"])

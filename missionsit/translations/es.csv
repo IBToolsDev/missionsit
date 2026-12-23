@@ -98,7 +98,7 @@ a local pastor or worker a missionary trains to lead without them.,un pastor u o
 "A missionary asks to use a listing, claim a good or join an event.","Un misionero pide usar un anuncio, reclamar un artículo o asistir a un evento."
 "A missionary's review of a listing they used, read by every member.","La reseña de un misionero sobre un anuncio que usó, que leen todos los miembros."
 "A need a missionary posts for churches, agencies and supporters to answer.","Una necesidad que un misionero publica para que la respondan iglesias, agencias y colaboradores."
-A new participant's fundraising goal starts at this amount.,La meta de recaudación de un nuevo participante empieza con este monto.
+A participant's fundraising goal starts at this amount and follows it until somebody changes the goal.,La meta de recaudación de un participante empieza con este monto y lo sigue hasta que alguien la cambie.
 A payment,Un pago
 A person who comes to a group.,Una persona que asiste a un grupo.
 "A person who gives their time to missionaries, such as for repairs, childcare or rides.","Una persona que da su tiempo a los misioneros, por ejemplo para reparaciones, cuidado de niños o transporte."
@@ -4592,3 +4592,7 @@ Payment Reminded For,Pago recordado del
 The due date of the last payment they were reminded of.,La fecha de vencimiento del último pago que se le recordó.
 {0} leaves tomorrow.,{0} sale mañana.
 Tomorrow: {0},Mañana: {0}
+Add a local contact,Agregar un contacto local
+No prayer partner got the update. Saving it again tries once more.,Ningún compañero de oración recibió la noticia. Al guardarla de nuevo se intenta otra vez.
+The update went to 1 prayer partner.,La noticia se envió a 1 compañero de oración.
+The update went to {0} prayer partners.,La noticia se envió a {0} compañeros de oración.

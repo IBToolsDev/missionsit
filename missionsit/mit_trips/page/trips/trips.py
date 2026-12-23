@@ -299,7 +299,8 @@ def _underfunded(trips, team) -> dict | None:
 
 
 def _not_ready(trips, team) -> dict | None:
-	"""Team members with a requirement still missing, or a copy that runs out before their trip ends."""
+	"""Team members with a requirement still missing or incomplete, or a copy that runs out before their
+	trip ends."""
 	if not mh.can_read(PARTICIPANT) or not team:
 		return None
 	ends = {t.name: t.end_date or t.start_date for t in trips}
@@ -308,7 +309,7 @@ def _not_ready(trips, team) -> dict | None:
 	for row in frappe.get_all(
 		REQUIREMENT_ROW,
 		filters={"parenttype": PARTICIPANT, "parent": ["in", [p.name for p in team]]},
-		fields=["parent", "requirement", "status", "expiry_date"],
+		fields=["parent", "requirement", "status", "expiry_date", "attachment"],
 	):
 		rows.setdefault(row.parent, []).append(row)
 	short = [

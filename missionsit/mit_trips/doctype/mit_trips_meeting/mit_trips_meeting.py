@@ -30,9 +30,21 @@ class MitTripsMeeting(Document):
 			self.add_team()
 		check_on_trip([row.participant for row in self.get("attendance") or []], self.trip)
 
+	def before_save(self):
+		if before := self.get_doc_before_save():
+			self.flags.trained = get_trained(before.trip, before.requirement)
+
 	def on_update(self):
 		if self.requirement and self.status != "Cancelled":
 			approve_training(self.trip, self.requirement)
+		if before := self.get_doc_before_save():
+			withdraw_training(before.trip, before.requirement, self.flags.trained)
+
+	def on_trash(self):
+		self.flags.trained = get_trained(self.trip, self.requirement)
+
+	def after_delete(self):
+		withdraw_training(self.trip, self.requirement, self.flags.trained)
 
 	def add_team(self) -> None:
 		"""List the trip's team for attendance."""
@@ -70,22 +82,38 @@ def get_meetings_attended(trip: str, requirement: str) -> dict[str, int]:
 	return dict(found)
 
 
+def get_trained(trip: str, requirement: str | None) -> set[str]:
+	"""Who on *trip* came to enough meetings to meet *requirement*."""
+	if not requirement:
+		return set()
+	needed = frappe.db.get_value("Mit Trips Requirement", requirement, "meetings_needed") or 1
+	return {name for name, count in get_meetings_attended(trip, requirement).items() if count >= needed}
+
+
 def approve_training(trip: str, requirement: str) -> list[str]:
 	"""Approve *requirement* for each participant on *trip* who came to enough meetings. Returns who."""
-	needed = frappe.db.get_value("Mit Trips Requirement", requirement, "meetings_needed") or 1
-	approved = []
-	for participant, count in get_meetings_attended(trip, requirement).items():
-		if count < needed:
-			continue
+	return _set_training(get_trained(trip, requirement), requirement, ("Missing", "Submitted"), "Approved")
+
+
+def withdraw_training(trip: str, requirement: str | None, trained: set[str]) -> None:
+	"""Set *requirement* back to Missing for those of *trained* who no longer came to enough meetings."""
+	if trained:
+		_set_training(trained - get_trained(trip, requirement), requirement, ("Approved",), "Missing")
+
+
+def _set_training(participants: set[str], requirement: str, from_statuses: tuple, status: str) -> list[str]:
+	"""Set the *requirement* rows of *participants* that are in *from_statuses* to *status*. Returns who."""
+	changed = []
+	for participant in participants:
 		doc = frappe.get_doc(PARTICIPANT, participant)
 		rows = [
 			r
 			for r in doc.get("requirements") or []
-			if r.requirement == requirement and r.status in ("Missing", "Submitted")
+			if r.requirement == requirement and r.status in from_statuses
 		]
 		for r in rows:
-			r.status = "Approved"
+			r.status = status
 		if rows:
 			doc.save(ignore_permissions=True)
-			approved.append(participant)
-	return approved
+			changed.append(participant)
+	return changed

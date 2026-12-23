@@ -435,7 +435,7 @@
    "read_only": 1
   },
   {
-   "description": "A new participant's fundraising goal starts at this amount.",
+   "description": "A participant's fundraising goal starts at this amount and follows it until somebody changes the goal.",
    "fieldname": "cost_per_person",
    "fieldtype": "Currency",
    "label": "Cost per Person",
@@ -508,6 +508,11 @@
   {
    "group": "Plans",
    "link_doctype": "Mit Trips Flight",
+   "link_fieldname": "trip"
+  },
+  {
+   "group": "Plans",
+   "link_doctype": "Mit Trips Local Contact",
    "link_fieldname": "trip"
   },
   {

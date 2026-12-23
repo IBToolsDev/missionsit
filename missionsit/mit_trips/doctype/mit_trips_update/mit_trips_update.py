@@ -14,8 +14,10 @@ from frappe.model.document import Document
 
 from missionsit.mit_configs.editor import renderer
 from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import (
+	get_partners_to_email,
 	send_update_to_partners,
 )
+from missionsit.module_home import plural
 
 
 class MitTripsUpdate(Document):
@@ -29,8 +31,28 @@ class MitTripsUpdate(Document):
 
 	def on_update(self):
 		if self.status == "Sent" and not self.partners_emailed_on:
-			send_update_to_partners(self)
-			self.db_set("partners_emailed_on", frappe.utils.now_datetime(), update_modified=False)
+			self.email_partners()
+
+	def email_partners(self) -> None:
+		"""Send the update to the prayer partners and say to how many. When none of the emails went out, it is
+		not marked as emailed, so the next save tries again."""
+		sent = send_update_to_partners(self)
+		if not sent and get_partners_to_email(self.trip):
+			frappe.msgprint(
+				frappe._("No prayer partner got the update. Saving it again tries once more."),
+				indicator="orange",
+			)
+			return
+		self.db_set("partners_emailed_on", frappe.utils.now_datetime(), update_modified=False)
+		if sent:
+			frappe.msgprint(
+				plural(
+					sent,
+					frappe._("The update went to 1 prayer partner."),
+					frappe._("The update went to {0} prayer partners."),
+				),
+				alert=True,
+			)
 
 
 def check_trip_in_reach(trip: str | None) -> None:
