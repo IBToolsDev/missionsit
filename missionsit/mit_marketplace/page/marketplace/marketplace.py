@@ -14,6 +14,7 @@ from frappe import _
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_marketplace.permissions import is_member_only
 
 LISTING = "Mit Marketplace Listing"
 NEED = "Mit Marketplace Need"
@@ -114,17 +115,25 @@ def get_home() -> dict:
 
 
 def get_attention() -> list:
-	"""The work waiting on the reader in Marketplace, for this home and the Overview."""
+	"""The work waiting on the reader in Marketplace, for this home and the Overview. A member changes only
+	their own posts, so only those count for them, and the reviews are the admins'."""
 	today = mh.today()
+	is_member = is_member_only(frappe.session.user)
+	own = {"owner": frappe.session.user} if is_member else {}
 	no_contact = {
+		**own,
 		"status": "Active",
 		"phone": ["is", "not set"],
 		"email": ["is", "not set"],
 		"website": ["is", "not set"],
 	}
 	return [
-		mh.attention(_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"),
-		mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
+		None
+		if is_member
+		else mh.attention(
+			_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"
+		),
+		None if is_member else mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
 		mh.attention(
 			_("Requests for you to answer"),
 			REQUEST,
@@ -159,19 +168,22 @@ def get_attention() -> list:
 			"calendar-x",
 		),
 		mh.attention(
-			_("Listings with an unknown status"), LISTING, {"status": "Unknown"}, "circle-question-mark"
+			_("Listings with an unknown status"),
+			LISTING,
+			{**own, "status": "Unknown"},
+			"circle-question-mark",
 		),
 		mh.attention(
 			_("Active listings not on the map"),
 			LISTING,
-			{"status": "Active", "location": ["is", "not set"]},
+			{**own, "status": "Active", "location": ["is", "not set"]},
 			"map-pin-off",
 		),
 		mh.attention(_("Active listings with no way to reach them"), LISTING, no_contact, "phone-off"),
 		mh.attention(
 			_("Active listings not touched in a year"),
 			LISTING,
-			{"status": "Active", "modified": mh.before(mh.days_ago(SETTINGS.stale_days))},
+			{**own, "status": "Active", "modified": mh.before(mh.days_ago(SETTINGS.stale_days))},
 			"clock",
 		),
 	]

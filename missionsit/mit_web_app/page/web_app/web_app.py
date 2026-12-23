@@ -16,6 +16,7 @@ from frappe.email.doctype.email_account.email_account import EmailAccount
 from missionsit import module_home as mh
 from missionsit.api.web import _active_campaigns, _donation_pages
 from missionsit.missionary_scope import missionary_for, reach_filters
+from missionsit.mit_marketplace.permissions import is_member_only
 
 SETTINGS = "Mit Configs Web App Settings"
 PROFILE = "Mit Web App Missionary Profile Page"
@@ -185,7 +186,10 @@ def get_attention() -> list:
 			{"wall_status": "Waiting for review"},
 			"hand-heart",
 		),
-		mh.attention(
+		# A member reads their own post that waits, and only an admin reviews it.
+		None
+		if is_member_only(frappe.session.user)
+		else mh.attention(
 			_("Marketplace posts to review"),
 			LISTING,
 			{"status": "Pending Review"},

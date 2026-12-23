@@ -7,6 +7,7 @@ reader cannot open; and that they never add one currency to another."""
 
 import importlib
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -14,6 +15,7 @@ from frappe.tests import IntegrationTestCase
 from missionsit import module_home
 from missionsit.mit_configs.page.configs import configs
 from missionsit.mit_deputation.test_deputation_log import make_missionary
+from missionsit.mit_directory.page.directory import directory
 from missionsit.mit_furlough.page.furlough import furlough as furlough_home
 from missionsit.mit_missionary.page.missionary import missionary as missionary_home
 from missionsit.mit_overview.page.overview import overview
@@ -182,6 +184,29 @@ class TestModuleHomes(IntegrationTestCase):
 			self.assertEqual(dashboard["prayers"] is not None, prayers, role)
 			self.assertEqual(dashboard["web_app"]["donation_pages"] is not None, gifts, role)
 			self.assertEqual(frappe.get_message_log(), [], role)
+
+	def test_the_overview_offers_an_account_only_what_it_can_use(self):
+		with self.set_user(make_user("Agency User")):
+			shortcuts = [tile["sidebar"] for tile in overview.get_shortcuts()]
+			waiting = overview.get_attention()
+			headline = directory.get_home()["headline"]
+		self.assertIn("given to your account", headline)
+		self.assertEqual(shortcuts, ["Directory", "Marketplace"])
+		labels = [row["label"] for row in waiting]
+		for review in ("Posts from the web app to review", "Flags to check", "Marketplace posts to review"):
+			self.assertNotIn(review, labels)
+		# Of the listings, only the account's own count.
+		listings = [row for row in waiting if row["doctype"] == "Mit Marketplace Listing"]
+		self.assertTrue(listings)
+		self.assertEqual([row["filters"].get("owner") is None for row in listings], [False] * len(listings))
+
+	def test_a_module_whose_menu_is_hidden_is_not_offered(self):
+		sidebar = frappe.get_doc("Sidebar", "Marketplace")
+		with patch("frappe.get_cached_doc", return_value=sidebar):
+			self.assertTrue(overview.has_open_list("Marketplace"))
+			for item in sidebar.items:
+				item.hidden = 1
+			self.assertFalse(overview.has_open_list("Marketplace"))
 
 
 class TestMoney(IntegrationTestCase):

@@ -186,8 +186,8 @@ def _excerpt(text: str | None, limit: int = 180) -> str:
 
 
 def get_shortcuts() -> list[dict]:
-	"""One shortcut per visible dock entry (other than Overview itself), so the home
-	reaches every module in one click."""
+	"""One shortcut per visible dock entry (other than Overview itself) that the reader can use, so the home
+	reaches every such module in one click."""
 	if not frappe.db.exists("Dock", "missionsit"):
 		return []
 	dock = frappe.get_doc("Dock", "missionsit")
@@ -195,7 +195,7 @@ def get_shortcuts() -> list[dict]:
 	for item in dock.items:
 		if item.link_type != "Sidebar" or item.hidden:
 			continue
-		if item.link_to == "Overview":
+		if item.link_to == "Overview" or not has_open_list(item.link_to):
 			continue
 		tiles.append(
 			{
@@ -205,6 +205,20 @@ def get_shortcuts() -> list[dict]:
 			}
 		)
 	return tiles
+
+
+def has_open_list(sidebar: str) -> bool:
+	"""Whether the reader can open a list of the module's own, or change one of its settings. A list that the
+	module borrows, as Deputation does the Directory's churches, does not count."""
+	doc = frappe.get_cached_doc("Sidebar", sidebar)
+	for item in doc.items:
+		if item.type != "Link" or item.link_type != "DocType" or item.hidden:
+			continue
+		meta = frappe.get_meta(item.link_to)
+		ptype = "write" if meta.issingle else "read"
+		if meta.module == doc.module and frappe.has_permission(item.link_to, ptype):
+			return True
+	return False
 
 
 @frappe.whitelist(methods=["GET"])

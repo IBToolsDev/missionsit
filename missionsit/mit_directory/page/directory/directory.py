@@ -15,7 +15,9 @@ from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	has_full_directory_access,
+	is_account,
 	own_church_names,
+	reads_only_public,
 )
 from missionsit.mit_directory.resources import RESOURCES
 
@@ -62,11 +64,13 @@ def get_home() -> dict:
 			else None,
 		]
 	else:
-		headline = (
-			_("{0} active churches, {1}% checked in the last year.").format(active, pct)
-			if active
-			else _("The directory is empty. Add a church or upload a list to begin.")
-		)
+		if active:
+			headline = _("{0} active churches, {1}% checked in the last year.").format(active, pct)
+		elif is_account(frappe.session.user):
+			# A church's or an agency's own login lists only the churches it was given.
+			headline = _("No active church is given to your account yet. Ask an administrator.")
+		else:
+			headline = _("The directory is empty. Add a church or upload a list to begin.")
 		actions = [
 			mh.action(_("New church"), CHURCH, "church", primary=True),
 			mh.action(_("Record a verification"), VERIFICATION, "badge-check"),
@@ -136,11 +140,17 @@ def _needs_access() -> bool:
 
 def get_attention() -> list:
 	"""The work waiting on the reader in Directory, for this home and the Overview."""
-	return [
+	rows = [
 		mh.attention(
 			_("Church submissions to review"), SUBMISSION, {"status": "Pending Review"}, "file-plus"
 		),
 		mh.attention(_("Directory access requests"), ACCESS, {"status": "Pending"}, "key-round"),
+	]
+	# Whoever reads only the public churches corrects none of them.
+	if reads_only_public(frappe.session.user):
+		return rows
+	return [
+		*rows,
 		mh.attention(
 			_("Active churches not on the map"),
 			CHURCH,
