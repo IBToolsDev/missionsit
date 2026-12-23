@@ -128,7 +128,7 @@
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
 - Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week. A thank-you that still waits follows its gift when the supporter or the amount is corrected
 - Mailing lists: named groups of a missionary's supporters, filled by how each likes to hear from you. An email campaign can send to one list instead of to every supporter
-- Postal mailings: a batch of paper letters or cards to a list, or to the supporters who prefer paper, with postage, a sheet of address labels to print, and a log entry for each supporter when it is sent. A household with a mailing address gets one piece and one label
+- Postal mailings: a batch of paper letters or cards to a list, or to the supporters who prefer paper, with postage, a sheet of address labels to print, and a log entry for each supporter when it is sent. Mark sent also marks the prayer letter in it as Sent. A household with a mailing address gets one piece and one label
 - Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners, each for a supporter or a contact of any other kind
 - Interactions on each supporter (calls, emails, meetings, gifts), so anyone looking at the record sees the whole relationship, and a list of active supporters no one has heard from in 90 days
 - The menu has three groups of five lists: Keep in Touch, Letters and Print, and Sending

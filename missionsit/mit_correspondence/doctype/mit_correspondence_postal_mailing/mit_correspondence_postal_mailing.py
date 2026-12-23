@@ -7,7 +7,7 @@ Get recipients takes the members of the mailing list, or, without a list, the ac
 paper. Each recipient carries their mailing address, and the Address Labels print format prints a sheet of
 labels. A household with a mailing address gets one piece: its members keep a row each, but share one label.
 Mark sent writes one Correspondence Log entry for each recipient, so each supporter's history shows the
-letter. The mailing belongs to its missionary (missionsit.missionary_scope).
+letter, and marks the prayer letter in it Sent. The mailing belongs to its missionary (missionsit.missionary_scope).
 """
 
 import re
@@ -27,6 +27,7 @@ from missionsit.mit_contacts.doctype.mit_contacts_household.mit_contacts_househo
 from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_correspondence_mailing_list import (
 	get_member_supporters,
 )
+from missionsit.mit_correspondence.letters import mark_letter_sent
 
 MAILING = "Mit Correspondence Postal Mailing"
 LIST = "Mit Correspondence Mailing List"
@@ -137,7 +138,8 @@ class MitCorrespondencePostalMailing(Document):
 		return added, no_address
 
 	def mark_sent(self) -> int:
-		"""Mark the mailing sent, log it for each recipient, and return how many were logged."""
+		"""Mark the mailing and its prayer letter sent, log it for each recipient, and return how many were
+		logged."""
 		if self.status != "Draft":
 			frappe.throw(_("This mailing has been sent."))
 		if not self.recipients:
@@ -157,6 +159,9 @@ class MitCorrespondencePostalMailing(Document):
 		self.status = "Sent"
 		self.flags.status_change = True
 		self.save()
+		# The form hides the letter when the piece is another one.
+		if self.piece == "Prayer Letter" and self.prayer_letter:
+			mark_letter_sent(LETTER, self.prayer_letter, self.mailing_date)
 		return len(self.recipients)
 
 

@@ -405,6 +405,19 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		)
 		self.assertRaises(frappe.ValidationError, doc.get_recipients)
 
+	def test_a_letter_that_went_by_post_is_sent(self):
+		_user, missionary = make_missionary("posted")
+		supporter = make_supporter(missionary, 32, address=True)
+		letters = [
+			make({"doctype": LETTER, "title": f"Letters Posted {n}", "missionary": missionary}).name
+			for n in range(2)
+		]
+		for name, piece in zip(letters, ("Prayer Letter", "Card"), strict=True):
+			posted = {"piece": piece, "prayer_letter": name, "mailing_date": add_days(today(), -2)}
+			self.make_mailing(missionary, [supporter], **posted).mark_sent()
+		found = [frappe.db.get_value(LETTER, name, ["status", "letter_date"]) for name in letters]
+		self.assertEqual(found, [("Sent", getdate(add_days(today(), -2))), ("Draft", None)])
+
 	def make_mailing(self, missionary: str, supporters: list[str], **values):
 		return make(
 			{
