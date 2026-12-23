@@ -4,6 +4,7 @@
 import { nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import DeparturesBoard from '@/components/DeparturesBoard.vue'
+import Drawing from '@/components/Drawing.vue'
 import PageState from '@/components/PageState.vue'
 import { pageResource, site } from '@/data'
 import { day, links } from '@/utils'
@@ -71,7 +72,10 @@ watch(
           </div>
         </li>
       </ul>
-      <p v-if="!data.length" class="mt-10 text-ink-soft">{{ __('No trips are scheduled yet.') }}</p>
+      <div v-if="!data.length" class="text-center">
+        <Drawing name="ticket" />
+        <p class="mt-5 text-ink-soft">{{ __('No trips are scheduled yet.') }}</p>
+      </div>
     </PageState>
   </div>
 </template>

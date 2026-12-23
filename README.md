@@ -267,6 +267,8 @@ The web app's pages:
 
 On a phone (narrower than 768px) the web app is laid out like an app: a header bar, the page, and a tab bar at the bottom. The website's tabs are Home, Missionaries, Prayer and Give; the Member Portal's are My giving, Trips and Your work. A More sheet holds the other pages and the account. From a tablet up it is a website with a top bar and a footer. Both layouts are in `missionsit/frontend/src/layouts/`, built on frappe-ui's `MobileShell`, `MobileNav` and `BottomSheet`.
 
+Small line drawings help a page to say one thing: nothing is here yet, this did not load, it was sent. They are the SVG files in `missionsit/public/drawings/`, which the web app shows with `Drawing.vue` and a page in `missionsit/www/` includes. A page shows at most one, besides the check of a form that was sent. A drawing is gray lines and one part in the page's color, gold where someone gives and green for an answered prayer. A motion plays once, repeats only while something loads, and is off for visitors who ask for less motion.
+
 To try the web app with sample missionaries, prayer requests, listings and gift pages, and the Deputation module with meeting requests, a route plan, conferences, offerings, travel, materials and a support goal, load the sample data on a test site. It only adds what is missing, so it is safe to run again after an update:
 
 ```bash
