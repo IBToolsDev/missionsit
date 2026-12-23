@@ -329,7 +329,7 @@ class TestPrayerWallRecords(IntegrationTestCase):
 	def test_a_duplicate_starts_without_the_old_status_and_counts(self):
 		for doctype, values in (
 			(ALERT, {"status": "Sent", "sent_count": 3, "praying_count": 2, "resolution": "Home"}),
-			(REQUEST, {"prayed_count": 7}),
+			(REQUEST, {"status": "Answered", "prayed_count": 7}),
 			("Mit Prayer Calendar", {"status": "Sent"}),
 			("Mit Outreach Campaign", {"decision_count": 1}),
 			("Mit Marketplace Listing", {"average_rating": 0.8, "review_count": 1}),
