@@ -198,6 +198,21 @@ class TestTotals(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value(CAMPAIGN, self.campaigns[0], "amount_raised"), 150)
 		self.assertEqual(frappe.db.get_value(TRIP, self.trips[0], "spent"), 15)
 
+	def test_new_records_start_in_the_sites_currency(self):
+		"""In a form, a field's own default wins over the site's currency, and the gifts to a new account
+		would then be in another currency."""
+		fixed = frappe.get_all(
+			"DocField",
+			filters={
+				"parent": ["like", "Mit %"],
+				"fieldtype": "Link",
+				"options": "Currency",
+				"default": ["is", "set"],
+			},
+			pluck="parent",
+		)
+		self.assertFalse(fixed)
+
 	def test_other_currencies_are_left_out_and_said_so(self):
 		self.gift(100)
 		self.gift(5000, currency="KES")
