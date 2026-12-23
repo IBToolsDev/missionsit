@@ -18,6 +18,7 @@ so a hook that does not apply returns True.
 """
 
 import frappe
+from frappe.utils import cstr
 
 MISSIONARY = "Mit Directory Missionaries"
 TRIP = "Mit Trips"
@@ -232,24 +233,25 @@ def is_ours(doctype: str) -> bool:
 def has_stored_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission for every doctype: a record stays with its missionary, trip, organization or church
 	until somebody who may change it moves it. Frappe asks about the edited copy that is being saved, so when
-	a link on it differs from the stored one, this asks about the stored record too. A stored record equals
-	its own row, so the second question ends there."""
-	if ptype == "create" or not is_ours(doc.doctype) or doc.meta.issingle:
+	its owner or a link on it differs from the stored one, this asks about the stored record too. A stored
+	record equals its own row, so the second question ends there."""
+	# Without a ptype Frappe only lists what the form may offer, also for a copy that was just saved.
+	if ptype in (None, "create") or not is_ours(doc.doctype) or doc.meta.issingle:
 		return True
 	if "System Manager" in frappe.get_roles(user):
 		return True
 	if ptype not in WRITE_TYPES:
 		return has_sent_permission(doc, ptype, user)
-	if doc.is_new():
+	fields = ["owner", *(field.fieldname for field in doc.meta.get_link_fields() if not field.is_virtual)]
+	stored = doc.name and frappe.db.get_value(doc.doctype, doc.name, fields, as_dict=True)
+	if not stored:
 		return True
-	links = [field.fieldname for field in doc.meta.get_link_fields() if not field.is_virtual]
-	stored = links and frappe.db.get_value(doc.doctype, doc.name, links, as_dict=True)
-	if not stored or all((doc.get(field) or None) == (stored[field] or None) for field in links):
+	if not doc.is_new() and all((doc.get(field) or None) == (stored[field] or None) for field in fields):
 		return True
 	return frappe.has_permission(doc.doctype, ptype, doc=frappe.get_doc(doc.doctype, doc.name), user=user)
 
 
-def has_sent_permission(doc, ptype=None, user=None) -> bool:
+def has_sent_permission(doc, ptype: str, user=None) -> bool:
 	"""A reader may also send a copy of a record, as the print view does, and the answer shows the titles of
 	what the copy names. So the stored record must be open to them, and every record that the copy adds."""
 	# Frappe leaves this flag on a document that it read from the database itself, and no request can set it.
@@ -261,24 +263,27 @@ def has_sent_permission(doc, ptype=None, user=None) -> bool:
 	return not get_closed_links(doc, frappe.get_doc(doc.doctype, stored) if stored else None, user)
 
 
-def keep_row_on_its_record(doc, method=None) -> None:
-	"""before_validate for every doctype: a table row stays on its own record, whether it is saved on its own
-	or in the table of a record. Frappe asks only about the record that the row names now."""
-	before = doc.get_doc_before_save()
-	if not before or not is_ours(doc.doctype):
+def keep_row_on_its_record(doc, method=None, *args) -> None:
+	"""before_validate, before_rename and before_discard for every doctype: a table row stays on its own record,
+	whether it is sent on its own or in the table of a record. Frappe asks only about the record that the row
+	names now."""
+	if not is_ours(doc.doctype):
 		return
 	if doc.meta.istable:
-		moved = (before.parenttype, before.parent) != (doc.parenttype, doc.parent)
-	else:
+		moved = _is_on_another_record(doc, doc.parenttype, doc.parent)
+	elif doc.get_doc_before_save():
 		sent = [row for row in doc.get_all_children() if row.name and not row.is_new()]
-		moved = any(_is_on_another_record(row, doc) for row in sent if not row.get_doc_before_save())
+		added = [row for row in sent if not row.get_doc_before_save()]
+		moved = any(_is_on_another_record(row, doc.doctype, doc.name) for row in added)
+	else:
+		return
 	if moved:
 		frappe.throw(frappe._("A row of a table stays on its own record."), frappe.PermissionError)
 
 
-def _is_on_another_record(row, doc) -> bool:
+def _is_on_another_record(row, parenttype: str, parent: str) -> bool:
 	stored = frappe.db.get_value(row.doctype, row.name, ["parenttype", "parent"])
-	return bool(stored) and stored != (doc.doctype, str(doc.name))
+	return bool(stored) and tuple(map(cstr, stored)) != (cstr(parenttype), cstr(parent))
 
 
 def move_records_along(doc, method=None) -> None:

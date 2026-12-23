@@ -138,6 +138,8 @@ doc_events = {
 			"missionsit.missionary_scope.keep_row_on_its_record",
 			"missionsit.missionary_scope.check_links_in_reach",
 		],
+		"before_rename": "missionsit.missionary_scope.keep_row_on_its_record",
+		"before_discard": "missionsit.missionary_scope.keep_row_on_its_record",
 		"on_update": "missionsit.missionary_scope.move_records_along",
 	},
 	# Trip money is kept in Stewardship; each trip shows what was spent on it, and a Trip Leader records only
