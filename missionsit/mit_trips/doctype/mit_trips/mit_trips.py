@@ -19,11 +19,11 @@ Send Reminders is off (reminders.py). Its emergency plan is on the Plan tab (eme
 
 import frappe
 from frappe.model.document import Document
-from frappe.query_builder.functions import Sum
 
 from missionsit.mit_trips import emergency
 from missionsit.mit_trips.doctype.mit_trips_packing_list.mit_trips_packing_list import get_packing_items
 from missionsit.mit_trips.doctype.mit_trips_update.mit_trips_update import check_on_trip
+from missionsit.module_home import left_out_text, sum_in_currency
 
 PARTICIPANT = "Mit Trips Participant"
 EXPENSE = "Mit Stewardship Expense"
@@ -33,6 +33,9 @@ UNLIMITED_ROLES = {"System Manager", "Organization Admin"}
 
 class MitTrips(Document):
 	"""A short-term missions trip that participants raise support for."""
+
+	def onload(self):
+		self.set_onload("left_out", left_out_text(self.get_spent()[1]))
 
 	def validate(self):
 		if self.start_date and self.end_date and self.end_date < self.start_date:
@@ -46,12 +49,20 @@ class MitTrips(Document):
 			self.name,
 		)
 		emergency.check_emergency_plan(self)
+		self.spent = self.get_spent()[0]
 
 	def on_update(self):
 		before = self.get_doc_before_save()
 		had = {row.requirement for row in before.get("requirements") or []} if before else set()
 		if set(self.required) - had:
 			self.give_requirements_to_participants()
+		if before and before.currency != self.currency:
+			self.refresh_participants()
+
+	def after_rename(self, old: str, new: str, merge: bool = False):
+		if merge:
+			self.refresh_spent()
+			self.refresh_participants()
 
 	@property
 	def team_count(self) -> int:
@@ -100,13 +111,22 @@ class MitTrips(Document):
 		for item in get_packing_items(self.packing_list, for_team=True):
 			self.append("gear", {"item": item.item, "quantity": item.quantity or 1, "notes": item.notes})
 
-	def refresh_spent(self) -> None:
-		"""Store what the Stewardship Expenses that name this trip add up to."""
-		expense = frappe.qb.DocType(EXPENSE)
-		total = (
-			frappe.qb.from_(expense).select(Sum(expense.amount)).where(expense.trip == self.name).run()[0][0]
+	def get_spent(self) -> tuple[float, int]:
+		"""What the Stewardship Expenses that name this trip add up to in its currency, and how many in
+		another one are left out."""
+		return sum_in_currency(
+			frappe.get_all(EXPENSE, filters={"trip": self.name}, fields=["amount", "currency"], as_list=True),
+			self.currency,
 		)
-		self.db_set("spent", total or 0, update_modified=False)
+
+	def refresh_spent(self) -> None:
+		"""Store what was spent on this trip."""
+		self.db_set("spent", self.get_spent()[0], update_modified=False)
+
+	def refresh_participants(self) -> None:
+		"""Work out again what each participant has raised, which is in the trip's currency."""
+		for name in frappe.get_all(PARTICIPANT, filters={"trip": self.name}, pluck="name"):
+			frappe.get_doc(PARTICIPANT, name).recalculate_amount_raised()
 
 	@property
 	def required(self) -> list[str]:
@@ -125,8 +145,7 @@ class MitTrips(Document):
 
 def refresh_trip_spent(doc, method=None) -> None:
 	"""Stewardship Expense hook: refresh Spent So Far on the expense's trip, and on its old trip if it moved."""
-	before = doc.get_doc_before_save() if method == "on_update" else None
-	for trip in {doc.get("trip"), before.get("trip") if before else None}:
+	for trip in {doc.trip, doc.get_value_before_save("trip")}:
 		if trip and frappe.db.exists("Mit Trips", trip):
 			frappe.get_doc("Mit Trips", trip).refresh_spent()
 

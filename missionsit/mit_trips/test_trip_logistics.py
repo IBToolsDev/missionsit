@@ -200,6 +200,8 @@ class TestTripLogistics(IntegrationTestCase):
 		link = get_feedback_link(anna.name)
 		key = link.rsplit("/", 1)[-1]
 		self.assertEqual(get_feedback_link(anna.name), link)
+		anna.save()
+		self.assertEqual(get_feedback_link(anna.name), link, "a form opened before the email keeps the link")
 		person = get_participant_for_key(key)
 		self.assertEqual(person.name, anna.name)
 		self.assertIsNone(get_participant_for_key("short"))

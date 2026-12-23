@@ -41,6 +41,16 @@ class MitPrayerAlert(Document):
 		before = self.get_doc_before_save()
 		if before and before.status != self.status and not self.flags.status_change:
 			frappe.throw(_("Use Send alert or Mark resolved to change the status."))
+		self.keep_answers()
+
+	def keep_answers(self) -> None:
+		"""Count who is praying. People answer while the form is open, so it may lack the latest answers."""
+		before = self.get_doc_before_save()
+		answered = {row.name: row.praying_on for row in before.recipients if row.is_praying} if before else {}
+		for row in self.recipients:
+			if row.name in answered:
+				row.is_praying, row.praying_on = 1, answered[row.name]
+		self.praying_count = sum(1 for row in self.recipients if row.is_praying)
 
 	def send(self) -> int:
 		"""Send the alert to each member of the team, and return how many it reached."""

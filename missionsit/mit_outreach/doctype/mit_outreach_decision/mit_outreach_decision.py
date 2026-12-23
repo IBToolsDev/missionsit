@@ -7,7 +7,6 @@ The campaign it names counts its decisions.
 """
 
 import frappe
-from frappe.utils import cint
 
 from missionsit.mit_outreach.outreach_record import OutreachRecord
 
@@ -26,16 +25,18 @@ class MitOutreachDecision(OutreachRecord):
 		if before and before.campaign != self.campaign:
 			update_decision_count(before.campaign)
 
-	def on_trash(self):
-		update_decision_count(self.campaign, leave_out=self.name)
+	def after_delete(self):
+		update_decision_count(self.campaign)
 
 
-def update_decision_count(campaign: str | None, leave_out: str | None = None) -> None:
-	"""Count the decisions that name *campaign* on it, leaving out *leave_out*, a decision being deleted."""
-	if not campaign:
-		return
-	filters = {"campaign": campaign}
-	if leave_out:
-		filters["name"] = ["!=", leave_out]
-	count = cint(frappe.db.count(DECISION, filters))
-	frappe.db.set_value(CAMPAIGN, campaign, "decision_count", count, update_modified=False)
+def get_decision_count(campaign: str) -> int:
+	"""How many decisions name *campaign*."""
+	return frappe.db.count(DECISION, {"campaign": campaign})
+
+
+def update_decision_count(campaign: str | None) -> None:
+	"""Store on *campaign* how many decisions name it."""
+	if campaign:
+		frappe.db.set_value(
+			CAMPAIGN, campaign, "decision_count", get_decision_count(campaign), update_modified=False
+		)

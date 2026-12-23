@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 
 from missionsit.mit_outreach.outreach_record import OutreachRecord
+from missionsit.module_home import left_out_text, sum_in_currency
 
 MATCH = "Mit Web App Campaign Match"
 CAMPAIGN = "Mit Web App Campaign"
@@ -22,6 +23,9 @@ class MitWebAppCampaignMatch(OutreachRecord):
 	"""Someone who matches the gifts to a campaign."""
 
 	parent_link = "campaign"
+
+	def onload(self):
+		self.set_onload("left_out", left_out_text(get_given(self)[1]))
 
 	def validate(self):
 		super().validate()
@@ -35,16 +39,23 @@ class MitWebAppCampaignMatch(OutreachRecord):
 		self.status = get_status(self.status, self.matched_so_far, self.cap)
 
 
-def get_matched(match) -> float:
-	"""What *match* has matched of the gifts to its campaign since it started."""
-	given = sum(
+def get_given(match) -> tuple[float, int]:
+	"""The gifts to *match*'s campaign since it started, in the match's currency, and how many in another
+	one are left out."""
+	return sum_in_currency(
 		frappe.get_all(
 			DONATION,
 			filters={"campaign": match.campaign, "donation_date": [">=", match.starts_on]},
-			pluck="amount",
-		)
+			fields=["amount", "currency"],
+			as_list=True,
+		),
+		match.currency,
 	)
-	return round(min(match.cap, given * match.match_ratio), 2)
+
+
+def get_matched(match) -> float:
+	"""What *match* has matched of the gifts to its campaign since it started."""
+	return round(min(match.cap, get_given(match)[0] * match.match_ratio), 2)
 
 
 def get_status(status: str, matched: float, cap: float) -> str:
