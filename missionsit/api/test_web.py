@@ -21,6 +21,7 @@ LISTING = "Mit Marketplace Listing"
 PRAYER = "Mit Prayer Request"
 APPLICATION = "Mit Trips Application"
 DONATION = "Mit Stewardship Donation"
+MAILING_LIST = "Mit Correspondence Mailing List"
 
 
 def use_default(test: IntegrationTestCase, key: str, value: str) -> None:
@@ -174,6 +175,39 @@ class TestWeb(IntegrationTestCase):
 			trend = web_app._trend()
 		self.assertEqual((sum(trend["values"]), trend["currency"]), (120, "GBP"))
 		self.assertEqual(trend["note"], "1 amount in another currency is not counted.")
+
+	def test_the_portal_shows_and_finds_records_by_name(self):
+		user, missionary = make_missionary("web-names")
+		_, other = make_missionary("web-names-other")
+		supporter = {"doctype": "Mit Contacts Supporter"}
+		mine = make({**supporter, "full_name": "Webnames Mine", "missionary": missionary}).name
+		theirs = make({**supporter, "full_name": "Webnames Theirs", "missionary": other}).name
+		gifts = []
+		for giver in (mine, theirs):
+			gift = {"doctype": DONATION, "missionary": missionary, "supporter": giver, "amount": 5}
+			gifts.append(frappe.get_doc({**gift, "donation_date": frappe.utils.today()}).insert().name)
+		church = make({"doctype": CHURCH, "church_name": "Webnames Chapel", "country": "United States"})
+		visit = {"doctype": "Mit Deputation Church Visit", "missionary": missionary, "church": church.name}
+		visit = make({**visit, "visit_date": frappe.utils.today()}).name
+
+		frappe.set_user(user)
+		rows = {row["name"]: row["supporter"] for row in portal.get_records(DONATION)["rows"]}
+		self.assertEqual([rows[gift] for gift in gifts], ["Webnames Mine", theirs])
+		found = portal.get_records(DONATION, search="webnames")["rows"]
+		self.assertEqual([row["name"] for row in found], [gifts[0]])
+		record = portal.get_record(DONATION, gifts[0])
+		fields = {f["label"]: f for section in record["sections"] for f in section["fields"]}
+		self.assertEqual(fields["Supporter"]["value"], "Webnames Mine")
+		self.assertNotIn("Series", fields)
+		frappe.set_user("Administrator")
+		found = portal.get_records("Mit Deputation Church Visit", search="names chap")["rows"]
+		self.assertEqual([(row["name"], row["church"]) for row in found], [(visit, "Webnames Chapel")])
+		self.assertEqual(portal.get_record("Mit Deputation Church Visit", visit)["title"], "Webnames Chapel")
+		members = {"list_name": "Webnames", "missionary": missionary, "members": [{"supporter": mine}]}
+		mailing_list = make({"doctype": MAILING_LIST, **members}).name
+		record = portal.get_record(MAILING_LIST, mailing_list)
+		tables = [f["rows"] for section in record["sections"] for f in section["fields"] if f.get("rows")]
+		self.assertEqual(tables[0][0]["supporter"], "Webnames Mine")
 
 	def test_the_sender_and_the_review_notes_are_for_admins(self):
 		listing = self.submit_listing("Web Private Sender", email="not an address")
