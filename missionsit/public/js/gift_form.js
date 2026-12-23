@@ -12,9 +12,13 @@ const giftForm = {
 	},
 
 	onload(frm) {
-		frm.last_supporter = frm.doc.supporter;
 		frm.filled_fund = null;
 		fillFund(frm);
+	},
+
+	// Also when the form goes back to a gift that was open before.
+	refresh(frm) {
+		frm.last_supporter = frm.doc.supporter;
 	},
 
 	// A supporter may give to another missionary's project, so only a missionary that came from the supporter
