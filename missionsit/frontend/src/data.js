@@ -1,7 +1,7 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-import { onScopeDispose } from 'vue'
+import { computed, onScopeDispose, watch } from 'vue'
 import { call, createResource } from 'frappe-ui'
 
 const API = '/api/method/missionsit.api.web'
@@ -13,6 +13,14 @@ export function pageResource(method, params) {
   const resource = createResource({ url: `${API}.${method}`, params, auto: true })
   readOnPull(resource)
   return resource
+}
+
+// The one thing that a page is about, by the *name* in its address: *missing* is true when it is not on the
+// site. The address can change to another one while the page stays, so *name* is a function.
+export function useOne(method, name) {
+  const resource = pageResource(method, { name: name() })
+  watch(name, (now) => resource.submit({ name: now }))
+  return { resource, missing: computed(() => resource.error?.exc_type === 'DoesNotExistError') }
 }
 
 // What the open page reads again when someone pulls it down on a phone (layouts/PullToRefresh.vue).

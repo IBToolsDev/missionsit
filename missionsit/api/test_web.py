@@ -2,7 +2,8 @@
 # and is licensed under MIT No Attribution (MIT-0).
 
 """Tests for what visitors send in through the web app: the country they give, the notes for the reviewer,
-who sees how to reach the person behind a Marketplace listing, and what a donor reads in the Member Portal."""
+who sees how to reach the person behind a Marketplace listing, what a donor reads in the Member Portal, and
+what a visitor reads of a missionary's stories, photos and endorsements."""
 
 from unittest.mock import patch
 
@@ -23,6 +24,10 @@ PRAYER = "Mit Prayer Request"
 APPLICATION = "Mit Trips Application"
 DONATION = "Mit Stewardship Donation"
 MAILING_LIST = "Mit Correspondence Mailing List"
+PROFILE = "Mit Web App Missionary Profile Page"
+STORY = "Mit Web App Story"
+GALLERY = "Mit Web App Gallery"
+ENDORSEMENT = "Mit Web App Endorsement"
 
 
 def use_default(test: IntegrationTestCase, key: str, value: str) -> None:
@@ -41,6 +46,13 @@ def make_member(email: str) -> str:
 	"""A user of the website with no role of this app."""
 	user = {"doctype": "User", "email": email, "first_name": "Member", "send_welcome_email": 0}
 	return make({**user, "user_type": "Website User"}).name
+
+
+def make_published(key: str) -> tuple[str, str]:
+	"""A missionary with a published profile, and the web address of the profile."""
+	_, missionary = make_missionary(key)
+	page = {"doctype": PROFILE, "page_title": f"Web {key}", "missionary": missionary, "is_published": 1}
+	return missionary, make(page).route
 
 
 class TestWeb(IntegrationTestCase):
@@ -224,6 +236,128 @@ class TestWeb(IntegrationTestCase):
 		frappe.db.set_value(page.doctype, page.name, "is_published", 0)
 		self.assertRaises(frappe.DoesNotExistError, web.get_page, "web-story")
 		self.assertEqual(missions.get_page_tags("web-story"), {})
+
+	def test_a_profile_shows_only_stories_that_are_published_with_consent(self):
+		missionary, slug = make_published("web-told")
+		story = {"doctype": STORY, "missionary": missionary, "is_published": 1, "has_consent": 1}
+		project = {"doctype": "Mit Outreach Project", "project_name": "Web Hidden Project"}
+		told = make(
+			{
+				**story,
+				"story_title": "Web Told",
+				"summary": "In short",
+				"cover_image": "/private/files/web-told.jpg",
+				"story": '<p>At length</p><script>alert("x")</script>',
+				"project": make({**project, "missionary": missionary}).name,
+			}
+		)
+		earlier = make({**story, "story_title": "Web Earlier", "story_date": "2020-01-01"}).name
+		draft = make({**story, "story_title": "Web Draft", "is_published": 0}).name
+		withdrawn = make({**story, "story_title": "Web Withdrawn"}).name
+		frappe.db.set_value(STORY, withdrawn, "has_consent", 0)
+
+		frappe.set_user("Guest")
+		stories = web.get_missionary(slug)["stories"]
+		self.assertEqual([s["name"] for s in stories], [told.name, earlier])
+		self.assertEqual((stories[0]["title"], stories[0]["summary"]), ("Web Told", "In short"))
+		self.assertIsNone(stories[0]["image"], "a private picture would show as a broken one")
+		page = web.get_story(told.name)
+		self.assertIn("At length", page["content"])
+		self.assertNotIn("<script", page["content"])
+		self.assertEqual(page["profile"]["slug"], slug)
+		self.assertNotIn(told.project, frappe.as_json(page))
+		self.assertNotIn("Web Hidden Project", frappe.as_json(page))
+		for name in (draft, withdrawn):
+			self.assertRaises(frappe.DoesNotExistError, web.get_story, name)
+
+	def test_a_gallery_shows_the_photos_that_a_visitor_can_load(self):
+		missionary, slug = make_published("web-photos")
+		trip = make(
+			{
+				"doctype": "Mit Trips",
+				"trip_name": "Web Photo Trip",
+				"destination": "Crete",
+				"missionary": missionary,
+				"status": "Open",
+				"start_date": frappe.utils.add_days(frappe.utils.today(), 30),
+			}
+		).name
+		gallery = {"doctype": GALLERY, "missionary": missionary, "is_published": 1, "trip": trip}
+		photos = [
+			{"image": "/private/files/web-scan.jpg"},
+			{"image": "/files/web-b.jpg", "caption": "The harbour"},
+			{"image": "/files/web-a.jpg"},
+		]
+		shown = make({**gallery, "gallery_title": "Web Shown", "photos": photos}).name
+		make({**gallery, "gallery_title": "Web Private", "photos": photos[:1]})
+		draft = make({**gallery, "gallery_title": "Web Draft", "photos": photos, "is_published": 0}).name
+
+		frappe.set_user("Guest")
+		cards = web.get_missionary(slug)["galleries"]
+		self.assertEqual(
+			[(c["name"], c["image"], c["photo_count"]) for c in cards], [(shown, "/files/web-b.jpg", 2)]
+		)
+		self.assertEqual(
+			web.get_gallery(shown)["photos"],
+			[
+				{"image": "/files/web-b.jpg", "caption": "The harbour"},
+				{"image": "/files/web-a.jpg", "caption": None},
+			],
+		)
+		self.assertRaises(frappe.DoesNotExistError, web.get_gallery, draft)
+		row = next(t for t in web.get_trips() if t["name"] == trip)
+		self.assertEqual([g["name"] for g in row["galleries"]], [shown])
+
+	def test_an_endorsement_shows_once_approved_and_names_only_a_public_church(self):
+		missionary, slug = make_published("web-endorsed")
+		churches = {
+			name: make(
+				{
+					"doctype": CHURCH,
+					"church_name": f"Web {name} Church",
+					"country": "United States",
+					"status": status,
+					"visibility": visibility,
+				}
+			).name
+			for name, status, visibility in (
+				("Open", "Active", "Public"),
+				("Quiet", "Active", "Private"),
+				("Shut", "Closed", "Public"),
+			)
+		}
+		word = {"doctype": ENDORSEMENT, "missionary": missionary, "quote": "Faithful"}
+		for name, church in churches.items():
+			make({**word, "endorser_name": name, "church": church, "status": "Approved"})
+		for status in ("Received", "Hidden"):
+			make({**word, "endorser_name": status, "status": status})
+
+		frappe.set_user("Guest")
+		shown = web.get_missionary(slug)["endorsements"]
+		self.assertEqual(
+			{e["endorser_name"]: e["church"] for e in shown},
+			{"Open": "Web Open Church", "Quiet": None, "Shut": None},
+		)
+
+	def test_nothing_shows_of_a_missionary_without_a_published_profile(self):
+		missionary, slug = make_published("web-closed")
+		story = {"doctype": STORY, "missionary": missionary, "is_published": 1, "has_consent": 1}
+		story = make({**story, "story_title": "Web Closed"}).name
+		photos = [{"image": "/files/web-a.jpg"}]
+		gallery = {"doctype": GALLERY, "missionary": missionary, "is_published": 1, "photos": photos}
+		gallery = make({**gallery, "gallery_title": "Web Closed"}).name
+
+		def get_addresses() -> dict:
+			published = next(s for s in web_app.get_home()["sections"] if s["key"] == "published")
+			return {row["name"]: row["meta"] for row in published["rows"]}
+
+		self.assertIn(f"/missions/stories/{story}", get_addresses()[story])
+		frappe.db.set_value(PROFILE, {"route": slug}, "is_published", 0)
+		self.assertIn("waits for a published profile", get_addresses()[story])
+		self.assertIn("waits for a published profile", get_addresses()[gallery])
+		frappe.set_user("Guest")
+		self.assertRaises(frappe.DoesNotExistError, web.get_story, story)
+		self.assertRaises(frappe.DoesNotExistError, web.get_gallery, gallery)
 
 	def test_the_menu_has_the_active_links_in_their_order(self):
 		page = {"doctype": web.PAGE, "page_title": "Web Menu", "route": "web-menu"}

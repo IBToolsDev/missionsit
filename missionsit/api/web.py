@@ -4,8 +4,9 @@
 """Read endpoints for the public web app at /missions.
 
 Everything a guest can call returns only what is meant to be public: published missionary
-profiles, active donation pages and campaigns, trips that are planned or open, prayer requests
-set to show on the Prayer Wall, and active Marketplace listings. Each reads with
+profiles with their published stories, galleries and approved endorsements, active donation pages
+and campaigns, trips that are planned or open, prayer requests set to show on the Prayer Wall, and
+active Marketplace listings. Each reads with
 `frappe.get_all` and an explicit field list, so a field added to a DocType later never leaks
 by accident. A listing's contact details are the one thing a guest does not get: they go to
 signed-in missionaries, churches, agencies and admins only. The member portal needs a signed-in user
@@ -48,6 +49,12 @@ LISTING = "Mit Marketplace Listing"
 PAGE = "Mit Web App Page"
 MENU_LINK = "Mit Web App Menu Link"
 ANNOUNCEMENT = "Mit Web App Announcement"
+STORY = "Mit Web App Story"
+GALLERY = "Mit Web App Gallery"
+GALLERY_PHOTO = "Mit Web App Gallery Photo"
+ENDORSEMENT = "Mit Web App Endorsement"
+# A story is told only while the people in it agree.
+TOLD = {"is_published": 1, "has_consent": 1}
 # Answered prayer stays on the wall as long as these settings say, as a record of what God has done.
 PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
 # Who sees how to reach the person offering a Marketplace listing.
@@ -166,7 +173,7 @@ def get_missionaries() -> list[dict]:
 @frappe.whitelist(allow_guest=True)
 def get_missionary(slug: str) -> dict:
 	"""One published profile by its route (or record name), with ways to give to that
-	missionary and their upcoming trips."""
+	missionary, their upcoming trips, and what they and others tell of the work."""
 	profile = next(
 		(p for p in _published_profiles(with_bio=True) if slug in (p["slug"], p["name"])),
 		None,
@@ -179,12 +186,71 @@ def get_missionary(slug: str) -> dict:
 		"pages": [p for p in _donation_pages() if p["missionary"] == missionary],
 		"trips": [t for t in _upcoming_trips() if t["missionary"] == missionary],
 		"prayers": _wall_requests(missionary=missionary),
+		"stories": _stories(missionary),
+		"galleries": _galleries(missionary=missionary),
+		"endorsements": _endorsements(missionary),
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_story(name: str) -> dict:
+	"""One published story, with the published profile of the missionary who tells it."""
+	story = frappe.db.get_value(
+		STORY,
+		{"name": name, **TOLD},
+		["missionary", "story_title", "story_date", "summary", "cover_image", "story"],
+		as_dict=True,
+	)
+	profile = _profile_link(story.missionary) if story else None
+	if not profile:
+		frappe.throw(_("That story is not published."), frappe.DoesNotExistError)
+	return {
+		"title": story.story_title,
+		"date": story.story_date,
+		"summary": story.summary,
+		"image": _public_file(story.cover_image),
+		"content": sanitize_html(story.story or "", always_sanitize=True),
+		"profile": profile,
+	}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_gallery(name: str) -> dict:
+	"""The photos of one published gallery, with the published profile of its missionary."""
+	gallery = frappe.db.get_value(
+		GALLERY,
+		{"name": name, "is_published": 1},
+		["missionary", "gallery_title", "gallery_date", "description"],
+		as_dict=True,
+	)
+	profile = _profile_link(gallery.missionary) if gallery else None
+	if not profile:
+		frappe.throw(_("Those photos are not published."), frappe.DoesNotExistError)
+	return {
+		"title": gallery.gallery_title,
+		"date": gallery.gallery_date,
+		"description": gallery.description,
+		"photos": _gallery_photos([name]).get(name, []),
+		"profile": profile,
 	}
 
 
 @frappe.whitelist(allow_guest=True)
 def get_trips() -> list[dict]:
-	return _upcoming_trips(with_description=True)
+	"""The upcoming trips, each with the galleries that are shown with it."""
+	trips = _upcoming_trips(with_description=True)
+	trip_of = dict(
+		frappe.get_all(
+			GALLERY,
+			filters={"trip": ["in", [t["name"] for t in trips]]},
+			fields=["name", "trip"],
+			as_list=True,
+		)
+	)
+	galleries = _galleries(name=["in", list(trip_of)])
+	for trip in trips:
+		trip["galleries"] = [g for g in galleries if trip_of[g["name"]] == trip["name"]]
+	return trips
 
 
 @frappe.whitelist(allow_guest=True)
@@ -571,7 +637,7 @@ def _missionary_names(names: list[str]) -> dict[str, str]:
 
 def _public_file(url: str | None) -> str | None:
 	"""Only files anyone may load. A private attachment would show as a broken image."""
-	return url if url and url.startswith("/files/") else None
+	return url if url and url.startswith(("/files/", "/assets/")) else None
 
 
 def _portal_on(field: str) -> bool:
@@ -843,6 +909,87 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 			}
 		)
 	return profiles
+
+
+def _profile_link(missionary: str | None) -> dict | None:
+	"""The published profile of *missionary*, for a page that links to it. None while it is not published."""
+	for profile in _published_profiles():
+		if missionary and profile["missionary"] == missionary:
+			return {key: profile[key] for key in ("slug", "display_name", "image")}
+	return None
+
+
+def _stories(missionary: str) -> list[dict]:
+	"""A missionary's published stories as their cards show them, the newest first."""
+	rows = frappe.get_all(
+		STORY,
+		filters={"missionary": missionary, **TOLD},
+		fields=["name", "story_title as title", "story_date as date", "summary", "cover_image as image"],
+		order_by="story_date desc, creation desc",
+	)
+	return [{**row, "image": _public_file(row.image)} for row in rows]
+
+
+def _galleries(**filters) -> list[dict]:
+	"""The published galleries that match *filters*, the newest first, each with its cover and how many
+	photos it has. Only of missionaries with a published profile, and only with a photo to show."""
+	rows = frappe.get_all(
+		GALLERY,
+		filters={"is_published": 1, **filters},
+		fields=["name", "missionary", "gallery_title", "gallery_date", "cover_image"],
+		order_by="gallery_date desc, creation desc",
+	)
+	photos = _gallery_photos([r.name for r in rows])
+	published = {p["missionary"] for p in _published_profiles()} if photos else set()
+	return [
+		{
+			"name": r.name,
+			"title": r.gallery_title,
+			"date": r.gallery_date,
+			"image": _public_file(r.cover_image) or photos[r.name][0]["image"],
+			"photo_count": len(photos[r.name]),
+		}
+		for r in rows
+		if r.name in photos and r.missionary in published
+	]
+
+
+def _gallery_photos(galleries: list[str]) -> dict[str, list[dict]]:
+	"""The photos of each of *galleries* that anyone may load, in their order."""
+	photos = {}
+	for row in frappe.get_all(
+		GALLERY_PHOTO,
+		filters={"parenttype": GALLERY, "parent": ["in", galleries]},
+		fields=["parent", "image", "caption"],
+		order_by="idx asc",
+	):
+		if image := _public_file(row.image):
+			photos.setdefault(row.parent, []).append({"image": image, "caption": row.caption})
+	return photos
+
+
+def _endorsements(missionary: str) -> list[dict]:
+	"""What others say about a missionary, once approved. A church is named only while it is on the public
+	map."""
+	rows = frappe.get_all(
+		ENDORSEMENT,
+		filters={"missionary": missionary, "status": "Approved"},
+		fields=["name", "endorser_name", "endorser_role", "church", "photo", "quote"],
+		order_by="given_on desc, creation desc",
+	)
+	churches = dict(
+		frappe.get_all(
+			"Mit Directory Church",
+			filters={
+				"name": ["in", [r.church for r in rows if r.church]],
+				"status": "Active",
+				"visibility": "Public",
+			},
+			fields=["name", "church_name"],
+			as_list=True,
+		)
+	)
+	return [{**row, "church": churches.get(row.church), "photo": _public_file(row.photo)} for row in rows]
 
 
 def _upcoming_trips(limit: int | None = None, with_description: bool = False) -> list[dict]:

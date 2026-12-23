@@ -11,7 +11,8 @@ import { __ } from '@/translation'
 
 // The public website.
 export const HOME = { key: 'home', label: __('Home'), icon: 'lucide-house', route: '/', exact: true }
-export const MISSIONARIES = { key: 'missionaries', label: __('Missionaries'), icon: 'lucide-users-round', route: '/missionaries' }
+// Lit on what belongs to a missionary too.
+export const MISSIONARIES = { key: 'missionaries', label: __('Missionaries'), icon: 'lucide-users-round', route: '/missionaries', names: ['Missionaries', 'Missionary', 'Story', 'Gallery'] }
 export const PRAYER_WALL = { key: 'prayer-wall', label: __('Prayer Wall'), tab: __('Prayer'), icon: 'lucide-hand-heart', route: '/prayer-wall' }
 export const DIRECTORY = { key: 'directory', label: __('Church Directory'), icon: 'lucide-church', route: '/directory' }
 export const MARKETPLACE = { key: 'marketplace', label: __('Marketplace'), icon: 'lucide-store', route: '/marketplace' }

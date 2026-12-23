@@ -19,6 +19,8 @@ const routes = [
     props: true,
     meta: { title: __('Missionary'), back: '/missionaries' },
   },
+  { path: '/stories/:name', name: 'Story', component: () => import('./pages/Story.vue'), props: true, meta: { title: __('Story'), back: '/missionaries' } },
+  { path: '/galleries/:name', name: 'Gallery', component: () => import('./pages/Gallery.vue'), props: true, meta: { title: __('Photos'), back: '/missionaries' } },
   { path: '/prayer-wall', name: 'PrayerWall', component: () => import('./pages/PrayerWall.vue'), meta: { title: __('Prayer Wall') } },
   { path: '/directory', name: 'Directory', component: () => import('./pages/Directory.vue'), meta: { title: __('Church Directory') } },
   { path: '/marketplace', name: 'Marketplace', component: () => import('./pages/Marketplace.vue'), meta: { title: __('Marketplace') } },

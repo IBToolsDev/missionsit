@@ -1320,7 +1320,6 @@ from giving pledges,de los compromisos que dan
 From Listing,Del anuncio
 From missionaries' reviews.,De las reseñas de los misioneros.
 From Recurring Gift,De ofrenda recurrente
-from the field,desde el campo
 From the furlough.,De la licencia.
 From the original church directory list. It never changes: what has changed since is in the updates.,De la lista original del directorio de iglesias. Nunca cambia: lo que ha cambiado desde entonces está en las actualizaciones.
 From the web app,Desde la aplicación web
@@ -4739,3 +4738,16 @@ No prayer partner got the update. Saving it again tries once more.,Ningún compa
 The update went to 1 prayer partner.,La noticia se envió a 1 compañero de oración.
 The update went to {0} prayer partners.,La noticia se envió a {0} compañeros de oración.
 Unknown error,Error desconocido
+That story is not published.,Esa historia no está publicada.
+Those photos are not published.,Esas fotos no están publicadas.
+Stories from the field,Historias desde el campo
+Show every story,Mostrar todas las historias
+Show every album,Mostrar todos los álbumes
+What others say about {0},Lo que otros dicen de {0}
+Photo {0} of {1},Foto {0} de {1}
+Photos: {0},Fotos: {0}
+shown on missionary profiles,se muestran en los perfiles de los misioneros
+waits for a published profile,espera a que haya un perfil publicado
+"a story from the field, shown on the missionary's profile once it is published.","una historia desde el campo, que se muestra en el perfil del misionero una vez publicada."
+"an album of photos from the field, shown on the missionary's profile once it is published.","un álbum de fotos desde el campo, que se muestra en el perfil del misionero una vez publicado."
+"Shown with the trip too, while it is on the Trips page.","Se muestra también con el viaje, mientras está en la página de Viajes."

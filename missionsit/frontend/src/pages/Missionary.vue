@@ -1,16 +1,18 @@
 <!-- This source code is freely given for the sake of the gospel (Matthew 10:8)
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Avatar } from 'frappe-ui'
 import GoalBar from '@/components/GoalBar.vue'
 import PageState from '@/components/PageState.vue'
+import PhotoCard from '@/components/PhotoCard.vue'
 import PrayerCard from '@/components/PrayerCard.vue'
 import UpdatesForm from '@/components/UpdatesForm.vue'
 import { pageResource, site } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
 import { useIsMobile } from '@/layouts/useIsMobile'
-import { day, links } from '@/utils'
+import { day, links, plural } from '@/utils'
+import { __ } from '@/translation'
 
 const props = defineProps({ slug: { type: String, required: true } })
 const isMobile = useIsMobile()
@@ -18,13 +20,40 @@ const res = pageResource('get_missionary', { slug: props.slug })
 // Moving from one profile to another reuses this page, so fetch the new one.
 watch(
   () => props.slug,
-  (slug) => res.submit({ slug }),
+  (slug) => {
+    opened.value = []
+    res.submit({ slug })
+  },
 )
 const profile = computed(() => res.data?.profile)
 usePageTitle(() => profile.value?.display_name)
 const first = computed(() => profile.value?.display_name.split(' ')[0] || '')
 const praying = computed(() => (res.data?.prayers || []).filter((r) => !r.answered))
 const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answered))
+
+// What the missionary shares from the field. The newest show first, the others when someone asks.
+const few = computed(() => (isMobile.value ? 2 : 4))
+const opened = ref([])
+const shared = computed(() =>
+  [
+    {
+      id: 'stories',
+      title: __('Stories from the field'),
+      more: __('Show every story'),
+      cards: (res.data?.stories || []).map((s) => ({ ...s, to: `/stories/${encodeURIComponent(s.name)}`, text: s.summary })),
+    },
+    {
+      id: 'photos',
+      title: __('Photos'),
+      more: __('Show every album'),
+      cards: (res.data?.galleries || []).map((g) => ({
+        ...g,
+        to: `/galleries/${encodeURIComponent(g.name)}`,
+        text: plural(g.photo_count, __('1 photo'), __('{0} photos')),
+      })),
+    },
+  ].filter((section) => section.cards.length),
+)
 </script>
 
 <template>
@@ -54,6 +83,30 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
           <p v-if="profile.summary" class="mt-8 max-w-[65ch] t-lead leading-8 text-ink">{{ profile.summary }}</p>
           <div v-if="profile.bio" class="prose-ink mt-6" v-html="profile.bio" />
 
+          <section v-for="s in shared" :key="s.id" class="mt-12" :aria-labelledby="s.id">
+            <h2 :id="s.id" class="heading t-h2">{{ s.title }}</h2>
+            <div class="mt-5 grid items-start gap-5 sm:grid-cols-2">
+              <PhotoCard
+                v-for="c in opened.includes(s.id) ? s.cards : s.cards.slice(0, few)"
+                :key="c.name"
+                :to="c.to"
+                :title="c.title"
+                :image="c.image || ''"
+                :text="c.text || ''"
+                :date="c.date || ''"
+              />
+            </div>
+            <button
+              v-if="s.cards.length > few"
+              type="button"
+              class="mt-4 text-sm font-semibold text-airmail hover:underline"
+              :aria-expanded="opened.includes(s.id)"
+              @click="opened = opened.includes(s.id) ? opened.filter((id) => id !== s.id) : [...opened, s.id]"
+            >
+              {{ opened.includes(s.id) ? __('Show less') : s.more }}
+            </button>
+          </section>
+
           <section v-if="data.prayers?.length" class="mt-12" aria-labelledby="pray-for">
             <div class="flex flex-wrap items-end justify-between gap-3">
               <h2 id="pray-for" class="heading t-h2">{{ __('Pray for {0}', [first]) }}</h2>
@@ -68,6 +121,23 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
                 <PrayerCard v-for="r in answered" :key="r.name" :request="r" :show-who="false" />
               </div>
             </template>
+          </section>
+
+          <section v-if="data.endorsements?.length" class="mt-12" aria-labelledby="endorsements">
+            <h2 id="endorsements" class="heading t-h2">{{ __('What others say about {0}', [first]) }}</h2>
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+              <figure v-for="e in data.endorsements" :key="e.name" class="flex flex-col rounded-6 border border-ink/10 p-5">
+                <blockquote class="whitespace-pre-line text-[15px] leading-7 text-ink">{{ e.quote }}</blockquote>
+                <figcaption class="mt-auto flex items-center gap-2.5 pt-5 text-sm leading-5">
+                  <img v-if="e.photo" :src="e.photo" alt="" class="size-8 shrink-0 rounded-full object-cover" loading="lazy" />
+                  <Avatar v-else :label="e.endorser_name" size="md" class="shrink-0" />
+                  <span class="min-w-0">
+                    <span class="block font-semibold text-ink">{{ e.endorser_name }}</span>
+                    <span class="block text-ink-soft">{{ [e.endorser_role, e.church].filter(Boolean).join(', ') }}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            </div>
           </section>
         </article>
 

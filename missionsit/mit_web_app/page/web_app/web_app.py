@@ -127,7 +127,7 @@ def get_home() -> dict:
 				mh.count(STORY, {"is_published": 1}),
 				STORY,
 				{"is_published": 1},
-				hint=_("from the field"),
+				hint=_("shown on missionary profiles"),
 			),
 		],
 		actions=[
@@ -348,21 +348,42 @@ def _applications() -> dict:
 
 
 def _published() -> dict:
-	"""The stories, galleries and pages published lately, newest first."""
+	"""The stories, galleries and pages published lately, newest first, each with its web address. A story or a
+	gallery has none until its missionary has a published profile."""
+	shown = {r.missionary for r in mh.rows(PROFILE, {"is_published": 1}, ["missionary"])}
+	waiting = _("waits for a published profile")
+
+	def address(record, path: str) -> str:
+		return f"{path}/{record.name}" if record.missionary in shown else waiting
+
 	found = [
-		mh.row(r.story_title, STORY, r.name, meta=_("Story"), date=mh.iso(r.story_date))
-		for r in mh.rows(STORY, {"is_published": 1}, ["name", "story_title", "story_date"], limit=5)
+		mh.row(
+			r.story_title,
+			STORY,
+			r.name,
+			meta=mh.join(_("Story"), address(r, "/missions/stories")),
+			date=mh.iso(r.story_date),
+		)
+		for r in mh.rows(
+			STORY, {"is_published": 1}, ["name", "story_title", "story_date", "missionary"], limit=5
+		)
 	]
 	found += [
 		mh.row(
 			r.gallery_title,
 			GALLERY,
 			r.name,
-			meta=mh.plural(r.photo_count or 0, _("1 photo"), _("{0} photos")),
+			meta=mh.join(
+				mh.plural(r.photo_count or 0, _("1 photo"), _("{0} photos")),
+				address(r, "/missions/galleries"),
+			),
 			date=mh.iso(r.gallery_date),
 		)
 		for r in mh.rows(
-			GALLERY, {"is_published": 1}, ["name", "gallery_title", "gallery_date", "photo_count"], limit=5
+			GALLERY,
+			{"is_published": 1},
+			["name", "gallery_title", "gallery_date", "photo_count", "missionary"],
+			limit=5,
 		)
 	]
 	found += [

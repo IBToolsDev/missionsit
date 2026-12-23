@@ -2,7 +2,7 @@
  "actions": [],
  "autoname": "naming_series:",
  "creation": "2026-12-19 14:07:01.178921",
- "description": "an album of photos from the field for the web app.",
+ "description": "an album of photos from the field, shown on the missionary's profile once it is published.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -90,6 +90,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "Shown with the trip too, while it is on the Trips page.",
    "fieldname": "trip",
    "fieldtype": "Link",
    "label": "Trip",
@@ -120,7 +121,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 10:20:11.670875",
+ "modified": "2026-12-23 14:47:16.152249",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Gallery",

@@ -59,6 +59,11 @@ watch(
               {{ t.missionary_name ? __('{0}, led with {1}', [t.destination, t.missionary_name]) : t.destination }}
             </p>
             <div v-if="t.description" class="prose-ink mt-4" v-html="t.description" />
+            <p v-for="g in t.galleries" :key="g.name" class="mt-3 text-sm font-semibold">
+              <RouterLink :to="`/galleries/${encodeURIComponent(g.name)}`" class="inline-flex items-center gap-1.5 text-airmail hover:underline">
+                <span class="lucide-images size-4" aria-hidden="true" />{{ __('Photos: {0}', [g.title]) }}
+              </RouterLink>
+            </p>
           </div>
           <div class="md:text-right">
             <a
