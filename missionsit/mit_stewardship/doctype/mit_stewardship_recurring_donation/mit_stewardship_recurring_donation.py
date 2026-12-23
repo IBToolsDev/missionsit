@@ -8,6 +8,7 @@ from frappe.model.document import Document
 from frappe.utils import add_months, getdate, today
 
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import fill_fund
 
 SETTINGS = ModuleSettings("Mit Configs Stewardship Settings")
 
@@ -22,6 +23,7 @@ class MitStewardshipRecurringDonation(Document):
 		if self.amount and self.amount <= 0:
 			frappe.throw(frappe._("Recurring donation amount must be greater than zero."))
 		self._sync_missionary_from_supporter()
+		fill_fund(self)
 		if not self.next_payment_date:
 			self.next_payment_date = self.start_date
 

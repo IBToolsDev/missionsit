@@ -58,4 +58,5 @@ missionsit.patches.separate_listing_review_notes
 missionsit.patches.look_up_countries_given
 missionsit.patches.count_one_currency_in_statements
 missionsit.patches.reopen_support_goals
+missionsit.patches.give_ledger_lines_their_period
 missionsit.patches.work_out_totals_again

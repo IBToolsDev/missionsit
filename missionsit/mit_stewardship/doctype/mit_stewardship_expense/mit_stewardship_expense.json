@@ -58,7 +58,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Category",
-   "options": "Housing\nTravel\nMinistry\nFamily\nOffice\nInsurance\nOther"
+   "options": "Housing\nTravel\nMinistry\nFamily\nOffice\nInsurance\nRetirement\nOther"
   },
   {
    "default": "Recorded",
@@ -125,7 +125,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 09:55:44.651688",
+ "modified": "2026-12-23 10:14:40.991211",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Expense",

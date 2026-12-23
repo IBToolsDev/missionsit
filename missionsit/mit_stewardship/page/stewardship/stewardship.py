@@ -261,59 +261,87 @@ def _by_fund(since) -> dict:
 
 
 def _budget() -> dict:
-	"""Budget lines for the open period that covers today, against what was spent in it."""
+	"""The budget lines of the open periods that cover today, each against what was spent in its period."""
 	today = mh.today()
-	periods = mh.rows(
-		PERIOD,
-		{"is_closed": 0, "start_date": ["<=", today], "end_date": [">=", today]},
-		["name", "period_name", "start_date", "end_date"],
-		order_by="start_date desc",
-		limit=1,
-	)
+	periods = {
+		period.name: period
+		for period in mh.rows(
+			PERIOD,
+			{"is_closed": 0, "start_date": ["<=", today], "end_date": [">=", today]},
+			["name", "period_name", "start_date", "end_date"],
+		)
+	}
 	if not periods:
 		return mh.section(
 			"progress",
 			"budget",
 			_("Budget"),
-			reads=BUDGET,
 			rows=[],
 			empty=_("No open financial period covers today. Add one to track spending against a budget."),
 		)
-	period = periods[0]
-	lines = mh.rows(BUDGET, {"period": period.name}, ["name", "category", "missionary", "amount", "currency"])
-	spent = {}
-	for e in mh.rows(
-		EXPENSE,
-		{"expense_date": ["between", [period.start_date, period.end_date]]},
-		["name", "category", "missionary", "amount"],
-	):
-		key = (e.category, e.missionary)
-		spent[key] = spent.get(key, 0) + (e.amount or 0)
-	lines.sort(
-		key=lambda b: (spent.get((b.category, b.missionary), 0) / b.amount) if b.amount else 0, reverse=True
+	in_periods = {"period": ["in", list(periods)]}
+	lines = mh.rows(
+		BUDGET, in_periods, ["name", "category", "missionary", "fund", "period", "amount", "currency"]
 	)
-	names = mh.titles(*mh.PERSON_LINKS["missionary"], [b.missionary for b in lines])
+	expenses = mh.rows(
+		EXPENSE,
+		{
+			"expense_date": [
+				"between",
+				[min(p.start_date for p in periods.values()), max(p.end_date for p in periods.values())],
+			]
+		},
+		["name", "category", "missionary", "fund", "expense_date", "amount", "currency"],
+	)
+	for line in lines:
+		line.spent, line.left_out = _spent(line, periods[line.period], expenses)
+	lines.sort(key=lambda line: line.spent / line.amount if line.amount else 0, reverse=True)
+	names = mh.titles(*mh.PERSON_LINKS["missionary"], [line.missionary for line in lines])
+	funds = mh.titles(FUND, "fund_name", [line.fund for line in lines])
+	# One period is named in the title; with more, each line names its own.
+	shown = {line.period for line in lines} or set(periods)
+	only = periods[shown.pop()] if len(shown) == 1 else None
 	return mh.section(
 		"progress",
 		"budget",
-		_("Budget: {0}").format(period.period_name or period.name),
+		_("Budget: {0}").format(only.period_name) if only else _("Budget"),
 		money=True,
 		over="bad",
 		note=_("Spent against each line, the fullest first."),
 		rows=[
 			{
-				"title": _(b.category) if b.category else b.name,
+				"title": _(line.category) if line.category else line.name,
 				"doctype": BUDGET,
-				"name": b.name,
-				"meta": names.get(b.missionary, b.missionary),
-				"value": round(spent.get((b.category, b.missionary), 0), 2),
-				"target": b.amount or 0,
-				"currency": b.currency,
+				"name": line.name,
+				"meta": mh.join(
+					names.get(line.missionary, line.missionary),
+					funds.get(line.fund),
+					None if only else periods[line.period].period_name,
+					mh.left_out_text(line.left_out),
+				),
+				"value": line.spent,
+				"target": line.amount or 0,
+				"currency": line.currency,
 			}
-			for b in lines[:8]
+			for line in lines[:8]
 		],
 		empty=_("No budget lines for this period yet."),
-		more=mh.more(_("All budget lines"), BUDGET, {"period": period.name}),
+		more=mh.more(_("All budget lines"), BUDGET, in_periods),
+	)
+
+
+def _spent(line, period, expenses) -> tuple[float, int]:
+	"""What *expenses* took from the budget *line* in its *period*, and how many are in another currency. A
+	line with a fund counts only the expenses paid from that fund."""
+	return mh.sum_in_currency(
+		[
+			(expense.amount, expense.currency)
+			for expense in expenses
+			if (expense.category, expense.missionary) == (line.category, line.missionary)
+			and (not line.fund or expense.fund == line.fund)
+			and period.start_date <= expense.expense_date <= period.end_date
+		],
+		line.currency,
 	)
 
 

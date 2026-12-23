@@ -6,6 +6,8 @@
 import frappe
 from frappe.model.document import Document
 
+from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import fill_fund
+
 SUPPORTER = "Mit Contacts Supporter"
 TASK = "Mit Correspondence Ministry Task"
 
@@ -17,6 +19,7 @@ class MitStewardshipDonation(Document):
 		if self.amount and self.amount <= 0:
 			frappe.throw(frappe._("Donation amount must be greater than zero."))
 		self._sync_missionary_from_supporter()
+		fill_fund(self)
 
 	def _sync_missionary_from_supporter(self):
 		"""Set missionary from the supporter record when not already set."""

@@ -186,7 +186,8 @@
 ### Stewardship
 - Funds, pledges, donations and recurring donations tied together so a pledge's balance updates whenever a gift comes in
 - Expense tracking by category and financial period
-- Budgets and a general ledger view for the missionary's own bookkeeping
+- Budgets, each line measured against what was spent in its own period, fund and currency, and a general ledger view for the missionary's own bookkeeping
+- A default fund, the missionary's own or a shared one, that new gifts, pledges and recurring gifts start with
 - Gifts, expenses, fund transfers and paid reimbursements post their own general ledger lines; a posted line is changed only through the record it comes from
 - Accounts (bank, cash, agency, card or mobile money) with a balance kept from the ledger, and fund transfers between funds or accounts
 - Amounts in different currencies are never added together: an account takes only amounts in its own currency, and balances, statements, claims and the totals on a page leave the others out and say how many

@@ -45,6 +45,7 @@
   },
   {
    "default": "0",
+   "description": "The Budget on the Stewardship home leaves a closed period out. Its records can still be changed.",
    "fieldname": "is_closed",
    "fieldtype": "Check",
    "in_list_view": 1,
@@ -70,7 +71,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-23 00:00:00.000000",
+ "modified": "2026-12-23 10:14:40.990389",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Financial Period",
