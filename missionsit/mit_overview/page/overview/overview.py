@@ -22,7 +22,6 @@ CARDS = [
 	"Open Tasks",
 	"Pending Applications",
 	"Active Recurring Donations",
-	"Pledges Committed",
 	"Prayer Letters Sent",
 	"Churches in Rolodex",
 	"Missionary",

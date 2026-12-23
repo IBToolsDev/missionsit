@@ -1,15 +1,17 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests for what follows a pledge: a support goal goes up and down with its missionary's pledges."""
+"""Tests for what follows a pledge: a support goal goes up and down with its missionary's pledges, and the
+Overview never adds pledges of different frequencies."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_overview.page.overview import overview
 from missionsit.mit_stewardship.test_stewardship_records import make_supporter
-from missionsit.patches import reopen_support_goals
+from missionsit.patches import drop_pledges_committed_card, reopen_support_goals
 
 PLEDGE = "Mit Stewardship Pledge"
 GOAL = "Mit Deputation Support Goal"
@@ -67,3 +69,36 @@ class TestPledges(IntegrationTestCase):
 		goal.db_set({"status": "Reached", "pledged_monthly": 125, "percent_reached": 100})
 		reopen_support_goals.execute()
 		self.assertEqual((goal.reload().status, goal.pledged_monthly, goal.percent_reached), ("Active", 0, 0))
+
+	def test_no_card_adds_pledges_of_different_frequencies(self):
+		self.pledge(100)
+		self.pledge(1200, frequency="Annual")
+		frappe.set_user(self.user)
+		pledges = [c["name"] for c in overview.get_dashboard()["cards"] if c["document_type"] == PLEDGE]
+		self.assertFalse(pledges)
+		self.assertEqual(overview.get_trend("pledges", "monthly")["values"], [200])
+
+	def test_the_card_leaves_the_pages_that_show_it(self):
+		card = "Pledges Committed"
+		if not frappe.db.exists("Number Card", card):
+			make(
+				{
+					"doctype": "Number Card",
+					"name": card,
+					"label": card,
+					"type": "Document Type",
+					"document_type": PLEDGE,
+					"function": "Count",
+				}
+			)
+		dashboard = make(
+			{
+				"doctype": "Dashboard",
+				"dashboard_name": "Pledge Test",
+				"charts": [{"chart": "Pledges by Status"}],
+				"cards": [{"card": card}],
+			}
+		).name
+		drop_pledges_committed_card.execute()
+		self.assertFalse(frappe.db.exists("Number Card", card))
+		self.assertFalse(frappe.get_doc("Dashboard", dashboard).cards)
