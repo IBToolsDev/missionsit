@@ -119,7 +119,6 @@
    "read_only": 1
   },
   {
-   "default": "USD",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
@@ -136,7 +135,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 14:07:01.178921",
+ "modified": "2026-12-23 09:05:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Campaign Match",

@@ -72,7 +72,6 @@
    "reqd": 1
   },
   {
-   "default": "USD",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
@@ -133,7 +132,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 11:58:37.900623",
+ "modified": "2026-12-23 09:05:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Fund Transfer",
