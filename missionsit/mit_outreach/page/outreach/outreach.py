@@ -242,6 +242,7 @@ def _trend(activities, campaigns, months) -> dict:
 		"trend",
 		_("People reached each month"),
 		area="full",
+		reads=(ACTIVITY, CAMPAIGN),
 		labels=mh.month_labels(months),
 		values=[a + c for a, c in zip(at_activities, at_campaigns, strict=True)],
 		type="bar",

@@ -257,6 +257,7 @@ def _home_now(current, names) -> dict:
 		"progress",
 		"now",
 		_("Home now"),
+		reads=FURLOUGH,
 		rows=rows,
 		empty=_("No one is on furlough right now."),
 		card=True,
@@ -305,6 +306,7 @@ def _visits(furloughs) -> dict:
 		"days",
 		"visits",
 		_("Churches to see while home"),
+		reads=VISIT,
 		rows=[
 			{
 				"date": mh.iso(v.visit_date),

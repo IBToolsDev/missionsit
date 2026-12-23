@@ -89,7 +89,9 @@ def get_home() -> dict:
 				this_week,
 				hint=_("prayers logged in {0} days").format(WEEK_DAYS),
 			),
-			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams]), hint=_("on the prayer teams")),
+			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams]), hint=_("on the prayer teams"))
+			if mh.can_read(TEAM)
+			else None,
 			mh.stat(
 				_("Praise reports"),
 				mh.count(PRAISE, {"praise_date": [">=", mh.days_ago(SETTINGS.answered_days)]}),

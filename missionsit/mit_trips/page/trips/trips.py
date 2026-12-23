@@ -412,6 +412,7 @@ def _team(team, trips) -> dict:
 		"team",
 		_("Support raising"),
 		area="side",
+		reads=PARTICIPANT,
 		money=True,
 		note=_("Team members furthest from their goal first."),
 		rows=[

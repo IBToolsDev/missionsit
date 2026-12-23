@@ -126,6 +126,24 @@ class TestModuleHomes(IntegrationTestCase):
 		self.assertTrue(full["headline"])
 		self.assertEqual(gifts - {section["key"] for section in full["sections"]}, set())
 
+	def test_a_home_has_no_figure_or_block_about_a_list_that_is_closed_to_its_reader(self):
+		about = {
+			"directory": {"On the road"},
+			"furlough": {"now", "visits"},
+			"outreach": {"trend"},
+			"prayer_wall": {"Intercessors"},
+			"trips": {"team"},
+		}
+		pages = {module.rsplit(".", 1)[1]: importlib.import_module(module) for module in get_home_modules()}
+		for role, shown in (("Member Care", False), ("Missionary", True)):
+			with self.set_user(make_user(role)):
+				for page, names in about.items():
+					home = pages[page].get_home()
+					found = {stat["label"] for stat in home["stats"]}
+					found |= {section["key"] for section in home["sections"]}
+					with self.subTest(role=role, page=page):
+						self.assertEqual(names & found, names if shown else set())
+
 	def test_only_a_system_manager_gets_the_setup_checklist(self):
 		self.assertIn("setup", {section["key"] for section in configs.get_home()["sections"]})
 		with self.set_user(make_user("Missions Church User")):

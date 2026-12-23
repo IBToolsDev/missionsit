@@ -85,7 +85,9 @@ def get_home() -> dict:
 				_("On the road"),
 				sum(on_the_road.values()),
 				hint=_("places to camp, fill up, wash and rest"),
-			),
+			)
+			if on_the_road
+			else None,
 			mh.stat(
 				_("Waiting for review"),
 				mh.count(SUBMISSION, {"status": "Pending Review"}),
