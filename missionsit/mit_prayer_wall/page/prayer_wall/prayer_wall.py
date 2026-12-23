@@ -361,6 +361,7 @@ def _updates() -> dict:
 		limit=6,
 	)
 	mh.with_names(found, "missionary")
+	teams = mh.titles(TEAM, "team_name", [r.prayer_team for r in found])
 	return mh.section(
 		"list",
 		"updates",
@@ -370,7 +371,7 @@ def _updates() -> dict:
 				r.update_title,
 				UPDATE,
 				r.name,
-				meta=mh.join(r.missionary, _("to {0}").format(r.prayer_team) if r.prayer_team else ""),
+				meta=mh.join(r.missionary, _("to {0}").format(teams.get(r.prayer_team, r.prayer_team)) if r.prayer_team else ""),
 				badge=r.status,
 				tone="orange" if r.status == "Draft" else "green",
 				date=mh.iso(r.update_date),

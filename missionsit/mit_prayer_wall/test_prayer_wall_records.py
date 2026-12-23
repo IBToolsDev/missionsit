@@ -266,6 +266,14 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		fill_prayer_missionary.execute()
 		self.assertEqual(frappe.db.get_value(REQUEST, name, "missionary"), self.a)
 
+	def test_two_missionaries_may_use_one_team_name(self):
+		teams = []
+		for user in (self.user_a, self.user_b):
+			frappe.set_user(user)
+			teams.append(frappe.get_doc({"doctype": "Mit Prayer Team", "team_name": "Pray Same Name"}).insert())
+		self.assertNotEqual(teams[0].name, teams[1].name)
+		self.assertTrue(teams[0].meta.show_title_field_in_link)
+
 	def test_a_duplicate_starts_without_the_old_status_and_counts(self):
 		for doctype, values in (
 			(ALERT, {"status": "Sent", "sent_count": 3, "praying_count": 2, "resolution": "Home"}),
