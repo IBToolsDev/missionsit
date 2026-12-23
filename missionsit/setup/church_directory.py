@@ -220,6 +220,7 @@ def _collect_corrections(path: str) -> tuple[dict, defaultdict, list]:
 			values = {k: (row.get(k) or "").strip() or None for k in FIELDS}
 			if not values["church_name"]:
 				continue
+			values["location"] = _point(values["location"])
 			kind, match, reason = _classify(values)
 			if kind == "hold":
 				held.append(_held_row(line, values, match, reason))
@@ -280,7 +281,7 @@ def _corrections(church, values: dict, counts: defaultdict) -> dict:
 			fields["address_line"] = address
 	if values["country"] and values["country"] != church.country:
 		fields["country"] = values["country"]
-	location = _point(values["location"])
+	location = values["location"]
 	if location and _metres_apart(location, church.location) > PIN_TOLERANCE_METRES:
 		fields["location"] = location
 	return fields

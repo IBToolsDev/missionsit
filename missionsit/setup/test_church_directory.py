@@ -91,7 +91,7 @@ class TestChurchDirectory(IntegrationTestCase):
 
 	def test_a_church_moved_into_a_restricted_country_turns_private(self):
 		name = self.church("Test Ankara Baptist", visibility="Public")
-		self.write(self.row("Test Ankara Baptist", country="Turkey"))
+		self.write(self.row("Test Ankara Baptist", country="Turkey", location="-96.8 32.9"))
 		directory.update_churches(self.path, save=1)
 		self.assertEqual(frappe.db.get_value(CHURCH, name, ["country", "visibility"]), ("Türkiye", "Private"))
 
