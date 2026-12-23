@@ -442,8 +442,9 @@ def _hours() -> dict | None:
 	"""Where the hours of the last four weeks went, with the share given to ministry."""
 	if not mh.can_read(TIME_LOG):
 		return None
+	# Full weeks only: the running week would make a fifth.
 	since = frappe.utils.add_days(_last_monday(), -7 * (HOUR_WEEKS - 1))
-	filters = {"week_start_date": [">=", since]}
+	filters = {"week_start_date": ["between", [since, _last_monday()]]}
 	found = mh.rows(TIME_LOG, filters, ["name", *(field for field, _label, _color in HOUR_FIELDS)])
 	totals = {field: sum(r.get(field) or 0 for r in found) for field, _label, _color in HOUR_FIELDS}
 	shared = totals["job_hours"] + totals["ministry_hours"]

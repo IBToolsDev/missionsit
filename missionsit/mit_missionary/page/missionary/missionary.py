@@ -19,6 +19,7 @@ from missionsit import module_home as mh
 from missionsit.missionary_scope import ask_for_own_missionary, missionary_for
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_missionary import household_care
+from missionsit.mit_missionary.ministry_goals import PERIOD_FIELDS, get_counted
 
 MISSIONARY = "Mit Directory Missionaries"
 SUPPORTER = "Mit Contacts Supporter"
@@ -188,7 +189,7 @@ def _own_stats(me, this_year: dict) -> list:
 
 
 def _all_stats(this_year: dict) -> list:
-	reports = mh.rows(FIELD_REPORT, this_year, ["name", "salvations"])
+	reports = mh.rows(FIELD_REPORT, this_year, ["name", "salvations", *PERIOD_FIELDS])
 	on_field = {"status": "On Field"}
 	return [
 		mh.stat(_("Missionaries"), mh.count(MISSIONARY), MISSIONARY, hint=_("in the directory")),
@@ -200,7 +201,7 @@ def _all_stats(this_year: dict) -> list:
 		),
 		mh.stat(
 			_("Salvations this year"),
-			sum(r.salvations or 0 for r in reports),
+			sum(r.salvations or 0 for r in get_counted(reports)),
 			FIELD_REPORT,
 			this_year,
 			hint=_("from field reports"),
@@ -571,10 +572,11 @@ def _goals(scope: dict, year: int, show_missionary: bool) -> dict:
 
 def _trend(scope: dict) -> dict:
 	months = mh.month_keys()
+	# From 1 January of the first month's year, because a shorter report there replaces an annual one.
 	reports = mh.rows(
 		FIELD_REPORT,
-		{**scope, "report_date": [">=", months[0]]},
-		["name", "report_date", "salvations"],
+		{**scope, "report_date": [">=", months[0].replace(month=1)]},
+		["name", "salvations", *PERIOD_FIELDS],
 	)
 	return mh.section(
 		"chart",
@@ -583,7 +585,7 @@ def _trend(scope: dict) -> dict:
 		area="full",
 		reads=FIELD_REPORT,
 		labels=mh.month_labels(months),
-		values=mh.by_month(reports, "report_date", months, lambda r: r.salvations or 0),
+		values=mh.by_month(get_counted(reports), "report_date", months, lambda r: r.salvations or 0),
 		type="bar",
 		total_label=_("salvations in field reports over the last 12 months"),
 		empty=_("No field reports in the last 12 months."),
