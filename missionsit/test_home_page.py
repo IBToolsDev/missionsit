@@ -3,11 +3,14 @@
 
 """Tests for where an account lands after it signs in or sets its password."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.apps import get_default_path
 from frappe.tests import IntegrationTestCase
 from frappe.website.utils import get_home_page
 
+from missionsit.home_page import get_website_user_home_page
 from missionsit.mit_trips.doctype.mit_trips_map.mit_trips_map import get_trip_map
 
 ACCOUNT_ROLES = ("Missions Church User", "Agency User")
@@ -55,3 +58,11 @@ class TestHomePage(IntegrationTestCase):
 	def test_a_guest_keeps_the_home_page_of_the_site(self):
 		with self.set_user("Guest"):
 			self.assertNotEqual(get_home_page(), "missions/portal")
+
+	def test_the_home_page_that_another_app_gives_a_guest_stays(self):
+		hooks = ["other_app.home_page", "missionsit.home_page.get_website_user_home_page"]
+		with (
+			patch.object(frappe, "get_hooks", return_value=hooks),
+			patch.object(frappe, "get_attr", return_value=lambda user: "their-home"),
+		):
+			self.assertEqual(get_website_user_home_page("Guest"), "their-home")
