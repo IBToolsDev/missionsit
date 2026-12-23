@@ -95,7 +95,7 @@ class TestBudgets(IntegrationTestCase):
 
 		year = self.period("Ledger year", "2031-01-01", "2031-12-31")
 		expense = self.expense(10, "2031-05-10")
-		by_hand = self.add(LEDGER, entry_type="Income", amount=1, entry_date="2031-05-10")
+		by_hand = self.add(LEDGER, entry_type="Income", amount=1, entry_date="2031-05-10", source_name="")
 		self.assertEqual(period_of(expense), year)
 		month = frappe.get_doc(PERIOD, self.period("Ledger month", "2031-05-01", "2031-05-31"))
 		self.assertEqual((period_of(expense), by_hand.reload().period), (month.name, None))
@@ -134,7 +134,8 @@ class TestBudgets(IntegrationTestCase):
 
 		def new(doctype: str, **values):
 			day = {dates[doctype]: getdate("2031-05-10")}
-			return self.add(doctype, supporter=supporter, amount=10, frequency="Monthly", **day, **values)
+			values = {"supporter": supporter, "amount": 10, "frequency": "Monthly", **day, **values}
+			return make({"doctype": doctype, "missionary": self.missionary, **values})
 
 		for doctype in dates:
 			self.assertEqual(new(doctype).fund, shared, doctype)
@@ -150,12 +151,13 @@ class TestBudgets(IntegrationTestCase):
 		gift.fund = None
 		gift.save()
 		self.assertIsNone(gift.fund)
+		_, stranger = make_missionary("budgets-stranger")
+		self.assertEqual(new(DONATION, pledge=pledge.name, missionary=stranger).fund, shared)
 
 		frappe.set_user(self.user)
 		self.assertEqual(get_starting_fund(self.missionary), own)
 		self.assertEqual(get_starting_fund(self.missionary, pledge=pledge.name), other)
 		frappe.set_user("Administrator")
-		_, stranger = make_missionary("budgets-stranger")
 		self.fund("Start stranger", is_default=1, missionary=stranger)
 		frappe.set_user(self.user)
 		self.assertEqual(get_starting_fund(stranger), shared)

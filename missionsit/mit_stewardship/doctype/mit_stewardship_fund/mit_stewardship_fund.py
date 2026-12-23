@@ -52,10 +52,12 @@ def get_starting_fund(
 
 def _starting_fund(read, links) -> str | None:
 	"""The fund of the pledge, recurring gift or gift page in *links*, or else the missionary's default fund,
-	or else the shared one. *read* is get_list, which finds only what the user may read, or get_all."""
+	or else the shared one. A source of another missionary does not count, because a gift takes no fund of
+	theirs. *read* is get_list, which finds only what the user may read, or get_all."""
+	own = {"missionary": links.get("missionary")} if links.get("missionary") else {}
 	for fieldname, doctype in SOURCES.items():
 		name = links.get(fieldname)
-		fund = read(doctype, filters={"name": name}, pluck="fund") if name else None
+		fund = read(doctype, filters={"name": name, **own}, pluck="fund") if name else None
 		if fund and fund[0]:
 			return fund[0]
 	default = {"is_default": 1, "status": "Active"}

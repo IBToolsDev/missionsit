@@ -95,7 +95,8 @@ class TestModuleHomes(IntegrationTestCase):
 					self.assertEqual(closed, [], f"{role} on {module}")
 
 	def test_a_home_does_not_say_that_a_closed_list_is_empty(self):
-		gifts = {"trend", "recent", "funds", "renewals"}
+		frappe.db.set_value("Mit Stewardship Financial Period", {"is_closed": 0}, "is_closed", 1)
+		gifts = {"trend", "recent", "funds", "renewals", "pledged", "budget"}
 		with self.set_user(make_user("Trip Leader")):
 			home = stewardship.get_home()
 		self.assertEqual(home["headline"], "")

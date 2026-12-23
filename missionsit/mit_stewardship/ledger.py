@@ -103,7 +103,7 @@ def set_periods(start, end, without: str | None = None) -> None:
 	"""Give the posted lines dated from *start* to *end* their financial period again: a period there was
 	added, moved or, with *without*, is being deleted. A line added by hand keeps its own."""
 	line = frappe.qb.DocType(LEDGER)
-	posted = line.source_name.isnotnull() & line.entry_date[start:end]
+	posted = (line.source_name != "") & line.entry_date[start:end]
 	frappe.qb.update(line).set(line.period, None).where(posted).run()
 	for period in get_periods(start, end, without):
 		covered = line.entry_date[period.start_date : period.end_date]

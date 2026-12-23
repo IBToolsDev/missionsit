@@ -338,6 +338,7 @@ def _budget() -> dict:
 			"progress",
 			"budget",
 			_("Budget"),
+			reads=BUDGET,
 			rows=[],
 			empty=_("No open financial period covers today. Add one to track spending against a budget."),
 		)
