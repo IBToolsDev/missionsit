@@ -172,7 +172,7 @@ def _answer_link(key: str) -> str:
 def get_reachable_people(team: str, use_sms: bool = False) -> list[dict]:
 	"""The people of *team* to send to, by email, or also by SMS. Says who cannot get it, and stops when
 	nobody can, so that nothing is marked Sent that reached no one."""
-	people = get_team_people(team)
+	people = get_team_people(team, use_sms)
 	found = [person for person in people if person["email"] or (use_sms and person["mobile_no"])]
 	if not found:
 		frappe.throw(
@@ -187,10 +187,12 @@ def get_reachable_people(team: str, use_sms: bool = False) -> list[dict]:
 	return found
 
 
-def get_team_people(team: str) -> list[dict]:
-	"""The members of *team*, each once, with the email and mobile to use. A supporter without Email Consent
-	has no email here. A supporter marked Do Not Contact or of another missionary, and a disabled user, are
-	left out."""
+def get_team_people(team: str, use_sms: bool = False) -> list[dict]:
+	"""The members of *team*, with the email and mobile to use. An address that a couple shares gets one
+	message, so the second of them is left out, or gets only what goes to an address of their own. A supporter
+	without Email Consent has no email here. A supporter marked Do Not Contact or of another missionary, and a
+	disabled user, are left out."""
+	fields = ("email", "mobile_no") if use_sms else ("email",)
 	missionary = frappe.db.get_value(TEAM, team, "missionary")
 	people, seen = [], set()
 	for member in frappe.get_all(
@@ -199,9 +201,10 @@ def get_team_people(team: str) -> list[dict]:
 		person = _supporter(member.supporter, missionary) if member.supporter else _user(member.user)
 		if not person:
 			continue
-		key = person["email"] or person["mobile_no"] or person["recipient_name"]
-		if key not in seen:
-			seen.add(key)
+		own = {person[field] for field in fields if person[field]} or {person["recipient_name"]}
+		if new := own - seen:
+			seen |= new
+			person.update({field: person[field] if person[field] in new else None for field in fields})
 			people.append(person)
 	return people
 

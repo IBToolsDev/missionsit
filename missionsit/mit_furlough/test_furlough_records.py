@@ -8,8 +8,10 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
+from missionsit.api.portal import get_records
 from missionsit.mit_configs.editor import renderer
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.patches import title_furloughs
 
 FURLOUGH = "Mit Furlough"
 HOUSING = "Mit Furlough Housing"
@@ -38,6 +40,21 @@ class TestFurloughRecords(IntegrationTestCase):
 			{"doctype": HOUSING, "furlough": furlough, "place_name": "Mission house", "missionary": other}
 		)
 		self.assertEqual(housing.missionary, missionary)
+
+	def test_a_record_shows_whose_furlough_it_is_and_when(self):
+		_, missionary, furlough = make_furlough("titled")
+		title = "Titled Tychicus 06/2026"
+		frappe.db.set_value("Mit Directory Missionaries", missionary, "missionary_name", "Titled Tychicus")
+		doc = frappe.get_doc(FURLOUGH, furlough)
+		doc.start_date = "2026-06-15"
+		doc.save()
+		housing = make({"doctype": HOUSING, "furlough": furlough, "place_name": "Titled house"})
+		(row,) = get_records(HOUSING, search="Titled house")["rows"]
+		self.assertEqual((row["name"], row["furlough"]), (housing.name, title))
+
+		doc.db_set("furlough_title", None)
+		title_furloughs.execute()
+		self.assertEqual(doc.reload().get_title(), title)
 
 	def test_missionary_reaches_only_their_own_furloughs_and_records(self):
 		user, _, mine = make_furlough("mine")

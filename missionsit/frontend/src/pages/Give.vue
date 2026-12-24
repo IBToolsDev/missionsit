@@ -25,8 +25,8 @@ const shown = computed(() => {
       (!q || [p.title, p.missionary_name].some((v) => String(v || '').toLowerCase().includes(q))),
   )
 })
-const anyMonthly = computed(() => pages.value.some((p) => p.allow_recurring))
 const giving = computed(() => site.data?.enable_donations !== false)
+const anyMonthly = computed(() => giving.value && pages.value.some((p) => p.allow_recurring))
 
 const WAYS = [
   { to: '/prayer-wall', icon: 'lucide-hand-heart', title: __('Pray'), text: __('Pray for what our missionaries are asking God for, and tell us what to pray for you.') },
@@ -40,10 +40,10 @@ const GIFT_PAGES_IN_DESK = `${links.desk}/mit-stewardship-donation-page`
 <template>
   <div class="page pt-12">
     <h1 class="heading t-h1">{{ __('Give to the work') }}</h1>
-    <p class="mt-3 max-w-2xl t-lead text-ink-soft">
+    <p v-if="giving" class="mt-3 max-w-2xl t-lead text-ink-soft">
       {{ __('Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.') }}
     </p>
-    <p v-if="site.data && !giving" class="mt-4 rounded-4 bg-mist px-4 py-3 text-sm text-ink-soft">
+    <p v-else class="mt-4 rounded-4 bg-mist px-4 py-3 text-sm text-ink-soft">
       {{ site.data.giving_closed }}
     </p>
 
@@ -84,7 +84,7 @@ const GIFT_PAGES_IN_DESK = `${links.desk}/mit-stewardship-donation-page`
               <a v-if="giving" :href="links.give(p.slug)" class="inline-flex rounded-full bg-harvest px-4 py-2 text-sm font-semibold text-white hover:bg-harvest-dark">
                 {{ __('Give') }}
               </a>
-              <span v-if="p.allow_recurring" class="inline-flex items-center gap-1 text-xs text-ink-soft">
+              <span v-if="giving && p.allow_recurring" class="inline-flex items-center gap-1 text-xs text-ink-soft">
                 <span class="lucide-repeat size-3.5" aria-hidden="true" />{{ __('Monthly giving available') }}
               </span>
             </div>

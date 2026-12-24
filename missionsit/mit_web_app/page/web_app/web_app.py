@@ -75,7 +75,8 @@ APPLICATION_TONE = {
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
 	portal = frappe.get_doc(SETTINGS)
-	on = [label for field, (label, _hint) in SWITCHES.items() if portal.get(field)]
+	missing = get_missing_setup()
+	on = [label for field, (label, _hint) in SWITCHES.items() if portal.get(field) and field not in missing]
 	address = frappe.utils.get_url(URL)
 	today = frappe.utils.today()
 	upcoming = {"status": ["in", ["Planning", "Open", "Full"]], "start_date": [">=", today]}
@@ -140,7 +141,7 @@ def get_home() -> dict:
 		],
 		attention_rows=get_attention(),
 		sections=[
-			_switches(portal),
+			_switches(portal, missing),
 			_giving(),
 			_applications(),
 			_published(),
@@ -255,17 +256,23 @@ def _without_profile() -> dict | None:
 	}
 
 
-def _switches(portal) -> dict:
-	can_edit = bool(frappe.has_permission(SETTINGS, "write"))
-	hints = {field: _(hint) for field, (_label, hint) in SWITCHES.items()}
+def get_missing_setup() -> dict[str, str]:
+	"""What to set up first, for each switch that does nothing until then."""
+	missing = {}
 	if not EmailAccount.find_default_outgoing():
-		hints["enable_subscriptions"] = _(
+		missing["enable_subscriptions"] = _(
 			"Set up an outgoing Email Account first. Each signup is confirmed by email."
 		)
 	if not get_stripe_account():
-		hints["enable_donations"] = _(
+		missing["enable_donations"] = _(
 			"Set up Stripe first, in Web App Settings. Until then nobody can give online."
 		)
+	return missing
+
+
+def _switches(portal, missing: dict[str, str]) -> dict:
+	can_edit = bool(frappe.has_permission(SETTINGS, "write"))
+	hints = {field: _(hint) for field, (_label, hint) in SWITCHES.items()} | missing
 	return mh.section(
 		"switches",
 		"switches",

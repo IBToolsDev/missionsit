@@ -511,9 +511,12 @@ def get_portal() -> dict:
 				"status",
 				"next_payment_date",
 				"missionary",
+				"pledge",
 				"stripe_account",
 			],
 		)
+		# A gift and the pledge that it pays are one promise.
+		paid = {row.pop("pledge") for row in recurring}
 		for row in recurring:
 			row.can_stop = bool(row.pop("stripe_account"))
 		pledges = frappe.get_all(
@@ -521,6 +524,7 @@ def get_portal() -> dict:
 			filters={"supporter": ["in", supporters], "status": ["in", ["Promised", "Giving", "Paused"]]},
 			fields=["name", "amount", "currency", "frequency", "status", "missionary"],
 		)
+		pledges = [pledge for pledge in pledges if pledge.name not in paid]
 	applications = frappe.get_all(
 		"Mit Trips Application",
 		filters={"email": email},

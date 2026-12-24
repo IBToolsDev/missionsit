@@ -188,7 +188,7 @@
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings
 
 ### Stewardship
-- Funds, pledges, donations and recurring donations tied together: a pledge shows what its gifts add up to, in its own currency, and its first gift moves it from Promised to Giving. A recurring gift can name the pledge it pays, and then counts once in the monthly support
+- Funds, pledges, donations and recurring donations tied together: a pledge shows what its gifts add up to, in its own currency, and its first gift moves it from Promised to Giving. A recurring gift can name the pledge it pays, and then counts once in the monthly support; when it is paused, ended or active again, the pledge follows
 - Expense tracking by category and financial period
 - Budgets, each line measured against what was spent in its own period, fund and currency, and a general ledger view for the missionary's own bookkeeping
 - A default fund, the missionary's own or a shared one, that new gifts, pledges and recurring gifts start with

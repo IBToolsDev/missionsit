@@ -17,18 +17,19 @@ one gift. What was paid, and in which currency, is what Stripe says.
 """
 
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from urllib.parse import urlencode
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, flt, get_datetime, get_url, now_datetime
+from frappe.utils import add_days, flt, get_datetime, get_url, getdate, now_datetime
 from frappe.utils.data import convert_utc_to_system_timezone
 from frappe.utils.password import get_decrypted_password
 
 from missionsit.mit_contacts.doctype.mit_contacts_supporter.mit_contacts_supporter import (
 	find_or_make_supporter,
 )
+from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import get_open_fund
 
 CHECKOUT = "Mit Stewardship Checkout"
 DONATION = "Mit Stewardship Donation"
@@ -36,7 +37,6 @@ RECURRING = "Mit Stewardship Recurring Donation"
 PLEDGE = "Mit Stewardship Pledge"
 GIFT_PAGE = "Mit Stewardship Donation Page"
 CAMPAIGN = "Mit Web App Campaign"
-FUND = "Mit Stewardship Fund"
 WEB_APP = "Mit Configs Web App Settings"
 STRIPE_SETTINGS = "Stripe Settings"
 
@@ -188,12 +188,16 @@ def open_checkout(checkout) -> str:
 	return session.url
 
 
-def get_active_campaign(name: str | None, missionary: str) -> dict | None:
-	"""The campaign *name*, when it is an active one of *missionary*."""
+def get_active_campaign(name: str | None, missionary: str, day: date | None = None) -> dict | None:
+	"""The campaign *name*, when it is an active one of *missionary* and *day*, or today, is not after
+	its end date."""
 	if not name:
 		return None
 	filters = {"name": name, "missionary": missionary, "status": "Active"}
-	return frappe.db.get_value(CAMPAIGN, filters, ["name", "campaign_name"], as_dict=True)
+	campaign = frappe.db.get_value(CAMPAIGN, filters, ["name", "campaign_name", "end_date"], as_dict=True)
+	if campaign and campaign.end_date and campaign.end_date < (day or getdate()):
+		return None
+	return campaign
 
 
 def get_session_params(checkout) -> dict:
@@ -265,14 +269,15 @@ def _is_refused(session) -> bool:
 def _record_checkout(checkout, session) -> None:
 	"""Record what was paid on Stripe's page. The caller holds the lock on *checkout*."""
 	payment = _read_invoice(session.invoice) if session.subscription else _read_session(session)
-	# A page, campaign or fund can be deleted while its giver pays.
-	links = {"donation_page": GIFT_PAGE, "campaign": CAMPAIGN, "fund": FUND}
+	# A page or campaign can be deleted while its giver pays.
+	links = {"donation_page": GIFT_PAGE, "campaign": CAMPAIGN}
 	gift = {
 		field: checkout.get(field)
 		for field, doctype in links.items()
 		if checkout.get(field) and frappe.db.exists(doctype, checkout.get(field))
 	}
 	gift["missionary"] = checkout.missionary
+	gift["fund"] = get_open_fund(checkout.fund, checkout.missionary)
 	gift["supporter"] = find_or_make_supporter(checkout.missionary, checkout.email, checkout.giver_name)
 	if session.subscription:
 		recurring = _start_recurring(checkout, session.subscription, payment, gift)
@@ -290,7 +295,7 @@ def _start_recurring(checkout, subscription, payment, gift: dict) -> str:
 		{
 			"doctype": RECURRING,
 			**{field: value for field, value in gift.items() if field != "campaign"},
-			"pledge": _find_pledge(gift["supporter"]),
+			"pledge": _find_pledge(gift["supporter"], payment.currency),
 			"amount": payment.amount,
 			"currency": payment.currency,
 			"frequency": checkout.frequency,
@@ -306,11 +311,13 @@ def _start_recurring(checkout, subscription, payment, gift: dict) -> str:
 	return doc.insert(ignore_permissions=True).name
 
 
-def _find_pledge(supporter: str) -> str | None:
-	"""The pledge that a new recurring gift of *supporter* pays: their only one, as on the form, unless another
-	recurring gift pays it already."""
+def _find_pledge(supporter: str, currency: str) -> str | None:
+	"""The pledge that a new recurring gift of *supporter* in *currency* pays: their only one in it, as on the
+	form, unless another recurring gift pays it already. An empty currency is the site's own."""
 	regular = {"status": ["in", ["Promised", "Giving"]], "frequency": ["!=", ONE_TIME]}
-	pledges = frappe.get_all(PLEDGE, filters={"supporter": supporter, **regular}, pluck="name")
+	found = frappe.get_all(PLEDGE, filters={"supporter": supporter, **regular}, fields=["name", "currency"])
+	site_currency = frappe.db.get_default("currency")
+	pledges = [pledge.name for pledge in found if (pledge.currency or site_currency) == currency]
 	if len(pledges) != 1 or frappe.db.exists(RECURRING, {"pledge": pledges[0], "status": "Active"}):
 		return None
 	return pledges[0]
@@ -362,6 +369,14 @@ def record_payment(payment, **gift) -> str:
 	return frappe.get_doc(donation).insert(ignore_permissions=True).name
 
 
+def forget_deleted(doc, method=None) -> None:
+	"""after_delete of what an Online Gift names: empty the link, because the next record can get the number of
+	the one that was deleted."""
+	for field in frappe.get_meta(CHECKOUT).get_link_fields():
+		if field.options == doc.doctype:
+			frappe.db.set_value(CHECKOUT, {field.fieldname: doc.name}, field.fieldname, None)
+
+
 # --- Gifts that repeat -------------------------------------------------------------------------------
 
 
@@ -393,16 +408,16 @@ def check_subscription(name: str) -> None:
 
 
 def _record_renewal(gift, payment) -> None:
-	"""Record one more *payment* of the Recurring Donation *gift*. Its campaign gets it while it is active."""
+	"""Record one more *payment* of the Recurring Donation *gift*. Its campaign gets it until that ends."""
 	campaign = frappe.db.get_value(CHECKOUT, {"recurring_donation": gift.name}, "campaign")
-	campaign = get_active_campaign(campaign, gift.missionary)
+	campaign = get_active_campaign(campaign, gift.missionary, payment.paid_at.date())
 	record_payment(
 		payment,
 		supporter=gift.supporter,
 		missionary=gift.missionary,
 		donation_page=gift.donation_page,
 		campaign=campaign.name if campaign else None,
-		fund=gift.fund,
+		fund=get_open_fund(gift.fund, gift.missionary),
 		is_recurring=1,
 		recurring_donation=gift.name,
 	)

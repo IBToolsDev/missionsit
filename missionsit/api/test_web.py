@@ -13,6 +13,7 @@ from frappe.tests import IntegrationTestCase
 from missionsit.api import portal, web
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_web_app.page.web_app import web_app
+from missionsit.patches import name_supporters_on_gifts
 from missionsit.test_tentmaker_scope import make_user
 from missionsit.www import missions
 from missionsit.www.apply import submit_application
@@ -23,6 +24,8 @@ LISTING = "Mit Marketplace Listing"
 PRAYER = "Mit Prayer Request"
 APPLICATION = "Mit Trips Application"
 DONATION = "Mit Stewardship Donation"
+INTERACTION = "Mit Correspondence Interaction"
+MISSIONARY = "Mit Directory Missionaries"
 MAILING_LIST = "Mit Correspondence Mailing List"
 PROFILE = "Mit Web App Missionary Profile Page"
 STORY = "Mit Web App Story"
@@ -560,12 +563,17 @@ class TestWeb(IntegrationTestCase):
 		visit = make({**visit, "visit_date": frappe.utils.today()}).name
 
 		frappe.set_user(user)
-		rows = {row["name"]: row["supporter"] for row in portal.get_records(DONATION)["rows"]}
-		self.assertEqual([rows[gift] for gift in gifts], ["Webnames Mine", theirs])
-		found = portal.get_records(DONATION, search="webnames")["rows"]
+		rows = {row["name"]: row["supporter_name"] for row in portal.get_records(DONATION)["rows"]}
+		self.assertEqual([rows[gift] for gift in gifts], ["Webnames Mine", "Webnames Theirs"])
+		found = portal.get_records(DONATION, search="names mine")["rows"]
 		self.assertEqual([row["name"] for row in found], [gifts[0]])
-		frappe.db.set_value(DONATION, gifts[1], "supporter", None)
-		self.assertFalse(portal.get_records(DONATION, search="names nobody")["rows"])
+		talk = {"doctype": INTERACTION, "missionary": missionary, "supporter": mine}
+		talks = [frappe.get_doc(talk).insert() for _number in range(2)]
+		frappe.db.set_value(INTERACTION, talks[1].name, "supporter", theirs)
+		rows = {row["name"]: row["supporter"] for row in portal.get_records(INTERACTION)["rows"]}
+		self.assertEqual([rows[talk.name] for talk in talks], ["Webnames Mine", theirs])
+		frappe.db.set_value(INTERACTION, talks[1].name, "supporter", None)
+		self.assertFalse(portal.get_records(INTERACTION, search="names nobody")["rows"])
 		record = portal.get_record(DONATION, gifts[0])
 		fields = {f["label"]: f for section in record["sections"] for f in section["fields"]}
 		self.assertEqual(fields["Supporter"]["value"], "Webnames Mine")
@@ -579,6 +587,47 @@ class TestWeb(IntegrationTestCase):
 		record = portal.get_record(MAILING_LIST, mailing_list)
 		tables = [f["rows"] for section in record["sections"] for f in section["fields"] if f.get("rows")]
 		self.assertEqual(tables[0][0]["supporter"], "Webnames Mine")
+
+	def test_an_organization_admin_and_a_trip_leader_read_names_and_no_codes(self):
+		_, missionary = make_missionary("web-admin-names")
+		admin = make_user("web-admin@example.com", "Organization Admin")
+		organization = {"doctype": "Mit Directory Organizations", "organization_name": "Webadmin Mission"}
+		organization = make({**organization, "admin_user": admin}).name
+		frappe.db.set_value(MISSIONARY, missionary, "organization", organization)
+		supporter = {"doctype": "Mit Contacts Supporter", "full_name": "Webadmin Giver"}
+		supporter = make({**supporter, "missionary": missionary})
+		promise = {"supporter": supporter.name, "amount": 5, "start_date": frappe.utils.today()}
+		pledge = make({"doctype": "Mit Stewardship Pledge", **promise})
+		recurring = make({"doctype": "Mit Stewardship Recurring Donation", **promise})
+		gift = {"doctype": DONATION, "supporter": supporter.name, "amount": 5}
+		gift = make({**gift, "donation_date": frappe.utils.today()})
+		thanks = frappe.get_doc("Mit Correspondence Gift Thank You", {"donation": gift.name})
+		trip = make({"doctype": "Mit Trips", "trip_name": "Webadmin Trip", "missionary": missionary}).name
+		expense = {"doctype": "Mit Stewardship Expense", "trip": trip, "missionary": missionary, "amount": 5}
+		make({**expense, "category": "Travel", "description": "Bus", "expense_date": frappe.utils.today()})
+
+		for name in ("Webadmin Giver", "Webadmin Donor"):
+			supporter.full_name = name
+			supporter.save()
+			for doc in (gift, pledge, recurring):
+				with self.subTest(name=name, doctype=doc.doctype), self.set_user(admin):
+					(row,) = portal.get_records(doc.doctype, search=name.lower())["rows"]
+					self.assertEqual((row["name"], row["supporter_name"]), (doc.name, name))
+					self.assertNotIn(supporter.name, row.values())
+					sections = portal.get_record(doc.doctype, doc.name)["sections"]
+					fields = {f["label"]: f["value"] for section in sections for f in section["fields"]}
+					self.assertEqual(fields["Supporter"], name)
+		with self.set_user(admin):
+			(row,) = portal.get_records(thanks.doctype, search="webadmin")["rows"]
+			self.assertNotIn(supporter.name, row.values())
+		with self.set_user(make_user("web-leader@example.com", "Trip Leader")):
+			rows = portal.get_records("Mit Stewardship Expense")["rows"]
+		title = frappe.db.get_value(MISSIONARY, missionary, "missionary_name")
+		self.assertIn(title, [row["missionary"] for row in rows])
+
+		frappe.db.set_value(DONATION, gift.name, "supporter_name", None)
+		name_supporters_on_gifts.execute()
+		self.assertEqual(frappe.db.get_value(DONATION, gift.name, "supporter_name"), "Webadmin Donor")
 
 	def test_a_portal_record_keeps_the_lines_of_a_text_and_an_address_on_one(self):
 		_, missionary = make_missionary("web-lines")

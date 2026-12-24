@@ -44,7 +44,7 @@ def mark_first_gift(doc, method=None):
 
 def create_thank_you_task(doc, method=None):
 	"""Create a Thank You Ministry Task when a first gift is recorded. Runs on after_insert."""
-	if not doc.is_first_gift:
+	if not has_first_gift_task(doc):
 		return
 	task = frappe.get_doc(
 		{
@@ -56,6 +56,13 @@ def create_thank_you_task(doc, method=None):
 		}
 	)
 	task.insert(ignore_permissions=True)
+
+
+def has_first_gift_task(gift) -> bool:
+	"""Whether *gift* asks for a task: a first gift, of a supporter who is not marked Do Not Contact."""
+	return bool(gift.is_first_gift) and (
+		frappe.db.get_value(SUPPORTER, gift.supporter, "status") != "Do Not Contact"
+	)
 
 
 def get_first_gift_task(gift) -> dict:
@@ -81,7 +88,7 @@ def refresh_thank_you_task(doc, method=None) -> None:
 	tasks = []
 	if before.is_first_gift and not (is_moved and pass_on_first_gift(before)):
 		tasks = get_open_tasks(before)
-	if not doc.is_first_gift:
+	if not has_first_gift_task(doc):
 		cancel_tasks(tasks)
 	elif tasks:
 		for name in tasks:

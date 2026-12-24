@@ -8,6 +8,7 @@
   "naming_series",
   "missionary",
   "missionary_name",
+  "furlough_title",
   "status",
   "column_break_1",
   "furlough_type",
@@ -45,6 +46,13 @@
    "fieldname": "missionary_name",
    "fieldtype": "Data",
    "label": "Missionary Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "furlough_title",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Title",
    "read_only": 1
   },
   {
@@ -199,7 +207,7 @@
    "link_fieldname": "furlough"
   }
  ],
- "modified": "2026-12-23 09:55:52.487152",
+ "modified": "2026-12-23 20:23:03.079496",
  "modified_by": "Administrator",
  "module": "Mit Furlough",
  "name": "Mit Furlough",
@@ -243,9 +251,10 @@
    "write": 0
   }
  ],
- "search_fields": "missionary,status,start_date",
+ "search_fields": "furlough_title,missionary,status,start_date",
+ "show_title_field_in_link": 1,
  "sort_field": "start_date",
  "sort_order": "DESC",
- "title_field": "missionary_name",
+ "title_field": "furlough_title",
  "track_changes": 1
 }

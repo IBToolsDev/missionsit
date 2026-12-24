@@ -289,6 +289,37 @@ def has_organization_permission(doc, ptype=None, user=None) -> bool:
 	return bool(organization) and doc.name == organization
 
 
+# --- Files: with the record they are attached to -------------------------------------------------------
+
+
+def file_conditions(user: str | None = None, doctype: str | None = None) -> str:
+	"""permission_query_conditions for File: a private file of a record of this app is listed for whoever finds
+	that record in its own list, and for the user who added the file. Frappe lists it by the role alone."""
+	user = user or frappe.session.user
+	if "System Manager" in frappe.get_roles(user):
+		return ""
+	attached = frappe.get_all("File", {"is_private": 1}, pluck="attached_to_doctype", distinct=True)
+	limited = {name for name in attached if name in frappe.get_hooks("has_permission") and is_ours(name)}
+	if not limited:
+		return ""
+	rules = [
+		"`tabFile`.`is_private` = 0",
+		f"`tabFile`.`owner` = {frappe.db.escape(user)}",
+		"`tabFile`.`attached_to_doctype` is null",
+		f"`tabFile`.`attached_to_doctype` not in ({', '.join(map(frappe.db.escape, sorted(limited)))})",
+	]
+	for name in sorted(limited):
+		if frappe.has_permission(name, "read", user=user):
+			records = frappe.qb.get_query(
+				name, fields=["name"], ignore_permissions=False, user=user
+			).get_sql()
+			rules.append(
+				f"(`tabFile`.`attached_to_doctype` = {frappe.db.escape(name)}"
+				f" and `tabFile`.`attached_to_name` in ({records}))"
+			)
+	return " or ".join(rules)
+
+
 # --- Every record stays where it is stored -------------------------------------------------------------
 
 

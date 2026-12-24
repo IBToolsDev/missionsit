@@ -10,8 +10,9 @@ from frappe.utils import add_days, getdate, now_datetime, today
 
 from missionsit.api.giving import stop_gift
 from missionsit.api.web import get_portal
-from missionsit.mit_deputation.test_deputation_log import make
+from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship import online_giving
+from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import FUND
 from missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation import (
 	advance_due_recurring_donations,
 )
@@ -20,6 +21,7 @@ from missionsit.mit_stewardship.online_giving import (
 	RECURRING,
 	StripeError,
 	check_checkout,
+	check_open_checkouts,
 	check_subscription,
 	check_subscriptions,
 )
@@ -43,6 +45,13 @@ class RecurringGivingTestCase(OnlineGivingTestCase):
 		self.assertEqual(check_checkout(checkout.name), "paid")
 		checkout.reload()
 		return frappe.get_doc(RECURRING, checkout.recurring_donation)
+
+	def make_pledge(self, **values):
+		"""A promise of the giver, from before they give online."""
+		supporter = {"doctype": SUPPORTER, "missionary": self.missionary, "email": EMAIL}
+		supporter = make({**supporter, "full_name": "Lydia Purple"}).name
+		pledge = {"doctype": PLEDGE, "supporter": supporter, "start_date": "2026-01-01", "amount": 40}
+		return make({**pledge, "currency": "USD", "frequency": "Monthly", "status": "Promised", **values})
 
 	def get_subscription(self, gift):
 		return self.stripe.stored[gift.gateway_subscription_id]
@@ -89,15 +98,17 @@ class TestStart(RecurringGivingTestCase):
 		self.assertEqual((donation.amount, donation.supporter), (40, gift.supporter))
 
 	def test_the_gift_pays_the_only_pledge_of_its_giver(self):
-		supporter = {"doctype": SUPPORTER, "missionary": self.missionary, "email": EMAIL}
-		supporter = make({**supporter, "full_name": "Lydia Purple"}).name
-		pledge = {"doctype": PLEDGE, "supporter": supporter, "start_date": "2026-01-01", "amount": 40}
-		pledge = make({**pledge, "currency": "USD", "frequency": "Monthly", "status": "Promised"})
+		pledge = self.make_pledge()
 		self.assertEqual(self.give(amount="40").pledge, pledge.name)
 		pledge.reload()
 		self.assertEqual((pledge.received, pledge.status), (40, "Giving"))
 		# A second gift is on top of the pledge.
 		self.assertFalse(self.give(amount="5").pledge)
+
+	def test_a_gift_pays_only_a_pledge_in_its_own_currency(self):
+		self.make_pledge(amount=10)
+		euros = self.make_page("Gifts in euros", currency="EUR", allow_recurring=1)
+		self.assertFalse(self.give(page=euros, amount="100").pledge)
 
 	def test_a_first_payment_that_fails_starts_nothing(self):
 		checkout = self.start_and_get(frequency="Monthly")
@@ -133,6 +144,35 @@ class TestRenewal(RecurringGivingTestCase):
 		self.stripe.charge(self.get_subscription(gift), 1, 2500)
 		check_subscription(gift.name)
 		self.assertEqual([g.campaign for g in self.get_gifts()], [campaign.name, None])
+
+	def test_a_campaign_gets_no_gifts_after_its_last_day(self):
+		campaign = self.make_campaign(self.missionary, end_date=today())
+		gift = self.give(campaign=campaign.name)
+		campaign.db_set({"start_date": "2026-01-01", "end_date": "2026-04-01"})
+		self.assertFalse(self.start_and_get(campaign=campaign.name).campaign)
+		for month in (1, 2):
+			self.stripe.charge(self.get_subscription(gift), month, 2500)
+		# The job runs later than the last day, on which the second payment came.
+		check_subscription(gift.name)
+		self.assertEqual([g.campaign for g in self.get_gifts()], [campaign.name, campaign.name, None])
+
+	def test_a_fund_that_went_to_another_missionary_does_not_lose_the_payments(self):
+		fund = make({"doctype": FUND, "fund_name": "Shared until today"})
+		default = make({"doctype": FUND, "fund_name": "Own", "missionary": self.missionary, "is_default": 1})
+		self.page.db_set("fund", fund.name)
+		gift = self.give()
+		once = self.start_and_get()
+		_user, other = make_missionary("fund-owner")
+		fund.missionary = other
+		fund.save()
+		self.assertIn("in 1 recurring gifts and 1 gift pages", str(frappe.get_message_log()[-1]))
+
+		self.stripe.charge(self.get_subscription(gift), 1, 2500)
+		self.stripe.pay(once)
+		check_subscriptions()
+		check_open_checkouts()
+		self.log.assert_not_called()
+		self.assertEqual([g.fund for g in self.get_gifts()], [fund.name, default.name, default.name])
 
 	def test_a_refunded_gift_that_was_deleted_stays_deleted(self):
 		gift = self.give()
@@ -256,6 +296,62 @@ class TestChange(RecurringGivingTestCase):
 		gift = self.give()
 		with self.assertRaisesRegex(frappe.ValidationError, "Set this gift to Cancelled first"):
 			gift.delete()
+
+
+class TestPledge(RecurringGivingTestCase):
+	"""The pledge that a gift by card pays. It is the pledge that counts as monthly support."""
+
+	def setUp(self):
+		super().setUp()
+		self.pledge = self.make_pledge()
+		self.gift = self.give(amount="40")
+
+	def check_pledge(self, status: str) -> None:
+		self.assertEqual(self.pledge.reload().status, status)
+
+	def test_a_pledge_pauses_and_goes_on_with_its_gift(self):
+		self.set_status(self.gift, "Paused")
+		self.check_pledge("Paused")
+		self.set_status(self.gift, "Active")
+		self.check_pledge("Giving")
+		self.set_status(self.gift, "Completed")
+		self.check_pledge("Ended")
+
+	def test_a_gift_that_its_giver_stops_is_no_monthly_support_any_more(self):
+		goal = {"doctype": "Mit Deputation Support Goal", "goal_name": "Support", "monthly_goal": 100}
+		goal = make({**goal, "missionary": self.missionary, "currency": "USD"})
+		self.assertEqual(goal.pledged_monthly, 40)
+		giver = self.make_giver(EMAIL)
+		self.stop_as(giver, self.gift)
+		self.check_pledge("Lapsed")
+		self.assertEqual(goal.reload().pledged_monthly, 0)
+		frappe.set_user(giver)
+		portal = get_portal()
+		self.assertEqual((portal["recurring"], portal["pledges"]), ([], []))
+
+	def test_a_gift_that_ended_at_stripe_ends_its_pledge(self):
+		self.get_subscription(self.gift).status = "canceled"
+		check_subscriptions()
+		self.check_pledge("Lapsed")
+
+	def test_a_pledge_that_another_gift_pays_goes_on(self):
+		by_hand = {"doctype": RECURRING, "supporter": self.gift.supporter, "missionary": self.missionary}
+		make({**by_hand, "amount": 40, "start_date": today(), "pledge": self.pledge.name})
+		self.set_status(self.gift, "Cancelled")
+		self.check_pledge("Giving")
+
+	def test_a_pledge_that_was_ended_by_hand_stays_so(self):
+		self.pledge.db_set("status", "Ended")
+		self.set_status(self.gift, "Cancelled")
+		self.check_pledge("Ended")
+
+	def test_the_member_portal_shows_a_gift_and_its_pledge_once(self):
+		frappe.set_user(self.make_giver(EMAIL))
+		for status in ("Active", "Paused"):
+			self.gift.db_set("status", status)
+			portal = get_portal()
+			self.assertEqual([gift.name for gift in portal["recurring"]], [self.gift.name])
+			self.assertEqual(portal["pledges"], [])
 
 
 class TestPortal(RecurringGivingTestCase):
