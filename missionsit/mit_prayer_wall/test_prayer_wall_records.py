@@ -295,6 +295,27 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		comments = {"reference_doctype": ALERT, "reference_name": alert.name, "comment_type": "Info"}
 		self.assertIn("Pray Texted", frappe.db.get_value("Comment", comments, "content"))
 
+	def test_who_shares_an_email_address_still_gets_a_text(self):
+		contact = {"doctype": "Mit Contacts Supporter", "missionary": self.a, "consent_email": 1}
+		contact["email"] = "pray-couple@example.com"
+		people = {"Pray Ann": "555 0108", "Pray Bob": "555 0109", "Pray Child": "555 0109", "Pray Dan": None}
+		members = [
+			{"supporter": make({**contact, "full_name": name, "mobile_no": mobile}).name}
+			for name, mobile in people.items()
+		]
+		team = {"doctype": "Mit Prayer Team", "team_name": "Pray Couple", "missionary": self.a}
+		team = make({**team, "members": members}).name
+
+		def reach(use_sms: bool) -> list[tuple]:
+			found = mit_prayer_alert.get_reachable_people(team, use_sms)
+			return [(person["recipient_name"], person["email"], person["mobile_no"]) for person in found]
+
+		ann = ("Pray Ann", contact["email"], "555 0108")
+		self.assertEqual(reach(use_sms=True), [ann, ("Pray Bob", None, "555 0109")])
+		frappe.clear_messages()
+		self.assertEqual(reach(use_sms=False), [ann])
+		self.assertFalse(frappe.get_message_log())
+
 	def send_to_mobiles(self, title: str, mobiles: tuple, sms) -> tuple:
 		"""Send an alert to people with only a mobile number, with *sms* as the gateway. Returns the alert, and
 		how often its job stored what it did."""
