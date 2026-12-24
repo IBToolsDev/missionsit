@@ -145,14 +145,15 @@ const shared = computed(() =>
           <section v-for="p in data.pages" :key="p.name" class="rounded-6 border border-ink/10 p-5">
             <h2 class="heading t-h4">{{ p.title }}</h2>
             <GoalBar class="mt-4" :raised="p.raised" :goal="p.goal_amount" :currency="p.currency" />
-            <a
-              v-if="site.data?.enable_donations !== false"
-              :href="links.give(p.slug)"
-              class="mt-5 flex justify-center rounded-full bg-harvest px-4 py-2.5 text-sm font-semibold text-white hover:bg-harvest-dark"
-            >
-              {{ __('Give to {0}', [first]) }}
-            </a>
-            <p v-if="p.allow_recurring" class="mt-2 text-center text-xs text-ink-soft">{{ __('Monthly giving is available.') }}</p>
+            <template v-if="site.data?.enable_donations !== false">
+              <a
+                :href="links.give(p.slug)"
+                class="mt-5 flex justify-center rounded-full bg-harvest px-4 py-2.5 text-sm font-semibold text-white hover:bg-harvest-dark"
+              >
+                {{ __('Give to {0}', [first]) }}
+              </a>
+              <p v-if="p.allow_recurring" class="mt-2 text-center text-xs text-ink-soft">{{ __('Monthly giving is available.') }}</p>
+            </template>
           </section>
           <section v-if="data.trips.length" class="rounded-6 bg-mist p-5">
             <h2 class="heading t-h4">{{ __('Go with {0}', [first]) }}</h2>
