@@ -206,6 +206,14 @@ class TestPledges(IntegrationTestCase):
 		pledge.db_set({"status": "Giving", "frequency": "One-time"})
 		self.assertEqual(committed(), {125})
 
+	def test_a_promise_that_a_recurring_gift_pays_is_not_promised_again(self):
+		frappe.db.set_value("Mit Directory Missionaries", self.missionary, "full_support_target", 1000)
+		self.pledge(40, status="Promised")
+		self.recurring(100, self.pledge(100, status="Promised"))
+		frappe.set_user(self.user)
+		support = overview.get_support()
+		self.assertEqual((support["committed"], support["promised"]), (100, 40))
+
 	def test_a_support_goal_counts_recurring_gifts_that_pay_no_pledge(self):
 		goal = self.goal(200)
 		pledge = self.pledge(100, status="Promised")

@@ -236,8 +236,8 @@ def get_support() -> dict | None:
 
 	A Missionary user sees their own record. An Organization Admin sees the organization's
 	missionaries, added together. Committed support is pledges that are giving plus active
-	recurring gifts, each turned into a monthly amount and counted once. Promised pledges are shown apart,
-	since they are not coming in yet.
+	recurring gifts, each turned into a monthly amount and counted once. Promised pledges that no recurring
+	gift pays are shown apart, since they are not coming in yet.
 
 	Only one currency counts, the one that most of the targets are in, and the note says what is left out.
 
@@ -260,7 +260,9 @@ def get_support() -> dict | None:
 	theirs = {"missionary": ["in", [m.name for m in targeted]]}
 	giving, recurring = mh.commitments(theirs)
 	committed, other_committed = monthly(giving + recurring)
-	promised, other_promised = monthly(mh.monthly_rows(mh.PLEDGE, {**theirs, "status": "Promised"}))
+	paid = {gift.pledge for gift in recurring}
+	still_promised = mh.monthly_rows(mh.PLEDGE, {**theirs, "status": "Promised"})
+	promised, other_promised = monthly([pledge for pledge in still_promised if pledge.name not in paid])
 	target = sum(m.full_support_target for m in targeted)
 
 	return {
