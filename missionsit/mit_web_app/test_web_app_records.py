@@ -16,6 +16,7 @@ from frappe.utils import add_days, today
 
 from missionsit.api.web import get_missionaries
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_web_app.page.web_app import web_app
 from missionsit.patches import (
 	give_subscribers_email_consent,
 	move_pages_to_free_addresses,
@@ -492,3 +493,23 @@ class TestWebAppRecords(IntegrationTestCase):
 		frappe.set_user(user)
 		self.assertEqual(frappe.get_list(profile, filters={"name": ["in", pages]}, pluck="name"), [own])
 		self.assertEqual([p for p in pages if frappe.has_permission(profile, "read", p)], [own])
+
+	def test_the_home_names_only_switches_that_work(self):
+		roll_back_settings(self)
+		frappe.db.set_single_value(
+			web_app.SETTINGS, {"enable_donations": 1, "enable_subscriptions": 1, "enable_contact_form": 1}
+		)
+		frappe.clear_document_cache(web_app.SETTINGS, web_app.SETTINGS)
+
+		def get_headline(ready: bool) -> str:
+			account = frappe._dict(name="Set up") if ready else None
+			with (
+				patch.object(web_app, "get_stripe_account", return_value=account),
+				patch.object(web_app.EmailAccount, "find_default_outgoing", return_value=account),
+			):
+				return web_app.get_home()["headline"]
+
+		for label in ("online giving", "update signups"):
+			self.assertIn(label, get_headline(ready=True))
+			self.assertNotIn(label, get_headline(ready=False))
+		self.assertIn("contact form", get_headline(ready=False))
