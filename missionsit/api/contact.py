@@ -13,6 +13,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.rate_limiter import rate_limit
+from frappe.utils import strip_html
 
 from missionsit.api.web import _clean, _portal_on, _published_profiles
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
@@ -99,7 +100,8 @@ def change_subscription(key: str, subscribe: int | str | bool) -> dict:
 
 
 def _get_person(name, email) -> tuple[str, str]:
-	name, email = _clean(name), (_clean(email) or "").lower()
+	# Without tags, because saving takes them out, and a name of nothing else would be left empty.
+	name, email = _clean(strip_html(str(name or ""))), (_clean(email) or "").lower()
 	if not name:
 		frappe.throw(_("Add your name."))
 	if not email:

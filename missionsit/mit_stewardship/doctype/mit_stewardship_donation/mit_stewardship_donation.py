@@ -59,7 +59,8 @@ def get_first_gift_task(gift) -> dict:
 	"""Whom the task for the first gift *gift* thanks, and whose task it is."""
 	who = frappe.db.get_value(SUPPORTER, gift.supporter, "full_name") or gift.supporter
 	return {
-		"title": frappe._("Thank {0} for their first gift").format(who),
+		# A long name must not keep the gift from being recorded.
+		"title": frappe._("Thank {0} for their first gift").format(who)[:140],
 		"task_type": "Thank You",
 		"tag": "Thank",
 		"supporter": gift.supporter,

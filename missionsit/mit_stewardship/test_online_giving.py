@@ -222,6 +222,7 @@ class TestStartCheckout(OnlineGivingTestCase):
 		for field in ("giver_name", "email"):
 			with self.subTest(field), self.assertRaises(frappe.ValidationError):
 				self.start(**{field: " "})
+		self.assert_refused("Add your name", giver_name="<Lydia>")
 		with self.assertRaises(frappe.ValidationError):
 			self.start(email="not an address")
 		self.assertEqual(self.stripe.sent, [])
@@ -357,6 +358,16 @@ class TestPayment(OnlineGivingTestCase):
 		intent.status = "requires_payment_method"
 		self.assertEqual(check_checkout(checkout.name), "expired")
 		self.assertEqual(self.get_gifts(), [])
+
+	def test_the_name_of_a_giver_does_not_lose_the_gift(self):
+		names = {"x" * 140: "x" * 140, "<b>Lydia</b> Purple": "Lydia Purple", "Tom & Jane <3": "Tom & Jane <3"}
+		for typed, kept in names.items():
+			with self.subTest(typed):
+				checkout = self.start_and_get(giver_name=typed, email=f"{len(typed)}@example.com")
+				self.stripe.pay(checkout)
+				self.assertEqual(check_checkout(checkout.name), "paid")
+				supporter = self.get_gifts()[-1].supporter
+				self.assertEqual(frappe.db.get_value(SUPPORTER, supporter, "full_name"), kept)
 
 	def test_a_page_that_is_gone_does_not_lose_the_gift(self):
 		checkout = self.start_and_get()
