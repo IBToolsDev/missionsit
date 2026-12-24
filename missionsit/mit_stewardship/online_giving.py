@@ -29,6 +29,7 @@ from frappe.utils.password import get_decrypted_password
 from missionsit.mit_contacts.doctype.mit_contacts_supporter.mit_contacts_supporter import (
 	find_or_make_supporter,
 )
+from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import get_open_fund
 
 CHECKOUT = "Mit Stewardship Checkout"
 DONATION = "Mit Stewardship Donation"
@@ -36,7 +37,6 @@ RECURRING = "Mit Stewardship Recurring Donation"
 PLEDGE = "Mit Stewardship Pledge"
 GIFT_PAGE = "Mit Stewardship Donation Page"
 CAMPAIGN = "Mit Web App Campaign"
-FUND = "Mit Stewardship Fund"
 WEB_APP = "Mit Configs Web App Settings"
 STRIPE_SETTINGS = "Stripe Settings"
 
@@ -269,14 +269,15 @@ def _is_refused(session) -> bool:
 def _record_checkout(checkout, session) -> None:
 	"""Record what was paid on Stripe's page. The caller holds the lock on *checkout*."""
 	payment = _read_invoice(session.invoice) if session.subscription else _read_session(session)
-	# A page, campaign or fund can be deleted while its giver pays.
-	links = {"donation_page": GIFT_PAGE, "campaign": CAMPAIGN, "fund": FUND}
+	# A page or campaign can be deleted while its giver pays.
+	links = {"donation_page": GIFT_PAGE, "campaign": CAMPAIGN}
 	gift = {
 		field: checkout.get(field)
 		for field, doctype in links.items()
 		if checkout.get(field) and frappe.db.exists(doctype, checkout.get(field))
 	}
 	gift["missionary"] = checkout.missionary
+	gift["fund"] = get_open_fund(checkout.fund, checkout.missionary)
 	gift["supporter"] = find_or_make_supporter(checkout.missionary, checkout.email, checkout.giver_name)
 	if session.subscription:
 		recurring = _start_recurring(checkout, session.subscription, payment, gift)
@@ -408,7 +409,7 @@ def _record_renewal(gift, payment) -> None:
 		missionary=gift.missionary,
 		donation_page=gift.donation_page,
 		campaign=campaign.name if campaign else None,
-		fund=gift.fund,
+		fund=get_open_fund(gift.fund, gift.missionary),
 		is_recurring=1,
 		recurring_donation=gift.name,
 	)

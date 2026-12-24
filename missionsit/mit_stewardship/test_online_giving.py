@@ -14,6 +14,7 @@ from frappe.utils import add_days, add_to_date, now_datetime
 from missionsit.api.giving import start_checkout
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship import online_giving
+from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import FUND
 from missionsit.mit_stewardship.online_giving import (
 	CAMPAIGN,
 	CHECKOUT,
@@ -282,7 +283,7 @@ class TestStartCheckout(OnlineGivingTestCase):
 class TestPayment(OnlineGivingTestCase):
 	def test_a_payment_becomes_a_gift(self):
 		campaign = self.make_campaign(self.missionary)
-		fund = make({"doctype": online_giving.FUND, "fund_name": "Roof", "missionary": self.missionary})
+		fund = make({"doctype": FUND, "fund_name": "Roof", "missionary": self.missionary})
 		page = self.make_page("Page with a fund", fund=fund.name)
 		checkout = self.start_and_get(page, campaign=campaign.name)
 		self.stripe.pay(checkout)
@@ -386,7 +387,6 @@ class TestPayment(OnlineGivingTestCase):
 		check_checkout(checkout.name)
 		(gift,) = self.get_gifts()
 		self.assertFalse(gift.donation_page)
-
 
 class TestJobs(OnlineGivingTestCase):
 	def test_the_hourly_job_finds_who_did_not_come_back(self):

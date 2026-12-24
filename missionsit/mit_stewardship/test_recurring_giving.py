@@ -10,8 +10,9 @@ from frappe.utils import add_days, getdate, now_datetime, today
 
 from missionsit.api.giving import stop_gift
 from missionsit.api.web import get_portal
-from missionsit.mit_deputation.test_deputation_log import make
+from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship import online_giving
+from missionsit.mit_stewardship.doctype.mit_stewardship_fund.mit_stewardship_fund import FUND
 from missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation import (
 	advance_due_recurring_donations,
 )
@@ -20,6 +21,7 @@ from missionsit.mit_stewardship.online_giving import (
 	RECURRING,
 	StripeError,
 	check_checkout,
+	check_open_checkouts,
 	check_subscription,
 	check_subscriptions,
 )
@@ -153,6 +155,24 @@ class TestRenewal(RecurringGivingTestCase):
 		# The job runs later than the last day, on which the second payment came.
 		check_subscription(gift.name)
 		self.assertEqual([g.campaign for g in self.get_gifts()], [campaign.name, campaign.name, None])
+
+	def test_a_fund_that_went_to_another_missionary_does_not_lose_the_payments(self):
+		fund = make({"doctype": FUND, "fund_name": "Shared until today"})
+		default = make({"doctype": FUND, "fund_name": "Own", "missionary": self.missionary, "is_default": 1})
+		self.page.db_set("fund", fund.name)
+		gift = self.give()
+		once = self.start_and_get()
+		_user, other = make_missionary("fund-owner")
+		fund.missionary = other
+		fund.save()
+		self.assertIn("in 1 recurring gifts and 1 gift pages", str(frappe.get_message_log()[-1]))
+
+		self.stripe.charge(self.get_subscription(gift), 1, 2500)
+		self.stripe.pay(once)
+		check_subscriptions()
+		check_open_checkouts()
+		self.log.assert_not_called()
+		self.assertEqual([g.fund for g in self.get_gifts()], [fund.name, default.name, default.name])
 
 	def test_a_refunded_gift_that_was_deleted_stays_deleted(self):
 		gift = self.give()
