@@ -426,11 +426,11 @@ def change_subscription(gift) -> None:
 		log_failure(gift.name)
 		if gift.flags.stopped_by_giver:
 			frappe.throw(_("Your gift could not be stopped. Please try again later, or contact the office."))
-		if goes_on or not error.is_unknown:
+		if goes_on or (_get_secret_key(gift.stripe_account) and not error.is_unknown):
 			frappe.throw(
 				_("Stripe could not change this gift, so it stays as it was. Please try again later.")
 			)
-		# The site has other keys now. The office can still close the gift here, and hears what is left to do.
+		# The site has other keys now, or none. The office can still close the gift, and hears what is left to do.
 		frappe.msgprint(
 			_("Stripe does not know this gift any more. If the card is still charged, stop it in Stripe."),
 			indicator="orange",

@@ -3,12 +3,15 @@
 
 """Tests for gifts by card that repeat: from the first payment, through each later one, to the last."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import add_days, getdate, now_datetime, today
 
 from missionsit.api.giving import stop_gift
 from missionsit.api.web import get_portal
 from missionsit.mit_deputation.test_deputation_log import make
+from missionsit.mit_stewardship import online_giving
 from missionsit.mit_stewardship.doctype.mit_stewardship_recurring_donation.mit_stewardship_recurring_donation import (
 	advance_due_recurring_donations,
 )
@@ -29,6 +32,7 @@ class RecurringGivingTestCase(OnlineGivingTestCase):
 	def setUp(self):
 		super().setUp()
 		self.page.db_set("allow_recurring", 1)
+		self.key = self.enterContext(patch.object(online_giving, "_get_secret_key", return_value="sk"))
 		# The daily job asks about every gift by card of the site.
 		frappe.db.set_value(RECURRING, {"stripe_account": ["is", "set"]}, "stripe_account", None)
 
@@ -222,6 +226,15 @@ class TestChange(RecurringGivingTestCase):
 		self.set_status(gift, "Cancelled")
 		self.assertIn("stop it in Stripe", str(frappe.get_message_log()[-1]))
 		self.assertEqual(frappe.db.get_value(RECURRING, gift.name, "status"), "Cancelled")
+
+	def test_a_gift_whose_stripe_account_is_gone_can_still_be_closed(self):
+		gift = self.give()
+		self.key.return_value = None
+		self.stripe.error = StripeError("AuthenticationError: No API key provided")
+		with self.assertRaisesRegex(frappe.ValidationError, "stays as it was"):
+			self.set_status(gift, "Paused")
+		self.set_status(gift, "Cancelled")
+		self.assertIn("stop it in Stripe", str(frappe.get_message_log()[-1]))
 
 	def test_what_stripe_says_is_not_changed_by_hand(self):
 		gift = self.give(amount="40")
