@@ -309,6 +309,8 @@ class TestWebAppRecords(IntegrationTestCase):
 		give(missionary, campaign, 100)
 		doc.reload()
 		self.assertEqual((doc.matched_so_far, doc.status), (300, "Met"))
+		doc.db_set("status", "Paid")
+		self.assertEqual(make(frappe.copy_doc(doc, ignore_no_copy=False)).status, "Met")
 		update = make({"doctype": P + "Campaign Update", "campaign": campaign, "update_title": "Halfway"})
 		self.assertEqual((update.missionary, update.raised_when_posted), (missionary, 200))
 
