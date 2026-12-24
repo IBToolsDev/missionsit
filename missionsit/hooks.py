@@ -193,6 +193,7 @@ doc_events = {
 			"missionsit.mit_stewardship.doctype.mit_stewardship_agency_statement.mit_stewardship_agency_statement.refresh_for_gift",
 			"missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.refresh_for_gift",
 			"missionsit.mit_stewardship.doctype.mit_stewardship_donation.mit_stewardship_donation.drop_first_gift",
+			"missionsit.mit_stewardship.online_giving.forget_deleted",
 		],
 	},
 	"Mit Stewardship Pledge": {
@@ -254,6 +255,7 @@ doc_events = {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 		"validate": "missionsit.mit_stewardship.ledger.check_accounts",
 		"on_update": "missionsit.pictures.publish_shown_pictures",
+		"after_delete": "missionsit.mit_stewardship.online_giving.forget_deleted",
 	},
 	# Refused before the giver pays: a gift cannot go to the fund of another missionary.
 	"Mit Stewardship Checkout": {
@@ -265,7 +267,10 @@ doc_events = {
 			"missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.follow_recurring_gift",
 			"missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
 		],
-		"after_delete": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
+		"after_delete": [
+			"missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
+			"missionsit.mit_stewardship.online_giving.forget_deleted",
+		],
 	},
 	"Mit Web App Missionary Profile Page": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -300,6 +305,7 @@ doc_events = {
 	"Mit Web App Campaign": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 		"on_update": "missionsit.pictures.publish_shown_pictures",
+		"after_delete": "missionsit.mit_stewardship.online_giving.forget_deleted",
 	},
 	"Mit Furlough": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -622,6 +628,7 @@ doc_events = {
 	},
 	"Mit Stewardship Fund": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"after_delete": "missionsit.mit_stewardship.online_giving.forget_deleted",
 	},
 	"Flow Agent": {
 		"validate": "missionsit.ai.flow_switch.check_agent",
@@ -1000,7 +1007,8 @@ has_permission = {
 	"Flow Knowledge Source": "missionsit.ai.flow_switch.has_knowledge_source_permission",
 }
 
-# An Online Gift only tells how a gift came in. It does not keep the gift or its page from being deleted.
+# An Online Gift only tells how a gift came in. It does not keep the gift or its page from being deleted, and
+# forgets the one that was (missionsit.mit_stewardship.online_giving.forget_deleted).
 ignore_links_on_delete = ["Mit Stewardship Checkout"]
 
 scheduler_events = {

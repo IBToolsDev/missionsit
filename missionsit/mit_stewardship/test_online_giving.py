@@ -388,6 +388,20 @@ class TestPayment(OnlineGivingTestCase):
 		(gift,) = self.get_gifts()
 		self.assertFalse(gift.donation_page)
 
+	def test_a_deleted_gift_leaves_its_number_to_another(self):
+		first, second = self.start_and_get(), self.start_and_get()
+		self.stripe.pay(first)
+		check_checkout(first.name)
+		(gift,) = self.get_gifts()
+		frappe.delete_doc(DONATION, gift.name)
+		self.stripe.pay(second)
+		check_checkout(second.name)
+		(new,) = self.get_gifts()
+		self.assertEqual(new.name, gift.name)
+		self.assertEqual((first.reload().status, first.donation), ("Paid", None))
+		self.assertEqual(second.reload().donation, new.name)
+
+
 class TestJobs(OnlineGivingTestCase):
 	def test_the_hourly_job_finds_who_did_not_come_back(self):
 		paid, left = self.start_and_get(), self.start_and_get(email="left@example.com")

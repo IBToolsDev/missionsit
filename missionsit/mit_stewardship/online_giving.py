@@ -369,6 +369,14 @@ def record_payment(payment, **gift) -> str:
 	return frappe.get_doc(donation).insert(ignore_permissions=True).name
 
 
+def forget_deleted(doc, method=None) -> None:
+	"""after_delete of what an Online Gift names: empty the link, because the next record can get the number of
+	the one that was deleted."""
+	for field in frappe.get_meta(CHECKOUT).get_link_fields():
+		if field.options == doc.doctype:
+			frappe.db.set_value(CHECKOUT, {field.fieldname: doc.name}, field.fieldname, None)
+
+
 # --- Gifts that repeat -------------------------------------------------------------------------------
 
 
