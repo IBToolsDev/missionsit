@@ -143,6 +143,17 @@ class TestRenewal(RecurringGivingTestCase):
 		check_subscription(gift.name)
 		self.assertEqual([g.campaign for g in self.get_gifts()], [campaign.name, None])
 
+	def test_a_campaign_gets_no_gifts_after_its_last_day(self):
+		campaign = self.make_campaign(self.missionary, end_date=today())
+		gift = self.give(campaign=campaign.name)
+		campaign.db_set({"start_date": "2026-01-01", "end_date": "2026-04-01"})
+		self.assertFalse(self.start_and_get(campaign=campaign.name).campaign)
+		for month in (1, 2):
+			self.stripe.charge(self.get_subscription(gift), month, 2500)
+		# The job runs later than the last day, on which the second payment came.
+		check_subscription(gift.name)
+		self.assertEqual([g.campaign for g in self.get_gifts()], [campaign.name, campaign.name, None])
+
 	def test_a_refunded_gift_that_was_deleted_stays_deleted(self):
 		gift = self.give()
 		self.stripe.charge(self.get_subscription(gift), 1, 2500)

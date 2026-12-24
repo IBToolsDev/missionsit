@@ -17,12 +17,12 @@ one gift. What was paid, and in which currency, is what Stripe says.
 """
 
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from urllib.parse import urlencode
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, flt, get_datetime, get_url, now_datetime
+from frappe.utils import add_days, flt, get_datetime, get_url, getdate, now_datetime
 from frappe.utils.data import convert_utc_to_system_timezone
 from frappe.utils.password import get_decrypted_password
 
@@ -188,12 +188,16 @@ def open_checkout(checkout) -> str:
 	return session.url
 
 
-def get_active_campaign(name: str | None, missionary: str) -> dict | None:
-	"""The campaign *name*, when it is an active one of *missionary*."""
+def get_active_campaign(name: str | None, missionary: str, day: date | None = None) -> dict | None:
+	"""The campaign *name*, when it is an active one of *missionary* and *day*, or today, is not after
+	its end date."""
 	if not name:
 		return None
 	filters = {"name": name, "missionary": missionary, "status": "Active"}
-	return frappe.db.get_value(CAMPAIGN, filters, ["name", "campaign_name"], as_dict=True)
+	campaign = frappe.db.get_value(CAMPAIGN, filters, ["name", "campaign_name", "end_date"], as_dict=True)
+	if campaign and campaign.end_date and campaign.end_date < (day or getdate()):
+		return None
+	return campaign
 
 
 def get_session_params(checkout) -> dict:
@@ -395,9 +399,9 @@ def check_subscription(name: str) -> None:
 
 
 def _record_renewal(gift, payment) -> None:
-	"""Record one more *payment* of the Recurring Donation *gift*. Its campaign gets it while it is active."""
+	"""Record one more *payment* of the Recurring Donation *gift*. Its campaign gets it until that ends."""
 	campaign = frappe.db.get_value(CHECKOUT, {"recurring_donation": gift.name}, "campaign")
-	campaign = get_active_campaign(campaign, gift.missionary)
+	campaign = get_active_campaign(campaign, gift.missionary, payment.paid_at.date())
 	record_payment(
 		payment,
 		supporter=gift.supporter,
