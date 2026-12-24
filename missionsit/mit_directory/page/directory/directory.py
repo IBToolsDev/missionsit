@@ -66,7 +66,11 @@ def get_home() -> dict:
 		]
 	else:
 		if active:
-			headline = _("{0} active churches, {1}% checked in the last year.").format(active, pct)
+			headline = (
+				_("1 active church, {0}% checked in the last year.").format(pct)
+				if active == 1
+				else _("{0} active churches, {1}% checked in the last year.").format(active, pct)
+			)
 		elif is_account(frappe.session.user):
 			# A church's or an agency's own login lists only the churches it was given.
 			headline = _("No active church is given to your account yet. Ask an administrator.")

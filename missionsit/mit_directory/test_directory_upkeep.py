@@ -5,6 +5,8 @@
 recorded it, a missionary without access is shown how to ask for it, and a login keeps one Missionary
 record."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate, now_datetime
@@ -173,3 +175,7 @@ class TestDirectoryUpkeep(IntegrationTestCase):
 		church.accommodations[0].available = 1
 		church.save()
 		self.assertIn(self.church, pinned())
+
+	def test_the_home_counts_one_church_in_the_singular(self):
+		with patch("missionsit.mit_directory.page.directory.directory.mh.count", return_value=1):
+			self.assertIn("1 active church,", get_home()["headline"])
