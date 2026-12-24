@@ -18,7 +18,8 @@ import re
 
 import frappe
 from frappe import _
-from frappe.desk.link_title import get_link_title_field, get_link_titles
+from frappe.desk.link_title import get_link_titles
+from frappe.model import get_permitted_fields
 from frappe.utils import strip_html_tags
 from frappe.utils.html_utils import sanitize_html
 
@@ -167,9 +168,20 @@ def _linked_doctype(df, row) -> str | None:
 	return df.options if df.fieldtype == "Link" else row.get(df.options)
 
 
+def _get_title_field(doctype: str) -> str | None:
+	"""The field with the title that a link to *doctype* shows, or None when the member may not read it. Who
+	may only choose a record, as a Trip Leader does a missionary, reads its title too."""
+	meta = frappe.get_meta(doctype)
+	if not meta.show_title_field_in_link or not any(
+		frappe.has_permission(doctype, ptype) for ptype in ("read", "select")
+	):
+		return None
+	return meta.title_field if meta.title_field in get_permitted_fields(doctype) else None
+
+
 def _with_titles(fields: list, rows: list[dict]) -> list[dict]:
-	"""*rows*, with the title of each linked record in place of its code such as SUP-00015: the titles that
-	the desk shows, of the records that the member may open."""
+	"""*rows*, with the title of each linked record in place of its code such as SUP-00015: of the records that
+	the member may read or choose, and the ones that the record itself keeps, as a gift does its supporter's."""
 	links = [df for df in fields if df.fieldtype in LINK_TYPES]
 	names = {}
 	for row in rows:
@@ -178,12 +190,15 @@ def _with_titles(fields: list, rows: list[dict]) -> list[dict]:
 				names.setdefault(_linked_doctype(df, row), set()).add(row[df.fieldname])
 	titles = {}
 	for doctype, linked in names.items():
-		if title_field := get_link_title_field(doctype):
+		if title_field := _get_title_field(doctype):
 			titles[doctype] = get_link_titles(doctype, title_field, linked)
+	kept = {df.fetch_from: df.fieldname for df in fields if df.fetch_from}
 	for row in rows:
 		for df in links:
 			name = row.get(df.fieldname)
-			row[df.fieldname] = titles.get(_linked_doctype(df, row), {}).get(name) or name
+			doctype = _linked_doctype(df, row)
+			own = kept.get(f"{df.fieldname}.{frappe.get_meta(doctype).title_field}") if name else None
+			row[df.fieldname] = titles.get(doctype, {}).get(name) or row.get(own) or name
 	return rows
 
 
@@ -194,7 +209,7 @@ def _search_filters(meta, shown: list, search: str) -> list[list]:
 	title = meta.get_field(meta.title_field) if meta.title_field else None
 	filters = [[meta.title_field or "name", *like]]
 	for df in [title] if title else shown:
-		if df.fieldtype == "Link" and (title_field := get_link_title_field(df.options)):
+		if df.fieldtype == "Link" and (title_field := _get_title_field(df.options)):
 			# An empty list would find the records that name nobody.
 			if found := frappe.get_list(df.options, filters={title_field: like}, pluck="name", limit=0):
 				filters.append([df.fieldname, "in", found])

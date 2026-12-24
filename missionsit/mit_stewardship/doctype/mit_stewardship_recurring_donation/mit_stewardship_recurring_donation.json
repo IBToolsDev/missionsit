@@ -7,6 +7,7 @@
  "field_order": [
   "naming_series",
   "supporter",
+  "supporter_name",
   "missionary",
   "pledge",
   "donation_page",
@@ -40,9 +41,16 @@
    "label": "Supporter",
    "options": "Mit Contacts Supporter",
    "reqd": 1,
-   "in_list_view": 1,
    "in_standard_filter": 1,
    "search_index": 1
+  },
+  {
+   "fetch_from": "supporter.full_name",
+   "fieldname": "supporter_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Supporter Name",
+   "read_only": 1
   },
   {
    "fieldname": "missionary",
@@ -173,7 +181,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 15:06:28.179597",
+ "modified": "2026-12-23 20:20:14.962243",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Recurring Donation",
@@ -213,7 +221,7 @@
    "role": "Organization Admin"
   }
  ],
- "search_fields": "supporter,missionary,status",
+ "search_fields": "supporter_name,supporter,missionary,status",
  "sort_field": "next_payment_date",
  "sort_order": "ASC",
  "states": [
@@ -234,5 +242,6 @@
    "title": "Completed"
   }
  ],
+ "title_field": "supporter_name",
  "track_changes": 1
 }
