@@ -9,8 +9,11 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, add_months, getdate, today
 
+from missionsit.mit_correspondence.ai import get_letter_blocks
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_missionary.page.missionary import missionary as home
+from missionsit.mit_overview.page.overview import overview
+from missionsit.mit_web_app.page.web_app import web_app
 from missionsit.module_home import month_keys
 from missionsit.patches import count_report_periods_once, leave_moved_out_homes
 
@@ -18,6 +21,7 @@ VACCINATION = "Mit Missionary Vaccination"
 CHECK_IN = "Mit Missionary Member Care Check-in"
 BILL = "Mit Missionary Household Bill"
 HEALTH = "Mit Missionary Health Profile"
+MISSIONARY = "Mit Directory Missionaries"
 
 
 def make_user(key: str, role: str) -> str:
@@ -94,6 +98,16 @@ class TestMissionaryRecords(IntegrationTestCase):
 		frappe.db.set_value(VACCINATION, new.name, "is_booster_done", 1)
 		frappe.get_doc(VACCINATION, entered_late.name).delete()
 		self.assertEqual(done(new.name), 1)
+
+	def test_a_shot_form_opened_before_a_later_shot_keeps_the_booster_done(self):
+		_, missionary = make_missionary("records-booster-open")
+		shot = {"doctype": VACCINATION, "missionary": missionary, "vaccine": "Typhoid"}
+		first = make({**shot, "given_on": add_days(today(), -1000)})
+		form = frappe.get_doc(VACCINATION, first.name)
+		make({**shot, "given_on": today()})
+		form.notes = "Saved after the later shot."
+		self.assertRaises(frappe.TimestampMismatchError, form.save)
+		self.assertEqual(frappe.db.get_value(VACCINATION, first.name, "is_booster_done"), 1)
 
 	def test_vaccination_refuses_a_booster_before_the_shot_and_another_household(self):
 		_, missionary = make_missionary("records-shot")
@@ -317,6 +331,53 @@ class TestMissionaryRecords(IntegrationTestCase):
 		self.assertTrue(frappe.has_permission(HEALTH, "write", own))
 		for ptype in ("read", "write", "delete"):
 			self.assertFalse(frappe.has_permission(HEALTH, ptype, private), ptype)
+
+	def test_member_care_reads_every_record_whatever_other_role_they_have(self):
+		_, other = make_missionary("records-care-other")
+		member = make({"doctype": "Mit Missionary Household", "missionary": other, "member_name": "Care Child"})
+		check = check_in(other, 1)
+		profile = make({"doctype": HEALTH, "missionary": other})
+		records = ((CHECK_IN, check.name), (HEALTH, profile.name), (member.doctype, member.name))
+		records = (*records, ("Mit Directory Missionaries", other))
+		for role in ("Missionary", "Organization Admin"):
+			with self.subTest(role=role):
+				user = make_user(f"care-{frappe.scrub(role)}", "Member Care")
+				frappe.get_doc("User", user).add_roles(role)
+				if role == "Missionary":
+					make({"doctype": "Mit Directory Missionaries", "missionary_name": "Care Too", "user": user})
+				frappe.set_user(user)
+				for doctype, name in records:
+					self.assertIn(name, frappe.get_list(doctype, pluck="name", limit=0), doctype)
+					self.assertTrue(frappe.has_permission(doctype, "read", doc=name), doctype)
+				# Reading every household and missionary does not give the right to change them.
+				for doctype, name in records[2:]:
+					self.assertFalse(frappe.has_permission(doctype, "write", doc=name), doctype)
+				frappe.get_doc(CHECK_IN, check.name).save()
+				frappe.set_user("Administrator")
+
+	def test_a_missionary_in_member_care_counts_only_their_own_support(self):
+		_, other = make_missionary("records-both-other")
+		user, missionary = make_missionary("records-both")
+		for name, target in ((missionary, 1000), (other, 5000)):
+			frappe.db.set_value(MISSIONARY, name, {"full_support_target": target, "currency": "USD"})
+		check_in(other, 60, spiritual="In Crisis", next_check_in_date=add_days(today(), -10))
+		make({"doctype": HEALTH, "missionary": other, "reviewed_on": add_days(today(), -400)})
+		member_care = make_user("only-care", "Member Care")
+		frappe.get_doc("User", user).add_roles("Member Care")
+
+		def waiting() -> dict:
+			rows = [row for row in home.get_attention() if row]
+			return {row["label"]: row["count"] for row in rows if row["doctype"] in (CHECK_IN, HEALTH)}
+
+		frappe.set_user(member_care)
+		every_missionary = waiting()
+		frappe.set_user(user)
+		self.assertEqual((waiting(), len(every_missionary)), (every_missionary, 3))
+		self.assertTrue(all(every_missionary.values()))
+		self.assertEqual(overview.get_support()["target"], 1000)
+		self.assertEqual([row.name for row in get_letter_blocks()["missionaries"]], [missionary])
+		profiles = next(row for row in web_app.get_home()["attention"] if row["doctype"] == MISSIONARY)
+		self.assertEqual(profiles["count"], 1)
 
 	def test_missionary_sees_only_the_date_of_a_check_in_by_member_care(self):
 		user, missionary = make_missionary("records-next-date")

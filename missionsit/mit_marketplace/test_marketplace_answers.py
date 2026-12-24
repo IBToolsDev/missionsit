@@ -114,6 +114,17 @@ class TestMarketplaceAnswers(IntegrationTestCase):
 		frappe.delete_doc(REQUEST, asked)
 		self.assertEqual(status(single), "Available")
 
+	def test_a_single_item_goes_to_one_request_only(self):
+		single = make({"doctype": GOOD, "item_name": "Answers Stove"}).name
+		self.ask(request_for="Good", good=single, status="Approved")
+		second = frappe.get_doc(REQUEST, self.ask(request_for="Good", good=single))
+		second.status = "Approved"
+		self.assertRaisesRegex(frappe.ValidationError, "Answers Stove is not available", second.save)
+		# The request that has it can still be saved and marked used.
+		first = frappe.get_doc(REQUEST, {"good": single, "status": "Approved"})
+		first.status = "Used"
+		first.save()
+
 	def test_only_the_missionary_accepts_and_the_need_follows(self):
 		need = make({"doctype": NEED, "need_title": "A car", "missionary": self.missionary}).name
 		offer = {"doctype": RESPONSE, "need": need, "offered_by": "An agency", "offer": "A car"}

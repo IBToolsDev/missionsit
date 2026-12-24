@@ -115,6 +115,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "To Thank\nThanked\nSkipped"
   },
   {
@@ -173,7 +174,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 16:54:06.000000",
+ "modified": "2026-12-23 15:23:16.703902",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Gift Thank You",

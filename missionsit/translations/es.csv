@@ -1010,7 +1010,6 @@ Email campaigns in draft,Campañas de correo en borrador
 Email campaigns scheduled in the next {0} days.,Campañas de correo programadas en los próximos {0} días.
 Email Consent,Consentimiento de correo
 Email Consent Date,Fecha de consentimiento de correo
-Email given: {0},Correo indicado: {0}
 Email or Domain,Correo o dominio
 Email thanks,Agradecer por correo
 Email the message to the supporter now?,¿Enviar ahora el mensaje al sostenedor por correo?
@@ -4805,3 +4804,5 @@ Stop this gift,Detener esta ofrenda
 Stop this gift now? Your card is not charged again.,¿Detener esta ofrenda ahora? No se vuelve a cobrar a su tarjeta.
 "Yes, stop it","Sí, detenerla"
 "No, keep it","No, dejarla"
+No active church is given to your account yet. Ask an administrator.,Su cuenta aún no tiene ninguna iglesia activa asignada. Pida ayuda a un administrador.
+{0} is not available. It is marked {1}.,{0} no está disponible. Figura como {1}.

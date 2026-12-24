@@ -163,6 +163,7 @@ function open(c) {
 
     <p v-if="access === 'needs_access'" class="mt-2 max-w-2xl text-ink-soft">
       {{ pins.data.message }}
+      <a href="/desk/mit-directory-access-request/new" class="font-semibold text-airmail hover:underline">{{ __('Ask for access') }}</a>
     </p>
 
     <template v-else>

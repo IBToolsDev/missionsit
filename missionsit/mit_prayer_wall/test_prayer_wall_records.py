@@ -4,10 +4,11 @@
 """Tests for the Prayer Log, Praise Reports and Urgent Prayer Alerts: who sees them, what they change on
 the request, and the "I am praying" answer to an alert."""
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.utils import get_datetime, today
 
 from missionsit.api import web
 from missionsit.mit_prayer_wall.doctype.mit_prayer_alert import mit_prayer_alert
@@ -20,6 +21,7 @@ PRAISE = "Mit Prayer Praise Report"
 ALERT = "Mit Prayer Alert"
 UPDATE = "Mit Prayer Update"
 RECIPIENT = "Mit Prayer Alert Recipient"
+SEND_SMS = "frappe.core.doctype.sms_settings.sms_settings._send_sms"
 
 
 def make(doc: dict):
@@ -114,6 +116,22 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		form.request_text = "Saved after someone prayed."
 		form.save()
 		self.assertEqual(frappe.db.get_value(REQUEST, form.name, "prayed_count"), result["prayed"])
+
+	def test_a_commitment_form_opened_earlier_keeps_the_last_reminder(self):
+		commitment = make(
+			{
+				"doctype": "Mit Prayer Commitment",
+				"missionary": self.a,
+				"person_name": "Pray Reminded",
+				"frequency": "Daily",
+				"start_date": today(),
+			}
+		)
+		form = frappe.get_doc(commitment.doctype, commitment.name)
+		# As the daily reminders write it.
+		frappe.db.set_value(form.doctype, form.name, "last_reminded_on", today(), update_modified=False)
+		form.save()
+		self.assertEqual(str(frappe.db.get_value(form.doctype, form.name, "last_reminded_on")), today())
 
 	def test_missionary_sees_and_logs_only_own_requests(self):
 		frappe.set_user(self.user_a)
@@ -239,6 +257,91 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		sendmail.assert_not_called()
 		self.assertEqual(frappe.db.get_value(ALERT, alert.name, "status"), "Draft")
 		self.assertEqual(frappe.db.get_value(UPDATE, update.name, "status"), "Draft")
+
+	def test_alert_texts_go_out_in_the_background_and_are_recorded(self):
+		contact = {"doctype": "Mit Contacts Supporter", "missionary": self.a}
+		both = {"full_name": "Pray Both", "email": "pray-both@example.com", "consent_email": 1}
+		people = [{**both, "mobile_no": "555 0102"}, {"full_name": "Pray Texted", "mobile_no": "555 0103"}]
+		members = [{"supporter": make({**contact, **person}).name} for person in people]
+		team = {"doctype": "Mit Prayer Team", "team_name": "Pray Texts", "missionary": self.a}
+		team = make({**team, "members": members}).name
+		frappe.db.set_single_value("SMS Settings", "sms_gateway_url", "http://sms.example.com")
+		self.addCleanup(frappe.db.set_single_value, "SMS Settings", "sms_gateway_url", None)
+
+		def send(title: str, sms):
+			values = {"doctype": ALERT, "alert_title": title, "prayer_team": team, "message": "Pray."}
+			alert = frappe.get_doc({**values, "send_by": "Email and SMS"}).insert()
+			with patch("frappe.sendmail"), patch("frappe.enqueue") as enqueue, patch(SEND_SMS, sms) as sent:
+				self.assertEqual(mit_prayer_alert.send_alert(alert.name), 2)
+				sent.assert_not_called()
+				self.assertTrue(enqueue.call_args.kwargs["enqueue_after_commit"])
+				with patch.object(frappe.db, "commit"):
+					mit_prayer_alert.send_texts(alert.name)
+			return frappe.get_doc(ALERT, alert.name)
+
+		def fail_second(numbers, *args, **kwargs):
+			if numbers == ["555 0103"]:
+				raise OSError("gateway")
+
+		frappe.set_user(self.user_a)
+		alert = send("Pray Texts", MagicMock())
+		self.assertEqual((alert.status, alert.sent_count), ("Sent", 2))
+		self.assertEqual([row.reached_by for row in alert.recipients], ["Email, SMS", "SMS"])
+
+		alert = send("Pray One Fails", MagicMock(side_effect=fail_second))
+		self.assertEqual(
+			(alert.sent_count, [row.reached_by for row in alert.recipients]), (1, ["Email, SMS", ""])
+		)
+		comments = {"reference_doctype": ALERT, "reference_name": alert.name, "comment_type": "Info"}
+		self.assertIn("Pray Texted", frappe.db.get_value("Comment", comments, "content"))
+
+	def send_to_mobiles(self, title: str, mobiles: tuple, sms) -> tuple:
+		"""Send an alert to people with only a mobile number, with *sms* as the gateway. Returns the alert, and
+		how often its job stored what it did."""
+		contact = {"doctype": "Mit Contacts Supporter", "missionary": self.a}
+		members = [
+			{"supporter": make({**contact, "full_name": f"{title} {number}", "mobile_no": number}).name}
+			for number in mobiles
+		]
+		team = {"doctype": "Mit Prayer Team", "team_name": title, "missionary": self.a}
+		team = make({**team, "members": members}).name
+		frappe.db.set_single_value("SMS Settings", "sms_gateway_url", "http://sms.example.com")
+		self.addCleanup(frappe.db.set_single_value, "SMS Settings", "sms_gateway_url", None)
+		values = {"doctype": ALERT, "alert_title": title, "prayer_team": team, "message": "Pray."}
+		alert = make({**values, "send_by": "Email and SMS", "missionary": self.a})
+		with patch("frappe.enqueue"), patch(SEND_SMS, side_effect=lambda *args, **kwargs: sms(alert)):
+			alert.send()
+			with patch.object(frappe.db, "commit") as commit:
+				mit_prayer_alert.send_texts(alert.name)
+		return frappe.get_doc(ALERT, alert.name), commit.call_count
+
+	def test_an_alert_that_no_text_reached_is_a_draft_again(self):
+		def fail(alert):
+			raise OSError("gateway")
+
+		alert, _ = self.send_to_mobiles("Pray Lost", ("555 0104",), fail)
+		self.assertEqual((alert.status, alert.sent_count, alert.recipients), ("Draft", 0, []))
+
+	def test_an_alert_can_change_while_its_texts_go_out(self):
+		forms = []
+
+		def edit(alert):
+			form = frappe.get_doc(ALERT, alert.name)
+			form.message = "Pray on."
+			forms.append(form.save())
+
+		alert, stored = self.send_to_mobiles("Pray Edited", ("555 0105", "555 0106"), edit)
+		self.assertEqual((alert.message, alert.sent_count, stored), ("Pray on.", 2, 2))
+		self.assertEqual([row.reached_by for row in alert.recipients], ["SMS", "SMS"])
+		# A form that is open reloads by itself only when the alert has a later Modified.
+		self.assertGreater(alert.modified, get_datetime(forms[-1].modified))
+
+		def resolve(alert):
+			mit_prayer_alert.resolve_alert(alert.name)
+			raise OSError("gateway")
+
+		alert, _ = self.send_to_mobiles("Pray Resolved", ("555 0107",), resolve)
+		self.assertEqual((alert.status, len(alert.recipients)), ("Resolved", 1))
 
 	def test_alert_refuses_a_request_of_another_missionary(self):
 		frappe.set_user(self.user_a)

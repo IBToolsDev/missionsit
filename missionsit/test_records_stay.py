@@ -15,13 +15,13 @@ PARTICIPANT = "Mit Trips Participant"
 SUBMISSION = "Mit Directory Church Submission"
 
 
-def make_user(key: str, role: str) -> str:
+def make_user(key: str, *roles: str) -> str:
 	user = {
 		"doctype": "User",
 		"email": f"stay-{key}@example.com",
 		"first_name": f"Stay {key}",
 		"send_welcome_email": 0,
-		"roles": [{"role": role}],
+		"roles": [{"role": role} for role in roles],
 	}
 	return frappe.get_doc(user).insert(ignore_permissions=True).name
 
@@ -50,12 +50,15 @@ class RecordsStayCase(IntegrationTestCase):
 	user_field = "user"
 	link = "missionary"
 	role = "Missionary"
+	# A second role of "other" that widens what the role gives, so that the rule alone has to refuse.
+	other_roles = ("Organization Admin",)
 
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
 		frappe.set_user("Administrator")
-		cls.users = {who: make_user(f"{cls.link}-{who}", cls.role) for who in ("own", "other")}
+		roles = {"own": (cls.role,), "other": (cls.role, *cls.other_roles)}
+		cls.users = {who: make_user(f"{cls.link}-{who}", *roles[who]) for who in roles}
 		cls.people = {who: add_row(cls.person, **{cls.user_field: user}) for who, user in cls.users.items()}
 
 	@classmethod
@@ -199,6 +202,7 @@ class TestOrganizationRecordsStay(RecordsStayCase):
 	user_field = "admin_user"
 	link = "organization"
 	role = "Organization Admin"
+	other_roles = ()
 
 	def test_a_record_stays_with_its_organization(self):
 		self.check_records_stay([TENTMAKER, "Mit Directory Missionary Team"])

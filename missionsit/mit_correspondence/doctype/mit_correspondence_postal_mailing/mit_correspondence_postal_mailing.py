@@ -189,7 +189,7 @@ def _format_household_address(household: dict) -> str:
 	country = household["country"]
 	if country and country.lower() not in household["mailing_address"].lower():
 		lines.append(country)
-	return "<br>".join(escape_html(line.strip()) for line in lines if line.strip())
+	return "<br>\n".join(escape_html(line.strip()) for line in lines if line.strip())
 
 
 def _format_address(address: dict) -> str:
@@ -205,7 +205,7 @@ def _format_address(address: dict) -> str:
 		address.get("state"),
 		address.get("country"),
 	)
-	return "<br>".join(part for part in parts if part)
+	return "<br>\n".join(part for part in parts if part)
 
 
 def _font_size(lines: list[str]) -> int:

@@ -11,6 +11,7 @@ from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, add_to_date, getdate, today
 
+from missionsit.api import portal
 from missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler import (
 	send_due_campaigns,
 )
@@ -28,6 +29,7 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_c
 )
 from missionsit.mit_correspondence.page.correspondence.correspondence import get_attention
 from missionsit.mit_overview.page.overview.overview import get_calendar
+from missionsit.patches import space_mailing_addresses
 
 DONATION = "Mit Stewardship Donation"
 THANKS = "Mit Correspondence Gift Thank You"
@@ -181,6 +183,21 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		)
 		self.assertEqual([task.supporter for task in tasks], [second])
 		self.assertIn("Letters Supporter 8", tasks[0].title)
+
+	def test_the_due_date_of_a_thank_you_follows_a_corrected_gift_date(self):
+		gift = frappe.get_doc(DONATION, give(make_supporter(self.a, 17), days_ago=2))
+		doc = frappe.get_doc(THANKS, {"donation": gift.name})
+		for days_ago in (6, 1):
+			gift.donation_date = add_days(today(), -days_ago)
+			gift.save()
+			doc.reload()
+			self.assertEqual(
+				getdate(doc.due_date), getdate(add_days(gift.donation_date, thanks.SETTINGS.thank_days))
+			)
+		doc.save()
+		self.assertEqual(
+			getdate(doc.due_date), getdate(add_days(gift.donation_date, thanks.SETTINGS.thank_days))
+		)
 
 	def test_a_thanked_gift_keeps_who_was_thanked(self):
 		first, second = make_supporter(self.a, 9), make_supporter(self.a, 10)
@@ -448,6 +465,16 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		}
 		labels = {label["name"]: label for label in doc.get_labels()}
 		self.assertEqual(sorted(labels), ["Letters Supporter 53", "The Letters Family"])
+		# The table shows the address as lines, and the Member Portal as one line.
+		child = "Mit Correspondence Postal Mailing Recipient"
+		self.assertEqual(frappe.get_meta(child).get_field("address_display").fieldtype, "Text Editor")
+		table = next(
+			field
+			for section in portal.get_record(MAILING, doc.name)["sections"]
+			for field in section["fields"]
+			if field["fieldname"] == "recipients"
+		)
+		self.assertIn("PO Box 9, Oak & 5th, Greece", [row["address_display"] for row in table["rows"]])
 		self.assertEqual(labels["The Letters Family"], family)
 		self.assertEqual(doc.mark_sent(), 3)
 		logged = frappe.get_all(LOG, {"missionary": missionary}, pluck="supporter")
@@ -479,6 +506,16 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		home.save(ignore_permissions=True)
 		doc.save()
 		self.assertEqual(doc.recipients[0].address_display, "PO Box 10, Greece")
+
+	def test_patch_spaces_the_lines_of_a_stored_mailing_address(self):
+		_user, missionary = make_missionary("spaces")
+		doc = self.make_mailing(missionary, [make_supporter(missionary, 57, address=True)])
+		child = doc.recipients[0].doctype
+		frappe.db.set_value(child, doc.recipients[0].name, "address_display", "1 Road<br>Corinth")
+		for _run in range(2):
+			space_mailing_addresses.execute()
+			stored = frappe.db.get_value(child, doc.recipients[0].name, "address_display")
+			self.assertEqual(stored, "1 Road<br>\nCorinth")
 
 	def test_a_label_shows_the_address_as_it_is_and_always_fits(self):
 		_user, missionary = make_missionary("labels")
@@ -518,6 +555,45 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		draft = make({"doctype": MAILING, "mailing_title": "Letters Late", "missionary": missionary})
 		draft.append("recipients", {"supporter": supporter})
 		self.assertRaises(frappe.ValidationError, draft.save)
+
+	def test_a_missionary_reads_the_emails_written_for_them(self):
+		email = {"doctype": "Mit Correspondence Email", "recipient": "written-for@example.com"}
+		mine = make({**email, "missionary": self.a, "subject": "Written for them"}).name
+		other = make({**email, "missionary": self.b, "subject": "Written for another"}).name
+		frappe.set_user(self.user_a)
+		listed = frappe.get_list("Mit Correspondence Email", pluck="name")
+		self.assertIn(mine, listed)
+		self.assertNotIn(other, listed)
+		frappe.get_doc("Mit Correspondence Email", mine).check_permission("write")
+		self.assertFalse(frappe.has_permission("Mit Correspondence Email", "read", other))
+
+	def test_a_duplicate_starts_without_what_sending_wrote(self):
+		sent = {"status": "Sent"}
+		dated = {**sent, "sent_on": today()}
+		written = {
+			"Mit Correspondence Email Campaign": {**sent, "sent_date": today(), "recipients_count": 3},
+			"Mit Correspondence Greeting Card": {**dated, "correspondence_log": "LOG-1"},
+			"Mit Correspondence Newsletter": sent,
+			"Mit Correspondence Postal Mailing": sent,
+			"Mit Correspondence Prayer Letter": sent,
+			"Mit Correspondence Text Message": {**dated, "recipient_count": 3},
+			"Mit Correspondence Gift Thank You": {"status": "Thanked"},
+			"Mit Trips Update": sent,
+			"Mit Trips Report": {"status": "Final"},
+			"Mit Missionary Field Report": sent,
+			"Mit Tentmaker Report": sent,
+			"Mit Deputation Questionnaire": dated,
+			"Mit Deputation Love Offering": {"thank_you_sent": 1},
+			"Mit Furlough Field Supply": {"thank_you_sent": 1},
+			"Mit Furlough Supporter Visit": {"is_thanked": 1},
+			"Mit Contacts Gift in Kind": {"is_thanked": 1, "thanked_on": today()},
+		}
+		for doctype, values in written.items():
+			copy = frappe.copy_doc(frappe.get_doc({"doctype": doctype, **values}), ignore_no_copy=False)
+			copy._set_defaults()
+			for field, value in values.items():
+				self.assertNotEqual(copy.get(field), value, f"{doctype} {field}")
+			self.assertTrue(copy.get("status") or "status" not in values, doctype)
 
 	def test_log_entries_belong_to_the_supporters_missionary(self):
 		frappe.set_user(self.user_a)

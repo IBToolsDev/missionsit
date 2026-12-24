@@ -15,7 +15,8 @@ from frappe.email.doctype.email_account.email_account import EmailAccount
 
 from missionsit import module_home as mh
 from missionsit.api.web import _active_campaigns, _donation_pages
-from missionsit.missionary_scope import missionary_for
+from missionsit.missionary_scope import missionary_for, reach_filters
+from missionsit.mit_marketplace.permissions import is_member_only
 from missionsit.mit_stewardship.online_giving import get_stripe_account
 from missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign import get_path
 
@@ -78,7 +79,7 @@ def get_home() -> dict:
 	address = frappe.utils.get_url(URL)
 	today = frappe.utils.today()
 	upcoming = {"status": ["in", ["Planning", "Open", "Full"]], "start_date": [">=", today]}
-	missionaries = mh.count(MISSIONARY)
+	missionaries = mh.count(MISSIONARY, reach_filters())
 
 	if on:
 		headline = _("The web app is live, with {0} on.").format(_join([_(label).lower() for label in on]))
@@ -187,7 +188,10 @@ def get_attention() -> list:
 			{"wall_status": "Waiting for review"},
 			"hand-heart",
 		),
-		mh.attention(
+		# A member reads their own post that waits, and only an admin reviews it.
+		None
+		if is_member_only(frappe.session.user)
+		else mh.attention(
 			_("Marketplace posts to review"),
 			LISTING,
 			{"status": "Pending Review"},
@@ -241,7 +245,7 @@ def _without_profile() -> dict | None:
 	if not mh.can_read(MISSIONARY) or not mh.can_read(PROFILE):
 		return None
 	profiled = {r.missionary for r in mh.rows(PROFILE, {"is_published": 1}, ["name", "missionary"])}
-	missing = [r.name for r in mh.rows(MISSIONARY, {}, ["name"]) if r.name not in profiled]
+	missing = [r.name for r in mh.rows(MISSIONARY, reach_filters(), ["name"]) if r.name not in profiled]
 	return {
 		"label": _("Missionaries without a published profile"),
 		"doctype": MISSIONARY,

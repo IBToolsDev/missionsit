@@ -42,8 +42,9 @@ class MitMissionaryVaccination(Document):
 			},
 			pluck="name",
 		)
+		# A person may tick or clear the box, so a form that is open on another shot has to be read again.
 		for name in earlier:
-			frappe.db.set_value(self.doctype, name, "is_booster_done", 1, update_modified=False)
+			frappe.db.set_value(self.doctype, name, "is_booster_done", 1)
 		if frappe.db.exists(self.doctype, {**same_shots(self), "given_on": [">", self.given_on]}):
 			self.db_set("is_booster_done", 1, update_modified=False)
 
@@ -73,4 +74,4 @@ def reopen_newest_shot(gone) -> None:
 		limit=1,
 	)
 	if newest and getdate(newest[0].given_on) < getdate(gone.given_on):
-		frappe.db.set_value(gone.doctype, newest[0].name, "is_booster_done", 0, update_modified=False)
+		frappe.db.set_value(gone.doctype, newest[0].name, "is_booster_done", 0)

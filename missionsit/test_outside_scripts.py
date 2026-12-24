@@ -17,18 +17,24 @@ OUTSIDE = re.compile(
 	r"""|<link[^>]*stylesheet[^>]*href=["'](?:https?:)?//"""
 	r"""|\b(?:esm\.sh|unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\b"""
 )
+# In a style sheet every import and url() is loaded, fonts included.
+OUTSIDE_STYLE = re.compile(r"""(?:@import|url\()\s*(?:url\()?\s*["']?(?:https?:)?//""")
 # The web app is built from frontend/ and checked there; public/frontend is its build output.
 SKIPPED = ("frontend", "node_modules")
 
 
 class TestOutsideScripts(IntegrationTestCase):
-	def test_no_page_loads_a_script_from_another_site(self):
+	def test_no_page_loads_a_script_or_a_style_from_another_site(self):
 		app = Path(frappe.get_app_path("missionsit"))
 		found = [
 			str(path.relative_to(app))
-			for pattern in ("**/*.js", "**/*.html")
+			for pattern, outside in (
+				("**/*.js", OUTSIDE),
+				("**/*.html", OUTSIDE),
+				("**/*.css", OUTSIDE_STYLE),
+			)
 			for path in app.glob(pattern)
 			if not set(SKIPPED) & set(path.relative_to(app).parts)
-			and OUTSIDE.search(path.read_text(errors="replace"))
+			and outside.search(path.read_text(errors="replace"))
 		]
 		self.assertEqual(found, [])

@@ -14,6 +14,7 @@ from frappe import _
 from frappe.utils import cint, get_url_to_form, getdate, today
 from frappe.utils.html_utils import sanitize_html
 
+from missionsit.missionary_scope import reach_filters
 from missionsit.mit_configs.editor import renderer
 from missionsit.mit_configs.settings import ModuleSettings
 
@@ -100,7 +101,11 @@ def get_letter_blocks() -> dict:
 		],
 		"merge_fields": [f"{{{field}}}" for field in renderer.get_config(PRAYER_LETTER)["merge_fields"]],
 		"missionaries": frappe.get_list(
-			renderer.MISSIONARY, fields=["name", "missionary_name"], limit=20, order_by="missionary_name asc"
+			renderer.MISSIONARY,
+			filters=reach_filters(),
+			fields=["name", "missionary_name"],
+			limit=20,
+			order_by="missionary_name asc",
 		),
 	}
 

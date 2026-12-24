@@ -55,6 +55,7 @@ class MitMarketplaceRequest(Document):
 		self.provider_user = None if owner == "Guest" else owner
 		check_date_order(self, "from_date", "to_date")
 		self.check_who_answers()
+		self.check_still_to_be_had()
 		self.warn_over_places()
 
 	def check_who_answers(self) -> None:
@@ -84,6 +85,19 @@ class MitMarketplaceRequest(Document):
 			and has_changes_beyond(self, "status", "reply", "request_title", "provider_user")
 		):
 			frappe.throw(_("You can change only the status and the reply."), frappe.PermissionError)
+
+	def check_still_to_be_had(self) -> None:
+		"""Refuse to approve a request for a single item that somebody else has."""
+		if not self.good or self.status not in TAKEN:
+			return
+		before = self.get_doc_before_save()
+		if before and before.status in TAKEN and before.good == self.good:
+			return
+		# Locked, so that the second of two approvals sent at once reads what the first one did.
+		fields = ["item_name", "status", "quantity"]
+		good = frappe.db.get_value(GOOD, self.good, fields, as_dict=True, for_update=True)
+		if good and good.status != "Available" and (good.quantity or 0) <= 1:
+			frappe.throw(_("{0} is not available. It is marked {1}.").format(good.item_name, _(good.status)))
 
 	def warn_over_places(self) -> None:
 		"""Say so when an approval goes over the event's places. The provider may have room after all."""

@@ -60,6 +60,9 @@ class MitPrayerCommitment(Document):
 		if self.end_date and getdate(self.end_date) < getdate(self.start_date):
 			frappe.throw(_("The Until date is before the From date."))
 		self.schedule = self.get_schedule()
+		if before:
+			# Set by the daily reminders, also while the form is open.
+			self.last_reminded_on = before.last_reminded_on
 
 	def get_schedule(self) -> str:
 		"""When the person prays, in words: Every day, Every Monday, or Day 5 of each month."""

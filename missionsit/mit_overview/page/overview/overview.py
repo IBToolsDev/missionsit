@@ -11,6 +11,7 @@ import frappe
 from frappe.desk.doctype.number_card.number_card import get_result as get_card_result
 
 from missionsit import module_home as mh
+from missionsit.missionary_scope import reach_filters
 from missionsit.mit_configs.settings import ModuleSettings
 
 INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
@@ -185,8 +186,8 @@ def _excerpt(text: str | None, limit: int = 180) -> str:
 
 
 def get_shortcuts() -> list[dict]:
-	"""One shortcut per visible dock entry (other than Overview itself), so the home
-	reaches every module in one click."""
+	"""One shortcut per visible dock entry (other than Overview itself) that the reader can use, so the home
+	reaches every such module in one click."""
 	if not frappe.db.exists("Dock", "missionsit"):
 		return []
 	dock = frappe.get_doc("Dock", "missionsit")
@@ -194,7 +195,7 @@ def get_shortcuts() -> list[dict]:
 	for item in dock.items:
 		if item.link_type != "Sidebar" or item.hidden:
 			continue
-		if item.link_to == "Overview":
+		if item.link_to == "Overview" or not has_open_list(item.link_to):
 			continue
 		tiles.append(
 			{
@@ -204,6 +205,20 @@ def get_shortcuts() -> list[dict]:
 			}
 		)
 	return tiles
+
+
+def has_open_list(sidebar: str) -> bool:
+	"""Whether the reader can open a list of the module's own, or change one of its settings. A list that the
+	module borrows, as Deputation does the Directory's churches, does not count."""
+	doc = frappe.get_cached_doc("Sidebar", sidebar)
+	for item in doc.items:
+		if item.type != "Link" or item.link_type != "DocType" or item.hidden:
+			continue
+		meta = frappe.get_meta(item.link_to)
+		ptype = "write" if meta.issingle else "read"
+		if meta.module == doc.module and frappe.has_permission(item.link_to, ptype):
+			return True
+	return False
 
 
 @frappe.whitelist(methods=["GET"])
@@ -238,7 +253,7 @@ def get_attention() -> list[dict]:
 
 
 def get_support() -> dict | None:
-	"""Monthly support committed against the target, for the missionaries the reader can see.
+	"""Monthly support committed against the target, for the missionaries in the reader's reach.
 
 	A Missionary user sees their own record. An Organization Admin sees the organization's
 	missionaries, added together. Committed support is pledges that are giving plus active
@@ -255,6 +270,7 @@ def get_support() -> dict | None:
 		return None
 	missionaries = frappe.get_list(
 		"Mit Directory Missionaries",
+		filters=reach_filters(),
 		fields=["name", "missionary_name", "full_support_target", "currency"],
 		limit_page_length=0,
 	)

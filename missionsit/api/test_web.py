@@ -109,6 +109,10 @@ class TestWeb(IntegrationTestCase):
 			frappe.db.get_value(CHURCH, church, ["country", "visibility"]), ("Vietnam", "Private")
 		)
 
+	def test_a_phone_with_an_extension_goes_to_the_reviewer(self):
+		listing = self.submit_listing("Web Extension", phone="555-0100 ext. 12")
+		self.assertEqual((listing.phone, listing.review_notes), (None, "Phone given: 555-0100 ext. 12"))
+
 	def test_every_form_drops_what_a_blocked_sender_sends(self):
 		blocked = make({"doctype": "Mit Web App Blocked Sender", "sender": "@web-blocked.example"})
 		sender = "bad@web-blocked.example"
@@ -521,6 +525,20 @@ class TestWeb(IntegrationTestCase):
 			row["message"] for row in web.get_site()["announcements"] if row["message"].startswith("Web ")
 		]
 		self.assertEqual(shown, ["Web Today", "Web Open End"])
+
+	def test_a_portal_list_shows_the_sign_of_each_amounts_currency(self):
+		use_default(self, "currency", "GBP")
+		_, missionary = make_missionary("web-signs")
+		giver = {"doctype": "Mit Contacts Supporter", "full_name": "Websigns Giver", "missionary": missionary}
+		giver = make(giver).name
+		gifts = {}
+		for currency in ("GBP", "USD"):
+			gift = {"doctype": DONATION, "supporter": giver, "amount": 5, "currency": currency}
+			gifts[currency] = frappe.get_doc({**gift, "donation_date": frappe.utils.today()}).insert().name
+		rows = {row["name"]: row["amount"] for row in portal.get_records(DONATION)["rows"]}
+		for currency, name in gifts.items():
+			self.assertEqual(rows[name], frappe.utils.fmt_money(5, currency=currency))
+		self.assertNotEqual(rows[gifts["GBP"]], rows[gifts["USD"]])
 
 	def test_the_portal_shows_and_finds_records_by_name(self):
 		user, missionary = make_missionary("web-names")
