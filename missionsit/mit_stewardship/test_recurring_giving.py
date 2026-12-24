@@ -298,6 +298,53 @@ class TestChange(RecurringGivingTestCase):
 			gift.delete()
 
 
+class TestPledge(RecurringGivingTestCase):
+	"""The pledge that a gift by card pays. It is the pledge that counts as monthly support."""
+
+	def setUp(self):
+		super().setUp()
+		self.pledge = self.make_pledge()
+		self.gift = self.give(amount="40")
+
+	def check_pledge(self, status: str) -> None:
+		self.assertEqual(self.pledge.reload().status, status)
+
+	def test_a_pledge_pauses_and_goes_on_with_its_gift(self):
+		self.set_status(self.gift, "Paused")
+		self.check_pledge("Paused")
+		self.set_status(self.gift, "Active")
+		self.check_pledge("Giving")
+		self.set_status(self.gift, "Completed")
+		self.check_pledge("Ended")
+
+	def test_a_gift_that_its_giver_stops_is_no_monthly_support_any_more(self):
+		goal = {"doctype": "Mit Deputation Support Goal", "goal_name": "Support", "monthly_goal": 100}
+		goal = make({**goal, "missionary": self.missionary, "currency": "USD"})
+		self.assertEqual(goal.pledged_monthly, 40)
+		giver = self.make_giver(EMAIL)
+		self.stop_as(giver, self.gift)
+		self.check_pledge("Lapsed")
+		self.assertEqual(goal.reload().pledged_monthly, 0)
+		frappe.set_user(giver)
+		portal = get_portal()
+		self.assertEqual((portal["recurring"], portal["pledges"]), ([], []))
+
+	def test_a_gift_that_ended_at_stripe_ends_its_pledge(self):
+		self.get_subscription(self.gift).status = "canceled"
+		check_subscriptions()
+		self.check_pledge("Lapsed")
+
+	def test_a_pledge_that_another_gift_pays_goes_on(self):
+		by_hand = {"doctype": RECURRING, "supporter": self.gift.supporter, "missionary": self.missionary}
+		make({**by_hand, "amount": 40, "start_date": today(), "pledge": self.pledge.name})
+		self.set_status(self.gift, "Cancelled")
+		self.check_pledge("Giving")
+
+	def test_a_pledge_that_was_ended_by_hand_stays_so(self):
+		self.pledge.db_set("status", "Ended")
+		self.set_status(self.gift, "Cancelled")
+		self.check_pledge("Ended")
+
 class TestPortal(RecurringGivingTestCase):
 	"""What a signed-in giver can do. Their records are the ones with their email."""
 

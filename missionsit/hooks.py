@@ -261,7 +261,10 @@ doc_events = {
 	},
 	"Mit Stewardship Recurring Donation": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
-		"on_update": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
+		"on_update": [
+			"missionsit.mit_stewardship.doctype.mit_stewardship_pledge.mit_stewardship_pledge.follow_recurring_gift",
+			"missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
+		],
 		"after_delete": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
 	},
 	"Mit Web App Missionary Profile Page": {

@@ -3,7 +3,8 @@
 
 """Pledge: a commitment from a supporter to give at a set amount and frequency.
 
-The gifts that name a pledge add up into what it has received, in the pledge's own currency.
+The gifts that name a pledge add up into what it has received, in the pledge's own currency. A pledge that a
+recurring gift pays stops and goes on with that gift, because it is the pledge that counts as monthly support.
 """
 
 from datetime import date
@@ -20,6 +21,14 @@ from missionsit.module_home import left_out_text
 
 PLEDGE = "Mit Stewardship Pledge"
 DONATION = "Mit Stewardship Donation"
+RECURRING = "Mit Stewardship Recurring Donation"
+# What a pledge becomes when the recurring gift that pays it changes, and the statuses that it leaves for that.
+FOLLOWS = {
+	"Active": ("Giving", ("Paused", "Lapsed", "Ended")),
+	"Paused": ("Paused", ("Giving",)),
+	"Cancelled": ("Lapsed", ("Giving", "Paused")),
+	"Completed": ("Ended", ("Giving", "Paused")),
+}
 
 
 class MitStewardshipPledge(Document):
@@ -70,3 +79,18 @@ def refresh_for_gift(doc, method=None) -> None:
 		if pledge.status == "Promised" and pledge.received:
 			pledge.db_set("status", "Giving")
 			refresh_for_pledge(pledge)
+
+
+def follow_recurring_gift(doc, method=None) -> None:
+	"""on_update of a Recurring Donation: its pledge pauses, ends and goes on with it, unless another active
+	recurring gift pays the pledge too. A promised pledge stays promised until its first gift."""
+	before = doc.get_doc_before_save()
+	if not before or before.status == doc.status or not doc.pledge:
+		return
+	if doc.status != "Active" and frappe.db.exists(RECURRING, {"pledge": doc.pledge, "status": "Active"}):
+		return
+	status, leaves = FOLLOWS[doc.status]
+	pledge = frappe.get_doc(PLEDGE, doc.pledge)
+	if pledge.status in leaves:
+		pledge.db_set("status", status)
+		refresh_for_pledge(pledge)
