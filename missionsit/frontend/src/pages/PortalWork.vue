@@ -17,7 +17,7 @@ readOnPull(portalModules)
     <p class="mt-3 max-w-xl t-lead text-ink-soft">{{ __('The parts of our work your account can open. Each one lists its records, read-only.') }}</p>
 
     <Loading v-if="portalModules.loading && !portalModules.data" />
-    <ul v-else-if="portalModules.data?.length" class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul v-else-if="portalModules.data?.length" class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="m in portalModules.data" :key="m.slug">
         <RouterLink :to="`/portal/work/${m.slug}`" class="group flex h-full items-center gap-4 rounded-6 border border-ink/10 p-4 hover:border-airmail">
           <span class="grid size-11 shrink-0 place-items-center rounded-full bg-airmail-tint text-airmail" aria-hidden="true">
