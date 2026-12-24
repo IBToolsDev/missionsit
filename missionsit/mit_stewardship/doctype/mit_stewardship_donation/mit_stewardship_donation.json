@@ -7,6 +7,7 @@
  "field_order": [
   "naming_series",
   "supporter",
+  "supporter_name",
   "missionary",
   "fund",
   "pledge",
@@ -41,12 +42,19 @@
   {
    "fieldname": "supporter",
    "fieldtype": "Link",
-   "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Supporter",
    "options": "Mit Contacts Supporter",
    "reqd": 1,
    "search_index": 1
+  },
+  {
+   "fetch_from": "supporter.full_name",
+   "fieldname": "supporter_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Supporter Name",
+   "read_only": 1
   },
   {
    "fieldname": "missionary",
@@ -64,10 +72,13 @@
    "options": "Mit Stewardship Fund"
   },
   {
+   "fetch_from": "recurring_donation.pledge",
+   "fetch_if_empty": 1,
    "fieldname": "pledge",
    "fieldtype": "Link",
    "label": "Pledge",
-   "options": "Mit Stewardship Pledge"
+   "options": "Mit Stewardship Pledge",
+   "search_index": 1
   },
   {
    "fieldname": "column_break_1",
@@ -78,6 +89,7 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
+   "options": "currency",
    "reqd": 1
   },
   {
@@ -110,7 +122,9 @@
   {
    "fieldname": "reference",
    "fieldtype": "Data",
-   "label": "Reference / Check #"
+   "label": "Reference / Check #",
+   "no_copy": 1,
+   "search_index": 1
   },
   {
    "collapsible": 1,
@@ -176,7 +190,8 @@
   {
    "fieldname": "receipt_sent",
    "fieldtype": "Check",
-   "label": "Receipt Sent"
+   "label": "Receipt Sent",
+   "no_copy": 1
   },
   {
    "fieldname": "notes",
@@ -191,7 +206,7 @@
    "link_fieldname": "donation"
   }
  ],
- "modified": "2026-12-19 11:59:52.276466",
+ "modified": "2026-12-23 20:20:14.960852",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation",
@@ -221,10 +236,19 @@
    "role": "Missionary",
    "share": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
   }
  ],
- "search_fields": "supporter,missionary,donation_date",
+ "search_fields": "supporter_name,supporter,missionary,donation_date",
  "sort_field": "donation_date",
  "sort_order": "DESC",
+ "title_field": "supporter_name",
  "track_changes": 1
 }

@@ -10,8 +10,13 @@ pages. A link that names no missionary belongs to the mission, so only admins se
 
 import frappe
 from frappe import _
+from frappe.desk.search import get_link_title
 from frappe.model.document import Document
 
+from missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign import get_path
+from missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page import (
+	get_slug,
+)
 from missionsit.mit_web_app.doctype.mit_web_app_page.mit_web_app_page import clean_slug
 
 PROFILE = "Mit Web App Missionary Profile Page"
@@ -36,6 +41,9 @@ class MitWebAppShortLink(Document):
 		self.slug = clean_slug(self.slug, self.meta.get_label("slug"))
 
 	def validate(self):
+		# Counted by go.py, also while the form is open.
+		if before := self.get_doc_before_save():
+			self.clicks = before.clicks
 		self.slug = clean_slug(self.slug, self.meta.get_label("slug"))
 		chosen = TARGET_FIELDS.get(self.link_to)
 		for fieldname in TARGET_FIELDS.values():
@@ -48,7 +56,7 @@ class MitWebAppShortLink(Document):
 			if frappe.db.get_value(doctype, self.get(chosen), "missionary") != self.missionary:
 				frappe.throw(
 					_("{0} {1} belongs to another missionary.").format(
-						_(self.meta.get_label(chosen)), self.get(chosen)
+						_(self.meta.get_label(chosen)), get_link_title(doctype, self.get(chosen))
 					),
 					frappe.PermissionError,
 				)
@@ -58,9 +66,9 @@ class MitWebAppShortLink(Document):
 		"""Where the short address takes a visitor."""
 		if self.link_to == "Missionary Profile":
 			route = frappe.db.get_value(PROFILE, self.profile_page, "route") or self.profile_page
-			return "/missions/missionaries/" + route.strip("/").split("/")[-1]
+			return "/missions/missionaries/" + get_slug(route)
 		if self.link_to == "Campaign":
-			return "/missions/give#campaigns"
+			return get_path(self.campaign) if self.campaign else None
 		if self.link_to == "Gift Page":
 			return "/donate/" + (frappe.db.get_value(GIFT_PAGE, self.donation_page, "slug") or "")
 		if self.link_to == "Page":

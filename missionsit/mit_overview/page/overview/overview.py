@@ -11,7 +11,9 @@ import frappe
 from frappe.desk.doctype.number_card.number_card import get_result as get_card_result
 
 from missionsit import module_home as mh
+from missionsit.missionary_scope import reach_filters
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_web_app.page.web_app.web_app import CAMPAIGN, GIFT_PAGE, PROFILE, _published_profiles
 
 INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
 
@@ -22,7 +24,6 @@ CARDS = [
 	"Open Tasks",
 	"Pending Applications",
 	"Active Recurring Donations",
-	"Pledges Committed",
 	"Prayer Letters Sent",
 	"Churches in Rolodex",
 	"Missionary",
@@ -56,9 +57,7 @@ ATTENTION_SOURCES = (
 # The homes mark what cannot wait with this icon; the Overview puts those rows first.
 URGENT_ICON = "siren"
 
-# How many of each frequency fall in a month, for turning commitments into a monthly figure.
-# A one-time pledge is not ongoing support, so it does not count.
-PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
+SUPPORT_LISTS = ("Mit Directory Missionaries", mh.PLEDGE, mh.RECURRING)
 
 
 def get_own_attention(user: str) -> list[dict]:
@@ -86,19 +85,20 @@ def get_own_attention(user: str) -> list[dict]:
 @frappe.whitelist(methods=["GET"])
 def get_dashboard() -> dict:
 	"""The Overview dashboard, every section at once. Reads only, and counts only what the reader
-	is allowed to see."""
-	coming_up = get_coming_up()
+	is allowed to see. A list that the reader cannot open is left out, because a 0 or an empty section
+	would say that there is nothing in it."""
+	coming_up = get_coming_up() if any(map(mh.can_read, CALENDAR_LISTS)) else None
 	return {
 		"verse": INTRO_VERSE,
 		"support": get_support(),
 		"coming_up": coming_up,
 		# Only looked for when the fortnight is empty, so the page still says what is next.
-		"coming_later": [] if coming_up else get_coming_up(days=LATER_DAYS, limit=3),
+		"coming_later": get_coming_up(days=LATER_DAYS, limit=3) if coming_up == [] else [],
 		"prayers": get_prayers(),
 		"shortcuts": get_shortcuts(),
 		"attention": get_attention(),
-		"cards": [card_payload(name) for name in CARDS if frappe.db.exists("Number Card", name)],
-		"trends": TRENDS_MENU,
+		"cards": get_cards(),
+		"trends": get_trends(),
 		"web_app": get_web_app(),
 	}
 
@@ -106,9 +106,11 @@ def get_dashboard() -> dict:
 PRAYERS_SHOWN = 3
 
 
-def get_prayers() -> dict:
+def get_prayers() -> dict | None:
 	"""Active prayer requests, newest first, and those answered in the last ninety days, most
 	recent first. Each carries how long it has been, or was, in prayer."""
+	if not mh.can_read("Mit Prayer Request"):
+		return None
 	today = frappe.utils.getdate()
 	fields = [
 		"name",
@@ -178,8 +180,8 @@ def _excerpt(text: str | None, limit: int = 180) -> str:
 
 
 def get_shortcuts() -> list[dict]:
-	"""One shortcut per visible dock entry (other than Overview itself), so the home
-	reaches every module in one click."""
+	"""One shortcut per visible dock entry (other than Overview itself) that the reader can use, so the home
+	reaches every such module in one click."""
 	if not frappe.db.exists("Dock", "missionsit"):
 		return []
 	dock = frappe.get_doc("Dock", "missionsit")
@@ -187,7 +189,7 @@ def get_shortcuts() -> list[dict]:
 	for item in dock.items:
 		if item.link_type != "Sidebar" or item.hidden:
 			continue
-		if item.link_to == "Overview":
+		if item.link_to == "Overview" or not has_open_list(item.link_to):
 			continue
 		tiles.append(
 			{
@@ -197,6 +199,20 @@ def get_shortcuts() -> list[dict]:
 			}
 		)
 	return tiles
+
+
+def has_open_list(sidebar: str) -> bool:
+	"""Whether the reader can open a list of the module's own, or change one of its settings. A list that the
+	module borrows, as Deputation does the Directory's churches, does not count."""
+	doc = frappe.get_cached_doc("Sidebar", sidebar)
+	for item in doc.items:
+		if item.type != "Link" or item.link_type != "DocType" or item.hidden:
+			continue
+		meta = frappe.get_meta(item.link_to)
+		ptype = "write" if meta.issingle else "read"
+		if meta.module == doc.module and frappe.has_permission(item.link_to, ptype):
+			return True
+	return False
 
 
 @frappe.whitelist(methods=["GET"])
@@ -231,41 +247,38 @@ def get_attention() -> list[dict]:
 
 
 def get_support() -> dict | None:
-	"""Monthly support committed against the target, for the missionaries the reader can see.
+	"""Monthly support committed against the target, for the missionaries in the reader's reach.
 
 	A Missionary user sees their own record. An Organization Admin sees the organization's
 	missionaries, added together. Committed support is pledges that are giving plus active
-	recurring gifts, each turned into a monthly amount. Promised pledges are shown apart, since
-	they are not coming in yet.
+	recurring gifts, each turned into a monthly amount and counted once. Promised pledges that no recurring
+	gift pays are shown apart, since they are not coming in yet.
 
-	A pledge and a recurring gift for the same commitment would both count. They are separate
-	records with no link between them, so there is nothing to match them on.
+	Only one currency counts, the one that most of the targets are in, and the note says what is left out.
+
+	A reader who cannot open all of these lists gets no level, since it would come out too low.
 	"""
+	if not all(map(mh.can_read, SUPPORT_LISTS)):
+		return None
 	missionaries = frappe.get_list(
 		"Mit Directory Missionaries",
+		filters=reach_filters(),
 		fields=["name", "missionary_name", "full_support_target", "currency"],
 		limit_page_length=0,
 	)
-	targeted = [m for m in missionaries if m.full_support_target]
+	targeted, currency, other_targets = mh.in_one_currency(m for m in missionaries if m.full_support_target)
 	if not targeted:
 		return None
 
-	names = [m.name for m in targeted]
-	currencies = {m.currency for m in targeted if m.currency}
+	def monthly(rows) -> tuple[float, int]:
+		return mh.sum_in_currency([(r.monthly, r.currency) for r in rows], currency)
 
-	def monthly(doctype: str, status: str) -> float:
-		rows = frappe.get_list(
-			doctype,
-			filters={"missionary": ["in", names], "status": status},
-			fields=["amount", "frequency"],
-			limit_page_length=0,
-		)
-		return sum((r.amount or 0) * PER_MONTH.get(r.frequency, 0) for r in rows)
-
-	committed = monthly("Mit Stewardship Pledge", "Giving") + monthly(
-		"Mit Stewardship Recurring Donation", "Active"
-	)
-	promised = monthly("Mit Stewardship Pledge", "Promised")
+	theirs = {"missionary": ["in", [m.name for m in targeted]]}
+	giving, recurring = mh.commitments(theirs)
+	committed, other_committed = monthly(giving + recurring)
+	paid = {gift.pledge for gift in recurring}
+	still_promised = mh.monthly_rows(mh.PLEDGE, {**theirs, "status": "Promised"})
+	promised, other_promised = monthly([pledge for pledge in still_promised if pledge.name not in paid])
 	target = sum(m.full_support_target for m in targeted)
 
 	return {
@@ -275,8 +288,8 @@ def get_support() -> dict | None:
 		"committed": committed,
 		"promised": promised,
 		"percent": round(committed / target * 100) if target else 0,
-		# Amounts in different currencies cannot be added, so only name one when they agree.
-		"currency": currencies.pop() if len(currencies) == 1 else None,
+		"currency": currency,
+		"note": mh.left_out_text(other_targets + other_committed + other_promised),
 	}
 
 
@@ -291,6 +304,13 @@ CALENDAR_GROUPS = {
 	"Birthday": "occasions",
 	"Anniversary": "occasions",
 }
+CALENDAR_LISTS = (
+	"Mit Deputation Church Visit",
+	"Mit Trips",
+	"Mit Furlough",
+	"Mit Correspondence Email Campaign",
+	"Mit Contacts Supporter",
+)
 
 
 @frappe.whitelist(methods=["GET"])
@@ -307,11 +327,13 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 	supporters' birthdays and anniversaries. Soonest first, at most *limit*.
 
 	Birthdays, anniversaries and church visits carry an action: plan a card, or plan the follow-up
-	after the visit. `planned` says whether that task already exists.
+	after the visit. `planned` says whether that task already exists. A reader who cannot create a task
+	gets no action.
 	"""
 	today = frappe.utils.getdate()
 	until = frappe.utils.add_days(today, days - 1)
 	window = ["between", [today, until]]
+	can_plan = frappe.has_permission("Mit Correspondence Ministry Task", "create")
 	items = []
 
 	def add(date, kind, title, doctype, name, icon, action=None, planned=False):
@@ -325,7 +347,7 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 				"doctype": doctype,
 				"name": name,
 				"icon": icon,
-				"action": action,
+				"action": action if can_plan else None,
 				"planned": planned,
 			}
 		)
@@ -367,9 +389,9 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 	for c in _list(
 		"Mit Correspondence Email Campaign",
 		{"status": "Scheduled", "scheduled_date": window},
-		["name", "scheduled_date"],
+		["name", "title", "scheduled_date"],
 	):
-		add(c.scheduled_date, "Email goes out", c.name, c.doctype, c.name, "send")
+		add(c.scheduled_date, "Email goes out", c.title or c.name, c.doctype, c.name, "send")
 
 	occasions = []
 	for s in _list(
@@ -408,54 +430,50 @@ def _card_title(kind: str, name: str) -> str:
 
 
 def _planned_cards(supporters: list[str], today, until) -> set[tuple[str, str]]:
-	"""(supporter, kind) pairs that already have an open card task due before the occasion."""
+	"""(supporter, kind) pairs that already have a card task due before the occasion, open or done."""
 	if not supporters:
 		return set()
 	tasks = _list(
 		"Mit Correspondence Ministry Task",
 		{
 			"supporter": ["in", supporters],
-			"status": "Open",
+			"tag": ["in", ["Birthday", "Anniversary"]],
+			"status": ["!=", "Cancelled"],
 			"due_date": ["between", [frappe.utils.add_days(today, -CARD_LEAD_DAYS), until]],
 		},
-		["supporter", "tag", "title"],
+		["supporter", "tag"],
 	)
-	planned = set()
-	for task in tasks:
-		if task.tag == "Birthday":
-			planned.add((task.supporter, "Birthday"))
-		elif "anniversary" in (task.title or "").lower():
-			planned.add((task.supporter, "Anniversary"))
-	return planned
+	return {(task.supporter, task.tag) for task in tasks}
+
+
+def get_card_task(supporter, kind: str, date) -> dict:
+	"""The task to send *supporter* a card for their birthday or anniversary on *date*, due a few days before
+	so that it arrives in time."""
+	return {
+		"doctype": "Mit Correspondence Ministry Task",
+		"title": _card_title(kind, supporter.full_name or supporter.name),
+		"task_type": "Letter",
+		"tag": kind,
+		"supporter": supporter.name,
+		"missionary": supporter.missionary,
+		"due_date": max(frappe.utils.getdate(), frappe.utils.add_days(date, -CARD_LEAD_DAYS)),
+		"status": "Open",
+		"priority": "Medium",
+	}
 
 
 @frappe.whitelist(methods=["POST"])
 def plan_action(doctype: str, name: str, kind: str, date: str) -> dict:
 	"""Create the task behind a Coming up action and say what was made.
 
-	A card for a birthday or anniversary is a Letter task, due a few days before so it arrives
-	in time. A church visit's follow-up is a Call task due two days after the visit, linked back
-	to the visit. Both are inserted as the reader, so their own permissions apply.
+	A card for a birthday or anniversary is a Letter task. A church visit's follow-up is a Call task due two
+	days after the visit, linked back to the visit. Both are inserted as the reader, so their own permissions
+	apply.
 	"""
-	date = frappe.utils.getdate(date)
-	today = frappe.utils.getdate()
-
 	if doctype == "Mit Contacts Supporter" and kind in ("Birthday", "Anniversary"):
 		supporter = frappe.get_doc(doctype, name)
 		supporter.check_permission("read")
-		task = frappe.get_doc(
-			{
-				"doctype": "Mit Correspondence Ministry Task",
-				"title": _card_title(kind, supporter.full_name or supporter.name),
-				"task_type": "Letter",
-				"tag": "Birthday" if kind == "Birthday" else "Other",
-				"supporter": supporter.name,
-				"missionary": supporter.missionary,
-				"due_date": max(today, frappe.utils.add_days(date, -CARD_LEAD_DAYS)),
-				"status": "Open",
-				"priority": "Medium",
-			}
-		).insert()
+		task = frappe.get_doc(get_card_task(supporter, kind, frappe.utils.getdate(date))).insert()
 		return {"task": task.name, "label": frappe._("Card planned")}
 
 	if doctype == "Mit Deputation Church Visit" and kind == "Church visit":
@@ -482,25 +500,59 @@ def plan_action(doctype: str, name: str, kind: str, date: str) -> dict:
 	frappe.throw(frappe._("There is nothing to plan for this item."))
 
 
-def get_web_app() -> dict:
-	"""Rough state of the public front: donation pages, campaigns and missionary profiles."""
-	return {
-		"donation_pages": _safe_count("Mit Stewardship Donation Page"),
-		"campaigns": _safe_count("Mit Web App Campaign"),
-		"missionary_profiles": _safe_count("Mit Web App Missionary Profile Page"),
-	}
+def get_web_app() -> list[dict]:
+	"""What visitors find on the web app: gift pages, campaigns and missionary profiles, counted as on the Web
+	App home. A list that the reader cannot open is left out."""
+	figures = (
+		(frappe._("Donation pages"), GIFT_PAGE, {"is_active": 1}),
+		(frappe._("Active campaigns"), CAMPAIGN, {"status": "Active"}),
+		(frappe._("Missionary profiles"), PROFILE, _published_profiles()),
+	)
+	return [
+		mh.stat(label, mh.count(doctype, filters), doctype, filters)
+		for label, doctype, filters in figures
+		if mh.can_read(doctype)
+	]
+
+
+def get_cards() -> list[dict]:
+	"""The number cards whose list the reader can open."""
+	doctypes = dict(
+		frappe.get_all(
+			"Number Card", filters={"name": ["in", CARDS]}, fields=["name", "document_type"], as_list=True
+		)
+	)
+	return [card_payload(name) for name in CARDS if name in doctypes and mh.can_read(doctypes[name])]
 
 
 def card_payload(name: str) -> dict:
-	"""*name*'s label, value, and document type, for a card in the island."""
+	"""*name*'s label, value, document type and filters, for a card in the island. The filters open the
+	list of the records that the value counts."""
 	doc = frappe.get_doc("Number Card", name)
-	value = get_card_result(doc, doc.filters_json or [])
+	if doc.function == "Sum":
+		# The card's own sum adds amounts in different currencies.
+		totals = frappe.get_list(
+			doc.document_type,
+			filters=frappe.parse_json(doc.filters_json or "[]"),
+			fields=[{"SUM": doc.aggregate_function_based_on, "as": "total"}, "currency"],
+			group_by="currency",
+			order_by=None,
+			as_list=True,
+		)
+		value = mh.amounts_text(totals, precision=0) or 0
+	else:
+		value = get_card_result(doc, doc.filters_json or [])
+	filters = {
+		field: expected if operator == "=" else [operator, expected]
+		for _doctype, field, operator, expected, *_hidden in frappe.parse_json(doc.filters_json or "[]")
+	}
 	return {
 		"name": doc.name,
 		"label": doc.label or doc.name,
 		"value": value,
 		"function": doc.function,
 		"document_type": doc.document_type,
+		"filters": filters,
 	}
 
 
@@ -565,7 +617,30 @@ TRENDS_MENU = [
 	},
 ]
 
+# The list that each subject counts. A view that counts another list is named with its subject.
+TREND_LISTS = {
+	"donations": "Mit Stewardship Donation",
+	"pledges": "Mit Stewardship Pledge",
+	"trips": "Mit Trips",
+	("trips", "applications"): "Mit Trips Application",
+}
+
 TREND_MONTHS = 12
+
+
+def get_trends() -> list[dict]:
+	"""The trends of the lists that the reader can open."""
+	menu = []
+	for subject in TRENDS_MENU:
+		key = subject["key"]
+		views = [
+			view
+			for view in subject["views"]
+			if mh.can_read(TREND_LISTS.get((key, view["key"]), TREND_LISTS[key]))
+		]
+		if views:
+			menu.append(dict(subject, views=views))
+	return menu
 
 
 @frappe.whitelist(methods=["GET"])
@@ -598,7 +673,7 @@ def get_trend(subject: str, view: str) -> dict:
 	return build()
 
 
-def _trend(labels, values, kind="bar", money=False, currency=None, total=None) -> dict:
+def _trend(labels, values, kind="bar", money=False, currency=None, total=None, left_out=0) -> dict:
 	return {
 		"labels": labels,
 		"values": values,
@@ -606,27 +681,30 @@ def _trend(labels, values, kind="bar", money=False, currency=None, total=None) -
 		"money": money,
 		"currency": currency,
 		"total": sum(values) if total is None else total,
+		"note": mh.left_out_text(left_out),
 	}
 
 
 def _group(
 	doctype: str, field: str, amount: str | None = None, money: bool = False, filters: dict | None = None
 ) -> dict:
-	"""Count (or sum *amount*) of *doctype* grouped by *field*, largest first."""
+	"""Count (or sum *amount* in one currency) of *doctype* grouped by *field*, largest first."""
 	fields = ["name", field] + ([amount] if amount else []) + (["currency"] if money else [])
+	rows, currency, left_out = _list(doctype, filters or {}, fields), None, 0
+	if money:
+		rows, currency, left_out = mh.in_one_currency(rows)
 	totals = {}
-	currencies = set()
-	for row in _list(doctype, filters or {}, fields):
+	for row in rows:
 		key = row.get(field) or frappe._("Not set")
 		totals[key] = totals.get(key, 0) + ((row.get(amount) or 0) if amount else 1)
-		if money and row.get("currency"):
-			currencies.add(row.currency)
 	ordered = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
+	names = mh.link_titles(doctype, field, totals)
 	return _trend(
-		[k for k, _ in ordered],
+		[names.get(k, k) for k, _ in ordered],
 		[round(v, 2) for _, v in ordered],
 		money=money,
-		currency=currencies.pop() if len(currencies) == 1 else None,
+		currency=currency,
+		left_out=left_out,
 	)
 
 
@@ -670,19 +748,21 @@ def _by_month(rows, date_field: str, months: list, value=lambda row: 1) -> list:
 
 def _donations_by_month() -> dict:
 	months = _last_months()
-	rows = _list(
-		"Mit Stewardship Donation",
-		{"donation_date": [">=", months[0]]},
-		["name", "donation_date", "amount", "currency"],
+	rows, currency, left_out = mh.in_one_currency(
+		_list(
+			"Mit Stewardship Donation",
+			{"donation_date": [">=", months[0]]},
+			["name", "donation_date", "amount", "currency"],
+		)
 	)
 	values = [round(v, 2) for v in _by_month(rows, "donation_date", months, lambda r: r.amount or 0)]
-	currencies = {r.currency for r in rows if r.currency}
 	return _trend(
 		_month_labels(months),
 		values,
 		kind="line",
 		money=True,
-		currency=currencies.pop() if len(currencies) == 1 else None,
+		currency=currency,
+		left_out=left_out,
 	)
 
 
@@ -708,22 +788,18 @@ def _givers_by_month() -> dict:
 def _pledges_monthly_by_status() -> dict:
 	"""What each pledge status is worth a month, so promised and paused support can be weighed
 	against what is giving."""
+	rows, currency, left_out = mh.in_one_currency(mh.monthly_rows(mh.PLEDGE, {}, ("status",)))
 	totals = {}
-	currencies = set()
-	for row in _list("Mit Stewardship Pledge", {}, ["name", "status", "amount", "frequency", "currency"]):
-		monthly = (row.amount or 0) * PER_MONTH.get(row.frequency, 0)
-		if not monthly:
-			continue
-		totals[row.status] = totals.get(row.status, 0) + monthly
-		if row.currency:
-			currencies.add(row.currency)
+	for row in rows:
+		totals[row.status] = totals.get(row.status, 0) + row.monthly
 	order = ["Giving", "Promised", "Paused", "Lapsed", "Ended"]
 	labels = [s for s in order if s in totals] + [s for s in totals if s not in order]
 	return _trend(
 		labels,
 		[round(totals[s], 2) for s in labels],
 		money=True,
-		currency=currencies.pop() if len(currencies) == 1 else None,
+		currency=currency,
+		left_out=left_out,
 	)
 
 
@@ -742,15 +818,6 @@ def _trips_by_month() -> dict:
 	return _trend(_month_labels(months), _by_month(rows, "start_date", months))
 
 
-def _count(doctype: str, filters: dict, title: str) -> int:
-	"""How many *doctype* records match *filters* that the reader may see."""
-	try:
-		return len(frappe.get_list(doctype, filters=filters, pluck="name", limit_page_length=0))
-	except Exception:
-		frappe.log_error(title=title)
-		return 0
-
-
 def _list(
 	doctype: str,
 	filters: dict,
@@ -758,9 +825,9 @@ def _list(
 	or_filters: dict | None = None,
 	order_by: str | None = None,
 ) -> list:
-	"""The matching records the reader may see, each tagged with its doctype. Empty when the
-	doctype is missing or the read fails, so one broken source does not blank the page."""
-	if not frappe.db.exists("DocType", doctype):
+	"""The matching records the reader may see, each tagged with its doctype. Empty when the reader
+	cannot open the doctype or the read fails, so one broken source does not blank the page."""
+	if not mh.can_read(doctype):
 		return []
 	try:
 		extra = {"order_by": order_by} if order_by else {}
@@ -798,9 +865,3 @@ def _next_occurrence(date, today):
 		if candidate >= today:
 			return candidate
 	return None
-
-
-def _safe_count(doctype: str) -> int:
-	if not frappe.db.exists("DocType", doctype):
-		return 0
-	return _count(doctype, {}, title=f"Overview web app {doctype}")

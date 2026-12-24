@@ -8,6 +8,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate
 
+from missionsit.mit_web_app.doctype.mit_web_app_page.mit_web_app_page import check_link
+
 
 class MitWebAppAnnouncement(Document):
 	"""A banner across the top of the web app."""
@@ -17,3 +19,4 @@ class MitWebAppAnnouncement(Document):
 			frappe.throw(_("{0} cannot be before {1}.").format(_("Ends On"), _("Starts On")))
 		if self.link_url and not self.link_label:
 			frappe.throw(_("Add a link label, so visitors know where the link goes."))
+		check_link(self, "link_url")

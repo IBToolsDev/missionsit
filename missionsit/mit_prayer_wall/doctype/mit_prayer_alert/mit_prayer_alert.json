@@ -87,6 +87,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Draft\nSent\nResolved",
    "read_only": 1
   },
@@ -120,18 +121,21 @@
    "fieldname": "sent_on",
    "fieldtype": "Datetime",
    "label": "Sent On",
+   "no_copy": 1,
    "read_only": 1
   },
   {
    "fieldname": "sent_count",
    "fieldtype": "Int",
    "label": "Sent To",
+   "no_copy": 1,
    "read_only": 1
   },
   {
    "fieldname": "praying_count",
    "fieldtype": "Int",
    "label": "Praying",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -142,12 +146,14 @@
    "fieldname": "resolved_on",
    "fieldtype": "Datetime",
    "label": "Resolved On",
+   "no_copy": 1,
    "read_only": 1
   },
   {
    "fieldname": "resolution",
    "fieldtype": "Small Text",
-   "label": "How It Was Resolved"
+   "label": "How It Was Resolved",
+   "no_copy": 1
   },
   {
    "depends_on": "eval:doc.status != 'Draft'",
@@ -159,12 +165,13 @@
    "fieldname": "recipients",
    "fieldtype": "Table",
    "label": "Recipients",
+   "no_copy": 1,
    "options": "Mit Prayer Alert Recipient",
    "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-15 05:09:00.000000",
+ "modified": "2026-12-23 10:10:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Alert",

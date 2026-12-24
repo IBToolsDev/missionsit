@@ -15,11 +15,14 @@
   "phone",
   "fundraising_goal",
   "amount_raised",
+  "currency",
   "section_requirements",
   "requirements",
   "section_break_2",
   "notes",
   "feedback_requested_on",
+  "requirements_reminded_on",
+  "payment_reminded_for",
   "feedback_key",
   "tab_travel",
   "section_travel",
@@ -105,14 +108,25 @@
   {
    "fieldname": "fundraising_goal",
    "fieldtype": "Currency",
-   "label": "Fundraising Goal"
+   "label": "Fundraising Goal",
+   "options": "currency"
   },
   {
    "fieldname": "amount_raised",
    "fieldtype": "Currency",
    "label": "Amount Raised",
    "read_only": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "options": "currency"
+  },
+  {
+   "fetch_from": "trip.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
   },
   {
    "description": "Filled in from the trip's requirements. Mark each one as it comes in.",
@@ -140,6 +154,21 @@
    "fieldname": "feedback_requested_on",
    "fieldtype": "Date",
    "label": "Feedback Asked On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "requirements_reminded_on",
+   "fieldtype": "Date",
+   "label": "Requirements Reminded On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "The due date of the last payment they were reminded of.",
+   "fieldname": "payment_reminded_for",
+   "fieldtype": "Date",
+   "label": "Payment Reminded For",
    "no_copy": 1,
    "read_only": 1
   },
@@ -307,7 +336,7 @@
    "link_fieldname": "participant"
   }
  ],
- "modified": "2026-12-18 11:01:55.126865",
+ "modified": "2026-12-23 10:01:22.293339",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Participant",
@@ -367,10 +396,25 @@
    "role": "Trip Leader",
    "write": 1,
    "permlevel": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Organization Admin"
   }
  ],
  "search_fields": "trip,full_name,supporter",
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
+ "title_field": "full_name",
  "track_changes": 1
 }

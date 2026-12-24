@@ -83,9 +83,12 @@ class MitDeputationLog(Document):
 			self.amount = round(flt(self.miles) * flt(self.mileage_rate), 2)
 		if not self.reimbursed:
 			self.reimbursed_by = None
-		if not self.summary:
-			places = _("{0} to {1}").format(self.from_place, self.to_place) if self.from_place else None
-			self.summary = ": ".join(filter(None, [_(self.expense_type or "Travel"), places]))
+		if self.expense_type != "Mileage":
+			self.miles = self.mileage_rate = 0
+		before = self.get_doc_before_save()
+		# A summary that was made here follows the log; one that somebody wrote stays.
+		if not self.summary or (before and self.summary == get_travel_summary(before)):
+			self.summary = get_travel_summary(self)
 
 	def on_update(self):
 		if not (self.log_type == "Contact" and self.meeting_request and self.log_date):
@@ -93,6 +96,15 @@ class MitDeputationLog(Document):
 		last = frappe.db.get_value(REQUEST, self.meeting_request, "last_contacted")
 		if not last or getdate(last) < getdate(self.log_date):
 			frappe.db.set_value(REQUEST, self.meeting_request, "last_contacted", self.log_date)
+
+
+def get_travel_summary(log) -> str:
+	"""The summary of a travel log that has none of its own, such as "Mileage: Dayton to Akron"."""
+	if log.from_place and log.to_place:
+		places = _("{0} to {1}").format(log.from_place, log.to_place)
+	else:
+		places = log.from_place or log.to_place
+	return ": ".join(filter(None, [_(log.expense_type or "Travel"), places]))
 
 
 def get_permission_query_conditions(user: str) -> str:

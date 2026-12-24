@@ -38,7 +38,7 @@ class TestAddCustomChurchContactPermissions(IntegrationTestCase):
 					"email": "custom-permissions-account@example.com",
 					"first_name": "Account",
 					"send_welcome_email": 0,
-					"roles": [{"role": "Church User"}],
+					"roles": [{"role": "Missions Church User"}],
 				}
 			)
 			.insert(ignore_permissions=True)

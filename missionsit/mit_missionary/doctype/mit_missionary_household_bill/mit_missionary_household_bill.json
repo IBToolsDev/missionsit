@@ -16,6 +16,7 @@
   "currency",
   "frequency",
   "next_due_date",
+  "due_day",
   "last_paid_on",
   "section_break_2",
   "payee",
@@ -105,6 +106,13 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "due_day",
+   "fieldtype": "Int",
+   "label": "Due Day",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "last_paid_on",
    "fieldtype": "Date",
    "label": "Last Paid On",
@@ -152,7 +160,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 13:30:00.000000",
+ "modified": "2026-12-23 09:50:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Missionary",
  "name": "Mit Missionary Household Bill",

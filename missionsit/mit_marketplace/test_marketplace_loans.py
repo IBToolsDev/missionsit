@@ -52,7 +52,7 @@ class TestMarketplaceLoans(IntegrationTestCase):
 			make_loan(someone, "Minivan again", request=request.name)
 
 	def test_loan_reaches_its_missionary_and_lender_only(self):
-		lender = make_user("loan-lender@example.com", "Church User")
+		lender = make_user("loan-lender@example.com", "Missions Church User")
 		user, missionary = make_missionary("loan-reader")
 		_, someone = make_missionary("loan-elsewhere")
 		mine = make_loan(missionary, "Projector")
@@ -81,6 +81,39 @@ class TestMarketplaceLoans(IntegrationTestCase):
 		rows = {row["name"]: row for row in box["rows"]}
 		self.assertEqual(rows[late.name]["badge"], "Overdue")
 		self.assertNotIn("Returned car seat", [row["title"] for row in box["rows"]])
+
+	def test_home_lists_the_dated_loans_and_needs_before_the_undated(self):
+		_, missionary = make_missionary("loan-undated")
+		late = make_loan(missionary, "Dated loan", status="Out", out_on="2000-01-01", due_on="2000-01-02")
+		soon = make(
+			{
+				"doctype": "Mit Marketplace Need",
+				"need_title": "Dated need",
+				"missionary": missionary,
+				"from_date": "2000-01-01",
+			}
+		)
+		for n in range(6):
+			make_loan(missionary, f"Open loan {n}", status="Out")
+			make(
+				{"doctype": "Mit Marketplace Need", "need_title": f"Open need {n}", "missionary": missionary}
+			)
+		sections = {s["key"]: s for s in home.get_home()["sections"] if s}
+		self.assertIn(late.name, [row["name"] for row in sections["loans"]["rows"]])
+		self.assertIn(soon.name, [row["name"] for row in sections["needs"]["rows"]])
+
+	def test_home_counts_places_only_for_an_event_with_a_limit(self):
+		event = make(
+			{
+				"doctype": "Mit Marketplace Event",
+				"event_name": "Open house",
+				"status": "Open",
+				"start_date": today(),
+			}
+		)
+		sections = {s["key"]: s for s in home.get_home()["sections"] if s}
+		row = next(row for row in sections["events"]["rows"] if row["name"] == event.name)
+		self.assertNotIn("places", row["meta"])
 
 	def test_menu_groups_the_lists_in_three(self):
 		with open(MENU) as f:

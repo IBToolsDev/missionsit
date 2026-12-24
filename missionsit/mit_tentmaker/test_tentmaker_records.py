@@ -56,6 +56,44 @@ class TestTentmakerRecords(IntegrationTestCase):
 				}
 			)
 
+	def test_a_job_cannot_end_before_it_starts(self):
+		_, _, job = make_tentmaker("job-dates")
+		doc = frappe.get_doc(JOB, job)
+		doc.update({"start_date": today(), "end_date": add_days(today(), -1)})
+		with self.assertRaises(frappe.ValidationError):
+			doc.save()
+
+	def test_renewal_date_follows_a_new_expiry(self):
+		_, tentmaker, _ = make_tentmaker("renewal")
+		permit = make(
+			{
+				"doctype": "Mit Tentmaker Work Permit",
+				"tentmaker": tentmaker,
+				"permit_type": "Work Permit",
+				"country": "Greece",
+				"expiry_date": add_days(today(), 5),
+			}
+		)
+
+		def renew_by(**changes) -> int:
+			"""Days from today to the renewal date after saving *changes* made in a new copy."""
+			doc = frappe.get_doc(permit.doctype, permit.name)
+			doc.update(changes)
+			doc.save()
+			return (getdate(doc.renew_by_date) - getdate(today())).days
+
+		before = renew_by()
+		self.assertEqual(renew_by(expiry_date=add_days(today(), 370)), before + 365)
+		self.assertEqual(
+			renew_by(expiry_date=add_days(today(), 500), renew_by_date=add_days(today(), 100)), 100
+		)
+		self.assertEqual(renew_by(notes="Unchanged dates"), 100)
+
+		doc = frappe.get_doc(permit.doctype, permit.name)
+		doc.expiry_date = None
+		doc.save()
+		self.assertIsNone(doc.renew_by_date)
+
 	def test_filled_in_fields(self):
 		_, tentmaker, job = make_tentmaker("fields")
 		permit = make(

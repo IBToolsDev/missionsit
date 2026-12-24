@@ -15,6 +15,7 @@ empty. Migrate then removes the old DocTypes as orphans, because their folders a
 import frappe
 
 NEW = "Mit Deputation Log"
+SERIES = "LOG-.YYYY.-.#####"
 CONTACT = "Mit Deputation Church Contact Log"
 TRAVEL = "Mit Deputation Travel Log"
 COMMON = ("name", "owner", "creation", "modified", "modified_by", "missionary")
@@ -76,7 +77,15 @@ def move(old: str, row: dict, log_type: str, fields: tuple, date: str) -> None:
 	"""Copy one old log into Logs, point its attachments and history at the copy, then delete it."""
 	if not frappe.db.exists(NEW, row.name):
 		values = {field: row.get(field) for field in COMMON + fields}
-		doc = frappe.get_doc({"doctype": NEW, **values, "log_type": log_type, "log_date": row.get(date)})
+		doc = frappe.get_doc(
+			{
+				"doctype": NEW,
+				**values,
+				"naming_series": SERIES,
+				"log_type": log_type,
+				"log_date": row.get(date),
+			}
+		)
 		if log_type == "Travel":
 			doc.summary = get_travel_summary(row)
 		doc.db_insert()

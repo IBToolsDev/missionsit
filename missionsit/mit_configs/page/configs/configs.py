@@ -13,6 +13,7 @@ from frappe import _
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_stewardship.online_giving import STRIPE_SETTINGS, get_stripe_account
 
 MISSIONARY = "Mit Directory Missionaries"
 SUPPORTER = "Mit Contacts Supporter"
@@ -20,7 +21,6 @@ STAGE = "Mit Deputation Partnership Stage"
 FUND = "Mit Stewardship Fund"
 PAGE = "Mit Stewardship Donation Page"
 SETTINGS = "Mit Configs Web App Settings"
-GATEWAY = "Payment Gateway Account"
 FAQ = "Mit Configs Faq"
 ARTICLE = "Help Article"
 JOB_API = "missionsit.mit_configs.page.configs.configs.set_daily_job"
@@ -44,6 +44,24 @@ DAILY_JOBS = {
 		"Email campaigns",
 		"Scheduled campaigns go out when their time comes.",
 	),
+	"birthday_tasks": (
+		"Mit Configs Correspondence Settings",
+		"birthday_tasks",
+		"Birthday tasks",
+		"A task to send each supporter a card, three days before.",
+	),
+	"anniversary_tasks": (
+		"Mit Configs Correspondence Settings",
+		"anniversary_tasks",
+		"Anniversary tasks",
+		"A task to send each supporter a card, three days before.",
+	),
+	"lapsed_tasks": (
+		"Mit Configs Correspondence Settings",
+		"lapsed_tasks",
+		"Lapsed donor tasks",
+		"A task to call each supporter who stopped giving.",
+	),
 	"recurring_gifts": (
 		"Mit Configs Stewardship Settings",
 		"advance_recurring",
@@ -55,11 +73,14 @@ DAILY_JOBS = {
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
-	steps = _checklist()
+	# Only a System Manager can do every step, so another account would be sent to pages closed to it.
+	steps = _checklist() if "System Manager" in frappe.get_roles() else []
 	done = sum(1 for s in steps if s["done"])
 	left = len(steps) - done
 
-	if not left:
+	if not steps:
+		headline = ""
+	elif not left:
 		headline = _("MissionsIT is set up. Everything on the checklist is done.")
 	else:
 		headline = mh.plural(
@@ -77,7 +98,9 @@ def get_home() -> dict:
 		),
 		headline=headline,
 		stats=[
-			mh.stat(_("Setup steps done"), f"{done}/{len(steps)}", hint=_("to get started")),
+			mh.stat(_("Setup steps done"), f"{done}/{len(steps)}", hint=_("to get started"))
+			if steps
+			else None,
 			mh.stat(_("Missionaries"), mh.count(MISSIONARY), MISSIONARY, hint=_("in the directory")),
 			mh.stat(
 				_("Partnership stages"),
@@ -104,11 +127,11 @@ def get_home() -> dict:
 		actions=[
 			mh.action(_("New partnership stage"), STAGE, "layers"),
 			mh.action(_("New gift page"), PAGE, "globe"),
-			mh.action(_("New question"), FAQ, "message-circle-question"),
+			mh.action(_("New question"), FAQ, "message-circle-question-mark"),
 		],
 		attention_rows=get_attention(),
 		sections=[
-			mh.section("checklist", "setup", _("First-run checklist"), rows=steps),
+			mh.section("checklist", "setup", _("First-run checklist"), rows=steps) if steps else None,
 			_daily_jobs(),
 			_stages(),
 			_funds(),
@@ -128,7 +151,7 @@ def _exists(doctype: str, filters: dict | None = None) -> bool:
 
 
 def _checklist() -> list[dict]:
-	has_gateway_app = bool(frappe.db.exists("DocType", GATEWAY))
+	has_payments_app = bool(frappe.db.exists("DocType", STRIPE_SETTINGS))
 	portal_on = False
 	if frappe.db.exists("DocType", SETTINGS):
 		portal = frappe.get_cached_doc(SETTINGS)
@@ -175,11 +198,13 @@ def _checklist() -> list[dict]:
 		},
 		{
 			"label": _("Connect Stripe for online gifts"),
-			"hint": _("Add a Payment Gateway Account for Stripe and make it the default.")
-			if has_gateway_app
-			else _("Install the <b>payments</b> app, then add a Payment Gateway Account for Stripe."),
-			"done": _exists(GATEWAY, {"payment_gateway": ["like", "%Stripe%"]}) if has_gateway_app else False,
-			"doctype": GATEWAY if has_gateway_app else None,
+			"hint": _(
+				"Add a Stripe Settings record with your two keys. With more than one, choose it in Web App Settings."
+			)
+			if has_payments_app
+			else _("Install the <b>payments</b> app, then add a Stripe Settings record with your two keys."),
+			"done": bool(get_stripe_account()),
+			"doctype": STRIPE_SETTINGS if has_payments_app else None,
 		},
 		{
 			"label": _("Switch on the web app"),
@@ -198,7 +223,7 @@ def _checklist() -> list[dict]:
 
 
 def _daily_jobs() -> dict | None:
-	"""The daily jobs, each switched on or off on its module's settings page."""
+	"""The daily and hourly jobs, each switched on or off on its module's settings page."""
 	jobs = {key: job for key, job in DAILY_JOBS.items() if mh.can_read(job[0])}
 	if not jobs:
 		return None
@@ -206,7 +231,7 @@ def _daily_jobs() -> dict | None:
 	return mh.section(
 		"switches",
 		"daily_jobs",
-		_("Daily jobs"),
+		_("Automatic jobs"),
 		area="side",
 		rows=[
 			{"field": key, "label": _(label), "hint": _(hint), "on": getattr(ModuleSettings(doctype), field)}
@@ -223,7 +248,7 @@ def _daily_jobs() -> dict | None:
 def set_daily_job(field: str, on: int | str | bool) -> dict:
 	"""Turn one daily job on or off on its module's settings page, as the reader."""
 	if field not in DAILY_JOBS:
-		frappe.throw(_("{0} is not a daily job.").format(field))
+		frappe.throw(_("{0} is not one of the automatic jobs.").format(field))
 	doctype, fieldname = DAILY_JOBS[field][:2]
 	settings = frappe.get_doc(doctype)
 	settings.check_permission("write")
@@ -244,6 +269,7 @@ def _stages() -> dict:
 		"stages",
 		_("Partnership stages"),
 		area="side",
+		reads=STAGE,
 		note=_("In the order a supporter moves through them."),
 		rows=[
 			mh.row(
@@ -329,7 +355,7 @@ def get_attention() -> list:
 				_("Published questions with no answer"),
 				FAQ,
 				{"is_published": 1, "answer": ["is", "not set"]},
-				"message-circle-question",
+				"message-circle-question-mark",
 			),
 		]
 	if mh.can_read(ARTICLE) and frappe.has_permission(ARTICLE, "write"):

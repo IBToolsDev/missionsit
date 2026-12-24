@@ -56,6 +56,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Draft\nFinal"
   },
   {
@@ -102,7 +103,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-18 11:04:05.819939",
+ "modified": "2026-12-23 15:23:16.746750",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Report",
@@ -144,6 +145,14 @@
    "role": "Trip Leader",
    "share": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
   }
  ],
  "search_fields": "missionary,status",

@@ -11,17 +11,26 @@ what they could see in the desk, and nothing more.
 """
 
 import glob
+import html
 import json
 import os
+import re
 
 import frappe
 from frappe import _
+from frappe.desk.link_title import get_link_titles
+from frappe.model import get_permitted_fields
+from frappe.utils import strip_html_tags
+from frappe.utils.html_utils import sanitize_html
 
 # Modules the portal leaves out: Overview is the desk's own home, and Web App is the portal.
 SKIPPED_SIDEBARS = {"Overview", "Web App"}
 LIST_PAGE = 20
 LIST_COLUMNS = 4
 TEXT_TYPES = {"Text Editor", "HTML Editor", "Markdown Editor", "Text", "Long Text", "Code", "JSON"}
+# The portal shows these as HTML.
+RICH_TYPES = ("Text Editor", "HTML Editor")
+LINK_TYPES = ("Link", "Dynamic Link")
 SKIPPED_TYPES = {
 	"Section Break",
 	"Column Break",
@@ -38,12 +47,13 @@ SKIPPED_TYPES = {
 
 @frappe.whitelist()
 def get_modules() -> list[dict]:
-	"""The modules this member can open, each with the DocTypes in it they can read."""
+	"""The modules this member can open, each with the DocTypes in it they can read. A module whose own
+	DocTypes are all closed to them stays out: Deputation lists churches too, but those are the Directory's."""
 	_require_sign_in()
 	modules = []
 	for sidebar in _app_sidebars():
 		doctypes = [d for d in sidebar["doctypes"] if frappe.has_permission(d["doctype"], "read")]
-		if doctypes:
+		if any(frappe.get_meta(d["doctype"]).module == sidebar["module"] for d in doctypes):
 			modules.append({**sidebar, "doctypes": doctypes})
 	return modules
 
@@ -54,27 +64,30 @@ def get_records(doctype: str, search: str | None = None, start: int = 0) -> dict
 	the desk shows in its list view."""
 	meta = _readable(doctype)
 	columns = _list_columns(meta)
-	fields = ["name", "modified", *[c["fieldname"] for c in columns]]
-	title = meta.title_field if meta.title_field and meta.title_field not in fields else None
-	if title:
-		fields.append(title)
+	shown = [meta.get_field(c["fieldname"]) for c in columns]
+	if meta.title_field:
+		shown.append(meta.get_field(meta.title_field))
+	money = [df for df in shown if df.fieldtype == "Currency"]
+	currency_fields = [df.options for df in money if meta.has_field(df.options or "")]
 
-	filters = {}
-	if search:
-		filters[meta.title_field or "name"] = ["like", f"%{search.strip()}%"]
 	rows = frappe.get_list(
 		doctype,
-		filters=filters,
-		fields=fields,
+		or_filters=_search_filters(meta, shown, search.strip()) if search else None,
+		fields=list(dict.fromkeys(["name", "modified", *[df.fieldname for df in shown], *currency_fields])),
 		order_by="modified desc",
 		start=int(start),
 		page_length=LIST_PAGE + 1,
 	)
+	for row in rows[:LIST_PAGE]:
+		row.can_open = bool(frappe.has_permission(doctype, "read", doc=row.name))
+		# With the sign of the record's own currency, which may not be the site's.
+		for df in money:
+			row[df.fieldname] = frappe.format_value(row[df.fieldname], df, frappe._dict(row, doctype=doctype))
 	return {
 		"doctype": doctype,
 		"title_field": meta.title_field or "name",
 		"columns": columns,
-		"rows": rows[:LIST_PAGE],
+		"rows": _with_titles(shown, rows[:LIST_PAGE]),
 		"more": len(rows) > LIST_PAGE,
 	}
 
@@ -86,6 +99,7 @@ def get_record(doctype: str, name: str) -> dict:
 	meta = _readable(doctype)
 	doc = frappe.get_doc(doctype, name)
 	doc.check_permission("read")
+	named = _with_titles(meta.fields, [doc.as_dict()])[0]
 
 	sections, current = [], {"label": None, "fields": []}
 	for df in meta.fields:
@@ -97,7 +111,7 @@ def get_record(doctype: str, name: str) -> dict:
 				sections.append(current)
 			current = {"label": _(df.label) if df.label else None, "fields": []}
 			continue
-		if df.hidden or df.fieldtype in SKIPPED_TYPES:
+		if df.hidden or df.fieldtype in SKIPPED_TYPES or df.fieldname == "naming_series":
 			continue
 		if not doc.has_permlevel_access_to(df.fieldname, df, permission_type="read"):
 			continue
@@ -118,8 +132,12 @@ def get_record(doctype: str, name: str) -> dict:
 			entry["value"] = _points(value)
 			if not entry["value"]:
 				continue
+		elif df.fieldtype in LINK_TYPES:
+			entry["value"] = named[df.fieldname]
+		elif df.fieldtype in RICH_TYPES:
+			entry["value"] = sanitize_html(value, always_sanitize=True)
 		else:
-			entry["value"] = value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
+			entry["value"] = _format(value, df, doc)
 		current["fields"].append(entry)
 	if current["fields"]:
 		sections.append(current)
@@ -128,7 +146,7 @@ def get_record(doctype: str, name: str) -> dict:
 	return {
 		"doctype": doctype,
 		"name": doc.name,
-		"title": doc.get(meta.title_field) if meta.title_field else doc.name,
+		"title": (named.get(meta.title_field) if meta.title_field else None) or doc.name,
 		"modified": str(doc.modified),
 		"sections": sections,
 		"desk_url": frappe.utils.get_url_to_form(doctype, doc.name) if user_type == "System User" else None,
@@ -136,6 +154,66 @@ def get_record(doctype: str, name: str) -> dict:
 
 
 # --- Helpers ---------------------------------------------------------------------------------
+
+
+def _format(value, df, doc):
+	"""*value* of the field *df* as the desk writes it. The page shows a small text as plain lines, so a line
+	break in it, which Frappe writes as <br>, stays a line break."""
+	if df.fieldtype == "Small Text":
+		return re.sub(r"<br\s*/?>", "\n", value or "")
+	return value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
+
+
+def _linked_doctype(df, row) -> str | None:
+	return df.options if df.fieldtype == "Link" else row.get(df.options)
+
+
+def _get_title_field(doctype: str) -> str | None:
+	"""The field with the title that a link to *doctype* shows, or None when the member may not read it. Who
+	may only choose a record, as a Trip Leader does a missionary, reads its title too."""
+	meta = frappe.get_meta(doctype)
+	if not meta.show_title_field_in_link or not any(
+		frappe.has_permission(doctype, ptype) for ptype in ("read", "select")
+	):
+		return None
+	return meta.title_field if meta.title_field in get_permitted_fields(doctype) else None
+
+
+def _with_titles(fields: list, rows: list[dict]) -> list[dict]:
+	"""*rows*, with the title of each linked record in place of its code such as SUP-00015: of the records that
+	the member may read or choose, and the ones that the record itself keeps, as a gift does its supporter's."""
+	links = [df for df in fields if df.fieldtype in LINK_TYPES]
+	names = {}
+	for row in rows:
+		for df in links:
+			if row.get(df.fieldname):
+				names.setdefault(_linked_doctype(df, row), set()).add(row[df.fieldname])
+	titles = {}
+	for doctype, linked in names.items():
+		if title_field := _get_title_field(doctype):
+			titles[doctype] = get_link_titles(doctype, title_field, linked)
+	kept = {df.fetch_from: df.fieldname for df in fields if df.fetch_from}
+	for row in rows:
+		for df in links:
+			name = row.get(df.fieldname)
+			doctype = _linked_doctype(df, row)
+			own = kept.get(f"{df.fieldname}.{frappe.get_meta(doctype).title_field}") if name else None
+			row[df.fieldname] = titles.get(doctype, {}).get(name) or row.get(own) or name
+	return rows
+
+
+def _search_filters(meta, shown: list, search: str) -> list[list]:
+	"""The records with *search* in their title. Where the title is a link, or the list has none, a linked
+	record's title counts too, so that a gift is found by its giver."""
+	like = ["like", f"%{search}%"]
+	title = meta.get_field(meta.title_field) if meta.title_field else None
+	filters = [[meta.title_field or "name", *like]]
+	for df in [title] if title else shown:
+		if df.fieldtype == "Link" and (title_field := _get_title_field(df.options)):
+			# An empty list would find the records that name nobody.
+			if found := frappe.get_list(df.options, filters={title_field: like}, pluck="name", limit=0):
+				filters.append([df.fieldname, "in", found])
+	return filters
 
 
 def _points(geojson) -> list[dict]:
@@ -187,6 +265,7 @@ def _app_sidebars() -> list[dict]:
 					"name": doc["name"],
 					"title": _(doc.get("title") or doc["name"]),
 					"slug": frappe.scrub(doc["name"]).replace("_", "-"),
+					"module": doc["module"],
 					"icon": doc.get("header_icon"),
 					"doctypes": doctypes,
 				}
@@ -236,9 +315,18 @@ def _table(df, rows) -> dict:
 	cols = [
 		c
 		for c in child.fields
-		if c.in_list_view and not c.hidden and c.fieldtype not in SKIPPED_TYPES | TEXT_TYPES
+		# A Text Editor column, such as a mailing address, is short enough to show as one line.
+		if c.in_list_view and not c.hidden and c.fieldtype not in SKIPPED_TYPES | TEXT_TYPES - {"Text Editor"}
 	][:LIST_COLUMNS]
+	named = _with_titles(cols, [row.as_dict() for row in rows])
 	return {
 		"columns": [{"fieldname": c.fieldname, "label": _(c.label)} for c in cols],
-		"rows": [{c.fieldname: frappe.format_value(row.get(c.fieldname), c, row) for c in cols} for row in rows],
+		"rows": [{c.fieldname: _cell(c, row) for c in cols} for row in named],
 	}
+
+
+def _cell(df, row) -> str:
+	if df.fieldtype != "Text Editor":
+		return _format(row.get(df.fieldname), df, row)
+	lines = re.sub(r"<br\s*/?>|</p>|</div>", "\n", row.get(df.fieldname) or "")
+	return ", ".join(line.strip() for line in html.unescape(strip_html_tags(lines)).splitlines() if line.strip())

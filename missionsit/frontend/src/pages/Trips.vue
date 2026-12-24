@@ -4,8 +4,10 @@
 import { nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import DeparturesBoard from '@/components/DeparturesBoard.vue'
+import Drawing from '@/components/Drawing.vue'
 import PageState from '@/components/PageState.vue'
 import { pageResource, site } from '@/data'
+import { isPortalRoute } from '@/layouts/navigation'
 import { day, links } from '@/utils'
 
 const trips = pageResource('get_trips')
@@ -24,7 +26,8 @@ watch(
 </script>
 
 <template>
-  <div>
+  <!-- The Member Portal gives its pages their margins. -->
+  <div :class="{ 'page pt-12': !isPortalRoute(route) }">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
       <div>
         <h1 class="heading t-h1">{{ __('Short-term trips') }}</h1>
@@ -56,6 +59,11 @@ watch(
               {{ t.missionary_name ? __('{0}, led with {1}', [t.destination, t.missionary_name]) : t.destination }}
             </p>
             <div v-if="t.description" class="prose-ink mt-4" v-html="t.description" />
+            <p v-for="g in t.galleries" :key="g.name" class="mt-3 text-sm font-semibold">
+              <RouterLink :to="`/galleries/${encodeURIComponent(g.name)}`" class="inline-flex items-center gap-1.5 text-airmail hover:underline">
+                <span class="lucide-images size-4" aria-hidden="true" />{{ __('Photos: {0}', [g.title]) }}
+              </RouterLink>
+            </p>
           </div>
           <div class="md:text-right">
             <a
@@ -71,7 +79,10 @@ watch(
           </div>
         </li>
       </ul>
-      <p v-if="!data.length" class="mt-10 text-ink-soft">{{ __('No trips are scheduled yet.') }}</p>
+      <div v-if="!data.length" class="text-center">
+        <Drawing name="ticket" />
+        <p class="mt-5 text-ink-soft">{{ __('No trips are scheduled yet.') }}</p>
+      </div>
     </PageState>
   </div>
 </template>

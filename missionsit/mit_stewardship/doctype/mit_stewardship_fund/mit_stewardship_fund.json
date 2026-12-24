@@ -1,11 +1,12 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:fund_name",
+ "autoname": "naming_series:",
  "creation": "2026-11-12 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "naming_series",
   "fund_name",
   "missionary",
   "is_default",
@@ -13,6 +14,15 @@
   "description"
  ],
  "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "FUND-.#####",
+   "print_hide": 1
+  },
   {
    "fieldname": "fund_name",
    "fieldtype": "Data",
@@ -30,6 +40,7 @@
    "in_standard_filter": 1
   },
   {
+   "description": "New gifts, pledges and recurring gifts start with this fund. A missionary's own default fund comes before a shared one.",
    "fieldname": "is_default",
    "fieldtype": "Check",
    "label": "Default Fund"
@@ -61,11 +72,11 @@
    "link_fieldname": "fund"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-23 10:32:42.767277",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Fund",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -87,8 +98,18 @@
    "report": 1,
    "role": "Missionary",
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
   }
  ],
+ "search_fields": "fund_name,missionary",
+ "show_title_field_in_link": 1,
  "sort_field": "fund_name",
  "sort_order": "ASC",
  "title_field": "fund_name",

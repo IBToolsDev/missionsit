@@ -4,7 +4,7 @@
 """Server side of the Missionary home, read by the shared module home island.
 
 A missionary with a record of their own sees their own home: their record and next member care
-check-in, the supporters and pledges behind them, how far their pledges reach toward full support, their
+check-in, the supporters and pledges behind them, how far their support reaches toward full support, their
 goals, their family, the bills to pay, and what of theirs expires or falls due soon. Anyone else sees
 every missionary they may read, so a System Manager sees them all and an Organization Admin sees their
 organization's. Every list is read with the reader's permissions. The family and member care parts are
@@ -16,8 +16,10 @@ from frappe import _
 from frappe.utils import add_days, getdate, today
 
 from missionsit import module_home as mh
+from missionsit.missionary_scope import ask_for_own_missionary, missionary_for
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_missionary import household_care
+from missionsit.mit_missionary.ministry_goals import PERIOD_FIELDS, get_counted
 
 MISSIONARY = "Mit Directory Missionaries"
 SUPPORTER = "Mit Contacts Supporter"
@@ -37,8 +39,6 @@ MARK_PAID_API = "missionsit.mit_missionary.page.missionary.missionary.mark_bill_
 SETTINGS = ModuleSettings("Mit Configs Missionary Settings")
 # Before any real expiry date, so the warnings also count what has already expired.
 EARLIEST = "2000-01-01"
-# How many times a month each pledge frequency gives. One-time gifts are not monthly support.
-PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
 STATUS_ORDER = ["On Field", "Deputation", "Home Assignment", "Prospective", "Retired"]
 DETAILS = (
 	("organization", "Organization"),
@@ -61,6 +61,7 @@ EXPIRING = (
 )
 # Only what is still in use can expire on the missionary, and only a booster not given yet is due.
 STILL_IN_USE = {
+	DOCUMENT: {"is_replaced": 0},
 	RESIDENCE: {"is_current": 1},
 	VEHICLE: {"status": "In Use"},
 	VACCINATION: {"is_booster_done": 0},
@@ -76,6 +77,7 @@ BILLS_TO_PAY = {"status": "Active", "is_autopay": 0}
 def get_home() -> dict:
 	own = frappe.db.get_value(MISSIONARY, {"user": frappe.session.user}, "name")
 	me = frappe.get_doc(MISSIONARY, own) if own else None
+	must_start = missionary_for(frappe.session.user) == ""
 	scope = {"missionary": own} if own else {}
 	year = getdate(today()).year
 	this_year = {**scope, "report_date": ["between", [f"{year}-01-01", f"{year}-12-31"]]}
@@ -88,9 +90,12 @@ def get_home() -> dict:
 		lede=_(
 			"Where missionaries serve, who sends them, the support behind them, their family and care, their papers, and the bills to pay."
 		),
-		headline=_headline(me) if me else _all_headline(),
+		headline=ask_for_own_missionary() if must_start else _headline(me) if me else _all_headline(),
+		headline_reads=MISSIONARY,
 		stats=_own_stats(me, this_year) if me else _all_stats(this_year),
-		actions=[
+		actions=[mh.action(_("Create your record"), MISSIONARY, "user-round", primary=True)]
+		if must_start
+		else [
 			mh.action(_("New field report"), FIELD_REPORT, "file-text", primary=True),
 			mh.action(_("New document"), DOCUMENT, "file-badge"),
 			mh.action(_("New ministry goal"), GOAL, "target"),
@@ -165,18 +170,15 @@ def _all_headline() -> str:
 def _own_stats(me, this_year: dict) -> list:
 	mine = {"missionary": me.name}
 	giving = {**mine, "status": "Giving"}
-	pledged, currency = _pledged_monthly(me.name)
 	return [
 		mh.stat(_("Supporters"), mh.count(SUPPORTER, mine), SUPPORTER, mine, hint=_("yours")),
 		mh.stat(_("Giving pledges"), mh.count(PLEDGE, giving), PLEDGE, giving, hint=_("giving now")),
-		mh.stat(
-			_("Pledged a month"),
-			pledged,
+		mh.money_stat(
+			_("Committed a month"),
+			_committed(me),
 			PLEDGE,
 			giving,
-			money=True,
-			currency=currency or me.currency,
-			hint=_("from giving pledges"),
+			hint=_("giving pledges and active recurring gifts"),
 		),
 		mh.stat(
 			_("Field reports this year"),
@@ -190,7 +192,7 @@ def _own_stats(me, this_year: dict) -> list:
 
 
 def _all_stats(this_year: dict) -> list:
-	reports = mh.rows(FIELD_REPORT, this_year, ["name", "salvations"])
+	reports = mh.rows(FIELD_REPORT, this_year, ["name", "salvations", *PERIOD_FIELDS])
 	on_field = {"status": "On Field"}
 	return [
 		mh.stat(_("Missionaries"), mh.count(MISSIONARY), MISSIONARY, hint=_("in the directory")),
@@ -202,7 +204,7 @@ def _all_stats(this_year: dict) -> list:
 		),
 		mh.stat(
 			_("Salvations this year"),
-			sum(r.salvations or 0 for r in reports),
+			sum(r.salvations or 0 for r in get_counted(reports)),
 			FIELD_REPORT,
 			this_year,
 			hint=_("from field reports"),
@@ -225,13 +227,10 @@ def _goals_stat(scope: dict) -> dict:
 	)
 
 
-def _pledged_monthly(name: str) -> tuple[float, str | None]:
-	"""Monthly support from *name*'s giving pledges, and their currency when they share one."""
-	pledges = mh.rows(
-		PLEDGE, {"missionary": name, "status": "Giving"}, ["name", "amount", "frequency", "currency"]
-	)
-	total = sum((p.amount or 0) * PER_MONTH.get(p.frequency, 0) for p in pledges)
-	return round(total, 2), mh.one_currency(pledges)
+def _committed(me) -> list[tuple[float, str | None]]:
+	"""What each giving pledge and recurring gift for *me* brings a month, with its currency."""
+	pledges, recurring = mh.commitments({"missionary": me.name})
+	return [(r.monthly, r.currency) for r in pledges + recurring]
 
 
 # --- Waiting on you -------------------------------------------------------------------------
@@ -293,7 +292,7 @@ def _papers_attention(scope: dict) -> list:
 		mh.attention(
 			_("Documents that expire within {0} days").format(days),
 			DOCUMENT,
-			{**scope, "expiry_date": soon},
+			{**scope, **STILL_IN_USE[DOCUMENT], "expiry_date": soon},
 			"file-badge",
 		),
 		mh.attention(
@@ -354,7 +353,9 @@ def _details(me) -> dict:
 
 
 def _support(me) -> dict:
-	pledged, currency = _pledged_monthly(me.name)
+	"""The monthly support in the currency of the target, against the target."""
+	currency = me.currency or frappe.db.get_default("currency")
+	committed, left_out = mh.sum_in_currency(_committed(me), currency)
 	return mh.section(
 		"progress",
 		"support",
@@ -366,10 +367,10 @@ def _support(me) -> dict:
 				"title": _(me.support_model) if me.support_model else _("Support"),
 				"doctype": MISSIONARY,
 				"name": me.name,
-				"meta": _("a month"),
-				"value": pledged,
+				"meta": mh.join(_("a month"), mh.left_out_text(left_out)),
+				"value": round(committed, 2),
 				"target": me.full_support_target or 0,
-				"currency": me.currency or currency,
+				"currency": currency,
 			}
 		]
 		if me.full_support_target
@@ -385,6 +386,7 @@ def _by_status() -> dict:
 		"status",
 		_("Missionaries by status"),
 		area="side",
+		reads=MISSIONARY,
 		rows=mh.bar_rows(MISSIONARY, "status", order=STATUS_ORDER),
 		empty=_("No missionaries yet."),
 	)
@@ -443,6 +445,7 @@ def _coming_up(scope: dict, show_missionary: bool) -> dict:
 		"days",
 		"coming_up",
 		_("Coming up"),
+		reads=tuple(kind[0] for kind in EXPIRING),
 		note=_(
 			"Papers, leases, boosters and check-ins due in the next {0} days, and any already past."
 		).format(SETTINGS.expiry_warning_days),
@@ -569,18 +572,20 @@ def _goals(scope: dict, year: int, show_missionary: bool) -> dict:
 
 def _trend(scope: dict) -> dict:
 	months = mh.month_keys()
+	# From 1 January of the first month's year, because a shorter report there replaces an annual one.
 	reports = mh.rows(
 		FIELD_REPORT,
-		{**scope, "report_date": [">=", months[0]]},
-		["name", "report_date", "salvations"],
+		{**scope, "report_date": [">=", months[0].replace(month=1)]},
+		["name", "salvations", *PERIOD_FIELDS],
 	)
 	return mh.section(
 		"chart",
 		"trend",
 		_("Salvations reported each month"),
 		area="full",
+		reads=FIELD_REPORT,
 		labels=mh.month_labels(months),
-		values=mh.by_month(reports, "report_date", months, lambda r: r.salvations or 0),
+		values=mh.by_month(get_counted(reports), "report_date", months, lambda r: r.salvations or 0),
 		type="bar",
 		total_label=_("salvations in field reports over the last 12 months"),
 		empty=_("No field reports in the last 12 months."),

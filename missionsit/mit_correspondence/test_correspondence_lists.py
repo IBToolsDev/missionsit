@@ -111,11 +111,53 @@ class TestCorrespondenceLists(IntegrationTestCase):
 		email = self.card(occasion="Birthday", send_as="Email").insert()
 		self.assertEqual(getdate(email.send_by), occasion)
 
+	def test_card_follows_a_changed_occasion_and_date(self):
+		frappe.set_user(self.user_a)
+		frappe.db.set_value(SUPPORTER, self.supporter_a, "anniversary", "2001-06-15")
+		card = self.card(occasion="Birthday").insert()
+		birthday = getdate(card.occasion_date)
+		card.occasion = "Anniversary"
+		card.save()
+		occasion = getdate(card.occasion_date)
+		self.assertEqual((occasion.month, occasion.day), (6, 15))
+		expected = max(getdate(add_days(occasion, -5)), getdate(today()))
+		self.assertEqual(getdate(card.send_by), expected)
+		card.send_as = "Email"
+		card.save()
+		self.assertEqual(getdate(card.send_by), occasion)
+
+		# a birthday says nothing about Christmas, so the date is asked for
+		card.occasion = "Christmas"
+		self.assertRaises(frappe.ValidationError, card.save)
+		card.reload()
+		later = add_days(birthday, 400)
+		card.update({"occasion": "Christmas", "occasion_date": later, "send_as": "Card by Post"})
+		card.save()
+		self.assertEqual(getdate(card.send_by), getdate(add_days(later, -5)))
+
+	def test_card_keeps_the_dates_that_the_user_sets(self):
+		frappe.set_user(self.user_a)
+		day = getdate(add_days(today(), 90))
+		card = self.card(occasion="Christmas", occasion_date=day).insert()
+		card.occasion = "Other"  # still the same day, which the user typed
+		card.save()
+		self.assertEqual(getdate(card.occasion_date), day)
+		earlier = getdate(add_days(day, -20))
+		card.update({"occasion_date": add_days(day, 1), "send_by": earlier})
+		card.save()
+		self.assertEqual(getdate(card.send_by), earlier)
+		card.message = "Grace and peace"
+		card.save()
+		self.assertEqual(getdate(card.send_by), earlier)
+		card.occasion_date = None
+		card.save()
+		self.assertEqual(getdate(card.send_by), earlier)
+
 	def test_card_needs_a_date_and_a_supporter_in_reach(self):
 		frappe.set_user(self.user_a)
 		with self.assertRaises(frappe.ValidationError):
 			self.card(occasion="Christmas").insert()
-		with self.assertRaises(frappe.ValidationError):
+		with self.assertRaises(frappe.PermissionError):
 			self.card(occasion="Christmas", occasion_date="2027-12-25", supporter=self.supporter_b).insert()
 		with self.assertRaises(frappe.ValidationError):
 			self.card(occasion="Christmas", occasion_date="2027-12-25", supporter=self.quiet_a).insert()
@@ -140,7 +182,17 @@ class TestCorrespondenceLists(IntegrationTestCase):
 		self.assertFalse(frappe.has_permission(CARD, "read", name))
 
 	def test_text_counts_and_reaches_only_mobiles_that_may_be_contacted(self):
-		self.assertEqual([get_text_count(n) for n in (0, 160, 161, 306, 307)], [0, 1, 2, 2, 3])
+		for letter, counts in {
+			"x": {0: 0, 160: 1, 161: 2, 306: 2, 307: 3},
+			"\N{GREEK SMALL LETTER ALPHA}": {70: 1, 71: 2, 134: 2, 140: 3},
+			"🙏": {35: 1, 36: 2},
+			"€": {80: 1, 81: 2},  # a character of the phone alphabet that takes the room of two
+		}.items():
+			for characters, texts in counts.items():
+				self.assertEqual(get_text_count(letter * characters), texts, (letter, characters))
+		curly = "Don\N{RIGHT SINGLE QUOTATION MARK}t "
+		self.assertEqual(get_text_count(curly + "x" * 132), 3)  # one such character is enough
+		self.assertEqual(get_text_count("Señor, ¿qué hay?\n" + "É" * 144), 2)
 		frappe.set_user(self.user_a)
 		text = frappe.get_doc(
 			{
@@ -151,7 +203,7 @@ class TestCorrespondenceLists(IntegrationTestCase):
 			}
 		).insert()
 		self.assertEqual((text.character_count, text.text_count, text.recipient_count), (200, 2, 1))
-		with self.assertRaises(frappe.ValidationError):
+		with self.assertRaises(frappe.PermissionError):
 			frappe.get_doc(
 				{
 					"doctype": TEXT,

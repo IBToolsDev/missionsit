@@ -6,12 +6,16 @@
 import frappe
 from frappe.model.document import Document
 
+from missionsit.missionary_scope import check_contact_in_reach
+
 
 class MitCorrespondenceMinistryTask(Document):
 	"""An action item for a missionary's supporter or other contact."""
 
 	def validate(self):
 		self._sync_missionary_from_supporter()
+		if self.has_value_changed("supporter") and not self.flags.ignore_permissions:
+			check_contact_in_reach(self.missionary, self.supporter)
 		self._check_contact()
 		if self.status == "Completed" and not self.completed_on:
 			self.completed_on = frappe.utils.now()
@@ -41,23 +45,3 @@ class MitCorrespondenceMinistryTask(Document):
 				),
 				frappe.PermissionError,
 			)
-
-
-def get_permission_query_conditions(user: str) -> str:
-	"""Limit Missionary role users to tasks for their own missionary."""
-	if "System Manager" in frappe.get_roles(user):
-		return ""
-	if "Missionary" not in frappe.get_roles(user):
-		return ""
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	if not missionary:
-		return "1=0"
-	return f"`tabMit Correspondence Ministry Task`.`missionary` = {frappe.db.escape(missionary)}"
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	"""Allow Missionary role only for records linked to their missionary."""
-	if "System Manager" in frappe.get_roles(user):
-		return True
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	return doc.missionary == missionary

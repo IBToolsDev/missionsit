@@ -16,6 +16,7 @@ from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
 
 VISIT = "Mit Deputation Church Visit"
+TASK = "Mit Correspondence Ministry Task"
 SCHEDULE = "Mit Deputation Schedule"
 PRESENTATION = "Mit Deputation Presentation"
 LOG = "Mit Deputation Log"
@@ -74,6 +75,7 @@ def get_home() -> dict:
 		sidebar="Deputation",
 		lede=_("Plan an itinerary, schedule visits, and reuse the presentations you take with you."),
 		headline=headline,
+		headline_reads=VISIT,
 		stats=[
 			mh.stat(
 				_("Visits ahead"), planned, VISIT, ahead, hint=_("next {0} days").format(SETTINGS.ahead_days)
@@ -127,7 +129,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Churches to follow up with today"),
 			REQUEST,
-			{"status": ["in", WAITING], "next_follow_up": ["<=", today]},
+			{"status": ["in", WAITING], "next_follow_up": mh.on_or_before(today)},
 			"phone-forwarded",
 		),
 		mh.attention(
@@ -146,7 +148,7 @@ def get_attention() -> list:
 			_("Questionnaires due within a week"),
 			QUESTIONNAIRE,
 			{"status": ["in", TO_ANSWER], "due_on": mh.on_or_before(mh.days_ahead(7))},
-			"file-question",
+			"file-question-mark",
 		),
 		mh.attention(
 			_("Love offerings with no thank-you sent"),
@@ -176,7 +178,7 @@ def get_attention() -> list:
 			_("Completed visits with no outcome"),
 			VISIT,
 			{"status": "Completed", "outcome": ["is", "not set"]},
-			"circle-help",
+			"circle-question-mark",
 		),
 	]
 
@@ -192,6 +194,7 @@ def _road_ahead() -> dict:
 		limit=20,
 	)
 	churches = mh.titles(CHURCH, "church_name", [v.church for v in found])
+	can_plan = frappe.has_permission(TASK, "create")
 	return mh.section(
 		"days",
 		"ahead",
@@ -218,7 +221,9 @@ def _road_ahead() -> dict:
 						"phone-forwarded",
 					),
 					"already": bool(v.follow_up_task),
-				},
+				}
+				if can_plan
+				else None,
 			}
 			for v in found
 		],
@@ -355,6 +360,7 @@ def _outcomes(since) -> dict:
 		"outcomes",
 		_("How the visits went"),
 		area="side",
+		reads=VISIT,
 		rows=rows,
 		total_label=_("visits in the last 12 months"),
 		empty=_("No completed visits in the last 12 months."),
@@ -434,6 +440,7 @@ def _questionnaires() -> dict:
 		"questionnaires",
 		_("Questionnaires to answer"),
 		area="side",
+		reads=QUESTIONNAIRE,
 		count=total,
 		rows=rows,
 		empty=_("No questionnaires waiting. When a church sends one, add it here."),

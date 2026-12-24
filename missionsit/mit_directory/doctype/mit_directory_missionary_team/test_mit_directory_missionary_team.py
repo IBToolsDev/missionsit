@@ -141,6 +141,15 @@ class TestMissionaryTeam(IntegrationTestCase):
 		self.assertRaises(frappe.PermissionError, team.insert)
 		frappe.get_doc({"doctype": TEAM, "team_name": "Team Test New", "organization": self.org}).insert()
 
+	def test_organization_admin_who_is_a_missionary_keeps_their_own_teams(self):
+		frappe.get_doc("User", self.user_b).add_roles("Organization Admin")
+		self.addCleanup(lambda: frappe.get_doc("User", self.user_b).remove_roles("Organization Admin"))
+		frappe.set_user(self.user_b)
+		self.addCleanup(frappe.set_user, "Administrator")
+		self.assertEqual(frappe.get_list(TEAM, pluck="name"), [self.team.name])
+		self.assertTrue(frappe.has_permission(TEAM, "read", self.team.name))
+		self.assertFalse(frappe.has_permission(TEAM, "write", self.team.name))
+
 	def search(self, team: str) -> list[str]:
 		return [row[0] for row in search_team_members(TEAM, "Team Test", "name", 0, 20, {"team": team})]
 

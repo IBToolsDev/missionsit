@@ -11,7 +11,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
-from missionsit.mit_deputation.test_deputation_log import make
+from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_furlough.page.furlough import furlough as home
 from missionsit.mit_furlough.test_furlough_records import make_furlough
 
@@ -157,3 +157,75 @@ class TestFurloughSupplies(IntegrationTestCase):
 		self.assertIn("Field Supplies", [link["label"] for link in groups["Living at Home"]])
 		icons = [link["icon"] for links in groups.values() for link in links]
 		self.assertEqual(len(icons), len(set(icons)))
+
+	def test_a_furlough_cannot_end_before_it_starts(self):
+		_, missionary = make_missionary("supply-dates")
+		with self.assertRaises(frappe.ValidationError):
+			make(
+				{
+					"doctype": "Mit Furlough",
+					"missionary": missionary,
+					"start_date": today(),
+					"end_date": add_days(today(), -1),
+				}
+			)
+
+	def test_a_cancelled_furlough_leaves_nothing_waiting(self):
+		user, _, furlough = make_furlough("supply-cancelled")
+		make({"doctype": SUPPLY, "furlough": furlough, "item_name": "Lamp", "need_by": today()})
+		make(
+			{
+				"doctype": "Mit Furlough Checklist",
+				"furlough": furlough,
+				"checklist_name": "Pack",
+				"due_date": add_days(today(), -1),
+			}
+		)
+
+		def waiting() -> int:
+			labels = ("Checklists past their due date", "Field supplies needed within two weeks not bought")
+			return sum(r["count"] for r in home.get_attention() if r and r["label"] in labels)
+
+		frappe.set_user(user)
+		self.assertEqual(waiting(), 2)
+		self.assertEqual(section("supplies")["count"], 1)
+		frappe.db.set_value("Mit Furlough", furlough, "status", "Cancelled")
+		self.assertEqual(waiting(), 0)
+		self.assertEqual(section("supplies")["count"], 0)
+
+	def test_ready_counts_health_insurance_and_the_trip_home(self):
+		user, _, furlough = make_furlough("supply-ready")
+		insurance = {
+			"doctype": "Mit Furlough Insurance",
+			"furlough": furlough,
+			"status": "Active",
+			"insurer": "Someone",
+		}
+		travel = {
+			"doctype": "Mit Furlough Travel",
+			"furlough": furlough,
+			"status": "Booked",
+			"travel_date": today(),
+		}
+		make({**insurance, "insurance_type": "Vehicle"})
+		make({**travel, "direction": "Back to the Field"})
+
+		def ready() -> tuple[bool, bool]:
+			done = {r["label"]: r["done"] for r in section("ready")["rows"]}
+			return done["Health insurance"], done["Travel booked"]
+
+		frappe.set_user(user)
+		self.assertEqual(ready(), (False, False))
+		frappe.set_user("Administrator")
+		make({**insurance, "insurance_type": "Health"})
+		make({**travel, "direction": "To Home Country"})
+		frappe.set_user(user)
+		self.assertEqual(ready(), (True, True))
+
+	def test_headline_says_when_a_planned_furlough_is_overdue(self):
+		user, _, furlough = make_furlough("supply-overdue")
+		start = add_days(today(), -40)
+		frappe.db.set_value("Mit Furlough", furlough, "start_date", start)
+		frappe.set_user(user)
+		headline = home.get_home()["headline"]
+		self.assertIn(f"should have come home on {frappe.utils.formatdate(start)}", headline)

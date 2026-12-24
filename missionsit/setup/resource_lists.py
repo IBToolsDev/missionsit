@@ -21,7 +21,9 @@ list below). Each place is added Active, with its pin from lat and lng (or latit
 A place already there with the same name, city and state is skipped, so the import is safe to
 re-run. Food pantries match on name, address and city instead, as one ministry often runs pantries
 at several addresses in a city. A row without a name is skipped, and a row whose lat and lng are
-missing or off the globe is added without a pin: the church map shows only places with a pin.
+missing or off the globe is added without a pin: the church map shows only places with a pin. A row
+whose country is not known is held for a person to check: it is printed, and written to <list>-held.csv
+beside the list.
 """
 
 import csv
@@ -30,9 +32,15 @@ import os
 
 import frappe
 from frappe import _
-from frappe.utils import getdate, split_emails, validate_email_address, validate_phone_number, validate_url
+from frappe.utils import getdate
 
-from missionsit.setup.church_directory import COMMIT_EVERY, _country
+from missionsit.countries import find_country, get_countries
+from missionsit.setup.church_directory import (
+	COMMIT_EVERY,
+	_report_held,
+	_unknown_country,
+	take_bad_contacts,
+)
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
 
@@ -163,7 +171,8 @@ def _import(doctype: str, columns: dict, path: str, adjust, same_place: tuple = 
 	if not os.path.exists(path):
 		frappe.throw(_("No list at {0}. Put the CSV there, or pass path=...").format(path))
 	counts = {"added": 0, "already": 0, "no_location": 0, "skipped": 0, "errors": 0}
-	countries = {name.lower(): name for name in frappe.get_all("Country", pluck="name")}
+	countries = get_countries()
+	held = []
 	source = os.path.basename(path)
 	known = {_key(row, same_place) for row in frappe.get_all(doctype, fields=list(same_place))}
 
@@ -172,7 +181,8 @@ def _import(doctype: str, columns: dict, path: str, adjust, same_place: tuple = 
 		if not values["place_name"]:
 			counts["skipped"] += 1
 			continue
-		values["country"] = _country(values.get("country"), countries)
+		given_country = values.get("country")
+		values["country"] = find_country(given_country, countries)
 		values["latitude"], values["longitude"] = _coordinates(
 			row.get("lat") or row.get("latitude"), row.get("lng") or row.get("lon") or row.get("longitude")
 		)
@@ -181,10 +191,16 @@ def _import(doctype: str, columns: dict, path: str, adjust, same_place: tuple = 
 				values[field] = _date(values[field])
 		values["source"] = values.get("source") or source
 		adjust(values)
-		_keep_bad_contacts_in_notes(values)
+		if kept := take_bad_contacts(values):
+			lines = [f"{field.replace('_', ' ').title()}: {value}" for field, value in kept]
+			values["notes"] = "<br>".join(filter(None, [values.get("notes"), *lines]))
 		key = _key(values, same_place)
 		if key in known:
 			counts["already"] += 1
+			continue
+		if given_country and not values["country"]:
+			place = {field: values.get(field) for field in SAME_PLACE}
+			held.append({"line": line, **place, "reason": _unknown_country(given_country)})
 			continue
 		known.add(key)
 		try:
@@ -206,6 +222,8 @@ def _import(doctype: str, columns: dict, path: str, adjust, same_place: tuple = 
 		f"{counts['already']} were there already, {counts['skipped']} rows had no name, "
 		f"{counts['errors']} errors (see Error Log)."
 	)
+	counts["held"] = len(held)
+	_report_held(held, path)
 	return counts
 
 
@@ -242,29 +260,10 @@ def _date(raw: str | None):
 	"""*raw* as a date, or None when it is not one."""
 	try:
 		return getdate(raw) if raw else None
-	except (ValueError, OverflowError):
+	except (ValueError, OverflowError, frappe.ValidationError):
+		# getdate throws, which also leaves a message behind.
+		frappe.clear_last_message()
 		return None
-
-
-def _keep_bad_contacts_in_notes(values: dict) -> None:
-	"""Move an email, phone or link the desk would refuse into the notes, so the row still loads."""
-	for field in ("website", "source_url"):
-		if values.get(field) and "://" not in values[field]:
-			values[field] = f"https://{values[field]}"
-	checks = {
-		"email": lambda v: all(validate_email_address(e) for e in split_emails(v)),
-		"phone": validate_phone_number,
-		"website": validate_url,
-		"source_url": validate_url,
-	}
-	kept = []
-	for field, is_valid in checks.items():
-		value = values.get(field)
-		if value and not is_valid(value):
-			kept.append(f"{field.replace('_', ' ').title()}: {value}")
-			values[field] = None
-	if kept:
-		values["notes"] = "<br>".join(filter(None, [values.get("notes"), *kept]))
 
 
 def _known(doctype: str, values: dict) -> dict:

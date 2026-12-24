@@ -18,14 +18,25 @@ below, built from these helpers, and the island draws it:
 	}
 
 Every read goes through `frappe.get_list`, so a reader only counts and sees what they could
-open in the desk. A doctype that is missing or fails to read gives nothing rather than
-blanking the page.
+open in the desk. A figure or a block about a list that the reader cannot open is left out. A
+doctype that is missing or fails to read gives nothing rather than blanking the page.
 """
+
+from collections import Counter
 
 import frappe
 from frappe import _
+from frappe.utils import comma_and, flt, fmt_money
 
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
+	CHURCH,
+	may_add_church,
+)
+
+PLEDGE = "Mit Stewardship Pledge"
+RECURRING = "Mit Stewardship Recurring Donation"
 # How many of each frequency fall in a month, for turning commitments into a monthly figure.
+# A one-time pledge is not ongoing support, so it does not count.
 PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
 
 MONTHS = 12
@@ -38,6 +49,14 @@ EN_DASH = chr(0x2013)
 
 def can_read(doctype: str) -> bool:
 	return bool(frappe.db.exists("DocType", doctype)) and bool(frappe.has_permission(doctype, "read"))
+
+
+def can_create(doctype: str) -> bool:
+	"""Whether to offer the reader a new *doctype*. The role of a missionary adds churches, but the directory
+	takes them only from those with access to it."""
+	if not frappe.db.exists("DocType", doctype) or not frappe.has_permission(doctype, "create"):
+		return False
+	return doctype != CHURCH or may_add_church(frappe.session.user)
 
 
 def rows(
@@ -86,6 +105,15 @@ def titles(doctype: str, field: str, names) -> dict[str, str]:
 	return {r.name: r.get(field) for r in found if r.get(field)}
 
 
+def link_titles(doctype: str, field: str, names) -> dict[str, str]:
+	"""The titles of *names* in a link *field*, when the linked doctype shows its title in links."""
+	df = frappe.get_meta(doctype).get_field(field)
+	linked = frappe.get_meta(df.options) if df and df.fieldtype == "Link" else None
+	if not linked or not linked.show_title_field_in_link:
+		return {}
+	return titles(linked.name, linked.title_field, names)
+
+
 # The link fields that name a person, with the doctype and the field that holds the person's name. Their
 # IDs are series numbers such as MSN-00001, so a page shows the name instead.
 PERSON_LINKS = {
@@ -111,6 +139,86 @@ def one_currency(records, field: str = "currency") -> str | None:
 	added, so a total only names a currency when they agree."""
 	found = {r.get(field) for r in records if r.get(field)}
 	return found.pop() if len(found) == 1 else None
+
+
+def sum_in_currency(amounts, currency: str | None = None) -> tuple[float, int]:
+	"""The total of *amounts*, pairs of (amount, currency), that are in *currency*, and how many of them
+	are in another one and left out. An empty currency counts as *currency*, which is the site's own
+	when none is given."""
+	amounts = list(amounts)
+	currency = (
+		currency
+		or frappe.db.get_default("currency")
+		or one_currency([{"currency": own} for _amount, own in amounts])
+	)
+	counted = [amount for amount, own in amounts if not own or own == currency]
+	return flt(sum(flt(amount) for amount in counted), 9), len(amounts) - len(counted)
+
+
+def in_one_currency(records, currency: str | None = None) -> tuple[list, str | None, int]:
+	"""Those of *records* that are in *currency*, that currency, and how many are in another one and left out.
+	Without *currency*, or when none of the records are in it, it is the one that most of them have. An empty
+	currency counts as *currency*, or else as the site's own."""
+	records = list(records)
+	own = currency or frappe.db.get_default("currency")
+	found = Counter(r.get("currency") or own for r in records)
+	if not currency or own not in found:
+		currency = max(found, key=lambda name: (found[name], name == own), default=own)
+	counted = [r for r in records if (r.get("currency") or own) == currency]
+	return counted, currency, len(records) - len(counted)
+
+
+def monthly_rows(doctype: str, filters: dict, fields: tuple[str, ...] = (), read=rows) -> list:
+	"""The pledges or recurring gifts that match *filters* and repeat, each with its worth a month in `monthly`."""
+	found = read(
+		doctype,
+		filters={**filters, "frequency": ["in", list(PER_MONTH)]},
+		fields=["name", "amount", "frequency", "currency", *fields],
+	)
+	for record in found:
+		record.monthly = flt(record.amount) * PER_MONTH[record.frequency]
+	return found
+
+
+def commitments(filters: dict, statuses: tuple[str, ...] = ("Giving",), read=rows) -> tuple[list, list]:
+	"""The support behind every monthly figure: the pledges with one of *statuses*, and the active recurring
+	gifts, that match *filters*. A recurring gift that pays one of those pledges counts once, with the pledge.
+	One in another currency counts beside it, because the pledge does not say what it is worth."""
+	site_currency = frappe.db.get_default("currency")
+	pledges = monthly_rows(PLEDGE, {**filters, "status": ["in", statuses]}, ("church",), read)
+	counted = {(pledge.name, pledge.currency or site_currency) for pledge in pledges}
+	gifts = monthly_rows(RECURRING, {**filters, "status": "Active"}, ("pledge",), read)
+	return pledges, [gift for gift in gifts if (gift.pledge, gift.currency or site_currency) not in counted]
+
+
+def left_out_text(count: int) -> str:
+	"""What to say beside a total that leaves *count* amounts in other currencies out; empty when none."""
+	if not count:
+		return ""
+	return plural(
+		count,
+		_("1 amount in another currency is not counted."),
+		_("{0} amounts in other currencies are not counted."),
+	)
+
+
+def amounts_text(amounts, precision: int | None = None) -> str:
+	"""*amounts*, pairs of (amount, currency), added up for each currency, such as "$ 100.00 and
+	KSh 10,000.00", with the site's own currency first. An empty currency counts as the site's own.
+	Empty when nothing adds up to an amount."""
+	site_currency = frappe.db.get_default("currency") or ""
+	totals = {}
+	for amount, currency in amounts:
+		currency = currency or site_currency
+		totals[currency] = totals.get(currency, 0) + flt(amount)
+	return comma_and(
+		[
+			fmt_money(totals[currency], precision=precision, currency=currency)
+			for currency in sorted(totals, key=lambda c: (c != site_currency, c))
+			if totals[currency]
+		],
+		add_quotes=False,
+	)
 
 
 def excerpt(text: str | None, limit: int = 140) -> str:
@@ -170,15 +278,30 @@ def date_range(start, end=None, fmt: str = "d MMM") -> str:
 # --- Payload pieces ------------------------------------------------------------------------
 
 
-def stat(label: str, value, doctype: str | None = None, filters: dict | None = None, **extra) -> dict:
+def stat(label: str, value, doctype: str | None = None, filters: dict | None = None, **extra) -> dict | None:
 	"""A figure in the header. `money` and `currency` format it as an amount; `hint` is a short
-	line under it."""
+	line under it. Left out when the reader cannot read *doctype*, because a 0 would say that there is none."""
+	if doctype and not can_read(doctype):
+		return None
 	return {"label": label, "value": value or 0, "doctype": doctype, "filters": filters or {}, **extra}
+
+
+def money_stat(label: str, amounts, doctype: str, filters: dict | None = None, **extra) -> dict | None:
+	"""A money figure over *amounts*, pairs of (amount, currency). Amounts in different currencies cannot be
+	added, so they are written as one amount for each."""
+	site_currency = frappe.db.get_default("currency")
+	amounts = [(amount, currency or site_currency) for amount, currency in amounts if amount]
+	currencies = {currency for _amount, currency in amounts}
+	if len(currencies) > 1:
+		return stat(label, amounts_text(amounts), doctype, filters, **extra)
+	currency = currencies.pop() if currencies else site_currency
+	total = flt(sum(flt(amount) for amount, _currency in amounts), 2)
+	return stat(label, total, doctype, filters, money=True, currency=currency, **extra)
 
 
 def action(label: str, doctype: str, icon: str = "plus", primary: bool = False) -> dict:
 	"""A "New ..." button. Left out when the reader cannot create *doctype*."""
-	if not frappe.db.exists("DocType", doctype) or not frappe.has_permission(doctype, "create"):
+	if not can_create(doctype):
 		return None
 	return {"label": label, "doctype": doctype, "icon": icon, "primary": primary}
 
@@ -206,10 +329,20 @@ def attention(label: str, doctype: str, filters: dict, icon: str) -> dict | None
 	}
 
 
-def section(kind: str, key: str, title: str, area: str = "main", **data) -> dict:
+def section(
+	kind: str, key: str, title: str, area: str = "main", reads: str | tuple[str, ...] = (), **data
+) -> dict | None:
 	"""A block on the page. *kind* is one of list, progress, bars, chart, days, checklist, faq,
-	switches.
-	*area* is main (the wide column), side, or full."""
+	switches, stats.
+	*area* is main (the wide column), side, or full. *reads* names the lists that the block shows, when no
+	"See all" link does. The block is left out when the reader can read none of them, or when it is empty
+	and the reader cannot read them all, because it would say that there is nothing in them."""
+	sources = (reads,) if isinstance(reads, str) else reads
+	if not sources and data.get("more"):
+		sources = (data["more"]["doctype"],)
+	readable = [source for source in sources if can_read(source)]
+	if len(readable) < len(sources) and not (readable and data.get("rows")):
+		return None
 	return {"kind": kind, "key": key, "title": title, "area": area, **data}
 
 
@@ -253,25 +386,27 @@ def bar_rows(
 
 
 def sum_rows(doctype: str, field: str, amount: str, filters: dict | None = None, limit: int = 0):
-	"""Totals of *amount* on *doctype* grouped by *field*, largest first, and their currency."""
+	"""Totals of *amount* on *doctype* grouped by *field*, largest first, their currency, and how many
+	records in other currencies are left out."""
 	totals = {}
-	found = rows(doctype, filters, ["name", field, amount, "currency"])
+	found, currency, left_out = in_one_currency(rows(doctype, filters, ["name", field, amount, "currency"]))
 	for r in found:
 		key = r.get(field) or ""
 		totals[key] = totals.get(key, 0) + (r.get(amount) or 0)
 	keys = sorted(totals, key=lambda k: totals[k], reverse=True)
 	if limit:
 		keys = keys[:limit]
+	names = link_titles(doctype, field, keys)
 	bars = [
 		{
-			"label": _(k) if k else _("Not set"),
+			"label": names.get(k) or _(k) if k else _("Not set"),
 			"value": round(totals[k], 2),
 			"doctype": doctype,
 			"filters": {**(filters or {}), field: k if k else ["is", "not set"]},
 		}
 		for k in keys
 	]
-	return bars, one_currency(found)
+	return bars, currency, left_out
 
 
 def month_keys(months: int = MONTHS, ahead: int = 0) -> list:
@@ -319,7 +454,7 @@ def links(sidebar: str) -> list[dict]:
 				"icon": item.icon or "list",
 				"count": None if single else count(item.link_to),
 				"single": bool(single),
-				"can_create": not single and bool(frappe.has_permission(item.link_to, "create")),
+				"can_create": not single and can_create(item.link_to),
 			}
 		)
 	return out
@@ -332,18 +467,20 @@ def home(
 	sidebar: str,
 	lede: str = "",
 	headline: str = "",
+	headline_reads: str | None = None,
 	stats=None,
 	actions=None,
 	attention_rows=None,
 	sections=None,
 ) -> dict:
-	"""The whole payload, with the empty pieces dropped."""
+	"""The whole payload, with the empty pieces dropped. The headline is left out when the reader cannot read
+	*headline_reads*, the list that it speaks of."""
 	return {
 		"module": module,
 		"title": title,
 		"icon": icon,
 		"lede": lede,
-		"headline": headline,
+		"headline": headline if not headline_reads or can_read(headline_reads) else "",
 		"stats": [s for s in stats or [] if s],
 		"actions": [a for a in actions or [] if a],
 		"attention": [a for a in attention_rows or [] if a],

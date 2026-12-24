@@ -17,7 +17,10 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, format_date, getdate, now_datetime
 
-from missionsit.mit_prayer_wall.doctype.mit_prayer_alert.mit_prayer_alert import get_team_people
+from missionsit.mit_prayer_wall.doctype.mit_prayer_alert.mit_prayer_alert import (
+	get_link_options,
+	get_reachable_people,
+)
 from missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment import (
 	get_shared_requests,
 )
@@ -127,22 +130,21 @@ class MitPrayerCalendar(Document):
 			frappe.throw(_("Choose the prayer team to send the calendar to."))
 		if not self.days:
 			frappe.throw(_("Add at least one day before you send the calendar."))
-		emails = [person["email"] for person in get_team_people(self.prayer_team) if person.get("email")]
-		if not emails:
-			frappe.throw(_("No one on the prayer team has an email address."))
+		people = get_reachable_people(self.prayer_team)
 		html = self.get_html("list")
-		for email in emails:
+		for person in people:
 			frappe.sendmail(
-				recipients=[email],
+				recipients=[person["email"]],
 				subject=self.calendar_title,
 				message=html,
 				reference_doctype=self.doctype,
 				reference_name=self.name,
+				**get_link_options(person),
 			)
-		self.status, self.sent_on, self.sent_count = "Sent", now_datetime(), len(emails)
+		self.status, self.sent_on, self.sent_count = "Sent", now_datetime(), len(people)
 		self.flags.status_change = True
 		self.save()
-		return len(emails)
+		return len(people)
 
 
 @frappe.whitelist(methods=["POST"])

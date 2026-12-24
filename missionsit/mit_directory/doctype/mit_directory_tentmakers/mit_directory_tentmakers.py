@@ -23,9 +23,11 @@ class MitDirectoryTentmakers(Document):
 		self._keep_own_missionary_record()
 
 	def _keep_own_user(self):
-		"""A Tentmaker cannot hand their record to another user."""
+		"""A Tentmaker's own record names their own user, and they cannot hand it to another."""
 		if tentmaker_for(frappe.session.user) is None:
 			return
+		if self.is_new() and not self.user:
+			self.user = frappe.session.user
 		if self.user != frappe.session.user:
 			frappe.throw(_("Your Tentmaker record must keep your own user."), frappe.PermissionError)
 

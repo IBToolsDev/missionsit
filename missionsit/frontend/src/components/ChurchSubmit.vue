@@ -5,6 +5,7 @@
 // every church waits in Pending Review until someone on the team approves it.
 import { computed, reactive, ref } from 'vue'
 import { call } from 'frappe-ui'
+import Sent from '@/components/Sent.vue'
 import { plural } from '@/utils'
 import { __ } from '@/translation'
 
@@ -105,7 +106,8 @@ async function submit() {
       submitter_email: you.email,
       website_url: you.website_url,
     })
-    sent.value = res.received
+    // The answer is 0 for what was dropped, and the form thanks everyone.
+    sent.value = res.received || churches.length
     COLUMNS.forEach((c) => (church[c] = ''))
     listText.value = ''
   } catch (err) {
@@ -128,12 +130,14 @@ const input = 'w-full rounded-4 border border-ink/15 bg-white px-3 py-2 text-[15
       {{ __('Know a church that is missing? Send it in, or send a whole list. Someone on our team checks each one before it appears on the map.') }}
     </p>
 
-    <div v-if="sent" class="mt-6 rounded-6 bg-sage-tint p-5" role="status">
-      <p class="font-semibold text-sage">
-        {{ plural(sent, __('Thank you. The church is waiting for review.'), __('Thank you. {0} churches are waiting for review.')) }}
-      </p>
-      <button type="button" class="mt-3 text-sm font-semibold text-airmail hover:underline" @click="sent = 0">{{ __('Add another') }}</button>
-    </div>
+    <Sent
+      v-if="sent"
+      class="mt-6 bg-sage-tint"
+      :title="plural(sent, __('Thank you. The church is waiting for review.'), __('Thank you. {0} churches are waiting for review.'))"
+      :text="__('It appears on the map once our team has checked it.')"
+      :again="__('Add another')"
+      @again="sent = 0"
+    />
 
     <form v-else class="mt-6 grid gap-5" @submit.prevent="submit">
       <div class="inline-flex justify-self-start rounded-full border border-ink/10 p-1" role="radiogroup" :aria-label="__('What to add')">

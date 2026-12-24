@@ -130,7 +130,7 @@
  ],
  "in_create": 1,
  "links": [],
- "modified": "2026-12-18 09:09:58.408757",
+ "modified": "2026-12-23 08:47:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Feedback",
@@ -164,6 +164,14 @@
    "read": 1,
    "report": 1,
    "role": "Trip Leader"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
   }
  ],
  "search_fields": "trip,would_go_again",

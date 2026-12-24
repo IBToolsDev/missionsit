@@ -24,6 +24,7 @@
   "currency",
   "section_break_12",
   "recorded_gifts",
+  "gifts_left_out",
   "column_break_11",
   "difference",
   "section_break_13",
@@ -80,6 +81,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Received\nChecked\nQuestioned"
   },
   {
@@ -131,7 +133,6 @@
    "read_only": 1
   },
   {
-   "default": "USD",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
@@ -148,6 +149,15 @@
    "fieldtype": "Currency",
    "label": "Gifts Recorded Here",
    "options": "currency",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.gifts_left_out",
+   "description": "Not counted in Gifts Recorded Here.",
+   "fieldname": "gifts_left_out",
+   "fieldtype": "Int",
+   "label": "Gifts in Other Currencies",
+   "print_hide_if_no_value": 1,
    "read_only": 1
   },
   {
@@ -174,7 +184,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 11:58:37.900623",
+ "modified": "2026-12-23 10:27:03.135525",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Agency Statement",

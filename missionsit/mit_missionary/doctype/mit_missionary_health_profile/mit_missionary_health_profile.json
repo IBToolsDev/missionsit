@@ -115,7 +115,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 14:45:00.000000",
+ "modified": "2026-12-23 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Missionary",
  "name": "Mit Missionary Health Profile",
@@ -156,8 +156,7 @@
    "report": 1,
    "write": 1,
    "role": "Missionary",
-   "share": 0,
-   "if_owner": 1
+   "share": 0
   }
  ],
  "search_fields": "person_name,missionary",

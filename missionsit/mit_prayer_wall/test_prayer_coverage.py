@@ -89,6 +89,7 @@ class TestPrayerCoverage(IntegrationTestCase):
 					"full_name": f"Cover Supporter {n}",
 					"missionary": cls.a,
 					"email": f"cover-supporter-{n}@example.com",
+					"consent_email": 1,
 					"status": status,
 				}
 			).name
@@ -172,6 +173,57 @@ class TestPrayerCoverage(IntegrationTestCase):
 		self.assertNotIn("Cover Private", message)
 		self.assertIn("Cover City (Acts 1:8)", message)
 
+	def test_a_reminder_keeps_a_teams_calendar_and_requests_in_the_team(self):
+		frappe.db.savepoint("team_reminder")
+		self.addCleanup(frappe.db.rollback, save_point="team_reminder")
+		day = getdate(today())
+		frappe.db.delete(CALENDAR, {"missionary": self.a})
+		other_team = make(
+			{"doctype": "Mit Prayer Team", "team_name": "Cover Reminder Team", "missionary": self.a}
+		).name
+		request = make(
+			{
+				"doctype": REQUEST,
+				"request_title": "Cover Team Matter",
+				"missionary": self.a,
+				"status": "Active",
+				"share_with_prayer_team": 1,
+				"prayer_team": self.team,
+			}
+		).name
+
+		def add_calendar(team: str | None, **values):
+			row = {"day": day, **values}
+			make(
+				{
+					"doctype": CALENDAR,
+					"missionary": self.a,
+					"month": day,
+					"prayer_team": team,
+					"days": [row],
+				}
+			)
+
+		def has_focus(team: str | None, text: str) -> bool:
+			row = frappe._dict(missionary=self.a, prayer_team=team, person_name="Friend")
+			return text in commitment.get_reminder(row, day)
+
+		add_calendar(self.team, prayer_request=request, details="Cover team details")
+		self.assertTrue(has_focus(self.team, "Cover team details"))
+		for team in (other_team, None, ""):
+			self.assertFalse(has_focus(team, "Cover Team Matter"), team)
+			self.assertFalse(has_focus(team, "Cover team details"), team)
+
+		# A calendar with no team is for everyone, but not its day for one team's request.
+		frappe.db.delete(CALENDAR, {"missionary": self.a})
+		add_calendar(None, prayer_request=request, details="Cover picked by hand")
+		self.assertTrue(has_focus(self.team, "Cover picked by hand"))
+		self.assertFalse(has_focus(other_team, "Cover picked by hand"))
+		self.assertFalse(has_focus(None, "Cover picked by hand"))
+		add_calendar(other_team, focus="Cover Their Own")
+		self.assertTrue(has_focus(other_team, "Cover Their Own"))
+		self.assertFalse(has_focus(self.team, "Cover Their Own"))
+
 	def test_calendar_month_and_days(self):
 		frappe.set_user(self.user_a)
 		doc = frappe.get_doc(
@@ -194,7 +246,7 @@ class TestPrayerCoverage(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, doc.save)
 		doc.reload()
 		doc.append("days", {"day": "2026-02-03", "focus_type": "Request", "prayer_request": self.other})
-		self.assertRaises(frappe.ValidationError, doc.save)
+		self.assertRaises(frappe.PermissionError, doc.save)
 
 	def test_calendar_fills_from_requests_and_goes_to_the_team(self):
 		frappe.set_user(self.user_a)
@@ -231,11 +283,11 @@ class TestPrayerCoverage(IntegrationTestCase):
 		).name
 		frappe.set_user(self.user_a)
 		steal = frappe.get_doc({"doctype": COMMITMENT, "supporter": other, "frequency": "Daily"})
-		self.assertRaises(frappe.ValidationError, steal.insert)
+		self.assertRaises(frappe.PermissionError, steal.insert)
 		self.assertIsNone(steal.get("name") and frappe.db.exists(COMMITMENT, steal.name))
 		team = frappe.get_doc("Mit Prayer Team", self.team)
 		team.append("members", {"supporter": other})
-		self.assertRaises(frappe.ValidationError, team.save)
+		self.assertRaises(frappe.PermissionError, team.save)
 		someone = frappe.get_doc({"doctype": COMMITMENT, "user": self.user_b, "frequency": "Daily"})
 		self.assertRaises(frappe.ValidationError, someone.insert)
 		mine = frappe.get_doc({"doctype": COMMITMENT, "user": self.user_a, "frequency": "Daily"}).insert()

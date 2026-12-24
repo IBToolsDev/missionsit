@@ -23,7 +23,7 @@ def get_context(context):
 	)
 	participant = get_participant_for_key(key)
 	if not participant:
-		raise frappe.DoesNotExistError(frappe._("This feedback link is not valid."))
+		raise frappe.PageDoesNotExistError
 	context.no_cache = 1
 	context.key = key
 	context.participant = participant

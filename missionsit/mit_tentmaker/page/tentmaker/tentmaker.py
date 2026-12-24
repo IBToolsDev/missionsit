@@ -6,8 +6,8 @@
 The work that keeps a tentmaker on the field: the jobs held and the applications out, the permits that let
 them stay, the contracts and income the work brings, and the dates that must not slip (permit renewals,
 credentials running out, tax returns, interviews), where the hours of the last four weeks went, and the
-security plans and reports. A Tentmaker sees their own work; an admin sees every tentmaker's
-(missionsit.tentmaker_scope).
+security plans and reports. A Tentmaker sees their own work, and an admin that of the
+tentmakers in their reach (missionsit.tentmaker_scope).
 """
 
 import frappe
@@ -16,6 +16,7 @@ from frappe.utils import getdate
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.tentmaker_scope import ask_for_own_tentmaker, tentmaker_for
 
 JOB = "Mit Tentmaker Job"
 APPLICATION = "Mit Tentmaker Job Application"
@@ -74,8 +75,11 @@ def get_home() -> dict:
 	permits = mh.rows(PERMIT, {"status": "Active"}, ["name", "expiry_date"], order_by="expiry_date asc")
 	earned_filters = {"income_date": [">=", mh.days_ago(SETTINGS.income_days)]}
 	earned = mh.rows(INCOME, earned_filters, ["name", "amount", "currency"])
+	must_start = tentmaker_for(frappe.session.user) == ""
 
-	if active:
+	if must_start:
+		headline = ask_for_own_tentmaker()
+	elif active:
 		headline = mh.plural(
 			active, _("1 job is holding the door open."), _("{0} jobs are holding the door open.")
 		)
@@ -98,6 +102,7 @@ def get_home() -> dict:
 			"contracts, companies, income and taxes."
 		),
 		headline=headline,
+		headline_reads=JOB,
 		stats=[
 			mh.stat(_("Active jobs"), active, JOB, {"status": "Active"}, hint=_("holding the door open")),
 			mh.stat(
@@ -114,13 +119,11 @@ def get_home() -> dict:
 				{"status": "Active"},
 				hint=_permit_hint(permits),
 			),
-			mh.stat(
+			mh.money_stat(
 				_("Earned"),
-				round(sum(r.amount or 0 for r in earned), 2),
+				[(r.amount, r.currency) for r in earned],
 				INCOME,
 				earned_filters,
-				money=True,
-				currency=mh.one_currency(earned),
 				hint=_("in the last {0} days").format(SETTINGS.income_days),
 			),
 			mh.stat(
@@ -131,7 +134,9 @@ def get_home() -> dict:
 				hint=_("paid work for clients"),
 			),
 		],
-		actions=[
+		actions=[mh.action(_("Create your record"), TENTMAKER, "user-round", primary=True)]
+		if must_start
+		else [
 			mh.action(_("New job"), JOB, "plus", primary=True),
 			mh.action(_("Apply for a job"), APPLICATION, "send"),
 			mh.action(_("Record income"), INCOME, "banknote"),
@@ -277,6 +282,7 @@ def _coming_up() -> dict:
 		"days",
 		"coming_up",
 		_("Coming up"),
+		reads=tuple(kind[0] for kind in COMING_UP),
 		note=_("Dates in the next {0} days, and any already past.").format(SETTINGS.ending_days),
 		rows=[
 			{
@@ -329,17 +335,19 @@ def _applications() -> dict:
 def _income() -> dict:
 	months = mh.month_keys()
 	found = mh.rows(INCOME, {"income_date": [">=", months[0]]}, ["name", "income_date", "amount", "currency"])
+	counted, currency, left_out = mh.in_one_currency(found)
 	return mh.section(
 		"chart",
 		"income",
 		_("Earned each month"),
 		area="full",
+		reads=INCOME,
 		labels=mh.month_labels(months),
-		values=mh.by_month(found, "income_date", months, lambda r: r.amount or 0),
+		values=mh.by_month(counted, "income_date", months, lambda r: r.amount or 0),
 		type="bar",
 		money=True,
-		currency=mh.one_currency(found),
-		total_label=_("earned in the last 12 months"),
+		currency=currency,
+		total_label=mh.join(_("earned in the last 12 months"), mh.left_out_text(left_out)),
 		empty=_("No income recorded in the last 12 months."),
 	)
 
@@ -350,6 +358,7 @@ def _countries() -> dict:
 		"countries",
 		_("Where the work is"),
 		area="side",
+		reads=JOB,
 		rows=mh.bar_rows(JOB, "country", {"status": ["in", ["Active", "Seeking"]]}, limit=8),
 		empty=_("No active or sought jobs yet."),
 		card=True,
@@ -420,8 +429,9 @@ def _hours() -> dict | None:
 	"""Where the hours of the last four weeks went, with the share given to ministry."""
 	if not mh.can_read(TIME_LOG):
 		return None
+	# Full weeks only: the running week would make a fifth.
 	since = frappe.utils.add_days(_last_monday(), -7 * (HOUR_WEEKS - 1))
-	filters = {"week_start_date": [">=", since]}
+	filters = {"week_start_date": ["between", [since, _last_monday()]]}
 	found = mh.rows(TIME_LOG, filters, ["name", *(field for field, _label, _color in HOUR_FIELDS)])
 	totals = {field: sum(r.get(field) or 0 for r in found) for field, _label, _color in HOUR_FIELDS}
 	shared = totals["job_hours"] + totals["ministry_hours"]
@@ -476,6 +486,7 @@ def _safety() -> dict:
 		"safety",
 		_("Security plans and reports"),
 		area="side",
+		reads=(SECURITY, REPORT),
 		rows=[
 			mh.row(
 				r.plan_name,

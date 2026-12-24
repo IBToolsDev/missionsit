@@ -1,11 +1,32 @@
 {% extends "templates/web.html" %}
 
-{% block title %}{{ _(page.title) }}{% endblock %}
+{% block title %}{{ page.title | e }}{% endblock %}
 
 {% block page_content %}
+<link rel="stylesheet" href="/assets/missionsit/css/drawings.css">
 <div class="container py-5" style="max-width: 640px">
-	<h1 class="mb-1">{{ page.title }}</h1>
-	<p class="text-muted">{{ _("Supporting {0}").format(missionary_name) }}</p>
+	{% if state in ("paid", "waiting") %}
+	{% set amount = frappe.utils.fmt_money(checkout.amount, currency=checkout.currency) %}
+	{% if state == "paid" %}
+	<h1 class="mb-3">{{ _("Thank you") }}</h1>
+	<p class="done-line text-success">{% include "missionsit/public/drawings/done.svg" %}{{ _("Your gift of {0} for {1} is in.").format(amount, missionary_name) | e }}</p>
+	{% if checkout.recurring_donation %}
+		<p>{{ _("This gift repeats by itself. To stop it, sign in to the Member Portal with the email that you gave with, or contact the office.") }}</p>
+	{% endif %}
+	{% if page.thank_you_message %}
+		<div class="my-4">{{ page.thank_you_message }}</div>
+	{% endif %}
+	{% else %}
+	<h1 class="mb-3">{{ _("Your gift is on its way") }}</h1>
+	<p>{{ _("The payment of {0} for {1} is not confirmed yet. If you have paid, there is nothing more to do: we record your gift as soon as the payment is confirmed.").format(amount, missionary_name) | e }}</p>
+	{% endif %}
+	{% if checkout.recurring_donation %}
+	<p class="mt-4"><a href="/missions/portal">{{ _("Open the Member Portal") }}</a></p>
+	{% endif %}
+	<p class="mt-4"><a href="/missions/give">{{ _("See all gift pages") }}</a></p>
+	{% else %}
+	<h1 class="mb-1">{{ page.title | e }}</h1>
+	<p class="text-muted">{{ _("Supporting {0}").format(missionary_name) | e }}</p>
 
 	{% if page.goal_amount %}
 		<p class="h5 mb-4">{{ _("Goal: {0} {1}").format(frappe.utils.fmt_money(page.goal_amount, currency=page.currency), page.currency or "") }}</p>
@@ -15,83 +36,110 @@
 		<div class="mb-4">{{ page.description }}</div>
 	{% endif %}
 
+	{% if closed_reason %}
+	<p class="card p-4 mb-0">{{ closed_reason }}</p>
+	{% else %}
+	{% if state == "back" %}
+		<p class="alert alert-warning" role="status">{{ _("You came back before you paid, so nothing was charged. You can still give here.") }}</p>
+	{% endif %}
 	<form id="missionsit-donate-form" class="card p-4">
-		<div class="mb-3">
-			<label for="donor-email" class="form-label">{{ _("Your email") }}</label>
-			<input type="email" id="donor-email" class="form-control" required>
-		</div>
-		<div class="mb-3">
-			<label for="donation-amount" class="form-label">{{ _("Amount") }}</label>
-			<input type="number" id="donation-amount" class="form-control" min="{{ page.minimum_amount or 1 }}" step="1" required>
+		{% if campaign %}
+			<p class="mb-3">{{ _("Your gift goes to the campaign {0}.").format(campaign.campaign_name) | e }}</p>
+		{% endif %}
+		<div class="form-group">
+			<label for="donation-amount">{{ _("Amount ({0})").format(page.currency) }}</label>
+			<input type="number" id="donation-amount" class="form-control" inputmode="decimal" min="{{ page.minimum_amount or step }}" step="{{ step }}" required>
 			{% if page.minimum_amount %}
 				<small class="form-text text-muted">{{ _("Minimum: {0}").format(frappe.utils.fmt_money(page.minimum_amount, currency=page.currency)) }}</small>
 			{% endif %}
 		</div>
 		{% if page.allow_recurring %}
-			<div class="form-check mb-3">
-				<input class="form-check-input" type="checkbox" id="is-recurring">
-				<label class="form-check-label" for="is-recurring">{{ _("Make this a recurring gift") }}</label>
-			</div>
-			<div class="mb-3" id="frequency-wrap" style="display:none">
-				<label for="frequency" class="form-label">{{ _("Frequency") }}</label>
-				<select id="frequency" class="form-select">
-					<option value="Monthly">{{ _("Monthly") }}</option>
-					<option value="Quarterly">{{ _("Quarterly") }}</option>
-					<option value="Annual">{{ _("Annual") }}</option>
-				</select>
-			</div>
+		<div class="form-group">
+			<label for="donation-frequency">{{ _("How often") }}</label>
+			<select id="donation-frequency" class="form-control">
+				<option value="One-time">{{ _("Once") }}</option>
+				<option value="Monthly">{{ _("Every month") }}</option>
+				<option value="Quarterly">{{ _("Every three months") }}</option>
+				<option value="Annual">{{ _("Every year") }}</option>
+			</select>
+			<small class="form-text text-muted">{{ _("A gift that repeats is charged to your card until you stop it.") }}</small>
+		</div>
 		{% endif %}
+		<div class="form-group">
+			<label for="donor-name">{{ _("Your name") }}</label>
+			<input type="text" id="donor-name" class="form-control" value="{{ (giver.full_name or '') | e }}" maxlength="140" autocomplete="name" required>
+		</div>
+		<div class="form-group">
+			<label for="donor-email">{{ _("Your email") }}</label>
+			<input type="email" id="donor-email" class="form-control" value="{{ (giver.email or '') | e }}" maxlength="140" autocomplete="email" required>
+			<small class="form-text text-muted">{{ _("The receipt goes to this address.") }}</small>
+		</div>
+		<div style="position: absolute; left: -9999px" aria-hidden="true">
+			<input type="text" id="website-url" tabindex="-1" autocomplete="off">
+		</div>
 		<button type="submit" class="btn btn-primary w-100">{{ _("Give securely") }}</button>
-		<p id="form-error" class="text-danger mt-3" style="display:none"></p>
+		<p class="small text-muted mt-2 mb-0">{{ _("You pay on the next page, which is Stripe's. We never see your card.") }}</p>
+		<p id="form-error" class="text-danger mt-3 mb-0" role="alert" style="display:none"></p>
 	</form>
-
-	{% if page.thank_you_message %}
-		<div class="mt-4 small text-muted">{{ page.thank_you_message }}</div>
+	{% endif %}
 	{% endif %}
 </div>
 
+{% if state not in ("paid", "waiting") and not closed_reason %}
 <script>
 (function () {
 	var form = document.getElementById("missionsit-donate-form");
-	var recurring = document.getElementById("is-recurring");
-	var freqWrap = document.getElementById("frequency-wrap");
-	if (recurring) {
-		recurring.addEventListener("change", function () {
-			freqWrap.style.display = recurring.checked ? "block" : "none";
-		});
+	var button = form.querySelector("button");
+	var failed = {{ _("The payment page could not be opened. Please try again, or write to us.")|tojson }};
+	function value(id) {
+		var field = document.getElementById(id);
+		return field ? field.value : "";
 	}
 	form.addEventListener("submit", async function (e) {
 		e.preventDefault();
 		var err = document.getElementById("form-error");
 		err.style.display = "none";
+		button.disabled = true;
 		var payload = {
 			donation_page: {{ page.name|tojson }},
-			supporter_email: document.getElementById("donor-email").value,
-			amount: document.getElementById("donation-amount").value,
-			recurring: recurring && recurring.checked ? 1 : 0,
-			frequency: freqWrap ? document.getElementById("frequency").value : "Monthly",
+			campaign: {{ (campaign.name if campaign else "")|tojson }},
+			amount: value("donation-amount"),
+			frequency: value("donation-frequency"),
+			giver_name: value("donor-name"),
+			email: value("donor-email"),
+			website_url: value("website-url"),
 		};
+		var message = failed;
 		try {
-			var response = await fetch("/api/method/missionsit.missions_payments.stripe.start_checkout", {
+			var response = await fetch("/api/method/missionsit.api.giving.start_checkout", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/x-www-form-urlencoded",
-					"X-Frappe-CSRF-Token": window.csrf_token || "",
+					"X-Frappe-CSRF-Token": frappe.csrf_token || "",
 				},
 				body: new URLSearchParams(payload).toString(),
 			});
 			var data = await response.json();
 			if (data.message && data.message.payment_url) {
 				window.location = data.message.payment_url;
-			} else {
-				err.textContent = (data._server_messages ? JSON.parse(data._server_messages).map(function (m) { return JSON.parse(m).message; }).join(" ") : "{{ _('Could not start checkout.') }}");
-				err.style.display = "block";
+				return;
+			}
+			// A form that the server refuses says why. Anything else is not for the giver.
+			if (data.exc_type === "ValidationError" && data._server_messages) {
+				message = JSON.parse(data._server_messages).map(function (m) { return JSON.parse(m).message; }).join(" ");
 			}
 		} catch (ex) {
-			err.textContent = ex.message;
-			err.style.display = "block";
+			console.error(ex);
 		}
+		err.textContent = message;
+		err.style.display = "block";
+		button.disabled = false;
+	});
+	// The browser's Back button can show the page as it was left.
+	window.addEventListener("pageshow", function () {
+		button.disabled = false;
 	});
 })();
 </script>
+{% endif %}
 {% endblock %}

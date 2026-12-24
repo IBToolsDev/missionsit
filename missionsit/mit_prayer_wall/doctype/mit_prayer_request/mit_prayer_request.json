@@ -70,6 +70,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Active\nAnswered\nClosed"
   },
   {
@@ -95,7 +96,8 @@
   {
    "fieldname": "date_answered",
    "fieldtype": "Date",
-   "label": "Date Answered"
+   "label": "Date Answered",
+   "no_copy": 1
   },
   {
    "fieldname": "column_break_2",
@@ -134,6 +136,7 @@
    "fieldname": "prayed_count",
    "fieldtype": "Int",
    "label": "Times Prayed For",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -186,7 +189,7 @@
    "link_fieldname": "prayer_request"
   }
  ],
- "modified": "2026-12-15 05:59:46.000000",
+ "modified": "2026-12-23 10:24:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Request",
@@ -231,6 +234,7 @@
   }
  ],
  "search_fields": "request_title,missionary,category",
+ "show_title_field_in_link": 1,
  "sort_field": "date_requested",
  "sort_order": "DESC",
  "title_field": "request_title",

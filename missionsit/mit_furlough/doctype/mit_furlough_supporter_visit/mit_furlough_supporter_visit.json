@@ -119,7 +119,8 @@
   {
    "fieldname": "is_thanked",
    "fieldtype": "Check",
-   "label": "Thank You Sent"
+   "label": "Thank You Sent",
+   "no_copy": 1
   },
   {
    "fieldname": "section_break_19",
@@ -132,7 +133,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-18 19:46:50.442858",
+ "modified": "2026-12-23 15:23:16.747321",
  "modified_by": "Administrator",
  "module": "Mit Furlough",
  "name": "Mit Furlough Supporter Visit",

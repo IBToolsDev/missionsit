@@ -12,7 +12,15 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from missionsit.missionary_scope import is_new, missionary_for
+from missionsit.missionary_scope import (
+	READ_TYPES,
+	care_missionaries_for,
+	is_new,
+	is_organization_admin,
+	missionaries_for,
+	missionary_for,
+	reach_conditions,
+)
 
 
 class MitDirectoryMissionaries(Document):
@@ -20,44 +28,39 @@ class MitDirectoryMissionaries(Document):
 
 	def validate(self):
 		self._keep_own_user()
+		self._keep_one_record_per_user()
+
+	def _keep_one_record_per_user(self):
+		"""Each login keeps one Missionary record: it is the one that the login's records are under."""
+		if not self.user:
+			return
+		other = frappe.db.get_value(
+			self.doctype, {"user": self.user, "name": ["!=", self.name]}, "missionary_name"
+		)
+		if other:
+			frappe.throw(_("{0} already has a Missionary record: {1}.").format(self.user, other))
 
 	def _keep_own_user(self):
-		"""A Missionary cannot hand their record to another user."""
+		"""A Missionary's own record names their own user, and they cannot hand it to another."""
 		if missionary_for(frappe.session.user) is None:
 			return
+		if self.is_new() and not self.user:
+			self.user = frappe.session.user
 		if self.user != frappe.session.user:
 			frappe.throw(_("Your Missionary record must keep your own user."), frappe.PermissionError)
 
 
 def get_permission_query_conditions(user: str | None = None) -> str:
-	"""permission_query_conditions: a Missionary's own record, or an Organization Admin's missionaries."""
-	user = user or frappe.session.user
-	roles = frappe.get_roles(user)
-	if "System Manager" in roles:
-		return ""
-	if "Organization Admin" in roles:
-		organizations = _organizations_of(user)
-		if not organizations:
-			return "1=0"
-		return f"`tabMit Directory Missionaries`.`organization` in ({', '.join(map(frappe.db.escape, organizations))})"
-	missionary = missionary_for(user)
-	if missionary is None:
-		return ""
-	if not missionary:
-		return "1=0"
-	return f"`tabMit Directory Missionaries`.`name` = {frappe.db.escape(missionary)}"
+	"""permission_query_conditions: a Missionary's own record, or an Organization Admin's missionaries.
+	Member Care reads them all."""
+	return reach_conditions("`tabMit Directory Missionaries`.`name`", care_missionaries_for(user))
 
 
 def has_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: a Missionary opens only their own record, and creates one only when they have none."""
-	missionary = missionary_for(user or frappe.session.user)
-	if missionary is None:
+	"""has_permission: the same records as the list. A Missionary creates a record only when they have none."""
+	missionaries = care_missionaries_for(user) if ptype in READ_TYPES else missionaries_for(user)
+	if missionaries is None:
 		return True
 	if is_new(doc, ptype):
-		return not missionary
-	return bool(missionary) and doc.name == missionary
-
-
-def _organizations_of(user: str) -> list[str]:
-	"""The organizations whose admin is *user*."""
-	return frappe.get_all("Mit Directory Organizations", filters={"admin_user": user}, pluck="name")
+		return is_organization_admin(user) or not missionaries
+	return doc.name in missionaries

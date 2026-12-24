@@ -18,7 +18,13 @@
   "section_break_3",
   "send_campaigns",
   "column_break_3",
-  "max_ai_blocks"
+  "max_ai_blocks",
+  "section_break_4",
+  "birthday_tasks",
+  "anniversary_tasks",
+  "column_break_4",
+  "lapsed_tasks",
+  "lapsed_days"
  ],
  "fields": [
   {
@@ -100,7 +106,7 @@
   },
   {
    "default": "1",
-   "description": "Each day, send the email campaigns whose time has come. Turn this off to hold every campaign.",
+   "description": "Every hour, send the email campaigns whose time has come. Turn this off to hold every campaign.",
    "fieldname": "send_campaigns",
    "fieldtype": "Check",
    "label": "Send Scheduled Campaigns"
@@ -117,11 +123,50 @@
    "label": "Most Blocks in an AI Letter",
    "non_negative": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break",
+   "label": "Morning Tasks"
+  },
+  {
+   "default": "1",
+   "description": "Each morning, add a task to send a card to each supporter whose birthday is three days away.",
+   "fieldname": "birthday_tasks",
+   "fieldtype": "Check",
+   "label": "Birthday Tasks"
+  },
+  {
+   "default": "1",
+   "description": "Each morning, add a task to send a card to each supporter whose anniversary is three days away.",
+   "fieldname": "anniversary_tasks",
+   "fieldtype": "Check",
+   "label": "Anniversary Tasks"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Each morning, add a task to call each supporter who gave before and has now stopped. They get one task each time they stop.",
+   "fieldname": "lapsed_tasks",
+   "fieldtype": "Check",
+   "label": "Lapsed Donor Tasks"
+  },
+  {
+   "default": "90",
+   "description": "A supporter with no gift in this many days has stopped giving. One who gives every quarter or year has this many days from the day their next gift was due. A lapse of more than a year ago gets no task.",
+   "fieldname": "lapsed_days",
+   "fieldtype": "Int",
+   "label": "Lapsed After (Days)",
+   "non_negative": 1,
+   "reqd": 1
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-20 09:49:00.457822",
+ "modified": "2026-12-23 14:03:15.054773",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Correspondence Settings",

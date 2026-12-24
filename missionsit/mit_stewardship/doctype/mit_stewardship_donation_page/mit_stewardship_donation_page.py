@@ -7,7 +7,7 @@ import re
 
 import frappe
 from frappe.model.document import Document
-
+from frappe.model.naming import append_number_if_name_exists
 
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
@@ -21,33 +21,20 @@ class MitStewardshipDonationPage(Document):
 			frappe.throw(
 				frappe._("Slug {0} must contain only lowercase letters, numbers and hyphens.").format(self.slug)
 			)
+		if frappe.db.exists(self.doctype, {"slug": self.slug, "name": ["!=", self.name]}):
+			frappe.throw(
+				frappe._("Another gift page already uses the slug {0}. Choose another one.").format(self.slug)
+			)
 		if self.minimum_amount and self.minimum_amount < 0:
 			frappe.throw(frappe._("Minimum amount cannot be negative."))
 
 	def _ensure_slug(self):
-		"""Derive a slug from the title when not set."""
+		"""Derive a slug from the title when not set. Two pages may share a title, so the slug gets a number
+		when another page has it."""
 		if self.slug:
 			self.slug = self.slug.strip().lower()
 			return
 		base = re.sub(r"[^a-z0-9]+", "-", (self.title or "").lower()).strip("-")
-		self.slug = base or frappe.generate_hash(length=8)
-
-
-def get_permission_query_conditions(user: str) -> str:
-	"""Limit Missionary role users to pages for their own missionary."""
-	if "System Manager" in frappe.get_roles(user):
-		return ""
-	if "Missionary" not in frappe.get_roles(user):
-		return ""
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	if not missionary:
-		return "1=0"
-	return f"`tabMit Stewardship Donation Page`.`missionary` = {frappe.db.escape(missionary)}"
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	"""Allow Missionary role only for records linked to their missionary."""
-	if "System Manager" in frappe.get_roles(user):
-		return True
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	return doc.missionary == missionary
+		self.slug = append_number_if_name_exists(
+			self.doctype, base or frappe.generate_hash(length=8), "slug", filters={"name": ["!=", self.name]}
+		)

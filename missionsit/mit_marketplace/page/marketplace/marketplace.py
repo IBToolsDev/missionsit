@@ -13,7 +13,9 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.missionary_scope import PUBLIC_CHURCH
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_marketplace.permissions import is_member_only
 
 LISTING = "Mit Marketplace Listing"
 NEED = "Mit Marketplace Need"
@@ -64,9 +66,11 @@ def get_home() -> dict:
 		lede=_(
 			"Free resources for missionaries, posted by churches, businesses and families: a place to "
 			"stay, a car to borrow, care, books and supplies. Active listings appear on the "
-			"Marketplace in the web app; how to reach each one is shown to missionaries only."
+			"Marketplace in the web app; how to reach each one is shown only to signed-in missionaries, "
+			"churches and agencies."
 		),
 		headline=headline,
+		headline_reads=LISTING,
 		stats=[
 			mh.stat(
 				_("Active listings"),
@@ -112,17 +116,31 @@ def get_home() -> dict:
 
 
 def get_attention() -> list:
-	"""The work waiting on the reader in Marketplace, for this home and the Overview."""
+	"""The work waiting on the reader in Marketplace, for this home and the Overview. A member changes only
+	their own posts, so only those count for them, and the reviews are the admins'."""
 	today = mh.today()
+	is_member = is_member_only(frappe.session.user)
+	own = {"owner": frappe.session.user} if is_member else {}
 	no_contact = {
+		**own,
 		"status": "Active",
 		"phone": ["is", "not set"],
 		"email": ["is", "not set"],
 		"website": ["is", "not set"],
 	}
 	return [
-		mh.attention(_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"),
-		mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
+		None
+		if is_member
+		else mh.attention(
+			_("Posts from the web app to review"), LISTING, {"status": "Pending Review"}, "inbox"
+		),
+		None if is_member else mh.attention(_("Flags to check"), FLAG, {"status": "Open"}, "flag"),
+		mh.attention(
+			_("Requests for you to answer"),
+			REQUEST,
+			{"status": "Requested", "provider_user": frappe.session.user},
+			"inbox",
+		),
 		mh.attention(
 			_("Requests waiting more than {0} days").format(SETTINGS.waiting_days),
 			REQUEST,
@@ -150,18 +168,23 @@ def get_attention() -> list:
 			{"status": "Out", "due_on": mh.before(today)},
 			"calendar-x",
 		),
-		mh.attention(_("Listings with an unknown status"), LISTING, {"status": "Unknown"}, "circle-help"),
+		mh.attention(
+			_("Listings with an unknown status"),
+			LISTING,
+			{**own, "status": "Unknown"},
+			"circle-question-mark",
+		),
 		mh.attention(
 			_("Active listings not on the map"),
 			LISTING,
-			{"status": "Active", "location": ["is", "not set"]},
+			{**own, "status": "Active", "location": ["is", "not set"]},
 			"map-pin-off",
 		),
 		mh.attention(_("Active listings with no way to reach them"), LISTING, no_contact, "phone-off"),
 		mh.attention(
 			_("Active listings not touched in a year"),
 			LISTING,
-			{"status": "Active", "modified": mh.before(mh.days_ago(SETTINGS.stale_days))},
+			{**own, "status": "Active", "modified": mh.before(mh.days_ago(SETTINGS.stale_days))},
 			"clock",
 		),
 	]
@@ -186,6 +209,15 @@ def _recent() -> dict:
 		order_by="creation desc",
 		limit=8,
 	)
+	# A listing is read by every member, so it names a church only when the directory shows it to everyone.
+	churches = dict(
+		frappe.get_all(
+			"Mit Directory Church",
+			filters={"name": ["in", [r.church for r in found if r.church]], **PUBLIC_CHURCH},
+			fields=["name", "church_name"],
+			as_list=True,
+		)
+	)
 	return mh.section(
 		"list",
 		"recent",
@@ -198,7 +230,7 @@ def _recent() -> dict:
 				meta=mh.join(
 					_(r.listing_type) if r.listing_type else "",
 					", ".join(x for x in (r.city, r.state_province, r.country) if x),
-					r.church or r.organization,
+					churches.get(r.church) or r.organization,
 				),
 				badge=_(r.status) if r.status != "Active" else None,
 				tone="orange" if r.status in ("Unknown", "Pending Review") else None,
@@ -211,14 +243,19 @@ def _recent() -> dict:
 	)
 
 
+def _soonest_first(found: list, date: str) -> list:
+	"""*found* by its *date*, those without one last; the database would put them first."""
+	return sorted(found, key=lambda r: (not r.get(date), str(r.get(date) or "")))
+
+
 def _needs() -> dict:
 	found = mh.rows(
 		NEED,
 		{"status": "Open"},
 		["name", "need_title", "need_type", "missionary", "city", "country", "from_date", "to_date"],
 		order_by="from_date asc",
-		limit=6,
 	)
+	found = _soonest_first(found, "from_date")[:6]
 	names = mh.titles(MISSIONARY, "missionary_name", [n.missionary for n in found])
 	answers = {}
 	if found:
@@ -255,7 +292,7 @@ def _events(ahead: dict) -> dict:
 	found = mh.rows(
 		EVENT,
 		ahead,
-		["name", "event_name", "event_type", "start_date", "city", "places_left", "status"],
+		["name", "event_name", "event_type", "start_date", "city", "capacity", "places_left", "status"],
 		order_by="start_date asc",
 		limit=8,
 	)
@@ -263,6 +300,7 @@ def _events(ahead: dict) -> dict:
 		"days",
 		"events",
 		_("Events coming up"),
+		reads=EVENT,
 		rows=[
 			{
 				"date": mh.iso(e.start_date),
@@ -274,7 +312,7 @@ def _events(ahead: dict) -> dict:
 					if e.status == "Full"
 					else (
 						mh.plural(e.places_left, _("1 place left"), _("{0} places left"))
-						if e.places_left is not None
+						if e.capacity
 						else ""
 					),
 				),
@@ -324,8 +362,8 @@ def _loans(today) -> dict:
 		{"status": "Out"},
 		["name", "item_name", "kind", "missionary", "due_on"],
 		order_by="due_on asc",
-		limit=6,
 	)
+	found = _soonest_first(found, "due_on")[:6]
 	names = mh.titles(MISSIONARY, "missionary_name", [r.missionary for r in found])
 	late = {r.name for r in found if r.due_on and r.due_on < today}
 	return mh.section(
@@ -388,6 +426,7 @@ def _by_type() -> dict:
 		"types",
 		_("What is on offer"),
 		area="side",
+		reads=LISTING,
 		rows=mh.bar_rows(LISTING, "listing_type", {"status": "Active"}, order=list(TYPE_ICONS)),
 		total_label=_("active listings"),
 		empty=_("No active listings yet."),
@@ -407,6 +446,7 @@ def _by_place() -> dict:
 		"places",
 		_("Where they are"),
 		area="side",
+		reads=LISTING,
 		rows=[
 			{
 				"label": value or _("Not set"),

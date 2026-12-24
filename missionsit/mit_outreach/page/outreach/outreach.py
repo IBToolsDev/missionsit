@@ -5,7 +5,8 @@
 
 What the gifts are accomplishing on the field: the projects under way, the people reached each
 month, the decisions and baptisms that came of it, the groups meeting, the campaigns ahead, the
-believers waiting for follow up, and the areas still to reach.
+believers waiting for follow up, and the areas still to reach. Another app, such as EvangelizeIT,
+adds the reader's own totals through the `ibt_outreach_totals` hook.
 """
 
 import frappe
@@ -26,6 +27,7 @@ DISCIPLESHIP = "Mit Outreach Discipleship"
 TRAINING = "Mit Outreach Training Session"
 AREA = "Mit Outreach Target Area"
 
+TOTALS_HOOK = "ibt_outreach_totals"
 SETTINGS = ModuleSettings("Mit Configs Outreach Settings")
 MEETING_GROUPS = ["Starting", "Meeting"]
 WAITING = ["Not Yet", "Following Up"]
@@ -43,10 +45,12 @@ PROJECT_TONE = {
 def get_home() -> dict:
 	today = mh.today()
 	months = mh.month_keys()
-	activities = mh.rows(
-		ACTIVITY, {"activity_date": [">=", months[0]]}, ["name", "activity_date", "attendance", "project"]
+	# What is planned for later has not reached anyone yet.
+	so_far = {"activity_date": ["between", [months[0], today]]}
+	activities = mh.rows(ACTIVITY, so_far, ["name", "activity_date", "attendance", "project"])
+	campaigns = mh.rows(
+		CAMPAIGN, {"start_date": ["between", [months[0], today]]}, ["name", "start_date", "attendance"]
 	)
-	campaigns = mh.rows(CAMPAIGN, {"start_date": [">=", months[0]]}, ["name", "start_date", "attendance"])
 	reached = sum(a.attendance or 0 for a in activities + campaigns)
 	active = mh.rows(PROJECT, {"status": "Active"}, ["name"])
 	this_year = {"decision_date": [">=", months[0]]}
@@ -77,6 +81,7 @@ def get_home() -> dict:
 			"decisions, baptisms and groups that come of them, and the leaders being trained."
 		),
 		headline=headline,
+		headline_reads=ACTIVITY,
 		stats=[
 			mh.stat(
 				_("Active projects"), len(active), PROJECT, {"status": "Active"}, hint=_("under way now")
@@ -85,7 +90,7 @@ def get_home() -> dict:
 				_("People reached"),
 				reached,
 				ACTIVITY,
-				{"activity_date": [">=", months[0]]},
+				so_far,
 				hint=_("at activities and campaigns, the last 12 months"),
 			),
 			mh.stat(_("Decisions"), decisions, DECISION, this_year, hint=_("the last 12 months")),
@@ -111,6 +116,7 @@ def get_home() -> dict:
 		],
 		attention_rows=get_attention(active),
 		sections=[
+			*_totals_from_other_apps(months),
 			_trend(activities, campaigns, months),
 			_projects(),
 			_campaigns(today),
@@ -120,6 +126,38 @@ def get_home() -> dict:
 			_partners(),
 		],
 	)
+
+
+def _totals_from_other_apps(months: list) -> list[dict]:
+	"""A block of figures for each `ibt_outreach_totals` hook that has any: the reader's own totals
+	in that app for the page's 12 months. A hook that fails is logged and left out."""
+	from_date, to_date = str(months[0]), str(mh.today())
+	blocks = []
+	for index, path in enumerate(frappe.get_hooks(TOTALS_HOOK)):
+		messages = len(frappe.local.message_log)
+		try:
+			totals = frappe.get_attr(path)(frappe.session.user, from_date, to_date)
+			rows = [mh.stat(str(total["label"]), int(total["value"])) for total in totals]
+			app = path.split(".")[0]
+			title = (frappe.get_hooks("app_title", app_name=app) or [app])[0]
+		except Exception:
+			# frappe.throw leaves its message, which the page would show as an error dialog.
+			del frappe.local.message_log[messages:]
+			# The page is a GET request, which Frappe rolls back at its end.
+			frappe.log_error(title=_("Outreach totals from {0} failed").format(path), defer_insert=True)
+			continue
+		if rows:
+			blocks.append(
+				mh.section(
+					"stats",
+					f"totals-{index}",
+					title,
+					rows=rows,
+					note=_("Your own totals in the last 12 months."),
+					card=True,
+				)
+			)
+	return blocks
 
 
 def get_attention(active: list | None = None) -> list:
@@ -159,7 +197,7 @@ def get_attention(active: list | None = None) -> list:
 		mh.attention(
 			_("Activities with no attendance recorded"),
 			ACTIVITY,
-			{"activity_date": [">=", months[0]], "attendance": 0},
+			{"activity_date": ["between", [months[0], today]], "attendance": 0},
 			"users",
 		),
 		mh.attention(
@@ -181,7 +219,10 @@ def _quiet_projects(active) -> dict | None:
 			a.project
 			for a in mh.rows(
 				ACTIVITY,
-				{"project": ["in", names], "activity_date": [">=", mh.days_ago(SETTINGS.quiet_days)]},
+				{
+					"project": ["in", names],
+					"activity_date": ["between", [mh.days_ago(SETTINGS.quiet_days), mh.today()]],
+				},
 				["name", "project"],
 			)
 		}
@@ -206,6 +247,7 @@ def _trend(activities, campaigns, months) -> dict:
 		"trend",
 		_("People reached each month"),
 		area="full",
+		reads=(ACTIVITY, CAMPAIGN),
 		labels=mh.month_labels(months),
 		values=[a + c for a, c in zip(at_activities, at_campaigns, strict=True)],
 		type="bar",
@@ -295,6 +337,7 @@ def _partners() -> dict:
 		"partners",
 		_("Partners"),
 		area="side",
+		reads=PARTNER,
 		rows=mh.bar_rows(PARTNER, "partner_type", {"status": "Active"}),
 		total_label=_("active partners"),
 		empty=_("No active partners yet."),
@@ -305,8 +348,10 @@ def _partners() -> dict:
 def _campaigns(today) -> dict:
 	found = mh.rows(
 		CAMPAIGN,
-		{"status": ["in", ["Planned", "Running"]], "end_date": [">=", today]},
+		{"status": ["in", ["Planned", "Running"]]},
 		["name", "campaign_name", "campaign_type", "start_date", "end_date", "place", "status"],
+		# A campaign without an End Date is still ahead until the day it starts.
+		or_filters={"start_date": [">=", today], "end_date": [">=", today]},
 		order_by="start_date asc",
 		limit=6,
 	)
@@ -314,6 +359,7 @@ def _campaigns(today) -> dict:
 		"days",
 		"campaigns",
 		_("Campaigns coming up"),
+		reads=CAMPAIGN,
 		rows=[
 			{
 				"date": mh.iso(c.start_date),
@@ -369,6 +415,7 @@ def _areas() -> dict:
 		"areas",
 		_("Target areas"),
 		area="side",
+		reads=AREA,
 		rows=mh.bar_rows(AREA, "status", order=AREA_ORDER),
 		total_label=_("areas to reach"),
 		empty=_("No target areas yet. Add the villages or people groups you mean to reach."),

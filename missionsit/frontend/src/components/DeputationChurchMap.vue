@@ -144,7 +144,7 @@ function resourceTooltip(r) {
 function open(c) {
   if (!c.id) return
   const doctype = c.resource ? c.doctype : pins.data?.profile_doctype || 'Mit Directory Church'
-  router.push(`/portal/${props.module}/${encodeURIComponent(doctype)}/${encodeURIComponent(c.id)}`)
+  router.push({ name: 'Record', params: { module: props.module, doctype, name: c.id } })
 }
 </script>
 
@@ -163,6 +163,7 @@ function open(c) {
 
     <p v-if="access === 'needs_access'" class="mt-2 max-w-2xl text-ink-soft">
       {{ pins.data.message }}
+      <a href="/desk/mit-directory-access-request/new" class="font-semibold text-airmail hover:underline">{{ __('Ask for access') }}</a>
     </p>
 
     <template v-else>

@@ -9,6 +9,10 @@
 <style>
 	@page { size: {{ layout.sheet_width }}in {{ layout.sheet_height }}in; margin: 0; }
 	html, body { margin: 0; padding: 0; background: #ffffff; }
+	/* Chrome's PDF gets margins of 15mm unless this rule sets them. */
+	.print-format { margin-top: 0mm; margin-bottom: 0mm; margin-left: 0mm; margin-right: 0mm; }
+	/* A browser leaves out the marks and the colored boxes when it prints, unless the page asks for them. */
+	* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 	/* a hair under the sheet, since PDF engines round the page size down */
 	.mit-sheet { position: relative; width: {{ layout.sheet_width - 0.04 }}in; height: {{ layout.sheet_height - 0.04 }}in; overflow: hidden;
 		page-break-after: always; break-after: page; }
@@ -17,6 +21,8 @@
 	.mit-face { width: {{ face_width }}px; height: {{ face_height }}px; overflow: hidden; background: #ffffff;
 		transform: scale({{ scale }}); -webkit-transform: scale({{ scale }});
 		transform-origin: 0 0; -webkit-transform-origin: 0 0; }
+	/* A card has no room for the space above its first block. */
+	.mit-card-text > :first-child { margin-top: 0 !important; }
 	.mit-mark { position: absolute; background: #000000; }
 	.mit-note { position: absolute; left: 0.3in; bottom: 0.12in; font: 7pt Arial, Helvetica, sans-serif; color: #a1a1aa; }
 	img { page-break-inside: avoid; }

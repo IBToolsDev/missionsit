@@ -22,24 +22,20 @@ class MitMarketplaceReview(Document):
 		if before and before.listing != self.listing:
 			update_listing_rating(before.listing)
 
-	def on_trash(self):
-		update_listing_rating(self.listing, leave_out=self.name)
+	def after_delete(self):
+		update_listing_rating(self.listing)
 
 
-def update_listing_rating(listing: str | None, leave_out: str | None = None) -> None:
-	"""Set *listing*'s average rating and count from its reviews, without the review *leave_out*."""
-	if not listing:
-		return
-	filters = {"listing": listing}
-	if leave_out:
-		filters["name"] = ["!=", leave_out]
-	ratings = frappe.get_all("Mit Marketplace Review", filters=filters, pluck="rating")
-	frappe.db.set_value(
-		LISTING,
-		listing,
-		{
-			"average_rating": round(sum(ratings) / len(ratings), 2) if ratings else 0,
-			"review_count": len(ratings),
-		},
-		update_modified=False,
-	)
+def get_rating(listing: str) -> dict:
+	"""The average rating of *listing*'s reviews, and how many there are."""
+	ratings = frappe.get_all("Mit Marketplace Review", filters={"listing": listing}, pluck="rating")
+	return {
+		"average_rating": round(sum(ratings) / len(ratings), 2) if ratings else 0,
+		"review_count": len(ratings),
+	}
+
+
+def update_listing_rating(listing: str | None) -> None:
+	"""Store on *listing* what its reviews give it."""
+	if listing:
+		frappe.db.set_value(LISTING, listing, get_rating(listing), update_modified=False)

@@ -133,7 +133,7 @@
    "link_fieldname": "route_plan"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-23 09:58:10.024902",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Route Plan",
@@ -178,6 +178,7 @@
   }
  ],
  "search_fields": "route_name,status",
+ "show_title_field_in_link": 1,
  "sort_field": "start_date",
  "sort_order": "DESC",
  "states": [

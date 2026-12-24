@@ -3,11 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ _("Missions") }}</title>
-    <meta name="description" content="{{ _('Meet the missionaries we send, pray with them, find a church, offer free resources, and give to the work.') }}" />
+    <title>{{ (page.page_title or _("Missions")) | e }}</title>
+    <meta name="description" content="{{ (page.summary or _('Meet the missionaries we send, pray with them, find a church, offer free resources, and give to the work.')) | e }}" />
+    <meta property="og:title" content="{{ (page.page_title or _('Missions')) | e }}" />
+    <meta property="og:description" content="{{ (page.summary or _('Meet the missionaries we send, pray with them, find a church, offer free resources, and give to the work.')) | e }}" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- The opening screen, until the app has loaded. -->
+      <div class="is-loading is-late fixed inset-0 grid place-items-center">{% include "missionsit/public/drawings/globe.svg" %}</div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

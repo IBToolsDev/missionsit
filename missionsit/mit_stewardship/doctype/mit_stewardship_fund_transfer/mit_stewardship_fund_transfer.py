@@ -27,6 +27,8 @@ class MitStewardshipFundTransfer(Document):
 			frappe.throw(
 				_("Choose two different funds, or two different accounts, to move the money between.")
 			)
+		if bool(self.from_account) != bool(self.to_account):
+			frappe.throw(_("Name both accounts, or leave both empty."))
 
 	def on_update(self):
 		ledger.post(self, [self.line("from", -self.amount), self.line("to", self.amount)])

@@ -24,16 +24,17 @@ CHECKLIST = "Mit Furlough Checklist"
 TRAVEL = "Mit Furlough Travel"
 MEDICAL = "Mit Furlough Medical Visit"
 SUPPLY = "Mit Furlough Field Supply"
-# Each part of a furlough the readiness checklist asks for: (label, list, the statuses that count as in place).
+# Each part of a furlough the readiness checklist asks for: (label, list, the statuses that count as in
+# place, and what else a record must say to count).
 READY_PARTS = (
-	(_lt("Somewhere to stay"), "Mit Furlough Housing", ("Confirmed", "Moved In", "Moved Out")),
-	(_lt("Travel booked"), "Mit Furlough Travel", ("Booked", "Travelled")),
-	(_lt("A car to drive"), "Mit Furlough Vehicle Loan", ("Confirmed", "In Use", "Returned")),
-	(_lt("Health insurance"), "Mit Furlough Insurance", ("Active",)),
-	(_lt("Checkups booked"), MEDICAL, ("Booked", "Done", "Follow Up Needed")),
-	(_lt("Time to rest"), "Mit Furlough Rest", ("Planned", "Booked", "Done")),
-	(_lt("A debrief"), "Mit Furlough Debrief", ("Planned", "Done")),
-	(_lt("The next term plan shared"), "Mit Furlough Next Term Plan", ("Shared", "Approved")),
+	(_lt("Somewhere to stay"), "Mit Furlough Housing", ("Confirmed", "Moved In", "Moved Out"), {}),
+	(_lt("Travel booked"), TRAVEL, ("Booked", "Travelled"), {"direction": "To Home Country"}),
+	(_lt("A car to drive"), "Mit Furlough Vehicle Loan", ("Confirmed", "In Use", "Returned"), {}),
+	(_lt("Health insurance"), "Mit Furlough Insurance", ("Active",), {"insurance_type": "Health"}),
+	(_lt("Checkups booked"), MEDICAL, ("Booked", "Done", "Follow Up Needed"), {}),
+	(_lt("Time to rest"), "Mit Furlough Rest", ("Planned", "Booked", "Done"), {}),
+	(_lt("A debrief"), "Mit Furlough Debrief", ("Planned", "Done"), {}),
+	(_lt("The next term plan shared"), "Mit Furlough Next Term Plan", ("Shared", "Approved"), {}),
 )
 
 SETTINGS = ModuleSettings("Mit Configs Furlough Settings")
@@ -75,7 +76,6 @@ def get_home() -> dict:
 	)
 	names = mh.titles(MISSIONARY, "missionary_name", [f.missionary for f in current + planned])
 	targets = current + planned
-	target_total = sum(f.additional_support_target or 0 for f in targets)
 
 	if current:
 		f = current[0]
@@ -88,7 +88,11 @@ def get_home() -> dict:
 		f = planned[0]
 		days = (frappe.utils.getdate(f.start_date) - today).days
 		headline = (
-			_("Coming home in {1} days: {0}.").format(names.get(f.missionary, f.missionary), days)
+			_("{0} should have come home on {1}.").format(
+				names.get(f.missionary, f.missionary), frappe.utils.formatdate(f.start_date)
+			)
+			if days < 0
+			else _("Coming home in {1} days: {0}.").format(names.get(f.missionary, f.missionary), days)
 			if days > 1
 			else _("Coming home tomorrow: {0}.").format(names.get(f.missionary, f.missionary))
 			if days == 1
@@ -107,6 +111,7 @@ def get_home() -> dict:
 			"Plan your time home: the dates, where you stay, travel, checkups, rest and the plan for the next term."
 		),
 		headline=headline,
+		headline_reads=FURLOUGH,
 		stats=[
 			mh.stat(
 				_("Home now"), len(current), FURLOUGH, {"status": "On Furlough"}, hint=_("on furlough today")
@@ -119,13 +124,11 @@ def get_home() -> dict:
 				coming,
 				hint=_("in the next {0} days").format(SETTINGS.soon_days),
 			),
-			mh.stat(
+			mh.money_stat(
 				_("Extra support needed"),
-				target_total,
+				[(f.additional_support_target, f.currency) for f in targets],
 				FURLOUGH,
 				{"status": ["in", ["Planned", "On Furlough"]]},
-				money=True,
-				currency=mh.one_currency(targets),
 				hint=_("a month, while home"),
 			),
 			mh.stat(
@@ -158,6 +161,8 @@ def get_home() -> dict:
 def get_attention() -> list:
 	"""The work waiting on the reader in Furlough, for this home and the Overview."""
 	today = mh.today()
+	# What was planned for a cancelled furlough no longer waits on anybody.
+	going_ahead = _not_cancelled()
 	return [
 		mh.attention(
 			_("Furloughs ending in the next {0} days").format(SETTINGS.ending_days),
@@ -189,7 +194,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Checklists past their due date"),
 			CHECKLIST,
-			{"status": "Open", "due_date": mh.before(today)},
+			{"status": "Open", "due_date": mh.before(today), **going_ahead},
 			"list-checks",
 		),
 		mh.attention(
@@ -198,13 +203,14 @@ def get_attention() -> list:
 			{
 				"status": "Planning",
 				"travel_date": ["between", [today, mh.days_ahead(SETTINGS.ending_days)]],
+				**going_ahead,
 			},
 			"plane",
 		),
 		mh.attention(
 			_("Field supplies needed within two weeks not bought"),
 			SUPPLY,
-			{"status": "To Buy", "need_by": mh.on_or_before(mh.days_ahead(14))},
+			{"status": "To Buy", "need_by": mh.on_or_before(mh.days_ahead(14)), **going_ahead},
 			"shopping-bag",
 		),
 		mh.attention(
@@ -216,10 +222,16 @@ def get_attention() -> list:
 		mh.attention(
 			_("Checkups that need a follow up"),
 			MEDICAL,
-			{"status": "Follow Up Needed"},
+			{"status": "Follow Up Needed", **going_ahead},
 			"stethoscope",
 		),
 	]
+
+
+def _not_cancelled() -> dict:
+	"""A filter that leaves out the records of the reader's cancelled furloughs."""
+	cancelled = [f.name for f in mh.rows(FURLOUGH, {"status": "Cancelled"})]
+	return {"furlough": ["not in", cancelled]} if cancelled else {}
 
 
 def _span(f) -> str:
@@ -233,7 +245,8 @@ def _home_now(current, names) -> dict:
 	for f in current:
 		start = frappe.utils.getdate(f.start_date) if f.start_date else None
 		end = frappe.utils.getdate(f.end_date) if f.end_date else None
-		length = (end - start).days + 1 if start and end else 0
+		# A furlough saved before the dates were checked can end before it starts.
+		length = max((end - start).days + 1, 0) if start and end else 0
 		gone = min(max((today - start).days + 1, 0), length) if start and length else 0
 		left = (end - today).days if end else None
 		rows.append(
@@ -256,6 +269,7 @@ def _home_now(current, names) -> dict:
 		"progress",
 		"now",
 		_("Home now"),
+		reads=FURLOUGH,
 		rows=rows,
 		empty=_("No one is on furlough right now."),
 		card=True,
@@ -304,6 +318,7 @@ def _visits(furloughs) -> dict:
 		"days",
 		"visits",
 		_("Churches to see while home"),
+		reads=VISIT,
 		rows=[
 			{
 				"date": mh.iso(v.visit_date),
@@ -354,16 +369,16 @@ def _ready(furloughs, names) -> dict | None:
 		return None
 	f = furloughs[0]
 	rows = []
-	for label, doctype, in_place in READY_PARTS:
+	for label, doctype, in_place, extra in READY_PARTS:
 		if not mh.can_read(doctype):
 			continue
-		filters = {"furlough": f.name, "status": ["in", list(in_place)]}
+		filters = {"furlough": f.name, "status": ["in", list(in_place)], **extra}
 		rows.append(
 			{
 				"label": str(label),
 				"done": bool(mh.count(doctype, filters)),
 				"doctype": doctype,
-				"filters": {"furlough": f.name},
+				"filters": {"furlough": f.name, **extra},
 			}
 		)
 	return mh.section(
@@ -379,7 +394,7 @@ def _supplies(furloughs) -> dict | None:
 	"""What is still to buy for the field, the soonest needed first, and how much it comes to."""
 	if not mh.can_read(SUPPLY):
 		return None
-	filters = {"status": "To Buy"}
+	filters = {"status": "To Buy", **_not_cancelled()}
 	if furloughs:
 		filters["furlough"] = ["in", [f.name for f in furloughs]]
 	to_buy = mh.rows(
@@ -387,14 +402,9 @@ def _supplies(furloughs) -> dict | None:
 	)
 	to_buy.sort(key=lambda r: (r.need_by is None, r.need_by or mh.today()))
 	to_thank = mh.count(SUPPLY, {"source": "Gift", "thank_you_sent": 0, "status": ["!=", "Not Needed"]})
-	total = sum(r.cost or 0 for r in to_buy)
-	currency = mh.one_currency(to_buy)
+	total = mh.amounts_text((r.cost, r.currency) for r in to_buy)
 	notes = [
-		_("{0} to buy, about {1}.").format(
-			len(to_buy), frappe.format_value(total, {"fieldtype": "Currency", "options": currency})
-		)
-		if to_buy and total
-		else None,
+		_("{0} to buy, about {1}.").format(len(to_buy), total) if total else None,
 		mh.plural(to_thank, _("1 gift to thank."), _("{0} gifts to thank.")) if to_thank else None,
 	]
 	today = mh.today()

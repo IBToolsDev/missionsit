@@ -49,6 +49,7 @@
   },
   {
    "description": "The missionary whose request it is, filled in from the request.",
+   "fetch_from": "prayer_request.missionary",
    "fieldname": "missionary",
    "fieldtype": "Link",
    "in_standard_filter": 1,
@@ -112,7 +113,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 05:59:46.000000",
+ "modified": "2026-12-23 08:44:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Log",

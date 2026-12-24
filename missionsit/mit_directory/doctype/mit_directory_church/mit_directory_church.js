@@ -53,6 +53,11 @@ function showShared(frm) {
 	);
 }
 
+// The name the server sent for *user*; "You" for oneself.
+function userName(frm, user) {
+	return user === frappe.session.user ? __("You") : frm.doc.__onload?.user_names?.[user] || frappe.user.full_name(user);
+}
+
 // What this panel is for, and the missionaries who have helped keep this church current.
 function intro(frm) {
 	const users = [
@@ -60,7 +65,7 @@ function intro(frm) {
 		...(frm.doc.public_notes || []).map((row) => row.added_by),
 		frm.doc.verified_by,
 	].filter((user) => user && user !== "Administrator");
-	const names = [...new Set(users)].map((user) => frappe.user.full_name(user));
+	const names = [...new Set(users)].map((user) => userName(frm, user));
 	let helpers;
 	if (!names.length) helpers = __("No one has added to it yet. Be the first to share what you know.");
 	else if (names.length === 1) helpers = __("Kept up to date by {0}.", [names[0]]);
@@ -81,7 +86,7 @@ function freshness(frm) {
 	const checked = frm.doc.last_verified;
 	const days = checked ? frappe.datetime.get_day_diff(frappe.datetime.now_date(), checked) : null;
 	const tone = days === null ? "gray" : days <= FRESH_DAYS ? "green" : "orange";
-	const who = frm.doc.verified_by ? frappe.user.full_name(frm.doc.verified_by) : null;
+	const who = frm.doc.verified_by ? userName(frm, frm.doc.verified_by) : null;
 	const text =
 		days === null
 			? __("Not checked yet")
@@ -127,7 +132,7 @@ function updates(frm) {
 		(a, b) => (b.added_on || "").localeCompare(a.added_on || "") || b.idx - a.idx,
 	);
 	const items = rows.map((row, i) => {
-		const by = row.added_by ? frappe.user.full_name(row.added_by) : __("Someone");
+		const by = row.added_by ? userName(frm, row.added_by) : __("Someone");
 		const when = row.added_on ? frappe.datetime.prettyDate(row.added_on) : "";
 		const source = row.source ? ` · ${__("Source")}: ${linkify(row.source, "")}` : "";
 		return `
@@ -157,7 +162,7 @@ function notes(frm) {
 	);
 	if (!rows.length) return "";
 	const items = rows.map((row) => {
-		const by = row.added_by ? frappe.user.full_name(row.added_by) : __("Someone");
+		const by = row.added_by ? userName(frm, row.added_by) : __("Someone");
 		const when = row.note_date ? ` · ${frappe.datetime.prettyDate(row.note_date)}` : "";
 		return `
 			<li style="padding: 8px 0; border-top: 1px solid var(--border-color)">

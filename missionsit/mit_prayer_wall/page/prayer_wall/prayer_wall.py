@@ -72,6 +72,7 @@ def get_home() -> dict:
 		sidebar="Prayer Wall",
 		lede=VERSE,
 		headline=headline,
+		headline_reads=REQUEST,
 		stats=[
 			mh.stat(_("Praying"), praying, REQUEST, {"status": "Active"}, hint=_("requests still open")),
 			mh.stat(
@@ -88,7 +89,9 @@ def get_home() -> dict:
 				this_week,
 				hint=_("prayers logged in {0} days").format(WEEK_DAYS),
 			),
-			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams]), hint=_("on the prayer teams")),
+			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams]), hint=_("on the prayer teams"))
+			if mh.can_read(TEAM)
+			else None,
 			mh.stat(
 				_("Praise reports"),
 				mh.count(PRAISE, {"praise_date": [">=", mh.days_ago(SETTINGS.answered_days)]}),
@@ -199,6 +202,7 @@ def _praying(total: int) -> dict:
 		"list",
 		"praying",
 		_("Praying now"),
+		reads=REQUEST,
 		count=total,
 		rows=[
 			mh.row(
@@ -266,6 +270,7 @@ def _answered(total: int) -> dict:
 		"answered",
 		_("Answered"),
 		area="side",
+		reads=REQUEST,
 		note=_("The last {0} days.").format(SETTINGS.answered_days),
 		rows=[
 			mh.row(
@@ -358,6 +363,7 @@ def _updates() -> dict:
 		limit=6,
 	)
 	mh.with_names(found, "missionary")
+	teams = mh.titles(TEAM, "team_name", [r.prayer_team for r in found])
 	return mh.section(
 		"list",
 		"updates",
@@ -367,7 +373,10 @@ def _updates() -> dict:
 				r.update_title,
 				UPDATE,
 				r.name,
-				meta=mh.join(r.missionary, _("to {0}").format(r.prayer_team) if r.prayer_team else ""),
+				meta=mh.join(
+					r.missionary,
+					_("to {0}").format(teams.get(r.prayer_team, r.prayer_team)) if r.prayer_team else "",
+				),
 				badge=r.status,
 				tone="orange" if r.status == "Draft" else "green",
 				date=mh.iso(r.update_date),
@@ -389,6 +398,7 @@ def _coming_up() -> dict:
 		"coming-up",
 		_("Coming up"),
 		area="side",
+		reads=(MEETING, FAST, PRAYER_DAY),
 		note=_("The next {0} days.").format(COMING_DAYS),
 		rows=[row for _day, row in found[:COMING_ROWS]],
 		empty=_("Nothing planned in the next {0} days. Plan a prayer meeting or a fast.").format(COMING_DAYS),
@@ -479,6 +489,7 @@ def _nations() -> dict:
 		"bars",
 		"nations",
 		_("The Nations"),
+		reads=tuple(NATIONS.values()),
 		rows=rows,
 		total_label=_("entries"),
 		empty=_("Nothing here yet."),

@@ -6,25 +6,36 @@
 // planned Church Visit for each visit or meeting stop.
 
 frappe.ui.form.on("Mit Deputation Route Plan", {
+	setup(frm) {
+		frm.set_query("church", "stops", () => ({
+			query: "missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church.search_churches",
+		}));
+	},
 	onload: setOwnMissionary,
 	refresh(frm) {
 		drawRoute(frm);
 		if (frm.is_new()) return;
-		frm.add_custom_button(__("Create visits"), () =>
-			frappe
-				.xcall(
-					"missionsit.mit_deputation.doctype.mit_deputation_route_plan.mit_deputation_route_plan.create_visits",
-					{ name: frm.doc.name },
-				)
-				.then((made) => {
-					if (made) frappe.show_alert({ message: __("{0} visits created", [made]), indicator: "green" });
-					frm.reload_doc();
-				}),
-		);
+		frm.add_custom_button(__("Create visits"), () => createVisits(frm));
 		frm.add_custom_button(__("Church Map"), () => frappe.set_route("Form", "Mit Deputation Church Map"));
 	},
 	after_save: drawRoute,
 });
+
+// The reload after it would drop what is not saved, so that is saved first.
+function createVisits(frm) {
+	const go = () =>
+		frappe
+			.xcall(
+				"missionsit.mit_deputation.doctype.mit_deputation_route_plan.mit_deputation_route_plan.create_visits",
+				{ name: frm.doc.name },
+			)
+			.then((made) => {
+				if (made) frappe.show_alert({ message: __("{0} visits created", [made]), indicator: "green" });
+				frm.reload_doc();
+			});
+	if (frm.is_dirty()) frm.save().then(go);
+	else go();
+}
 
 function drawRoute(frm) {
 	const wrapper = frm.get_field("route_map").$wrapper;

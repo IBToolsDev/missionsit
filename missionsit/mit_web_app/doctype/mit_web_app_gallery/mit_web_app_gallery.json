@@ -2,7 +2,7 @@
  "actions": [],
  "autoname": "naming_series:",
  "creation": "2026-12-19 14:07:01.178921",
- "description": "an album of photos from the field for the web app.",
+ "description": "an album of photos from the field, shown on the missionary's profile once it is published.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -80,6 +80,7 @@
    "label": "Shown With"
   },
   {
+   "description": "Shown on the campaign's page too.",
    "fieldname": "campaign",
    "fieldtype": "Link",
    "label": "Campaign",
@@ -90,6 +91,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "Shown with the trip too, while it is on the Trips page.",
    "fieldname": "trip",
    "fieldtype": "Link",
    "label": "Trip",
@@ -109,7 +111,8 @@
    "description": "The first photo, when left empty.",
    "fieldname": "cover_image",
    "fieldtype": "Attach Image",
-   "label": "Cover"
+   "label": "Cover",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "photos",
@@ -119,7 +122,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 14:07:01.178921",
+ "modified": "2026-12-23 14:51:19.983827",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Gallery",

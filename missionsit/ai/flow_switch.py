@@ -44,10 +44,10 @@ GUEST_DOCTYPES = (
 	"Mit Directory Church Submission",
 	"Mit Marketplace Listing",
 	"Mit Prayer Request",
+	"Mit Stewardship Checkout",
 	"Mit Stewardship Donation",
 	"Mit Stewardship Recurring Donation",
 	"Mit Trips Application",
-	"Payment Request",
 )
 # Frappe doctypes, and the payments app's, that hold people's data or copies of missions records.
 PEOPLE_DOCTYPES = (

@@ -66,20 +66,24 @@ def get_question_key(question: str | None) -> str:
 
 
 def get_past_answers(missionary: str, exclude: str | None = None) -> dict[str, str]:
-	"""The latest answer of *missionary* to each question, from their questionnaires but *exclude*."""
+	"""The latest answer of *missionary* to each question, from their questionnaires but *exclude*. The
+	latest is by the day the questionnaire went back, or else came, not by when it was last saved."""
 	parents = frappe.get_all(
 		QUESTIONNAIRE,
 		filters={"missionary": missionary, "name": ["!=", exclude or ""]},
-		pluck="name",
+		fields=["name", "sent_on", "received_on", "creation"],
 	)
+	parents.sort(key=lambda p: (p.sent_on or p.received_on or p.creation.date(), p.creation))
+	age = {p.name: number for number, p in enumerate(parents)}
 	if not parents:
 		return {}
 	rows = frappe.get_all(
 		QUESTION,
-		filters={"parent": ["in", parents], "parenttype": QUESTIONNAIRE, "answer": ["is", "set"]},
-		fields=["question", "answer"],
-		order_by="modified asc",
+		filters={"parent": ["in", list(age)], "parenttype": QUESTIONNAIRE, "answer": ["is", "set"]},
+		fields=["parent", "question", "answer"],
+		order_by="idx asc",
 	)
+	rows.sort(key=lambda r: age[r.parent])
 	return {get_question_key(r.question): r.answer for r in rows if (r.answer or "").strip()}
 
 

@@ -8,6 +8,8 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.utils import set_request
+from frappe.website.serve import get_response
 
 from missionsit.mit_configs.editor import api as editor
 from missionsit.mit_configs.editor import renderer
@@ -107,6 +109,42 @@ class TestConfigsEditor(IntegrationTestCase):
 		self.assertEqual(
 			renderer.apply_merge("{email} {first_name}", {"email": "x@y"}, allowed), "{email} {first_name}"
 		)
+
+	def test_only_an_email_waits_for_the_name_of_its_reader(self):
+		doc = letter(title="Dear {full_name}", intro="Dear {first_name},")
+		doc.append("blocks", {"block_type": "Text", "content": "<p>Thank you, {first_name}. {other}</p>"})
+		self.assertIn("Thank you, {first_name}.", renderer.render(doc, "email"))
+		self.assertIn("Thank you, Ann.", renderer.render(doc, "email", merge={"first_name": "Ann"}))
+		for mode in ("web", "print", "pdf"):
+			html = renderer.render(doc, mode)
+			self.assertIn("Dear friend", html, mode)
+			self.assertIn("Thank you, friend. {other}", html, mode)
+		self.assertIn("Dear friend\nDear friend,", renderer.render(doc, "sms"))
+
+	def test_web_page_of_a_letter_greets_a_friend(self):
+		from missionsit.mit_correspondence.test_correspondence_records import make_missionary
+		from missionsit.www import letter as page
+
+		_user, missionary = make_missionary("friend")
+		doc = letter(title="Dear {first_name}", intro="Thank you, {first_name}.", missionary=missionary)
+		doc.publish_on_web = 1
+		doc.insert()
+		self.addCleanup(frappe.form_dict.pop, "name", None)
+		frappe.form_dict.name = doc.web_id
+		with patch.object(renderer, "is_profile_published", return_value=True):
+			context = page.get_context(frappe._dict())
+		self.assertEqual(context.title, "Dear friend")
+		self.assertEqual(context.metatags["description"], "Thank you, friend.")
+		self.assertNotIn("{first_name}", context.letter_html)
+
+	def test_a_wrong_link_from_a_letter_opens_page_not_found(self):
+		self.addCleanup(setattr, frappe.local, "request", getattr(frappe.local, "request", None))
+		for path, key in (("letter/no-such-letter", "name"), ("trip-feedback/no-such-link", "key")):
+			self.addCleanup(frappe.form_dict.pop, key, None)
+			set_request(method="GET", path=f"/{path}")
+			with self.subTest(path), patch("frappe.website.serve.ErrorPage") as error_page:
+				self.assertEqual(get_response(path).status_code, 404)
+				error_page.assert_not_called()
 
 	def test_unpublished_letter_has_no_web_link(self):
 		doc = letter()
@@ -212,7 +250,11 @@ class TestConfigsEditor(IntegrationTestCase):
 		web_id = doc.web_id
 		self.assertEqual(len(web_id), 12)
 		self.assertNotIn("Web", web_id)
-		self.assertIn(web_id, renderer.render(doc, "email"))
+		# a link that readers cannot open yet stays out of what they get
+		self.assertNotIn(web_id, renderer.render(doc, "email") + renderer.render(doc, "sms"))
+		with patch.object(renderer, "is_profile_published", return_value=True):
+			for mode in ("email", "sms"):
+				self.assertIn(web_id, renderer.render(doc, mode))
 		doc.publish_on_web = 0
 		doc.save()
 		doc.publish_on_web = 1
@@ -221,7 +263,7 @@ class TestConfigsEditor(IntegrationTestCase):
 		self.assertFalse(frappe.copy_doc(doc, ignore_no_copy=False).web_id)  # as Duplicate does
 		# The title is not a way in; the missionary has no published profile, so nothing is public yet.
 		self.assertIsNone(editor.get_published_letter("Web ID Letter"))
-		with patch.object(editor, "_profile_published", return_value=True):
+		with patch.object(renderer, "is_profile_published", return_value=True):
 			self.assertEqual(editor.get_published_letter(web_id).name, doc.name)
 			self.assertIsNone(editor.get_published_letter(doc.name))
 

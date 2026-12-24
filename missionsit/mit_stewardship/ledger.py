@@ -12,15 +12,23 @@ ledger lines: income adds, an expense takes away, and a transfer line carries it
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.desk.search import get_link_title
+from frappe.utils import date_diff, flt
+
+from missionsit.module_home import sum_in_currency
 
 LEDGER = "Mit Stewardship General Ledger"
 ACCOUNT = "Mit Stewardship Account"
 FUND = "Mit Stewardship Fund"
+PERIOD = "Mit Stewardship Financial Period"
+EXPENSE = "Mit Stewardship Expense"
+CLAIM = "Mit Stewardship Reimbursement"
 # The fields of a ledger line that a record sets; a line is posted again only when one of them changes.
 LINE_FIELDS = (
+	"missionary",
 	"entry_type",
 	"entry_date",
+	"period",
 	"fund",
 	"stewardship_account",
 	"account",
@@ -38,7 +46,11 @@ def post(doc, lines: list[dict]) -> None:
 		fields=["name", *LINE_FIELDS],
 		order_by="creation asc",
 	)
-	new = [{field: line.get(field) for field in LINE_FIELDS} for line in lines]
+	new = [
+		{field: line.get(field) for field in LINE_FIELDS}
+		| {"missionary": doc.missionary, "period": get_period(line["entry_date"])}
+		for line in lines
+	]
 	if [_comparable(line) for line in old] == [_comparable(line) for line in new]:
 		return
 	if old:
@@ -48,7 +60,6 @@ def post(doc, lines: list[dict]) -> None:
 			{
 				"doctype": LEDGER,
 				**line,
-				"missionary": doc.missionary,
 				"reference": doc.name,
 				"source_doctype": doc.doctype,
 				"source_name": doc.name,
@@ -70,16 +81,56 @@ def _comparable(line) -> tuple:
 	return tuple(round(flt(line.get(f)), 2) if f == "amount" else str(line.get(f) or "") for f in LINE_FIELDS)
 
 
+def get_periods(start, end, without: str | None = None) -> list:
+	"""The financial periods that cover a day from *start* to *end*, the longest first."""
+	found = frappe.get_all(
+		PERIOD,
+		filters={"start_date": ["<=", end], "end_date": [">=", start], "name": ["!=", without or ""]},
+		fields=["name", "start_date", "end_date"],
+		order_by="name asc",
+	)
+	return sorted(found, key=lambda period: date_diff(period.end_date, period.start_date), reverse=True)
+
+
+def get_period(date) -> str | None:
+	"""The financial period of a line dated *date*: the month and not its year when both are periods, because
+	a line holds only one."""
+	periods = get_periods(date, date)
+	return periods[-1].name if periods else None
+
+
+def set_periods(start, end, without: str | None = None) -> None:
+	"""Give the posted lines dated from *start* to *end* their financial period again: a period there was
+	added, moved or, with *without*, is being deleted. A line added by hand keeps its own."""
+	line = frappe.qb.DocType(LEDGER)
+	posted = (line.source_name != "") & line.entry_date[start:end]
+	frappe.qb.update(line).set(line.period, None).where(posted).run()
+	for period in get_periods(start, end, without):
+		covered = line.entry_date[period.start_date : period.end_date]
+		frappe.qb.update(line).set(line.period, period.name).where(posted & covered).run()
+
+
+def get_balance(account) -> tuple[float, int]:
+	"""What *account*, a document or its row, holds: its opening balance and its ledger lines. Also how
+	many lines are in another currency, and so left out."""
+	lines = frappe.get_all(
+		LEDGER, filters={"stewardship_account": account.name}, fields=["entry_type", "amount", "currency"]
+	)
+	moved, left_out = sum_in_currency(
+		((-line.amount if line.entry_type == "Expense" else line.amount, line.currency) for line in lines),
+		account.currency,
+	)
+	return flt(account.opening_balance) + moved, left_out
+
+
 def refresh_balances(accounts) -> None:
-	"""Set the balance of each of *accounts*: its opening balance and its ledger lines."""
-	for account in {a for a in accounts if a}:
-		opening = flt(frappe.db.get_value(ACCOUNT, account, "opening_balance"))
-		moved = frappe.db.sql(
-			f"""select sum(case entry_type when 'Expense' then -amount else amount end)
-			from `tab{LEDGER}` where stewardship_account = %s""",
-			account,
-		)[0][0]
-		frappe.db.set_value(ACCOUNT, account, "current_balance", opening + flt(moved), update_modified=False)
+	"""Work out again the balance of each of *accounts*."""
+	for name in {a for a in accounts if a}:
+		account = frappe.db.get_value(ACCOUNT, name, ["name", "opening_balance", "currency"], as_dict=True)
+		if account:
+			frappe.db.set_value(
+				ACCOUNT, name, "current_balance", get_balance(account)[0], update_modified=False
+			)
 
 
 def check_accounts(doc, method=None) -> None:
@@ -92,9 +143,39 @@ def check_accounts(doc, method=None) -> None:
 		owner = frappe.db.get_value(df.options, value, "missionary")
 		if owner and owner != doc.get("missionary"):
 			frappe.throw(
-				_("{0} {1} belongs to another missionary.").format(_(df.label), value),
+				_("{0} {1} belongs to another missionary.").format(
+					_(df.label), get_link_title(df.options, value)
+				),
 				frappe.PermissionError,
 			)
+	check_currency(doc)
+
+
+def check_currency(doc) -> None:
+	"""Refuse an amount in another currency than its account's, because the balance would leave it out. An
+	empty currency is the site's own. A record that has both already can still be saved."""
+	fields = [df.fieldname for df in doc.meta.get_link_fields() if df.options == ACCOUNT]
+	if doc.flags.from_source or not any(doc.has_value_changed(field) for field in (*fields, "currency")):
+		return
+	site_currency = frappe.db.get_default("currency")
+	currencies = {
+		frappe.db.get_value(ACCOUNT, doc.get(field), "currency") or site_currency
+		for field in fields
+		if doc.get(field)
+	}
+	if len(currencies) > 1:
+		text = _("These accounts are in two currencies. Add a General Ledger line for each account instead.")
+	elif not currencies or (doc.currency or site_currency) in currencies:
+		return
+	elif doc.doctype == CLAIM:
+		text = _(
+			"The account is in {0}. Leave Paid Into empty, and add what it received as a General Ledger line."
+		)
+	elif doc.doctype == EXPENSE or doc.get("entry_type") == "Expense":
+		text = _("Enter the amount the account paid, in the account's currency ({0}).")
+	else:
+		text = _("Enter the amount the account received, in the account's currency ({0}).")
+	frappe.throw(text.format(currencies.pop()))
 
 
 # --- What each record posts ---------------------------------------------------------------------

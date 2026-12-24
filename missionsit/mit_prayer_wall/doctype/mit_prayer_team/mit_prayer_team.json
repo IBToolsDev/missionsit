@@ -1,11 +1,12 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:team_name",
+ "autoname": "naming_series:",
  "creation": "2026-11-23 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "naming_series",
   "team_name",
   "missionary",
   "column_break_1",
@@ -15,6 +16,15 @@
   "members"
  ],
  "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "PTEAM-.#####",
+   "print_hide": 1
+  },
   {
    "fieldname": "team_name",
    "fieldtype": "Data",
@@ -87,11 +97,11 @@
    "link_fieldname": "prayer_team"
   }
  ],
- "modified": "2026-12-15 05:30:52.000000",
+ "modified": "2026-12-23 10:24:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Team",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -132,6 +142,7 @@
   }
  ],
  "search_fields": "team_name,missionary",
+ "show_title_field_in_link": 1,
  "sort_field": "team_name",
  "sort_order": "ASC",
  "title_field": "team_name",

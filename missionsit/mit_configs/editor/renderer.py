@@ -394,7 +394,7 @@ def get_context(doc, mode: str, config: dict | None = None) -> dict:
 		"logo": _abs(style.logo),
 		"primary": style.primary_color,
 		"accent": style.accent_color,
-		"web_url": get_url(web_path(doc)) if is_published(doc) else None,
+		"web_url": get_url(web_path(doc)) if is_live(doc) else None,
 	}
 
 
@@ -410,37 +410,37 @@ def _date_line(doc, config: dict, date) -> str:
 
 def render(doc, mode: str = "email", fragment: bool = False, merge: dict | None = None) -> str:
 	"""The letter as HTML, or as plain text for sms. *fragment* leaves out <html> and <body> (for
-	frappe.sendmail, which wraps the message itself). *merge* fills in {merge_fields} for one recipient."""
+	frappe.sendmail, which wraps the message itself). *merge* fills in {merge_fields} for one recipient.
+	Without it an email keeps them, for the campaign to fill in, and any other output is for everyone."""
 	if mode not in MODES:
 		frappe.throw(frappe._("Unknown letter output: {0}").format(mode))
 	config = get_config(doc.doctype)
+	fields = config.get("merge_fields") or []
+	if merge is None:
+		merge = {} if mode == "email" else get_merge_for_everyone(config)
 	if mode == "sms":
-		text = sms_text(doc, config)
-		if merge is not None:
-			text = apply_text_merge(text, merge, config.get("merge_fields") or [])
-		return text
+		return apply_text_merge(sms_text(doc, config), merge, fields)
 	context = get_context(doc, mode, config)
 	if mode in PAPER_MODES and paper.is_sheet(doc, config):
-		return _render_sheet(doc, context)
-	context["fragment"] = fragment
-	html = frappe.render_template(TEMPLATE, context)
-	if merge is not None:
-		html = apply_merge(html, merge, config.get("merge_fields") or [])
-	return html
+		html = _render_sheet(doc, context)
+	else:
+		html = frappe.render_template(TEMPLATE, {**context, "fragment": fragment})
+	return apply_merge(html, merge, fields)
+
+
+def get_merge_for_everyone(config: dict) -> dict:
+	"""What stands for each name in a letter that is for no one person, such as a web page: "Dear friend,"."""
+	return dict.fromkeys(config.get("merge_fields") or [], frappe._("friend"))
 
 
 def _render_sheet(doc, context: dict) -> str:
 	"""A page smaller than a letter, several to a sheet: a card's front and back, or one whole page."""
 	config = context["config"]
-	page = {**context, "fragment": True}
-	if config.get("sides_field"):
-		width, height = paper.get_face_size(paper.get_page(doc, config))
-		front = {**context, "face_width": width, "face_height": height}
-		faces = [frappe.render_template(paper.FRONT_TEMPLATE, front)]
-		if paper.has_back(doc, config):
-			faces.append(frappe.render_template(TEMPLATE, {**page, "parts": config.get("parts", PARTS)}))
-	else:
-		faces = [frappe.render_template(TEMPLATE, page)]
+	width, height = paper.get_face_size(paper.get_page(doc, config))
+	page = {**context, "fragment": True, "face_width": width, "face_height": height}
+	faces = [frappe.render_template(paper.FRONT_TEMPLATE, page)] if config.get("sides_field") else []
+	if not faces or paper.has_back(doc, config):
+		faces.append(frappe.render_template(paper.FACE_TEMPLATE, page))
 	return paper.render_sheet(doc, context, faces)
 
 
@@ -516,6 +516,20 @@ def get_web_doctypes() -> list[str]:
 def is_published(doc) -> bool:
 	"""A letter that anyone may read on the web: marked Publish on Web, with its Web ID."""
 	return bool(doc.doctype in get_web_doctypes() and doc.get("publish_on_web") and doc.get("web_id"))
+
+
+def is_profile_published(missionary: str | None) -> bool:
+	"""Whether *missionary* has a public profile. Letters go on the web only beside one."""
+	if not missionary:
+		return False
+	from missionsit.api.web import _published_profiles
+
+	return any(profile["missionary"] == missionary for profile in _published_profiles())
+
+
+def is_live(doc) -> bool:
+	"""Whether readers can open the letter on the web now, so that a link to it is not a dead one."""
+	return is_published(doc) and is_profile_published(doc.get("missionary"))
 
 
 def web_path(doc) -> str:

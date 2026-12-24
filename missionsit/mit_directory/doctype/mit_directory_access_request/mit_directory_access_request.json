@@ -58,7 +58,7 @@
    "default": "View and Comment on Profiles",
    "fieldname": "request_type",
    "fieldtype": "Select",
-   "in_list_view": 1,
+   "hidden": 1,
    "label": "Access Requested",
    "options": "View Church Profiles\nView and Comment on Profiles\nProfiles, Comments and Support Raising"
   },
@@ -92,7 +92,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 07:12:39.000000",
+ "modified": "2026-12-23 15:21:57.688189",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Access Request",
@@ -128,7 +128,6 @@
    "delete": 0,
    "email": 0,
    "export": 0,
-   "if_owner": 1,
    "print": 0,
    "read": 1,
    "report": 0,

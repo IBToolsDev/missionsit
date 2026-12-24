@@ -1,11 +1,12 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:title",
+ "autoname": "naming_series:",
  "creation": "2026-11-12 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "naming_series",
   "title",
   "missionary",
   "slug",
@@ -22,11 +23,19 @@
  ],
  "fields": [
   {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "GPAGE-.#####",
+   "print_hide": 1
+  },
+  {
    "fieldname": "title",
    "fieldtype": "Data",
    "label": "Title",
    "reqd": 1,
-   "unique": 1,
    "in_list_view": 1,
    "search_index": 1
   },
@@ -68,7 +77,8 @@
   {
    "fieldname": "goal_amount",
    "fieldtype": "Currency",
-   "label": "Goal Amount"
+   "label": "Goal Amount",
+   "options": "currency"
   },
   {
    "fieldname": "currency",
@@ -79,7 +89,8 @@
   {
    "fieldname": "minimum_amount",
    "fieldtype": "Currency",
-   "label": "Minimum Amount"
+   "label": "Minimum Amount",
+   "options": "currency"
   },
   {
    "fieldname": "allow_recurring",
@@ -113,11 +124,11 @@
    "link_fieldname": "donation_page"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-23 10:32:42.768132",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation Page",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -143,9 +154,18 @@
    "role": "Missionary",
    "share": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
   }
  ],
  "search_fields": "title,missionary,slug",
+ "show_title_field_in_link": 1,
  "sort_field": "title",
  "sort_order": "ASC",
  "title_field": "title",

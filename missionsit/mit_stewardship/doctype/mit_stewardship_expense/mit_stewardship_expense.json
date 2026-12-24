@@ -30,6 +30,8 @@
    "options": "EXP-.YYYY.-.#####"
   },
   {
+   "fetch_from": "trip.missionary",
+   "fetch_if_empty": 1,
    "fieldname": "missionary",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -56,7 +58,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Category",
-   "options": "Housing\nTravel\nMinistry\nFamily\nOffice\nInsurance\nOther"
+   "options": "Housing\nTravel\nMinistry\nFamily\nOffice\nInsurance\nRetirement\nOther"
   },
   {
    "default": "Recorded",
@@ -65,6 +67,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Recorded\nReimbursed"
   },
   {
@@ -76,6 +79,7 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
+   "options": "currency",
    "reqd": 1
   },
   {
@@ -122,7 +126,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 11:59:52.276466",
+ "modified": "2026-12-23 10:27:03.132269",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Expense",

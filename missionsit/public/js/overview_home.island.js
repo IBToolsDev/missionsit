@@ -2,7 +2,7 @@
 // and is licensed under MIT No Attribution (MIT-0).
 //
 // Overview: a Vue 3 "island" mounted into the Overview desk page.
-// Vue is pulled from esm.sh so no build step is needed.
+// Vue's browser build is shipped in public/js/lib, so no build step is needed.
 //
 // The page reads like airmail from the field: a dispatch at the top (greeting, what is
 // waiting, the verse), then the work waiting on you beside a support ledger, then trends,
@@ -18,7 +18,7 @@ import {
 	ref,
 	watch,
 	nextTick,
-} from "https://esm.sh/vue@3.5.13";
+} from "/assets/missionsit/js/lib/vue.runtime.esm-browser.prod.js";
 
 const API = "missionsit.mit_overview.page.overview.overview.get_dashboard";
 const TREND_API = "missionsit.mit_overview.page.overview.overview.get_trend";
@@ -118,6 +118,7 @@ const SupportLevel = {
 							__("Another {0} a month is promised but not yet giving.", [money(s.promised, s.currency)]),
 					  )
 					: null,
+				s.note ? h("p", { class: "ov-support__note" }, s.note) : null,
 			]);
 		};
 	},
@@ -195,7 +196,7 @@ const Calendar = {
 					cache.set(daysAhead, data);
 					if (range.value === daysAhead) items.value = data;
 				} catch (err) {
-					failed.value = err.message || String(err);
+					failed.value = err?.message || __("Unknown error");
 				} finally {
 					loading.value = false;
 				}
@@ -221,7 +222,7 @@ const Calendar = {
 				item.planned = true;
 				frappe.show_alert?.({ message: __(res.label), indicator: "green" });
 			} catch (err) {
-				frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+				frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 			} finally {
 				busy.value = "";
 			}
@@ -388,7 +389,7 @@ const PrayerWall = {
 				counts.answered += 1;
 				frappe.show_alert?.({ message: __("Marked answered. Praise God!"), indicator: "green" });
 			} catch (err) {
-				frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+				frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 			} finally {
 				busy.value = "";
 			}
@@ -641,7 +642,7 @@ const TrendPanel = {
 				// Only show it if the reader has not moved on while it loaded.
 				if (key === `${subject.value}:${view.value}`) trend.value = data;
 			} catch (err) {
-				failed.value = err.message || String(err);
+				failed.value = err?.message || __("Unknown error");
 			} finally {
 				loading.value = false;
 			}
@@ -699,6 +700,7 @@ const TrendPanel = {
 						? h("p", { class: "ov-trends__summary" }, [
 								h("span", { class: "ov-trends__total" }, amount(trend.value.total)),
 								h("span", {}, current ? __(current.total) : ""),
+								trend.value.note ? h("span", {}, trend.value.note) : null,
 						  ])
 						: null,
 					failed.value
@@ -725,7 +727,7 @@ const App = {
 			attention: [],
 			cards: [],
 			trends: [],
-			web_app: {},
+			web_app: [],
 			loading: true,
 			error: "",
 		});
@@ -737,17 +739,17 @@ const App = {
 				Object.assign(state, {
 					verse: data.verse || "",
 					support: data.support || null,
-					coming_up: data.coming_up || [],
+					coming_up: data.coming_up,
 					coming_later: data.coming_later || [],
 					prayers: data.prayers || null,
 					shortcuts: data.shortcuts || [],
 					attention: data.attention || [],
 					cards: data.cards || [],
 					trends: data.trends || [],
-					web_app: data.web_app || {},
+					web_app: data.web_app || [],
 				});
 			} catch (err) {
-				state.error = err.message || String(err);
+				state.error = err?.message || __("Unknown error");
 			} finally {
 				state.loading = false;
 			}
@@ -763,15 +765,6 @@ const App = {
 		// there are few and counted when there are many.
 		const attention = computed(() => state.attention.filter((i) => i.count));
 		const clear = computed(() => state.attention.filter((i) => !i.count).map((i) => i.label));
-		const web = computed(() => [
-			{ label: __("Donation pages"), value: state.web_app.donation_pages, doctype: "Mit Stewardship Donation Page" },
-			{ label: __("Campaigns"), value: state.web_app.campaigns, doctype: "Mit Web App Campaign" },
-			{
-				label: __("Missionary profiles"),
-				value: state.web_app.missionary_profiles,
-				doctype: "Mit Web App Missionary Profile Page",
-			},
-		]);
 
 		return () => {
 			if (state.loading) return h("div", { class: "ov-status" }, __("Opening the mailbag…"));
@@ -820,39 +813,45 @@ const App = {
 						state.prayers ? h(PrayerWall, { prayers: state.prayers }) : null,
 					]),
 
-					h("section", { class: "ov-block ov-block--ledger", "aria-labelledby": "ov-ledger" }, [
-						h("h2", { class: "ov-heading", id: "ov-ledger" }, __("Support ledger")),
-						h(
-							"ul",
-							{ class: "ov-ledger" },
-							state.cards.map((card) =>
-								h(LedgerLine, {
-									key: card.name,
-									label: card.label,
-									value: card.value,
-									onOpen: () => openList(card.document_type),
-								}),
-							),
-						),
-						h("h3", { class: "ov-subheading" }, __("On the web")),
-						h(
-							"ul",
-							{ class: "ov-ledger" },
-							web.value.map((w) =>
-								h(LedgerLine, {
-									key: w.doctype,
-									label: w.label,
-									value: w.value,
-									onOpen: () => openList(w.doctype),
-								}),
-							),
-						),
-					]),
+					state.cards.length || state.web_app.length
+						? h("section", { class: "ov-block ov-block--ledger", "aria-labelledby": "ov-ledger" }, [
+								h("h2", { class: "ov-heading", id: "ov-ledger" }, __("Support ledger")),
+								h(
+									"ul",
+									{ class: "ov-ledger" },
+									state.cards.map((card) =>
+										h(LedgerLine, {
+											key: card.name,
+											label: card.label,
+											value: card.value,
+											onOpen: () => openList(card.document_type, card.filters),
+										}),
+									),
+								),
+								state.web_app.length
+									? h("h3", { class: "ov-subheading" }, __("On the web"))
+									: null,
+								h(
+									"ul",
+									{ class: "ov-ledger" },
+									state.web_app.map((w) =>
+										h(LedgerLine, {
+											key: w.doctype,
+											label: w.label,
+											value: w.value,
+											onOpen: () => openList(w.doctype, w.filters),
+										}),
+									),
+								),
+						  ])
+						: null,
 				]),
 
 				// Full width, like Trends, so a longer range grows down the page rather than
 				// leaving a gap beside the ledger.
-				h(Calendar, { initial: state.coming_up, later: state.coming_later }),
+				state.coming_up
+					? h(Calendar, { initial: state.coming_up, later: state.coming_later })
+					: null,
 
 				state.trends.length ? h(TrendPanel, { menu: state.trends }) : null,
 

@@ -12,7 +12,14 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.missionary_scope import ADMIN_ROLES
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
+	has_full_directory_access,
+	is_account,
+	own_church_names,
+	reads_only_public,
+)
 from missionsit.mit_directory.resources import RESOURCES
 
 CHURCH = "Mit Directory Church"
@@ -48,10 +55,31 @@ def get_home() -> dict:
 	pct = round(fresh / active * 100) if active else 0
 	on_the_road = _counts(RESOURCES, ACTIVE)
 
-	if active:
-		headline = _("{0} active churches, {1}% checked in the last year.").format(active, pct)
+	if _needs_access():
+		headline = _("The full church profiles open after an admin approves your request for access.")
+		# A missionary may still verify their own sending church and the churches they planted.
+		actions = [
+			mh.action(_("Ask for access"), ACCESS, "key-round", primary=True),
+			mh.action(_("Record a verification"), VERIFICATION, "badge-check")
+			if own_church_names(frappe.session.user)
+			else None,
+		]
 	else:
-		headline = _("The directory is empty. Add a church or upload a list to begin.")
+		if active:
+			headline = (
+				_("1 active church, {0}% checked in the last year.").format(pct)
+				if active == 1
+				else _("{0} active churches, {1}% checked in the last year.").format(active, pct)
+			)
+		elif is_account(frappe.session.user):
+			# A church's or an agency's own login lists only the churches it was given.
+			headline = _("No active church is given to your account yet. Ask an administrator.")
+		else:
+			headline = _("The directory is empty. Add a church or upload a list to begin.")
+		actions = [
+			mh.action(_("New church"), CHURCH, "church", primary=True),
+			mh.action(_("Record a verification"), VERIFICATION, "badge-check"),
+		]
 
 	return mh.home(
 		module="directory",
@@ -64,6 +92,7 @@ def get_home() -> dict:
 			"web app shows every active church; approved missionaries also see the full profiles."
 		),
 		headline=headline,
+		headline_reads=CHURCH,
 		stats=[
 			mh.stat(_("Active churches"), active, CHURCH, {"status": "Active"}, hint=_("in the directory")),
 			mh.stat(
@@ -84,7 +113,9 @@ def get_home() -> dict:
 				_("On the road"),
 				sum(on_the_road.values()),
 				hint=_("places to camp, fill up, wash and rest"),
-			),
+			)
+			if on_the_road
+			else None,
 			mh.stat(
 				_("Waiting for review"),
 				mh.count(SUBMISSION, {"status": "Pending Review"}),
@@ -93,11 +124,7 @@ def get_home() -> dict:
 				hint=_("churches sent in"),
 			),
 		],
-		actions=[
-			mh.action(_("New church"), CHURCH, "church", primary=True),
-			mh.action(_("Record a verification"), VERIFICATION, "badge-check"),
-			mh.link_action(_("Open the public map"), "/missions/directory", "map"),
-		],
+		actions=[*actions, mh.link_action(_("Open the public map"), "/missions/directory", "map")],
 		attention_rows=get_attention(),
 		sections=[
 			_submissions(),
@@ -110,20 +137,37 @@ def get_home() -> dict:
 	)
 
 
+def _needs_access() -> bool:
+	"""Whether the reader is a missionary who has no access to the full church profiles yet."""
+	user = frappe.session.user
+	return "Missionary" in frappe.get_roles(user) and not has_full_directory_access(user)
+
+
 def get_attention() -> list:
 	"""The work waiting on the reader in Directory, for this home and the Overview."""
+	rows = []
+	# A missionary's own request or church waits too, but only an admin reviews them.
+	if set(ADMIN_ROLES) & set(frappe.get_roles()):
+		rows = [
+			mh.attention(
+				_("Church submissions to review"), SUBMISSION, {"status": "Pending Review"}, "file-plus"
+			),
+			mh.attention(_("Directory access requests"), ACCESS, {"status": "Pending"}, "key-round"),
+		]
+	# Whoever reads only the public churches corrects none of them.
+	if reads_only_public(frappe.session.user):
+		return rows
 	return [
-		mh.attention(
-			_("Church submissions to review"), SUBMISSION, {"status": "Pending Review"}, "file-plus"
-		),
-		mh.attention(_("Directory access requests"), ACCESS, {"status": "Pending"}, "key-round"),
+		*rows,
 		mh.attention(
 			_("Active churches not on the map"),
 			CHURCH,
 			{"status": "Active", "has_location": 0},
 			"map-pin-off",
 		),
-		mh.attention(_("Churches with an unknown status"), CHURCH, {"status": "Unknown"}, "circle-help"),
+		mh.attention(
+			_("Churches with an unknown status"), CHURCH, {"status": "Unknown"}, "circle-question-mark"
+		),
 	]
 
 
@@ -201,6 +245,7 @@ def _by_country() -> dict:
 		"countries",
 		_("Where the churches are"),
 		area="side",
+		reads=CHURCH,
 		rows=mh.bar_rows(CHURCH, "country", {"status": "Active"}, limit=8),
 		empty=_("No active churches yet."),
 	)
@@ -232,6 +277,7 @@ def _group(
 		key,
 		title,
 		area=area,
+		reads=tuple(lists.values()),
 		rows=rows,
 		total_label=_("entries"),
 		empty=_("Nothing here yet."),

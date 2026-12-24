@@ -5,8 +5,6 @@
 PDF. Also the Custom Field that gives a doctype added on the Editor tab its blocks table, and the boot info that
 tells the desk which doctypes have the editor."""
 
-import io
-
 import frappe
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_field
@@ -81,8 +79,9 @@ def _check(doctype: str, doc, ptype: str) -> None:
 
 
 def _check_missionary(missionary: str | None) -> None:
-	"""Throw unless the user may read *missionary*, whose style (signature, give link) the page shows."""
-	if missionary and not frappe.has_permission(renderer.MISSIONARY, "read", doc=missionary):
+	"""Throw unless the user may choose *missionary*, whose style (signature, give link) the page shows. A
+	Trip Leader chooses a missionary by name and does not read the record."""
+	if missionary and not frappe.has_permission(renderer.MISSIONARY, "select", doc=missionary):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
 
@@ -107,6 +106,7 @@ def get_look(doctype: str, missionary: str | None = None) -> dict:
 		"accent": style.accent_color,
 		"give_url": style.give_url,
 		"give_label": style.give_label,
+		"give_qr": paper.qr_data_uri(style.give_url) if style.give_url else None,
 		"signature": style.signature,
 		"footer": style.footer,
 	}
@@ -129,33 +129,30 @@ def get_share(doctype: str, name: str) -> dict:
 	return {
 		"url": url,
 		"published": True,
-		"live": _profile_published(letter.get("missionary")),
-		"qr_svg": _qr_svg(url),
+		"live": renderer.is_live(letter),
+		"qr_svg": paper.get_qr_svg(url, scale=8, quiet_zone=2),
 	}
-
-
-def _qr_svg(text: str) -> str:
-	from pyqrcode import create as qrcreate
-
-	stream = io.BytesIO()
-	qrcreate(text).svg(stream, scale=8, quiet_zone=2, xmldecl=False)
-	return stream.getvalue().decode()
 
 
 @frappe.whitelist(methods=["POST"])
 def preview(doctype: str, doc: str | dict, mode: str = "email") -> str:
-	"""The letter as the editor has it now, unsaved, in one output. Reads only."""
+	"""The letter as the editor has it now, unsaved, in one output. Someone who may read the letter and not
+	change it gets it as it is saved. Reads only."""
+	mode = mode if mode in renderer.MODES else "email"
 	data = frappe.parse_json(doc) or {}
 	name = data.get("name")
 	if name and not data.get("__islocal") and frappe.db.exists(doctype, name):
-		_check(doctype, frappe.get_doc(doctype, name), "write")
+		saved = frappe.get_doc(doctype, name)
+		_check(doctype, saved, "read")
+		if not frappe.has_permission(doctype, "write", doc=saved):
+			return renderer.render(saved, mode)
 	else:
 		_check(doctype, None, "create")
 	_check_missionary(data.get("missionary"))
 	data["doctype"] = doctype
 	letter = frappe.get_doc(data)
 	letter.name = name if name and not data.get("__islocal") else None
-	return renderer.render(letter, mode if mode in renderer.MODES else "email")
+	return renderer.render(letter, mode)
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
@@ -205,15 +202,6 @@ def make_pdf(html: str, options: dict) -> bytes:
 # --- Web -------------------------------------------------------------------------------------------------
 
 
-def _profile_published(missionary: str | None) -> bool:
-	"""Letters go on the web only for a missionary whose public profile is published."""
-	if not missionary:
-		return False
-	from missionsit.api.web import _published_profiles
-
-	return any(profile["missionary"] == missionary for profile in _published_profiles())
-
-
 def get_published_letter(web_id: str, doctype: str | None = None):
 	"""The letter with this Web ID (a Prayer Letter or Newsletter, or only *doctype*), if anyone may read it,
 	or None."""
@@ -223,7 +211,5 @@ def get_published_letter(web_id: str, doctype: str | None = None):
 		name = frappe.db.get_value(each, {"web_id": web_id}, "name")
 		if name:
 			letter = frappe.get_doc(each, name)
-			if renderer.is_published(letter) and _profile_published(letter.missionary):
-				return letter
-			return None
+			return letter if renderer.is_live(letter) else None
 	return None

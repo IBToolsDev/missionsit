@@ -4,36 +4,39 @@
 """A Tentmaker reads only their own Tentmaker record and the jobs and skills under it.
 
 A tentmaker works a trade abroad and keeps their own record in the Directory, as a missionary does. The
-Tentmaker role follows the rule of missionsit.missionary_scope: System Managers see every tentmaker, and
-users without the Tentmaker role are not limited here. An Organization Admin sees the Tentmaker records of
-the organizations they administer, and reads every tentmaker's jobs and skills, as they read every
-missionary's records in the Missionary module. Frappe refuses when any has_permission hook returns a falsy value,
-so a hook that does not apply returns True.
+rule is that of missionsit.missionary_scope: an Organization Admin reaches the tentmakers of the
+organizations they administer, with their jobs and skills, and System Managers and users with neither role
+are not limited here. Frappe refuses when any has_permission hook returns a falsy value, so a hook that does
+not apply returns True.
 """
 
 import frappe
 
-from missionsit.missionary_scope import UNLIMITED_ROLES, is_new
+from missionsit.missionary_scope import (
+	ADMIN_ROLES,
+	fill_own_name,
+	is_new,
+	is_organization_admin,
+	people_for,
+	reach_conditions,
+)
 
 TENTMAKER = "Mit Directory Tentmakers"
-ORGANIZATION = "Mit Directory Organizations"
 ROLE = "Tentmaker"
 
 
+def tentmakers_for(user: str | None = None) -> set[str] | None:
+	"""The tentmakers whose records *user* may work with; None when nothing limits them."""
+	return people_for(TENTMAKER, ROLE, user)
+
+
 def tentmaker_for(user: str) -> str | None:
-	"""The Tentmaker record of *user*, when the scope applies to them; None when it does not."""
+	"""The one Tentmaker record that *user* works under: "" when they have the role and no record yet, and
+	None for an admin or a user without the role."""
 	roles = frappe.get_roles(user)
-	if ROLE not in roles or any(role in roles for role in UNLIMITED_ROLES):
+	if ROLE not in roles or any(role in roles for role in ADMIN_ROLES):
 		return None
 	return frappe.db.get_value(TENTMAKER, {"user": user}, "name") or ""
-
-
-def _admin_organizations(user: str) -> list[str] | None:
-	"""The organizations *user* administers, or None when they are not a plain Organization Admin."""
-	roles = frappe.get_roles(user)
-	if "Organization Admin" not in roles or "System Manager" in roles:
-		return None
-	return frappe.get_all(ORGANIZATION, filters={"admin_user": user}, pluck="name")
 
 
 # --- The Tentmaker record ----------------------------------------------------------------------------
@@ -41,62 +44,47 @@ def _admin_organizations(user: str) -> list[str] | None:
 
 def record_conditions(user: str | None = None, doctype: str | None = None) -> str:
 	"""permission_query_conditions: a Tentmaker's own record, or an Organization Admin's tentmakers."""
-	user = user or frappe.session.user
-	organizations = _admin_organizations(user)
-	if organizations is not None:
-		if not organizations:
-			return "1=0"
-		return f"`tab{TENTMAKER}`.`organization` in ({', '.join(map(frappe.db.escape, organizations))})"
-	tentmaker = tentmaker_for(user)
-	if tentmaker is None:
-		return ""
-	if not tentmaker:
-		return "1=0"
-	return f"`tab{TENTMAKER}`.`name` = {frappe.db.escape(tentmaker)}"
+	return reach_conditions(f"`tab{TENTMAKER}`.`name`", tentmakers_for(user))
 
 
 def has_record_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission: a Tentmaker opens only their own record, and creates one only when they have none."""
-	user = user or frappe.session.user
-	organizations = _admin_organizations(user)
-	if organizations is not None:
-		return doc.get("organization") in organizations or (
-			is_new(doc, ptype) and not doc.get("organization")
-		)
-	tentmaker = tentmaker_for(user)
-	if tentmaker is None:
+	tentmakers = tentmakers_for(user)
+	if tentmakers is None:
 		return True
 	if is_new(doc, ptype):
-		return not tentmaker
-	return bool(tentmaker) and doc.name == tentmaker
+		return is_organization_admin(user) or not tentmakers
+	return doc.name in tentmakers
 
 
 # --- Records with their own tentmaker ----------------------------------------------------------------
 
 
 def own_conditions(user: str | None = None, doctype: str | None = None) -> str:
-	"""permission_query_conditions: the records whose tentmaker is the user's."""
-	tentmaker = tentmaker_for(user or frappe.session.user)
-	if tentmaker is None:
-		return ""
-	if not tentmaker:
-		return "1=0"
-	return f"`tab{doctype}`.`tentmaker` = {frappe.db.escape(tentmaker)}"
+	"""permission_query_conditions: the records of the tentmakers in the user's reach."""
+	return reach_conditions(
+		f"`tab{doctype}`.`tentmaker`", tentmakers_for(user), with_unnamed=is_organization_admin(user)
+	)
 
 
 def has_own_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: the record's tentmaker is the user's. A new record before its tentmaker is set is
-	theirs: fill_own_tentmaker fills it in on save."""
-	tentmaker = tentmaker_for(user or frappe.session.user)
-	if tentmaker is None:
+	"""has_permission: the record's tentmaker is in the user's reach. A new record before its tentmaker is
+	set is theirs: fill_own_tentmaker fills it in on save."""
+	tentmakers = tentmakers_for(user)
+	if tentmakers is None:
 		return True
 	if not doc.get("tentmaker"):
-		return is_new(doc, ptype)
-	return bool(tentmaker) and doc.tentmaker == tentmaker
+		return is_new(doc, ptype) or is_organization_admin(user)
+	return doc.tentmaker in tentmakers
 
 
 def fill_own_tentmaker(doc, method=None) -> None:
 	"""before_validate: a Tentmaker's new record is under their own name."""
-	tentmaker = tentmaker_for(frappe.session.user)
-	if tentmaker and not doc.get("tentmaker"):
-		doc.tentmaker = tentmaker
+	fill_own_name(doc, "tentmaker", tentmaker_for(frappe.session.user), ask_for_own_tentmaker())
+
+
+def ask_for_own_tentmaker() -> str:
+	"""What a Tentmaker who has no record yet has to do first."""
+	return frappe._(
+		"Create your own record under Tentmakers in the Directory first. Every record you add is kept under it."
+	)

@@ -15,6 +15,8 @@ from frappe.model.document import Document
 from frappe.utils import escape_html
 
 from missionsit.mit_configs.editor import renderer
+from missionsit.mit_correspondence.unsubscribe import get_unsubscribe_options
+from missionsit.pictures import publish_pictures
 
 PARTNER = "Mit Trips Prayer Partner"
 SUPPORTER = "Mit Contacts Supporter"
@@ -57,6 +59,7 @@ def get_partners_to_email(trip: str) -> list:
 		.select(partner.name, partner.partner_name, partner.email, partner.supporter, partner.thanked_on)
 		.where(
 			(participant.trip == trip)
+			& (participant.status != "Dropped")
 			& (partner.parenttype == PARTICIPANT)
 			& (partner.send_updates == 1)
 			& (partner.email.isnotnull())
@@ -87,12 +90,12 @@ def get_partners_to_email(trip: str) -> list:
 def send_update_to_partners(update) -> int:
 	"""Email *update* to its trip's prayer partners. Returns how many it went to."""
 	sent = 0
+	fields = renderer.get_config(update.doctype)["merge_fields"]
 	for partner in get_partners_to_email(update.trip):
 		name = partner.partner_name or ""
-		message = renderer.render(
-			update, "email", fragment=True, merge={"first_name": name.split(" ")[0], "full_name": name}
-		)
-		if _send(partner, update.title, message, update):
+		names = {"first_name": name.split(" ")[0], "full_name": name}
+		message = renderer.render(update, "email", fragment=True, merge=names)
+		if _send(partner, renderer.apply_text_merge(update.title, names, fields), message, update):
 			sent += 1
 	return sent
 
@@ -103,10 +106,11 @@ def thank_partners(report) -> int:
 	figures = "".join(
 		f"<li>{row.value} {escape_html(_(row.measure))}</li>" for row in report.get("figures") or []
 	)
+	partners = [partner for partner in get_partners_to_email(report.trip) if not partner.thanked_on]
+	if partners:
+		publish_pictures(report, only="summary")
 	sent = 0
-	for partner in get_partners_to_email(report.trip):
-		if partner.thanked_on:
-			continue
+	for partner in partners:
 		message = (
 			f"<p>{escape_html(_('Dear {0},').format(partner.partner_name or ''))}</p>"
 			f"<p>{escape_html(_('Thank you for praying for {0}. Here is what God did.').format(trip_name))}</p>"
@@ -129,6 +133,7 @@ def _send(partner, subject: str, message: str, reference) -> bool:
 			message=message,
 			reference_doctype=reference.doctype,
 			reference_name=reference.name,
+			**get_unsubscribe_options(PARTNER, partner.name, partner.email),
 		)
 	except Exception:
 		frappe.log_error(title=_("Prayer partner email not sent"), reference_doctype=PARTNER)

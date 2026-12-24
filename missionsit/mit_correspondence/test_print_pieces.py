@@ -7,6 +7,7 @@ is numbered, published and sent, and that each missionary reaches only their own
 from unittest.mock import patch
 
 import frappe
+from bs4 import BeautifulSoup
 from frappe.tests import IntegrationTestCase
 
 from missionsit.mit_configs.editor import api as editor
@@ -57,6 +58,42 @@ class TestPrintPieces(IntegrationTestCase):
 			paper.get_pdf_options(bookmark, renderer.get_config(CARD))["orientation"], "Landscape"
 		)
 
+	def test_the_give_code_keeps_its_corner_beside_a_long_text(self):
+		_user, missionary = make_missionary("corner")
+		give_url = "https://example.org/give/corner"
+		settings = frappe.get_single("Mit Configs Settings")
+		settings.append("styles", {"missionary": missionary, "give_url": give_url})
+		settings.save()
+		long_text = {"block_type": "Text", "content": "<p>Thank you for your prayers.</p>" * 40}
+		insert = frappe.get_doc(
+			{"doctype": INSERT, "title": "Long", "missionary": missionary, "blocks": [long_text]}
+		)
+		sizes = {"Wallet": 10, "Postcard": 2, "Bookmark": 5}
+		pieces = [
+			(card(missionary, card_size=size, blocks=[long_text]), count) for size, count in sizes.items()
+		]
+		for piece, count in (*pieces, (insert, 2)):
+			with self.subTest(piece.get("card_size") or piece.doctype):
+				page = BeautifulSoup(renderer.render(piece, "print"), "html.parser")
+				self.assertEqual(len(page.select(f'img[src="{paper.qr_data_uri(give_url)}"]')), count)
+				# the text is cut in a box of its own, and the code is outside of it
+				self.assertEqual(len(page.select(".mit-text")), count)
+				self.assertFalse(page.select(".mit-text img"))
+
+		without = card(missionary, blocks=[long_text], sides="Front only")
+		self.assertNotIn(paper.qr_data_uri(give_url), renderer.render(without, "print"))
+
+	def test_a_qr_code_and_the_page_keep_their_shape_when_printed(self):
+		_user, missionary = make_missionary("shape")
+		svg = BeautifulSoup(paper.get_qr_svg("https://example.org/letter/1", 8, 2), "html.parser").svg
+		self.assertEqual(svg["viewbox"], f"0 0 {svg['width']} {svg['height']}")
+		sheet = renderer.render(card(missionary), "pdf")
+		# Frappe's Chrome PDF reads the page margins from this rule, and browsers skip colors without the other
+		self.assertEqual(sheet.count("0mm"), 4)
+		newsletter = frappe.get_doc({"doctype": NEWSLETTER, "title": "Colors", "missionary": missionary})
+		for html in (sheet, renderer.render(newsletter, "print")):
+			self.assertIn("print-color-adjust: exact", html)
+
 	def test_bulletin_insert_prints_two_to_a_landscape_sheet(self):
 		_user, missionary = make_missionary("insert")
 		insert = frappe.get_doc(
@@ -89,7 +126,7 @@ class TestPrintPieces(IntegrationTestCase):
 		self.assertTrue(renderer.web_path(second).startswith("/newsletter/"))
 		self.assertEqual(len(second.web_id), 12)
 		self.assertIsNone(editor.get_published_letter(second.web_id))  # the profile is not published
-		with patch.object(editor, "_profile_published", return_value=True):
+		with patch.object(renderer, "is_profile_published", return_value=True):
 			self.assertEqual(editor.get_published_letter(second.web_id).name, second.name)
 			self.assertIsNone(editor.get_published_letter(second.web_id, "Mit Correspondence Prayer Letter"))
 			self.assertIsNone(editor.get_published_letter(first.web_id))  # not published
@@ -118,6 +155,22 @@ class TestPrintPieces(IntegrationTestCase):
 		self.assertIn("first_name", campaign._merge_fields())
 		campaign.missionary = other
 		self.assertRaises(frappe.ValidationError, campaign.validate)
+
+	def test_a_sent_campaign_is_not_set_back_by_a_form_opened_earlier(self):
+		_user, missionary = make_missionary("campaign-sent")
+		campaign = frappe.get_doc(
+			{"doctype": CAMPAIGN, "title": "Sent once", "missionary": missionary, "content": "<p>Hello</p>"}
+		).insert()
+		form = frappe.get_doc(CAMPAIGN, campaign.name)
+		reader = frappe._dict(email="reader@example.com", first_name="Reader", full_name="Reader")
+		with (
+			patch.object(type(campaign), "_collect_recipient_rows", return_value=[reader]),
+			patch("frappe.sendmail"),
+		):
+			campaign.send_now()
+		self.assertRaises(frappe.TimestampMismatchError, form.save)
+		sent = frappe.db.get_value(CAMPAIGN, campaign.name, ["status", "recipients_count"])
+		self.assertEqual(sent, ("Sent", 1))
 
 	def test_missionary_reaches_only_their_own_pieces(self):
 		user_a, missionary_a = make_missionary("pieces-a")

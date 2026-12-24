@@ -135,7 +135,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-04 00:00:00.000000",
+ "modified": "2026-12-23 09:58:10.024902",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Material",
@@ -180,6 +180,7 @@
   }
  ],
  "search_fields": "material_name,material_type",
+ "show_title_field_in_link": 1,
  "sort_field": "material_name",
  "sort_order": "ASC",
  "states": [],

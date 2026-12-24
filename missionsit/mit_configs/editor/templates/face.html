@@ -1,0 +1,43 @@
+{#- This source code is freely given for the sake of the gospel (Matthew 10:8) and is licensed under MIT No Attribution (MIT-0). -#}
+{#- One face with blocks of a page smaller than a letter: a card's back, or a bulletin insert. The give link's QR
+    code keeps the bottom right corner and the text is cut before it, so a long text never takes the code off the
+    page. On a wide card the text runs beside the code. Sizes are in design pixels, the same as the editor draws. -#}
+{%- from "mit_configs/editor/templates/blocks.html" import render_block -%}
+{%- set sans = "font-family:Arial,Helvetica,sans-serif;" -%}
+{%- set card = config.sides_field -%}
+{%- set edge = 14 if card else 28 -%}
+{%- set code = 66 if card else 88 -%}
+{%- set give = style.give_url if "give" in parts else "" -%}
+{%- set beside = give and face_width > face_height -%}
+{%- set column = 84 if beside else 0 -%}
+{%- set bottom = edge + code + 10 if give and not beside else edge -%}
+{%- set address = give | replace("https://", "") | replace("http://", "") if card else give -%}
+{%- macro words() -%}
+	{% if style.give_label %}<p style="font-size:{{ 11 if card else 15 }}px;line-height:1.2;font-weight:bold;color:{{ primary }};margin:0 0 4px;">{{ style.give_label|e }}</p>{% endif %}
+	<p style="font-size:{{ 9 if card else 12 }}px;line-height:1.2;color:#52525b;margin:0;word-break:break-all;">{{ address|e }}</p>
+{%- endmacro -%}
+{%- macro picture() -%}
+	<img class="mit-give" src="{{ style.give_qr|e }}" alt="" width="{{ code }}" height="{{ code }}" style="width:{{ code }}px;height:{{ code }}px;display:block;border:0;margin:0 0 0 auto;">
+{%- endmacro -%}
+<div style="position:relative;width:{{ face_width }}px;height:{{ face_height }}px;overflow:hidden;">
+	{% if card %}
+	<div class="mit-text mit-card-text" style="position:absolute;left:{{ edge }}px;top:{{ edge }}px;width:{{ face_width - 2 * edge - (column + 10 if beside else 0) }}px;height:{{ face_height - edge - bottom }}px;overflow:hidden;">
+		{% for b in blocks %}{{ render_block(b, primary, accent, True) }}{% endfor %}
+	</div>
+	{% else %}
+	<div class="mit-text" style="height:{{ face_height - bottom }}px;overflow:hidden;">
+		{%- set parts = parts | reject("equalto", "give") | list -%}
+		{% include "mit_configs/editor/templates/letter.html" %}
+	</div>
+	{% endif %}
+	{% if beside %}
+	<div style="position:absolute;right:{{ edge }}px;bottom:{{ edge }}px;width:{{ column }}px;{{ sans }}text-align:right;">
+		{{ words() }}<div style="height:6px;"></div>{{ picture() }}
+	</div>
+	{% elif give %}
+	<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="position:absolute;left:{{ edge }}px;bottom:{{ edge }}px;width:{{ face_width - 2 * edge }}px;"><tr>
+		<td valign="middle" style="{{ sans }}text-align:right;padding:0 10px 0 0;">{{ words() }}</td>
+		<td width="{{ code }}" style="width:{{ code }}px;padding:0;">{{ picture() }}</td>
+	</tr></table>
+	{% endif %}
+</div>

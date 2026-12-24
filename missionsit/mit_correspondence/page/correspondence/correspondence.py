@@ -66,6 +66,7 @@ def get_home() -> dict:
 			"everything you send to supporters."
 		),
 		headline=headline,
+		headline_reads=THANKS,
 		stats=[
 			_to_thank_stat(to_thank),
 			mh.stat(
@@ -139,6 +140,13 @@ def get_attention() -> list:
 		mh.attention(_("Bulletin inserts in draft"), INSERT, {"status": "Draft"}, "file-text"),
 		mh.attention(_("Postal mailings in draft"), MAILING, {"status": "Draft"}, "mailbox"),
 		mh.attention(_("Email campaigns in draft"), CAMPAIGN, {"status": "Draft"}, "megaphone"),
+		mh.attention(
+			_("Email campaigns past their send time"),
+			CAMPAIGN,
+			# They go out each hour, so one that is due for less than an hour is not late.
+			{"status": "Scheduled", "scheduled_date": ["<", frappe.utils.add_to_date(None, hours=-1)]},
+			"megaphone",
+		),
 		mh.attention(_("Emails that failed to send"), EMAIL, {"status": "Failed"}, "mail-x"),
 		mh.attention(
 			_("Greeting cards past their Send By Date"),
@@ -200,6 +208,7 @@ def _gifts_to_thank(total: int) -> dict:
 		"list",
 		"to-thank",
 		_("Gifts to thank"),
+		reads=THANKS,
 		count=total,
 		rows=[
 			mh.row(
@@ -289,6 +298,7 @@ def _scheduled() -> dict:
 		"scheduled",
 		_("Going out"),
 		area="side",
+		reads=(CAMPAIGN, TEXT, GREETING, PLAN),
 		note=_("Emails, texts, greeting cards and planned pieces due in the next {0} days.").format(
 			SETTINGS.send_days
 		),
@@ -500,6 +510,7 @@ def _print_pieces() -> dict:
 		"print",
 		_("For print"),
 		area="side",
+		reads=(INSERT, CARD),
 		note=_("Bulletin inserts and prayer cards."),
 		rows=[
 			mh.row(
@@ -569,6 +580,7 @@ def _log() -> dict:
 		limit=6,
 	)
 	mh.with_names(found, "supporter")
+	churches = mh.titles("Mit Directory Church", "church_name", [r.church for r in found])
 	return mh.section(
 		"list",
 		"log",
@@ -581,7 +593,7 @@ def _log() -> dict:
 				meta=mh.join(
 					_(r.correspondence_type) if r.correspondence_type else "",
 					(_("from {0}") if r.direction == "Incoming" else _("to {0}")).format(
-						r.supporter or r.church
+						r.supporter or churches.get(r.church, r.church)
 					)
 					if r.supporter or r.church
 					else "",

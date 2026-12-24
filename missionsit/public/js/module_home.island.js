@@ -3,8 +3,8 @@
 //
 // Module home: one Vue 3 "island" shared by every module's desk home page (Contacts, Trips,
 // Stewardship, Web App and the rest). Each page's server method returns the same payload shape
-// (see missionsit/module_home.py) and this file draws it. Vue is pulled from esm.sh so no
-// build step is needed, the same as the Overview and Web App islands.
+// (see missionsit/module_home.py) and this file draws it. Vue's browser build is shipped in
+// public/js/lib, so no build step is needed.
 //
 // The Overview is the airmail envelope; each module home is a stamp on it. The header
 // carries the module's stamp in its own ink, the work waiting on the reader comes first,
@@ -20,7 +20,7 @@ import {
 	onBeforeUnmount,
 	nextTick,
 	watch,
-} from "https://esm.sh/vue@3.5.13";
+} from "/assets/missionsit/js/lib/vue.runtime.esm-browser.prod.js";
 
 // --- Helpers ------------------------------------------------------------------------------
 
@@ -110,8 +110,8 @@ function quiet(text) {
 
 // --- Row actions --------------------------------------------------------------------------
 
-// A row action calls a whitelisted method once. Done rows are remembered by key for as long
-// as the page is open, so a reload of the same data keeps them marked.
+// A row action calls a whitelisted method once. A done row stays marked until the page's data is
+// read again: a row that is still there then has more to do, such as the next month of a bill.
 const done = reactive({});
 const busy = reactive({});
 
@@ -127,7 +127,7 @@ async function runAction(row) {
 		done[key] = true;
 		frappe.show_alert?.({ message: __(row.action.done), indicator: "green" });
 	} catch (err) {
-		frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+		frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 	} finally {
 		busy[key] = false;
 	}
@@ -204,36 +204,39 @@ const Header = {
 				]),
 				d.headline ? h("h1", { class: "mh-headline" }, d.headline) : null,
 				d.lede ? h("p", { class: "mh-lede", innerHTML: d.lede }) : null,
-				d.stats.length
-					? h(
-							"ul",
-							{ class: "mh-stats", style: { "--mh-stat-count": d.stats.length } },
-							d.stats.map((s) =>
-								h(
-									"li",
-									{ key: s.label },
-									h(
-										"button",
-										{
-											type: "button",
-											class: "mh-stat",
-											disabled: !s.doctype,
-											onClick: () => openList(s.doctype, s.filters),
-										},
-										[
-											h("span", { class: "mh-stat__value" }, figure(s.value, s)),
-											h("span", { class: "mh-stat__label" }, s.label),
-											s.hint ? h("span", { class: "mh-stat__hint" }, s.hint) : null,
-										],
-									),
-								),
-							),
-					  )
-					: null,
+				d.stats.length ? statList(d.stats) : null,
 			]);
 		};
 	},
 };
+
+// Figures in one row, each opening the list it counts. The header and a stats section use it.
+function statList(stats) {
+	return h(
+		"ul",
+		{ class: "mh-stats", style: { "--mh-stat-count": stats.length } },
+		stats.map((s) =>
+			h(
+				"li",
+				{ key: s.label },
+				h(
+					"button",
+					{
+						type: "button",
+						class: "mh-stat",
+						disabled: !s.doctype,
+						onClick: () => openList(s.doctype, s.filters),
+					},
+					[
+						h("span", { class: "mh-stat__value" }, figure(s.value, s)),
+						h("span", { class: "mh-stat__label" }, s.label),
+						s.hint ? h("span", { class: "mh-stat__hint" }, s.hint) : null,
+					],
+				),
+			),
+		),
+	);
+}
 
 // --- Needs attention ----------------------------------------------------------------------
 
@@ -337,7 +340,7 @@ function ProgressSection(s) {
 								: figure(r.value, opts);
 						return h("li", { key: `${r.doctype}:${r.name}`, class: "mh-progress__item" }, [
 							h("div", { class: "mh-progress__line" }, [
-								h("button", { type: "button", class: "mh-progress__name", onClick: () => openDoc(r.doctype, r.name) }, r.title),
+								h("button", { type: "button", class: "mh-progress__name", onClick: () => (r.filters ? openList(r.doctype, r.filters) : openDoc(r.doctype, r.name)) }, r.title),
 								h("span", { class: "mh-progress__figures" }, [
 									figures,
 									r.target ? h("span", { class: "mh-progress__pct" }, `${pct}%`) : null,
@@ -370,6 +373,8 @@ function ProgressSection(s) {
 // A breakdown as horizontal bars, each opening the list it counts.
 function BarsSection(s) {
 	const max = Math.max(...s.rows.map((r) => r.value || 0), 0);
+	// Amounts in another currency have a scale of their own.
+	const scale = (r) => Math.max(...s.rows.filter((o) => o.currency === r.currency).map((o) => o.value || 0));
 	// When any bar has its own colour, every label keeps a dot's width so the labels line up.
 	const dotted = s.rows.some((r) => r.color);
 	const total = s.rows.reduce((sum, r) => sum + (r.value || 0), 0);
@@ -403,12 +408,12 @@ function BarsSection(s) {
 											h("span", {
 												class: "mh-bar__fill",
 												style: {
-													width: `${Math.max(((r.value || 0) / max) * 100, r.value ? 2 : 0)}%`,
+													width: `${Math.max(((r.value || 0) / (scale(r) || 1)) * 100, r.value ? 2 : 0)}%`,
 													background: r.color || null,
 												},
 											}),
 										]),
-										h("span", { class: "mh-bar__value" }, figure(r.value, s)),
+										h("span", { class: "mh-bar__value" }, figure(r.value, { ...s, currency: r.currency ?? s.currency })),
 									],
 								),
 							),
@@ -655,13 +660,19 @@ async function flip(s, r) {
 			indicator: res.on ? "green" : "orange",
 		});
 	} catch (err) {
-		frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+		frappe.show_alert?.({ message: err?.message || __("Unknown error"), indicator: "red" });
 	} finally {
 		busy[key] = false;
 	}
 }
 
+// Figures that another app gives, such as the reader's own totals in EvangelizeIT.
+function StatsSection(s) {
+	return [statList(s.rows)];
+}
+
 const SECTIONS = {
+	stats: StatsSection,
 	switches: SwitchesSection,
 	list: ListSection,
 	progress: ProgressSection,
@@ -731,10 +742,13 @@ function makeApp(options) {
 
 			async function load() {
 				state.error = "";
+				// A row done while the data is on its way may still wait in that data.
+				const known = Object.keys(done);
 				try {
 					state.data = await frappe.xcall(options.method, {}, "GET");
+					for (const key of known) delete done[key];
 				} catch (err) {
-					state.error = err.message || String(err);
+					state.error = err?.message || __("Unknown error");
 				} finally {
 					state.loading = false;
 				}

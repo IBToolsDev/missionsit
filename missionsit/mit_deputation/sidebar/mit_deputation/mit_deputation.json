@@ -274,7 +274,7 @@
    "child": 1,
    "collapsible": 1,
    "hidden": 0,
-   "icon": "file-question",
+   "icon": "file-question-mark",
    "indent": 0,
    "is_default_module": 0,
    "keep_closed": 0,
@@ -318,7 +318,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-22 10:12:00.000000",
+ "modified": "2026-12-23 10:08:56.000000",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Deputation",

@@ -5,6 +5,7 @@
 // appears on the Marketplace once someone on the team makes it active.
 import { reactive, ref } from 'vue'
 import { call } from 'frappe-ui'
+import Sent from '@/components/Sent.vue'
 import { __ } from '@/translation'
 
 defineProps({ types: { type: Array, default: () => [] } })
@@ -48,11 +49,14 @@ async function submit() {
       {{ __('Have something to give a missionary family? A room, a car, your professional care, books or supplies. Post it here. Someone on our team reads each post before it appears.') }}
     </p>
 
-    <div v-if="sent" class="mt-6 rounded-6 bg-sage-tint p-5" role="status">
-      <p class="font-semibold text-sage">{{ __('Thank you for giving. Your post is waiting for review.') }}</p>
-      <p class="mt-1 text-sm text-ink-soft">{{ __('It appears on the Marketplace once our team has read it.') }}</p>
-      <button type="button" class="mt-3 text-sm font-semibold text-airmail hover:underline" @click="sent = false">{{ __('Post another') }}</button>
-    </div>
+    <Sent
+      v-if="sent"
+      class="mt-6 bg-sage-tint"
+      :title="__('Thank you for giving. Your post is waiting for review.')"
+      :text="__('It appears on the Marketplace once our team has read it.')"
+      :again="__('Post another')"
+      @again="sent = false"
+    />
 
     <form v-else class="mt-6 grid gap-6" @submit.prevent="submit">
       <div class="grid gap-4 sm:grid-cols-2">
@@ -95,7 +99,7 @@ async function submit() {
 
       <fieldset class="grid gap-4 border-t border-ink/10 pt-5 sm:grid-cols-2">
         <legend class="mb-1 text-sm font-semibold">{{ __('How missionaries can reach you') }}</legend>
-        <p class="-mt-1 text-sm text-ink-soft sm:col-span-2">{{ __('Shown on your post to signed-in missionaries only. Give at least one way to reach you.') }}</p>
+        <p class="-mt-1 text-sm text-ink-soft sm:col-span-2">{{ __('Shown on your post only to signed-in missionaries, churches and agencies. Give at least one way to reach you.') }}</p>
         <label class="label">
           <span>{{ __('Contact name') }}</span>
           <input v-model="listing.contact_name" class="field" maxlength="140" autocomplete="name" />

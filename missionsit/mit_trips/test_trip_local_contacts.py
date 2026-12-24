@@ -64,7 +64,7 @@ class TestTripLocalContacts(IntegrationTestCase):
 		row = next(
 			r
 			for r in trips_home.get_attention()
-			if r and r["label"] == "Leaving within 30 days with no local contact"
+			if r and r["label"] == "Leaving within 30 days or under way with no local contact"
 		)
 		names = row["filters"]["name"][1]
 		self.assertIn(soon.name, names)

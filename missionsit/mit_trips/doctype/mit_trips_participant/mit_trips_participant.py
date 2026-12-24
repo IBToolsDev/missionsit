@@ -5,17 +5,22 @@
 to meet.
 
 Each participant gets the requirements their trip asks for, such as a passport or a signed waiver, and marks
-each one as it comes in. A requirement that is still missing, or a document that expires before the trip
-ends, keeps the participant on the Trips home's list of team members who are not ready yet.
+each one as it comes in. A requirement that is still missing, lacks the copy or the expiry date it asks for,
+or expires before the trip ends, keeps the participant on the Trips home's list of team members who are not
+ready yet.
 
 Their prayer partners are a table on the participant (see mit_trips_prayer_partner.py).
 """
 
 import frappe
 from frappe.model.document import Document
-from frappe.query_builder.functions import Sum
 
+from missionsit.missionary_scope import check_contact_in_reach
 from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import fill_partner_rows
+from missionsit.module_home import left_out_text, sum_in_currency
+
+PARTICIPANT = "Mit Trips Participant"
+DONATION = "Mit Stewardship Donation"
 
 
 class MitTripsParticipant(Document):
@@ -24,14 +29,54 @@ class MitTripsParticipant(Document):
 	def validate(self):
 		if not self.supporter and not self.full_name:
 			frappe.throw(frappe._("Provide a Supporter or a Full Name."))
+		self._check_new_supporters()
 		self._sync_from_supporter()
+		if self.trip and self.has_value_changed("trip"):
+			self.take_trip_requirements()
 		if self.trip and self.is_new():
-			self.add_trip_requirements(get_trip_requirements(self.trip))
 			if not self.fundraising_goal:
 				self.fundraising_goal = frappe.db.get_value("Mit Trips", self.trip, "cost_per_person") or 0
 		if self.email:
 			frappe.utils.validate_email_address(self.email, throw=True)
 		fill_partner_rows(self)
+		self.amount_raised = self.get_amount_raised()[0]
+		if before := self.get_doc_before_save():
+			# Set by the daily reminders and by a trip's report, also while the form is open.
+			self.feedback_key = before.feedback_key
+			self.feedback_requested_on = before.feedback_requested_on
+			self.requirements_reminded_on = before.requirements_reminded_on
+			self.payment_reminded_for = before.payment_reminded_for
+			thanked = {row.name: row.thanked_on for row in before.prayer_partners}
+			for row in self.prayer_partners:
+				row.thanked_on = thanked.get(row.name, row.thanked_on)
+			if before.trip != self.trip:
+				# What was sent was about the other trip.
+				self.requirements_reminded_on = self.payment_reminded_for = self.feedback_requested_on = None
+
+	def on_update(self):
+		before = self.get_doc_before_save()
+		if not before or (before.trip, before.status) != (self.trip, self.status):
+			for trip in {self.trip, before.trip if before else None} - {None}:
+				refresh_trip_budget(trip, self.name)
+			self.fundraising_goal = frappe.db.get_value(PARTICIPANT, self.name, "fundraising_goal")
+
+	def after_delete(self):
+		refresh_trip_budget(self.trip)
+
+	def _check_new_supporters(self):
+		"""The participant and their prayer partners are supporters of the trip's own missionary, because their
+		name, email and phone are copied. Supporters chosen before this save stay."""
+		before = self.get_doc_before_save()
+		added = _get_supporters(self) - (_get_supporters(before) if before else set())
+		if not added:
+			return
+		missionary = frappe.db.get_value("Mit Trips", self.trip, "missionary")
+		if not missionary:
+			frappe.throw(
+				frappe._("This trip has no missionary, so type the name and email instead of a supporter.")
+			)
+		for supporter in sorted(added):
+			check_contact_in_reach(missionary, supporter)
 
 	def _sync_from_supporter(self):
 		"""Copy name, email and phone from the linked Supporter when empty."""
@@ -53,10 +98,20 @@ class MitTripsParticipant(Document):
 			self.phone = supporter.phone
 
 	def onload(self):
+		self.set_onload("left_out", left_out_text(self.get_amount_raised()[1]))
 		if self.trip:
 			payment = get_payment_progress(self, get_payment_schedule(self.trip))
 			payment["currency"] = frappe.db.get_value("Mit Trips", self.trip, "currency")
 			self.set_onload("payment", payment)
+
+	def take_trip_requirements(self) -> None:
+		"""Add what the trip asks for. Someone who moved here no longer owes what only their old trip asked."""
+		required = get_trip_requirements(self.trip)
+		if before := self.get_doc_before_save():
+			only_old = set(get_trip_requirements(before.trip)) - set(required)
+			for row in [r for r in self.requirements if r.status == "Missing" and r.requirement in only_old]:
+				self.remove(row)
+		self.add_trip_requirements(required)
 
 	def add_trip_requirements(self, required: list[str]) -> bool:
 		"""Add each of *required* that this participant does not have yet, as Missing. True when any was added."""
@@ -66,26 +121,45 @@ class MitTripsParticipant(Document):
 			self.append("requirements", {"requirement": name, "status": "Missing"})
 		return bool(missing)
 
-	def recalculate_amount_raised(self):
-		"""Sum linked Donations and store on *amount_raised*."""
-		# Built with the query builder: Frappe v16 refuses SQL functions written as strings,
-		# such as "SUM(amount)", in a field list.
-		donation = frappe.qb.DocType("Mit Stewardship Donation")
-		total = (
-			frappe.qb.from_(donation)
-			.select(Sum(donation.amount))
-			.where(donation.trip_participant == self.name)
-			.run()[0][0]
+	def get_amount_raised(self) -> tuple[float, int]:
+		"""What the gifts for this participant add up to in the trip's currency, and how many in another one
+		are left out."""
+		return sum_in_currency(
+			frappe.get_all(
+				DONATION,
+				filters={"trip_participant": self.name},
+				fields=["amount", "currency"],
+				as_list=True,
+			),
+			frappe.db.get_value("Mit Trips", self.trip, "currency"),
 		)
-		self.db_set("amount_raised", total or 0, update_modified=False)
+
+	def recalculate_amount_raised(self) -> None:
+		"""Store what the gifts for this participant add up to, and the trip's currency it is in."""
+		currency = frappe.db.get_value("Mit Trips", self.trip, "currency")
+		self.db_set(
+			{"currency": currency, "amount_raised": self.get_amount_raised()[0]}, update_modified=False
+		)
 
 
-def refresh_amount_raised(doc, method=None):
-	"""Donation hook: refresh linked Trip Participant's amount_raised."""
-	if not doc.trip_participant:
-		return
-	participant = frappe.get_doc("Mit Trips Participant", doc.trip_participant)
-	participant.recalculate_amount_raised()
+def refresh_trip_budget(trip: str, saving: str | None = None) -> None:
+	"""Work out *trip*'s cost figures again after its team changed."""
+	if trip and frappe.db.exists("Mit Trips", trip):
+		frappe.get_doc("Mit Trips", trip).refresh_budget(saving)
+
+
+def _get_supporters(participant) -> set[str]:
+	"""The supporters that *participant* names, as the person who goes or as a prayer partner."""
+	named = [participant.supporter, *(row.supporter for row in participant.get("prayer_partners") or [])]
+	return {supporter for supporter in named if supporter}
+
+
+def refresh_amount_raised(doc, method=None) -> None:
+	"""on_update and after_delete of a Donation: work out again what its trip participant has raised, and the
+	one it was moved from."""
+	for participant in {doc.trip_participant, doc.get_value_before_save("trip_participant")}:
+		if participant and frappe.db.exists(PARTICIPANT, participant):
+			frappe.get_doc(PARTICIPANT, participant).recalculate_amount_raised()
 
 
 def get_trip_requirements(trip: str) -> list[str]:
@@ -107,15 +181,29 @@ def get_trip_end(trip: str | None):
 
 
 def get_open_requirements(participant, trip_end=None) -> list[str]:
-	"""The requirements *participant* has not met: still Missing, or a copy that expires before *trip_end*."""
-	open_rows = []
-	for row in participant.get("requirements") or []:
-		if row.status == "Missing":
-			open_rows.append(row.requirement)
-		elif row.status != "Not Needed" and row.expiry_date and trip_end:
-			if frappe.utils.getdate(row.expiry_date) < frappe.utils.getdate(trip_end):
-				open_rows.append(row.requirement)
-	return open_rows
+	"""The requirements *participant* has not met: still Missing, without the copy or the expiry date the
+	requirement asks for, or a copy that expires before *trip_end*."""
+	return [
+		row.requirement
+		for row in participant.get("requirements") or []
+		if row.status == "Missing" or (row.status != "Not Needed" and _is_incomplete(row, trip_end))
+	]
+
+
+def _is_incomplete(row, trip_end) -> bool:
+	"""Whether *row*, which came in, lacks what its requirement asks for or runs out before *trip_end*."""
+	# From the cache, because the Trips home reads this for every team member.
+	asked = (
+		frappe.get_cached_value(
+			"Mit Trips Requirement", row.requirement, ["needs_attachment", "needs_expiry"], as_dict=True
+		)
+		or {}
+	)
+	if asked.get("needs_attachment") and not row.get("attachment"):
+		return True
+	if not row.expiry_date:
+		return bool(asked.get("needs_expiry"))
+	return bool(trip_end) and frappe.utils.getdate(row.expiry_date) < frappe.utils.getdate(trip_end)
 
 
 def get_payment_schedule(trip: str) -> list:

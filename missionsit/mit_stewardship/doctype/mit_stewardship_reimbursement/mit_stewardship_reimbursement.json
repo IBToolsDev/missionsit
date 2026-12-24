@@ -21,6 +21,7 @@
   "expenses",
   "total",
   "currency",
+  "expenses_left_out",
   "section_break_7",
   "amount_paid",
   "column_break_7",
@@ -36,6 +37,7 @@
    "hidden": 1,
    "label": "Series",
    "options": "RMB-.YYYY.-.#####",
+   "print_hide": 1,
    "reqd": 1
   },
   {
@@ -95,18 +97,21 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Draft\nSent\nPaid\nRefused"
   },
   {
    "fieldname": "sent_on",
    "fieldtype": "Date",
-   "label": "Sent On"
+   "label": "Sent On",
+   "no_copy": 1
   },
   {
    "depends_on": "eval:doc.status==\"Paid\"",
    "fieldname": "paid_on",
    "fieldtype": "Date",
-   "label": "Paid On"
+   "label": "Paid On",
+   "no_copy": 1
   },
   {
    "fieldname": "section_break_6",
@@ -129,11 +134,19 @@
    "read_only": 1
   },
   {
-   "default": "USD",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
    "options": "Currency"
+  },
+  {
+   "depends_on": "eval:doc.expenses_left_out",
+   "description": "Not part of the total. Claim them in their own currency.",
+   "fieldname": "expenses_left_out",
+   "fieldtype": "Int",
+   "label": "Expenses in Other Currencies",
+   "print_hide_if_no_value": 1,
+   "read_only": 1
   },
   {
    "depends_on": "eval:doc.status==\"Paid\"",
@@ -146,6 +159,7 @@
    "fieldname": "amount_paid",
    "fieldtype": "Currency",
    "label": "Amount Paid",
+   "no_copy": 1,
    "options": "currency"
   },
   {
@@ -169,7 +183,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 11:58:37.900623",
+ "modified": "2026-12-23 10:27:03.133180",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Reimbursement",

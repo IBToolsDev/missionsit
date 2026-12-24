@@ -1,7 +1,6 @@
 {
  "actions": [],
- "allow_rename": 1,
- "autoname": "field:title",
+ "autoname": "hash",
  "creation": "2026-11-12 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -81,7 +80,8 @@
   {
    "fieldname": "cover_image",
    "fieldtype": "Attach Image",
-   "label": "Cover Photo"
+   "label": "Cover Photo",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "column_break_cover",
@@ -108,6 +108,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
+   "no_copy": 1,
    "options": "Draft\nSent",
    "default": "Draft",
    "in_list_view": 1,
@@ -168,11 +169,11 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 09:46:24.634109",
+ "modified": "2026-12-23 15:23:16.720139",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Prayer Letter",
- "naming_rule": "By fieldname",
+ "naming_rule": "Random",
  "owner": "Administrator",
  "permissions": [
   {
@@ -201,6 +202,7 @@
   }
  ],
  "search_fields": "missionary,status,letter_date",
+ "show_title_field_in_link": 1,
  "sort_field": "letter_date",
  "sort_order": "DESC",
  "states": [

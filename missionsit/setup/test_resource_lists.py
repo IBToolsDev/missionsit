@@ -174,3 +174,34 @@ class TestResourceLists(IntegrationTestCase):
 		self.assertEqual(island.country, "Guam")
 
 		self.assertEqual(resource_lists.import_food_pantries(path)["already"], 3)
+
+	def test_a_place_in_an_unknown_country_is_held(self):
+		path = self.write(
+			"springs.csv",
+			SPRINGS,
+			{"name": "Test Hanoi Spring", "city": "Hanoi", "country": "Viet Nam"},
+			{"name": "Test Lost Spring", "city": "Poseidonis", "country": "Atlantis"},
+		)
+		counts = resource_lists.import_springs(path)
+		self.assertEqual((counts["added"], counts["held"]), (1, 1))
+		self.assertEqual(
+			frappe.db.get_value(resource_lists.SPRING, {"place_name": "Test Hanoi Spring"}, "country"),
+			"Vietnam",
+		)
+		with open(path.replace(".csv", "-held.csv"), newline="") as f:
+			row = next(csv.DictReader(f))
+		self.assertEqual(
+			(row["place_name"], row["reason"]), ("Test Lost Spring", "Country not known: Atlantis")
+		)
+
+	def test_a_date_that_cannot_be_read_is_left_empty(self):
+		dates = ("unknown", "02/30/2024", "n/a", "2024-05-01")
+		rows = [{"name": f"Test Date Spring {n}", "date_added": date} for n, date in enumerate(dates)]
+		counts = resource_lists.import_springs(self.write("springs.csv", SPRINGS, *rows))
+		self.assertEqual((counts["added"], counts["errors"]), (4, 0))
+		listed = frappe.get_all(
+			resource_lists.SPRING,
+			filters={"place_name": ["like", "Test Date Spring%"], "listed_on": ["is", "set"]},
+			pluck="place_name",
+		)
+		self.assertEqual(listed, ["Test Date Spring 3"])

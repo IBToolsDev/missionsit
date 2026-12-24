@@ -2,6 +2,7 @@
  "actions": [],
  "autoname": "naming_series:",
  "creation": "2026-12-19 11:58:37.900623",
+ "default_print_format": "Mit Giving Statement",
  "description": "a supporter's gifts for a period, to send them as a statement or receipt.",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -19,6 +20,7 @@
   "gifts",
   "total",
   "currency",
+  "gifts_left_out",
   "section_break_10",
   "message"
  ],
@@ -30,6 +32,7 @@
    "hidden": 1,
    "label": "Series",
    "options": "GST-.YYYY.-.#####",
+   "print_hide": 1,
    "reqd": 1
   },
   {
@@ -80,12 +83,15 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Draft\nSent"
+   "no_copy": 1,
+   "options": "Draft\nSent",
+   "print_hide": 1
   },
   {
    "fieldname": "sent_on",
    "fieldtype": "Date",
    "label": "Sent On",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -110,11 +116,19 @@
    "read_only": 1
   },
   {
-   "default": "USD",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
    "options": "Currency"
+  },
+  {
+   "depends_on": "eval:doc.gifts_left_out",
+   "description": "Not on this statement. Make another statement in their currency.",
+   "fieldname": "gifts_left_out",
+   "fieldtype": "Int",
+   "label": "Gifts in Other Currencies",
+   "print_hide_if_no_value": 1,
+   "read_only": 1
   },
   {
    "fieldname": "section_break_10",
@@ -128,7 +142,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 12:03:19.353335",
+ "modified": "2026-12-23 10:27:03.134133",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Giving Statement",

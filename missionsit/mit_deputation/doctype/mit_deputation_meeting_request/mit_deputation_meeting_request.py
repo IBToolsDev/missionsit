@@ -11,7 +11,7 @@ in one place, and when the church says yes, Book the visit turns it into a Churc
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import getdate, today
+from frappe.utils import add_days, getdate, today
 
 from missionsit.mit_deputation import permissions
 
@@ -30,11 +30,24 @@ class MitDeputationMeetingRequest(Document):
 			and getdate(self.last_contacted) < getdate(self.first_contacted)
 		):
 			self.last_contacted = self.first_contacted
+		if self.church_visit and is_cancelled(self.church_visit):
+			self._reopen()
 		if self.church_visit and self.status not in ("Declined", "No Response"):
 			self.status = "Booked"
 		if self.status not in OPEN_STATUSES:
 			# Nothing left to chase.
 			self.next_follow_up = None
+
+	def _reopen(self):
+		"""The booked visit was cancelled: the church is to be heard from again."""
+		self.church_visit = None
+		if self.status == "Booked":
+			self.status = "Awaiting Reply"
+			self.next_follow_up = self.next_follow_up or add_days(today(), 7)
+
+
+def is_cancelled(visit: str) -> bool:
+	return frappe.db.get_value(VISIT, visit, "status") == "Cancelled"
 
 
 @frappe.whitelist(methods=["POST"])
@@ -42,7 +55,7 @@ def book_visit(name: str) -> str:
 	"""Turn an accepted request into a planned Church Visit, and link the two. Changes data."""
 	request = frappe.get_doc("Mit Deputation Meeting Request", name)
 	request.check_permission("write")
-	if request.church_visit:
+	if request.church_visit and not is_cancelled(request.church_visit):
 		return request.church_visit
 	if request.status == "Declined":
 		frappe.throw(_("This church declined. Change the status first if they have said yes since."))

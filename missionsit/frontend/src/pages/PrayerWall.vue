@@ -2,6 +2,7 @@
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
 import { computed, ref } from 'vue'
+import Drawing from '@/components/Drawing.vue'
 import PageState from '@/components/PageState.vue'
 import PrayerCard from '@/components/PrayerCard.vue'
 import PrayerForm from '@/components/PrayerForm.vue'
@@ -88,8 +89,8 @@ function choose(next) {
             <PraiseCard v-for="p in praise" :key="p.name" :praise="p" />
           </div>
           <div v-else class="mt-6 rounded-6 border border-dashed border-ink/15 px-6 py-12 text-center">
-            <span class="lucide-hand-heart mx-auto block size-8 text-ink-soft/60" aria-hidden="true" />
-            <p class="mt-3 font-medium text-ink">
+            <Drawing name="prayer" :class="{ 'in-sage': view === 'answered' }" />
+            <p class="mt-5 font-medium text-ink">
               {{ view === 'answered' ? __('No answered prayer on the wall yet.') : __('No requests on the wall right now.') }}
             </p>
             <p class="mt-1 text-sm text-ink-soft">

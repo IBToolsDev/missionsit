@@ -9,8 +9,6 @@
  * face. A module's ink also colours its counts, bars, chart and progress.
  */
 
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap");
-
 .mit-module-home {
 	/* Each module sets --mh-ink below; the default is airmail blue. */
 	--mh-ink: #2d4e9c;
@@ -252,6 +250,25 @@
 
 .mh-stats > li:first-child .mh-stat {
 	padding-left: 0;
+}
+
+/* A section is narrower than the header, so its figures go in rows of three. A phone has rows of two. */
+@media (min-width: 641px) {
+	.mh-block--stats .mh-stats {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.mh-block--stats .mh-stats > li:nth-child(3n + 1) {
+		border-left: 0;
+	}
+
+	.mh-block--stats .mh-stats > li:nth-child(3n + 1) .mh-stat {
+		padding-left: 0;
+	}
+
+	.mh-block--stats .mh-stats > li:nth-child(n + 4) {
+		border-top: 1px solid var(--mh-line);
+	}
 }
 
 .mh-stat:hover:not(:disabled) .mh-stat__label {
@@ -631,6 +648,8 @@
 	margin: 2px 0 0;
 	font-size: 13px;
 	color: var(--mh-muted);
+	/* A web address has no space to break at. */
+	overflow-wrap: anywhere;
 }
 
 .mh-track {

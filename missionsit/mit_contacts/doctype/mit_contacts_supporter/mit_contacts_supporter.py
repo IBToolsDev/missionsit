@@ -7,6 +7,14 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+SUPPORTER = "Mit Contacts Supporter"
+# The records that show their supporter's name as their title. Who reads a gift may not open its supporter.
+TITLED_BY_SUPPORTER = (
+	"Mit Stewardship Donation",
+	"Mit Stewardship Pledge",
+	"Mit Stewardship Recurring Donation",
+)
+
 
 class MitContactsSupporter(Document):
 	"""A person or family who partners with a missionary in prayer and giving."""
@@ -19,6 +27,14 @@ class MitContactsSupporter(Document):
 		if self.consent_email and not self.consent_email_date:
 			self.consent_email_date = frappe.utils.today()
 		self._check_referred_by()
+
+	def on_update(self):
+		if not self.get_doc_before_save() or not self.has_value_changed("full_name"):
+			return
+		for doctype in TITLED_BY_SUPPORTER:
+			frappe.db.set_value(
+				doctype, {"supporter": self.name}, "supporter_name", self.full_name, update_modified=False
+			)
 
 	def _check_referred_by(self):
 		"""Refuse the supporter as their own referrer, and a referrer of another missionary.
@@ -36,21 +52,30 @@ class MitContactsSupporter(Document):
 			)
 
 
-def get_permission_query_conditions(user: str) -> str:
-	"""Limit Missionary role users to their own missionary's supporters."""
-	if "System Manager" in frappe.get_roles(user):
-		return ""
-	if "Missionary" not in frappe.get_roles(user):
-		return ""
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	if not missionary:
-		return "1=0"
-	return f"`tabMit Contacts Supporter`.`missionary` = {frappe.db.escape(missionary)}"
+def find_or_make_supporter(missionary: str, email: str, full_name: str) -> str:
+	"""The supporter of *missionary* with this email, or a new one with the name that the person typed. When a
+	couple shares one address, it is the one with that name."""
+	full_name = full_name.strip()
+	found = frappe.get_all(
+		SUPPORTER,
+		filters={"missionary": missionary, "email": email},
+		fields=["name", "full_name"],
+		order_by="creation asc",
+	)
+	for supporter in found:
+		if supporter.full_name.casefold() == full_name.casefold():
+			return supporter.name
+	if found:
+		return found[0].name
 
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	"""Allow Missionary role only for records linked to their missionary."""
-	if "System Manager" in frappe.get_roles(user):
-		return True
-	missionary = frappe.db.get_value("Mit Directory Missionaries", {"user": user}, "name")
-	return doc.missionary == missionary
+	first, _space, last = full_name.partition(" ")
+	supporter = {
+		"doctype": SUPPORTER,
+		"missionary": missionary,
+		"full_name": full_name,
+		"first_name": first,
+		"last_name": last,
+		"email": email,
+		"media_preference": "Email",
+	}
+	return frappe.get_doc(supporter).insert(ignore_permissions=True).name

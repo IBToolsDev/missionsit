@@ -90,6 +90,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
+   "no_copy": 1,
    "options": "Planning\nOpen\nFull\nCompleted\nCancelled",
    "default": "Planning",
    "in_list_view": 1,
@@ -133,7 +134,8 @@
   {
    "fieldname": "total_goal",
    "fieldtype": "Currency",
-   "label": "Total Goal"
+   "label": "Total Goal",
+   "options": "currency"
   },
   {
    "fieldname": "currency",
@@ -248,6 +250,7 @@
    "fieldname": "emergency_status",
    "fieldtype": "Select",
    "label": "Emergency Plan",
+   "no_copy": 1,
    "options": "Draft\nReady"
   },
   {
@@ -344,6 +347,7 @@
    "fieldname": "phone_tree",
    "fieldtype": "Table",
    "label": "Phone Tree",
+   "no_copy": 1,
    "options": "Mit Trips Phone Tree"
   },
   {
@@ -379,6 +383,7 @@
    "fieldname": "duties",
    "fieldtype": "Table",
    "label": "Duties",
+   "no_copy": 1,
    "options": "Mit Trips Duty"
   },
   {
@@ -430,7 +435,7 @@
    "read_only": 1
   },
   {
-   "description": "A new participant's fundraising goal starts at this amount.",
+   "description": "A participant's fundraising goal starts at this amount and follows it until somebody changes the goal.",
    "fieldname": "cost_per_person",
    "fieldtype": "Currency",
    "label": "Cost per Person",
@@ -506,6 +511,11 @@
    "link_fieldname": "trip"
   },
   {
+   "group": "Plans",
+   "link_doctype": "Mit Trips Local Contact",
+   "link_fieldname": "trip"
+  },
+  {
    "group": "News",
    "link_doctype": "Mit Trips Update",
    "link_fieldname": "trip"
@@ -531,7 +541,7 @@
    "link_fieldname": "trip"
   }
  ],
- "modified": "2026-12-18 11:01:38.953521",
+ "modified": "2026-12-23 10:30:41.627288",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips",
@@ -573,6 +583,14 @@
    "role": "Trip Leader",
    "share": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin"
   }
  ],
  "search_fields": "trip_name,destination",

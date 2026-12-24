@@ -67,6 +67,7 @@ def get_home() -> dict:
 			"The people around the work: supporters and partners, those you serve with, and your own household and guests."
 		),
 		headline=headline,
+		headline_reads=SUPPORTER,
 		stats=[
 			mh.stat(
 				_("Active supporters"),
@@ -200,6 +201,7 @@ def _funnel() -> dict:
 		"bars",
 		"funnel",
 		_("Partnership funnel"),
+		reads=SUPPORTER,
 		rows=bars,
 		total_label=_("active supporters"),
 		empty=_("No active supporters yet."),
@@ -229,6 +231,7 @@ def _occasions() -> dict:
 		"occasions",
 		_("Birthdays and anniversaries"),
 		area="side",
+		reads=SUPPORTER,
 		note=_("The next {0} days.").format(SETTINGS.occasion_days),
 		rows=[
 			{
@@ -411,6 +414,7 @@ def _guests(show_missionary: bool) -> dict:
 		"days",
 		"guests",
 		_("Guests coming"),
+		reads=GUEST,
 		note=_("Staying now, or arriving in the next {0} days.").format(GUESTS_AHEAD_DAYS),
 		rows=[
 			{

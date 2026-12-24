@@ -73,6 +73,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Draft\nSent",
    "read_only": 1
   },
@@ -116,7 +117,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 05:29:06.000000",
+ "modified": "2026-12-23 10:10:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Calendar",

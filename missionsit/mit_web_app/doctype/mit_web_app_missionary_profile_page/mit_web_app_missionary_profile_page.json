@@ -47,12 +47,14 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "The part after /missions/missionaries/, such as paul-silvanus. Letters, numbers and dashes. Leave it empty to take it from the page title.",
    "fieldname": "route",
    "fieldtype": "Data",
    "label": "Route (URL slug)"
   },
   {
    "default": "0",
+   "description": "On the web app, every visitor sees a published page with the missionary's name, status and field country. Where it is not safe to name the country, keep the page unpublished.",
    "fieldname": "is_published",
    "fieldtype": "Check",
    "in_list_view": 1,
@@ -70,7 +72,8 @@
   {
    "fieldname": "profile_image",
    "fieldtype": "Attach Image",
-   "label": "Profile Image"
+   "label": "Profile Image",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "field_summary",
@@ -84,7 +87,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-23 12:00:00.000000",
+ "modified": "2026-12-23 20:33:20.676101",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Missionary Profile Page",
@@ -108,25 +111,12 @@
    "delete": 0,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,
    "role": "Missionary",
    "share": 0,
    "write": 1
-  },
-  {
-   "create": 0,
-   "delete": 0,
-   "email": 0,
-   "export": 0,
-   "print": 0,
-   "read": 1,
-   "report": 1,
-   "role": "All",
-   "share": 0,
-   "write": 0
   },
   {
    "create": 0,
