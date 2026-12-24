@@ -298,6 +298,10 @@ bench --site your-site.localhost execute missionsit.setup.sample_data.load_sampl
 
 The sample data also adds two Missionary logins, with the email as the password: `paul@example.com` for Paul of Tarsus, who is on the field, and `silas@example.com` for Silas Antiochan, who is on deputation. A Tentmaker login, `aquila@example.com`, is linked to Aquila of Pontus, and a Member Care login, `onesiphorus@example.com`, reads every member care check-in. Silas has an approved Directory Access Request, so he can open the church map. Sign in with them to see the desk as a missionary sees it. Load the sample data only on a test site.
 
+## 📷 Screenshots
+
+The pictures on ibtools.org come from `docs/assets/screenshots/` on the `develop` branch, so keep their names. After a change to a screen that they show, take them again with `docs/screenshots.py` on a test site with the sample data. The top of that file says how.
+
 ## 🏠 Module homes
 
 Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/trips`, `/desk/web-app` and so on). Each one shows the work waiting on you, the module's own lists, progress and trends, and every list in the module with its count. A figure or a block about a list that you cannot open is left out. One Vue 3 island draws all fourteen: `missionsit/public/js/module_home.island.js` and `missionsit/public/css/module_home.css`. Each module's page has a `get_home` method that builds what it shows from the helpers in `missionsit/module_home.py`. The Overview, which spans every module, keeps its own island. Each page also has a `get_attention` method that returns its Waiting on you rows. The Overview gathers them from every home, so its Waiting on you list and the Needs Attention section of its menu leave nothing out. That menu section is filled in the browser by `missionsit/public/js/overview_menu.js`, shows only what has something waiting, and drops an item once its work is done.
