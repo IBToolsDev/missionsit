@@ -77,7 +77,7 @@ const RICH = ['Text Editor', 'HTML Editor']
                   </thead>
                   <tbody>
                     <tr v-for="(row, r) in f.rows" :key="r" class="border-t border-ink/10">
-                      <td v-for="c in f.columns" :key="c.fieldname" class="py-2 pr-4">{{ row[c.fieldname] }}</td>
+                      <td v-for="c in f.columns" :key="c.fieldname" class="whitespace-pre-line py-2 pr-4">{{ row[c.fieldname] }}</td>
                     </tr>
                   </tbody>
                 </table>

@@ -311,6 +311,19 @@ class TestWeb(IntegrationTestCase):
 		tables = [f["rows"] for section in record["sections"] for f in section["fields"] if f.get("rows")]
 		self.assertEqual(tables[0][0]["supporter"], "Webnames Mine")
 
+	def test_a_portal_record_keeps_the_lines_of_a_text(self):
+		_, missionary = make_missionary("web-lines")
+		supporter = {"doctype": "Mit Contacts Supporter", "full_name": "Weblines", "missionary": missionary}
+		supporter = make(supporter).name
+		mailing = {"doctype": "Mit Correspondence Postal Mailing", "mailing_title": "Weblines"}
+		mailing.update(missionary=missionary, mailing_date=frappe.utils.today(), notes="Fold\nStamp")
+		mailing = make({**mailing, "recipients": [{"supporter": supporter}]})
+		mailing.recipients[0].db_set("address_display", "1 Main St<br>Berea")
+		record = portal.get_record(mailing.doctype, mailing.name)
+		fields = {f["fieldname"]: f for section in record["sections"] for f in section["fields"]}
+		self.assertEqual(fields["notes"]["value"], "Fold\nStamp")
+		self.assertEqual(fields["recipients"]["rows"][0]["address_display"], "1 Main St\nBerea")
+
 	def test_a_member_opens_only_what_the_portal_says_they_can(self):
 		church = {"doctype": CHURCH, "church_name": "Webopen Chapel", "country": "United States"}
 		church = make({**church, "status": "Active", "visibility": "Public"}).name

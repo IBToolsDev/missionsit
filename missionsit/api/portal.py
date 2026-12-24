@@ -13,6 +13,7 @@ what they could see in the desk, and nothing more.
 import glob
 import json
 import os
+import re
 
 import frappe
 from frappe import _
@@ -123,7 +124,7 @@ def get_record(doctype: str, name: str) -> dict:
 		elif df.fieldtype in LINK_TYPES:
 			entry["value"] = named[df.fieldname]
 		else:
-			entry["value"] = value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
+			entry["value"] = _format(value, df, doc)
 		current["fields"].append(entry)
 	if current["fields"]:
 		sections.append(current)
@@ -140,6 +141,14 @@ def get_record(doctype: str, name: str) -> dict:
 
 
 # --- Helpers ---------------------------------------------------------------------------------
+
+
+def _format(value, df, doc):
+	"""*value* of the field *df* as the desk writes it. The page shows a small text as plain lines, so a line
+	break in it, which Frappe writes as <br>, stays a line break."""
+	if df.fieldtype == "Small Text":
+		return re.sub(r"<br\s*/?>", "\n", value or "")
+	return value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
 
 
 def _linked_doctype(df, row) -> str | None:
@@ -284,7 +293,5 @@ def _table(df, rows) -> dict:
 	named = _with_titles(cols, [row.as_dict() for row in rows])
 	return {
 		"columns": [{"fieldname": c.fieldname, "label": _(c.label)} for c in cols],
-		"rows": [
-			{c.fieldname: frappe.format_value(row.get(c.fieldname), c, row) for c in cols} for row in named
-		],
+		"rows": [{c.fieldname: _format(row.get(c.fieldname), c, row) for c in cols} for row in named],
 	}
