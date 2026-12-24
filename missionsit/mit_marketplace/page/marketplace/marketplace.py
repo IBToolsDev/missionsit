@@ -13,6 +13,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.missionary_scope import PUBLIC_CHURCH
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_marketplace.permissions import is_member_only
 
@@ -212,7 +213,7 @@ def _recent() -> dict:
 	churches = dict(
 		frappe.get_all(
 			"Mit Directory Church",
-			filters={"name": ["in", [r.church for r in found if r.church]], "visibility": "Public"},
+			filters={"name": ["in", [r.church for r in found if r.church]], **PUBLIC_CHURCH},
 			fields=["name", "church_name"],
 			as_list=True,
 		)

@@ -18,6 +18,8 @@ from frappe.model.document import Document
 from frappe.rate_limiter import rate_limit
 from frappe.utils import escape_html, get_url, now_datetime
 
+from missionsit.mit_correspondence.unsubscribe import csrf_input, get_unsubscribe_options
+
 ALERT = "Mit Prayer Alert"
 RECIPIENT = "Mit Prayer Alert Recipient"
 TEAM = "Mit Prayer Team"
@@ -93,6 +95,7 @@ class MitPrayerAlert(Document):
 			message=self._email(person, _answer_link(person["response_key"])),
 			reference_doctype=self.doctype,
 			reference_name=self.name,
+			**get_link_options(person),
 		)
 		return "Email"
 
@@ -203,6 +206,14 @@ def get_team_people(team: str) -> list[dict]:
 	return people
 
 
+def get_link_options(person: dict) -> dict:
+	"""The unsubscribe link in an email to *person*, a supporter on the team. It stops what Email Consent allows;
+	a user of the site has no such choice."""
+	if not person.get("supporter"):
+		return {}
+	return get_unsubscribe_options(SUPPORTER, person["supporter"], person["email"])
+
+
 def _supporter(name: str, missionary: str | None) -> dict | None:
 	row = frappe.db.get_value(
 		SUPPORTER,
@@ -303,16 +314,6 @@ def confirm_praying(key: str | None = None) -> None:
 				}
 			).insert(ignore_permissions=True)
 	return _page(_("Thank you for praying"), _("The missionary will see that you are praying."), "green")
-
-
-def csrf_input() -> str:
-	"""The CSRF token for a signed-in person, whose POST Frappe refuses without it; blank for a guest."""
-	if frappe.session.user == "Guest":
-		return ""
-	token = frappe.sessions.get_csrf_token()
-	# The token has to be stored now: this is a GET, and the form posts with it (as missionsit/www/missions.py).
-	frappe.db.commit()
-	return f'<input type="hidden" name="csrf_token" value="{escape_html(token)}">'
 
 
 def _page(title: str, html: str, color: str) -> None:

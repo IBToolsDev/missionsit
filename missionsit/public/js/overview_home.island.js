@@ -727,7 +727,7 @@ const App = {
 			attention: [],
 			cards: [],
 			trends: [],
-			web_app: {},
+			web_app: [],
 			loading: true,
 			error: "",
 		});
@@ -746,7 +746,7 @@ const App = {
 					attention: data.attention || [],
 					cards: data.cards || [],
 					trends: data.trends || [],
-					web_app: data.web_app || {},
+					web_app: data.web_app || [],
 				});
 			} catch (err) {
 				state.error = err?.message || __("Unknown error");
@@ -765,16 +765,6 @@ const App = {
 		// there are few and counted when there are many.
 		const attention = computed(() => state.attention.filter((i) => i.count));
 		const clear = computed(() => state.attention.filter((i) => !i.count).map((i) => i.label));
-		const web = computed(() => [
-			{ label: __("Donation pages"), value: state.web_app.donation_pages, doctype: "Mit Stewardship Donation Page" },
-			{ label: __("Campaigns"), value: state.web_app.campaigns, doctype: "Mit Web App Campaign" },
-			{
-				label: __("Missionary profiles"),
-				value: state.web_app.missionary_profiles,
-				doctype: "Mit Web App Missionary Profile Page",
-			},
-			// The server gives no figure for a list that the reader cannot open.
-		].filter((w) => w.value != null));
 
 		return () => {
 			if (state.loading) return h("div", { class: "ov-status" }, __("Opening the mailbag…"));
@@ -823,7 +813,7 @@ const App = {
 						state.prayers ? h(PrayerWall, { prayers: state.prayers }) : null,
 					]),
 
-					state.cards.length || web.value.length
+					state.cards.length || state.web_app.length
 						? h("section", { class: "ov-block ov-block--ledger", "aria-labelledby": "ov-ledger" }, [
 								h("h2", { class: "ov-heading", id: "ov-ledger" }, __("Support ledger")),
 								h(
@@ -838,18 +828,18 @@ const App = {
 										}),
 									),
 								),
-								web.value.length
+								state.web_app.length
 									? h("h3", { class: "ov-subheading" }, __("On the web"))
 									: null,
 								h(
 									"ul",
 									{ class: "ov-ledger" },
-									web.value.map((w) =>
+									state.web_app.map((w) =>
 										h(LedgerLine, {
 											key: w.doctype,
 											label: w.label,
 											value: w.value,
-											onOpen: () => openList(w.doctype),
+											onOpen: () => openList(w.doctype, w.filters),
 										}),
 									),
 								),

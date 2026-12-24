@@ -515,8 +515,7 @@ def _trend() -> dict:
 		{"donation_page": ["is", "set"], "donation_date": [">=", months[0]]},
 		["name", "donation_date", "amount", "currency"],
 	)
-	currency = mh.one_currency(gifts) or frappe.db.get_default("currency")
-	counted = [g for g in gifts if (g.currency or currency) == currency]
+	counted, currency, left_out = mh.in_one_currency(gifts)
 	return mh.section(
 		"chart",
 		"trend",
@@ -528,7 +527,7 @@ def _trend() -> dict:
 		type="bar",
 		money=True,
 		currency=currency,
-		note=mh.left_out_text(len(gifts) - len(counted)),
+		note=mh.left_out_text(left_out),
 		total_label=_("given through the web app in the last 12 months"),
 		empty=_("No gifts through the web app in the last 12 months."),
 	)

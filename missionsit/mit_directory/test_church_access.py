@@ -17,6 +17,7 @@ from frappe.tests import IntegrationTestCase
 from missionsit.api.web import submit_churches
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	is_account,
+	reads_only_public,
 	search_churches,
 )
 
@@ -116,6 +117,14 @@ class TestChurchAccess(IntegrationTestCase):
 					get_church(CHURCH, self.open)
 				with self.assertRaises(frappe.PermissionError):
 					get_docinfo(doctype=CHURCH, name=self.open)
+
+	def test_the_list_knows_who_opens_no_church(self):
+		# mit_directory_church_list.js asks for permission level 1, has_permission for a reading role.
+		meta = frappe.get_meta(CHURCH)
+		for user in (*self.members, self.account, self.admin):
+			with self.subTest(user=user):
+				reads_private = 1 in meta.get_permlevel_access("read", user=user)
+				self.assertEqual(reads_private, not reads_only_public(user))
 
 	def test_members_never_get_email_phone_or_notes(self):
 		for member in self.members:

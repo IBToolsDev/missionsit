@@ -219,12 +219,10 @@ def _leaves_soon(trip) -> bool:
 
 
 def _support_raised(trips, team) -> dict:
-	"""What the teams have raised, as a share of the goals of the upcoming trips that have one. Trips in
-	another currency than the site's are left out, because their amounts cannot be added to the others."""
-	with_goal = [t for t in trips if t.total_goal]
-	currency = frappe.db.get_default("currency") or mh.one_currency(with_goal)
-	goals = {t.name: t.total_goal for t in with_goal if not t.currency or t.currency == currency}
-	others = len(with_goal) - len(goals)
+	"""What the teams have raised, as a share of the goals of the upcoming trips that have one. Only the trips
+	in the currency of most of them count, because amounts in another one cannot be added to theirs."""
+	counted, _currency, others = mh.in_one_currency(t for t in trips if t.total_goal)
+	goals = {t.name: t.total_goal for t in counted}
 	raised = sum(p.amount_raised or 0 for p in team if p.trip in goals)
 	total = sum(goals.values())
 	return mh.stat(

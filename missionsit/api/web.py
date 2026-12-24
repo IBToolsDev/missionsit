@@ -26,6 +26,7 @@ from frappe.utils.html_utils import sanitize_html
 
 from missionsit import module_home as mh
 from missionsit.countries import find_country, get_countries
+from missionsit.missionary_scope import PUBLIC_CHURCH
 from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web_app_settings import (
 	is_signup_open,
 )
@@ -900,8 +901,7 @@ def _listings(limit: int | None = None, with_contact: bool = False) -> list[dict
 		churches = dict(
 			frappe.get_all(
 				"Mit Directory Church",
-				# A Private church is not named on the public site.
-				filters={"name": ["in", church_names], "visibility": "Public"},
+				filters={"name": ["in", church_names], **PUBLIC_CHURCH},
 				fields=["name", "church_name"],
 				as_list=True,
 			)
@@ -1155,10 +1155,6 @@ def _get_gift_page(missionary: str | None) -> str | None:
 
 def _is_giving_ready() -> bool:
 	"""Whether the site can take gifts online."""
-	try:
-		from missionsit.mit_stewardship.online_giving import get_closed_reason
-	except ImportError:
-		return False
 	return get_closed_reason() is None
 
 

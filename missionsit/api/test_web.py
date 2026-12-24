@@ -217,14 +217,19 @@ class TestWeb(IntegrationTestCase):
 			frappe.get_doc({"doctype": DONATION, "donation_page": page.name, **gift}).db_insert()
 		shown = next(p for p in web.get_give()["pages"] if p["name"] == page.name)
 		self.assertEqual((shown["raised"], shown["currency"]), (5000, "KES"))
-		gifts = [
-			frappe._dict(donation_date=frappe.utils.today(), amount=amount, currency=currency)
-			for amount, currency in ((5000, "KES"), (100, "GBP"), (20, None))
-		]
-		with patch.object(web_app.mh, "rows", return_value=gifts):
-			trend = web_app._trend()
-		self.assertEqual((sum(trend["values"]), trend["currency"]), (120, "GBP"))
-		self.assertEqual(trend["note"], "1 amount in another currency is not counted.")
+		for amounts, total in (
+			(((5000, "KES"), (100, "GBP"), (20, None)), (120, "GBP")),
+			# Without a gift in the site's own currency the chart shows the one that most gifts are in.
+			(((5000, "KES"), (3000, "KES"), (100, "USD")), (8000, "KES")),
+		):
+			gifts = [
+				frappe._dict(donation_date=frappe.utils.today(), amount=amount, currency=currency)
+				for amount, currency in amounts
+			]
+			with patch.object(web_app.mh, "rows", return_value=gifts):
+				trend = web_app._trend()
+			self.assertEqual((sum(trend["values"]), trend["currency"]), total)
+			self.assertEqual(trend["note"], "1 amount in another currency is not counted.")
 
 	def test_visitors_read_published_pages_only(self):
 		page = {"doctype": web.PAGE, "page_title": "Web & Story", "summary": "Who we are"}
@@ -574,6 +579,19 @@ class TestWeb(IntegrationTestCase):
 		record = portal.get_record(MAILING_LIST, mailing_list)
 		tables = [f["rows"] for section in record["sections"] for f in section["fields"] if f.get("rows")]
 		self.assertEqual(tables[0][0]["supporter"], "Webnames Mine")
+
+	def test_a_portal_record_keeps_the_lines_of_a_text(self):
+		_, missionary = make_missionary("web-lines")
+		supporter = {"doctype": "Mit Contacts Supporter", "full_name": "Weblines", "missionary": missionary}
+		supporter = make(supporter).name
+		mailing = {"doctype": "Mit Correspondence Postal Mailing", "mailing_title": "Weblines"}
+		mailing.update(missionary=missionary, mailing_date=frappe.utils.today(), notes="Fold\nStamp")
+		mailing = make({**mailing, "recipients": [{"supporter": supporter}]})
+		mailing.recipients[0].db_set("address_display", "1 Main St<br>Berea")
+		record = portal.get_record(mailing.doctype, mailing.name)
+		fields = {f["fieldname"]: f for section in record["sections"] for f in section["fields"]}
+		self.assertEqual(fields["notes"]["value"], "Fold\nStamp")
+		self.assertEqual(fields["recipients"]["rows"][0]["address_display"], "1 Main St\nBerea")
 
 	def test_a_member_opens_only_what_the_portal_says_they_can(self):
 		church = {"doctype": CHURCH, "church_name": "Webopen Chapel", "country": "United States"}

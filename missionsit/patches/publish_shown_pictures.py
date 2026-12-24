@@ -1,7 +1,7 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Give the private pictures of letters, pages and profiles that readers already see a public copy.
+"""Give the private pictures of letters, pages, profiles and trips that readers already see a public copy.
 
 A picture uploaded through its form field was private, so readers got a broken one. Later saves do the same
 themselves (missionsit.pictures).
@@ -9,10 +9,12 @@ themselves (missionsit.pictures).
 
 import frappe
 
-from missionsit.pictures import LOOK, PICTURE_FIELDS, publish_shown_pictures
+from missionsit.pictures import GIFT_PAGE, LOOK, PICTURE_FIELDS, TRIP, publish_shown_pictures
 
 SHOWN = (
 	LOOK,
+	GIFT_PAGE,
+	TRIP,
 	"Mit Correspondence Prayer Letter",
 	"Mit Correspondence Newsletter",
 	"Mit Trips Update",

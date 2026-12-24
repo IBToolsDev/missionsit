@@ -136,18 +136,23 @@ def get_share(doctype: str, name: str) -> dict:
 
 @frappe.whitelist(methods=["POST"])
 def preview(doctype: str, doc: str | dict, mode: str = "email") -> str:
-	"""The letter as the editor has it now, unsaved, in one output. Reads only."""
+	"""The letter as the editor has it now, unsaved, in one output. Someone who may read the letter and not
+	change it gets it as it is saved. Reads only."""
+	mode = mode if mode in renderer.MODES else "email"
 	data = frappe.parse_json(doc) or {}
 	name = data.get("name")
 	if name and not data.get("__islocal") and frappe.db.exists(doctype, name):
-		_check(doctype, frappe.get_doc(doctype, name), "write")
+		saved = frappe.get_doc(doctype, name)
+		_check(doctype, saved, "read")
+		if not frappe.has_permission(doctype, "write", doc=saved):
+			return renderer.render(saved, mode)
 	else:
 		_check(doctype, None, "create")
 	_check_missionary(data.get("missionary"))
 	data["doctype"] = doctype
 	letter = frappe.get_doc(data)
 	letter.name = name if name and not data.get("__islocal") else None
-	return renderer.render(letter, mode if mode in renderer.MODES else "email")
+	return renderer.render(letter, mode)
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])

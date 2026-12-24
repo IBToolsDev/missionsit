@@ -253,6 +253,7 @@ doc_events = {
 	"Mit Stewardship Donation Page": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 		"validate": "missionsit.mit_stewardship.ledger.check_accounts",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	# Refused before the giver pays: a gift cannot go to the fund of another missionary.
 	"Mit Stewardship Checkout": {
@@ -260,6 +261,8 @@ doc_events = {
 	},
 	"Mit Stewardship Recurring Donation": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
+		"after_delete": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
 	},
 	"Mit Web App Missionary Profile Page": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -279,6 +282,7 @@ doc_events = {
 	},
 	"Mit Trips": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"on_update": "missionsit.pictures.publish_shown_pictures",
 	},
 	"Mit Correspondence Newsletter": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",

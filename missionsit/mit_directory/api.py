@@ -27,6 +27,7 @@ import json
 import frappe
 from frappe import _
 
+from missionsit.missionary_scope import PUBLIC_CHURCH
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	has_full_directory_access,
 	own_church_names,
@@ -103,9 +104,7 @@ def get_public_map_pins():
 	and a church in a Tier 1 country is always Private.
 	"""
 	return {
-		"churches": _pins(
-			"Mit Directory Church", "church_name", {"status": "Active", "visibility": "Public"}
-		),
+		"churches": _pins("Mit Directory Church", "church_name", PUBLIC_CHURCH),
 		"resources": _resource_pins({"status": "Active"}),
 	}
 
@@ -204,7 +203,7 @@ def get_nearby_churches(latitude: float, longitude: float, limit: int = 5) -> li
 	found = []
 	for church in frappe.get_all(
 		"Mit Directory Church",
-		filters={"status": "Active", "visibility": "Public", "location": ["is", "set"]},
+		filters={**PUBLIC_CHURCH, "location": ["is", "set"]},
 		fields=["name", "church_name", "city", "state_province", "country", "website", "phone", "location"],
 	):
 		if pin := _lat_lng(church.location):

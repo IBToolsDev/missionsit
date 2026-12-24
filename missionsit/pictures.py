@@ -1,7 +1,8 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Pictures that readers see: the cover, the photos and the logo of a letter, page or profile.
+"""Pictures that readers see: the cover, the photos and the logo of a letter, page or profile, and those in a
+text that visitors read.
 
 Frappe keeps an uploaded picture private, so a reader without a login gets a broken one. Once a record is
 published or sent, each private picture it shows gets a public copy, and the record shows the copy. The
@@ -19,15 +20,19 @@ from frappe.core.doctype.file.file import has_permission
 PICTURE_FIELDS = ("Attach Image", "Text Editor", "Code")
 LOOK = "Mit Configs Settings"
 CAMPAIGN = "Mit Web App Campaign"
+GIFT_PAGE = "Mit Stewardship Donation Page"
+TRIP = "Mit Trips"
 IN_TEXT = re.compile(r"""(?<=["'])/private/files/[^"']+""")
 
 
 def is_shown(doc) -> bool:
 	"""True when readers see *doc*: it is published, sent or approved, its logo and blocks are in letters, or it
-	is a campaign with a page on the web app."""
+	is a gift page, a trip or a campaign that the web app shows."""
 	return bool(
 		doc.doctype == LOOK
 		or (doc.doctype == CAMPAIGN and doc.status != "Draft")
+		or (doc.doctype == GIFT_PAGE and doc.is_active)
+		or (doc.doctype == TRIP and doc.status in ("Planning", "Open", "Full"))
 		or doc.get("publish_on_web")
 		or doc.get("is_published")
 		or doc.get("status") in ("Sent", "Approved")

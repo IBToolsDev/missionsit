@@ -52,7 +52,7 @@ const RICH = ['Text Editor', 'HTML Editor']
 
       <section v-for="(section, i) in data.sections" :key="i" class="mt-8">
         <h2 v-if="section.label" class="heading t-h4 mb-3">{{ section.label }}</h2>
-        <dl class="grid gap-x-8 gap-y-4 border-t border-ink/10 pt-4 sm:grid-cols-2">
+        <dl class="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-ink/10 pt-4 sm:grid-cols-2">
           <div
             v-for="f in section.fields"
             :key="f.fieldname"
@@ -70,16 +70,18 @@ const RICH = ['Text Editor', 'HTML Editor']
                 height="16rem"
               />
               <a v-else-if="f.fieldtype === 'Attach'" :href="f.value" class="font-medium text-airmail hover:underline">{{ __('Open the file') }}</a>
-              <table v-else-if="f.columns" class="mt-1 w-full text-left text-sm">
-                <thead class="text-ink-soft">
-                  <tr><th v-for="c in f.columns" :key="c.fieldname" class="py-1.5 pr-4 font-medium">{{ c.label }}</th></tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(row, r) in f.rows" :key="r" class="border-t border-ink/10">
-                    <td v-for="c in f.columns" :key="c.fieldname" class="py-2 pr-4">{{ row[c.fieldname] }}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <div v-else-if="f.columns" class="mt-1 overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="text-ink-soft">
+                    <tr><th v-for="c in f.columns" :key="c.fieldname" class="py-1.5 pr-4 font-medium">{{ c.label }}</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(row, r) in f.rows" :key="r" class="border-t border-ink/10">
+                      <td v-for="c in f.columns" :key="c.fieldname" class="whitespace-pre-line py-2 pr-4">{{ row[c.fieldname] }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
               <span v-else class="whitespace-pre-line">{{ f.fieldtype === 'Select' ? __(f.value) : f.value }}</span>
             </dd>
           </div>

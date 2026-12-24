@@ -33,7 +33,10 @@ from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church 
 	may_add_church,
 )
 
+PLEDGE = "Mit Stewardship Pledge"
+RECURRING = "Mit Stewardship Recurring Donation"
 # How many of each frequency fall in a month, for turning commitments into a monthly figure.
+# A one-time pledge is not ongoing support, so it does not count.
 PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
 
 MONTHS = 12
@@ -163,6 +166,27 @@ def in_one_currency(records, currency: str | None = None) -> tuple[list, str | N
 		currency = max(found, key=lambda name: (found[name], name == own), default=own)
 	counted = [r for r in records if (r.get("currency") or own) == currency]
 	return counted, currency, len(records) - len(counted)
+
+
+def monthly_rows(doctype: str, filters: dict, fields: tuple[str, ...] = (), read=rows) -> list:
+	"""The pledges or recurring gifts that match *filters* and repeat, each with its worth a month in `monthly`."""
+	found = read(
+		doctype,
+		filters={**filters, "frequency": ["in", list(PER_MONTH)]},
+		fields=["name", "amount", "frequency", "currency", *fields],
+	)
+	for record in found:
+		record.monthly = flt(record.amount) * PER_MONTH[record.frequency]
+	return found
+
+
+def commitments(filters: dict, statuses: tuple[str, ...] = ("Giving",), read=rows) -> tuple[list, list]:
+	"""The support behind every monthly figure: the pledges with one of *statuses*, and the active recurring
+	gifts, that match *filters*. A recurring gift that pays one of those pledges counts once, with the pledge."""
+	pledges = monthly_rows(PLEDGE, {**filters, "status": ["in", statuses]}, ("church",), read)
+	counted = {pledge.name for pledge in pledges}
+	gifts = monthly_rows(RECURRING, {**filters, "status": "Active"}, ("pledge",), read)
+	return pledges, [gift for gift in gifts if gift.pledge not in counted]
 
 
 def left_out_text(count: int) -> str:

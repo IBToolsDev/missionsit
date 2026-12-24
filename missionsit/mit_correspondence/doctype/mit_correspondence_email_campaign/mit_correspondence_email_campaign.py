@@ -11,6 +11,7 @@ from missionsit.mit_configs.editor import renderer
 from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_correspondence_mailing_list import (
 	get_member_supporters,
 )
+from missionsit.mit_correspondence.letters import mark_letter_sent
 from missionsit.mit_correspondence.unsubscribe import SUPPORTER, get_unsubscribe_options
 from missionsit.pictures import publish_pictures
 
@@ -69,7 +70,8 @@ class MitCorrespondenceEmailCampaign(Document):
 			)
 		# This counts as a change, so a form opened before it cannot set the campaign back to unsent.
 		self.db_set({"status": "Sent", "sent_date": frappe.utils.now(), "recipients_count": len(recipients)})
-		self._mark_letter_sent()
+		if self._linked():
+			mark_letter_sent(*self._linked())
 		return {"count": len(recipients)}
 
 	def _refuse_without_readers(self) -> None:
@@ -84,17 +86,6 @@ class MitCorrespondenceEmailCampaign(Document):
 		frappe.throw(
 			frappe._("No supporter of {0} has an email address and email consent.").format(missionary)
 		)
-
-	def _mark_letter_sent(self) -> None:
-		"""Mark the linked letter Sent, dated today when it has no date: the Sending Plan finds it by both. Its
-		last writer stays named, because only pictures that this person may open are published."""
-		if not self._linked():
-			return
-		doctype, name = self._linked()
-		date_field = renderer.get_config(doctype)["date_field"]
-		date, writer = frappe.db.get_value(doctype, name, [date_field, "modified_by"])
-		values = {"status": "Sent", date_field: date or frappe.utils.today()}
-		frappe.db.set_value(doctype, name, values, modified_by=writer)
 
 	def get_message(self) -> str:
 		"""The email body: the linked Prayer Letter or Newsletter, else this campaign's own blocks, else its old

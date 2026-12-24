@@ -182,7 +182,9 @@ class TestModuleHomes(IntegrationTestCase):
 			self.assertEqual("Donations" in {card["name"] for card in dashboard["cards"]}, gifts, role)
 			self.assertEqual("donations" in {trend["key"] for trend in dashboard["trends"]}, gifts, role)
 			self.assertEqual(dashboard["prayers"] is not None, prayers, role)
-			self.assertEqual(dashboard["web_app"]["donation_pages"] is not None, gifts, role)
+			self.assertEqual(
+				"Donation pages" in {figure["label"] for figure in dashboard["web_app"]}, gifts, role
+			)
 			self.assertEqual(frappe.get_message_log(), [], role)
 
 	def test_the_overview_offers_an_account_only_what_it_can_use(self):
@@ -286,7 +288,7 @@ class TestMoney(IntegrationTestCase):
 
 		def pledged() -> tuple[dict, dict]:
 			home = missionary_home.get_home()
-			stat = next(s for s in home["stats"] if s["label"] == "Pledged a month")
+			stat = next(s for s in home["stats"] if s["label"] == "Committed a month")
 			return stat, next(s for s in home["sections"] if s["key"] == "support")["rows"][0]
 
 		with self.set_user(user):

@@ -7,8 +7,12 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from missionsit.mit_prayer_wall.doctype.mit_prayer_alert.mit_prayer_alert import get_reachable_people
+from missionsit.mit_prayer_wall.doctype.mit_prayer_alert.mit_prayer_alert import (
+	get_link_options,
+	get_reachable_people,
+)
 from missionsit.mit_prayer_wall.people import check_same_missionary
+from missionsit.pictures import publish_pictures
 
 UPDATE = "Mit Prayer Update"
 
@@ -34,6 +38,7 @@ class MitPrayerUpdate(Document):
 		if not self.body:
 			frappe.throw(_("Write the update before you send it."))
 		people = get_reachable_people(self.prayer_team)
+		publish_pictures(self)
 		for person in people:
 			frappe.sendmail(
 				recipients=[person["email"]],
@@ -41,6 +46,7 @@ class MitPrayerUpdate(Document):
 				message=self.body,
 				reference_doctype=self.doctype,
 				reference_name=self.name,
+				**get_link_options(person),
 			)
 		self.status = "Sent"
 		self.flags.status_change = True

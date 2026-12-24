@@ -37,7 +37,7 @@ const words = computed(() => {
     },
     Unsubscribed: {
       title: __('You get no updates from {0}', [missionary]),
-      text: __('Nothing more goes to {0}.', [email]),
+      text: __('No more letters or prayer team emails go to {0}.', [email]),
       yes: __('Get them again'),
     },
   }[status]

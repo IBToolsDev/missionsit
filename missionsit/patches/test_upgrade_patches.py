@@ -49,7 +49,7 @@ class TestUpgradePatches(IntegrationTestCase):
 	def make_trip(self) -> str:
 		return make({"doctype": "Mit Trips", "trip_name": "Upgrade Trip", "missionary": self.missionary}).name
 
-	def test_a_letter_that_a_campaign_emailed_becomes_sent(self):
+	def test_a_letter_that_a_campaign_or_a_mailing_sent_becomes_sent(self):
 		letters = [
 			make(
 				{
@@ -58,10 +58,10 @@ class TestUpgradePatches(IntegrationTestCase):
 					"missionary": self.missionary,
 				}
 			).name
-			for status in ("Sent", "Draft", "Sent by Hand")
+			for status in ("Sent", "Draft", "Sent by Hand", "Posted")
 		]
 		campaigns = (("Sent", "2026-12-09 08:00:00"), ("Draft", None), ("Sent", None))
-		for name, (status, sent_date) in zip(letters, campaigns, strict=True):
+		for name, (status, sent_date) in zip(letters, campaigns, strict=False):
 			make(
 				{
 					"doctype": "Mit Correspondence Email Campaign",
@@ -72,6 +72,17 @@ class TestUpgradePatches(IntegrationTestCase):
 					"sent_date": sent_date,
 				}
 			)
+		make(
+			{
+				"doctype": "Mit Correspondence Postal Mailing",
+				"mailing_title": "Upgrade Mailing",
+				"missionary": self.missionary,
+				"piece": "Prayer Letter",
+				"prayer_letter": letters[3],
+				"mailing_date": "2026-12-10",
+				"status": "Sent",
+			}
+		)
 		mark_emailed_letters_sent.execute()
 		found = [
 			frappe.db.get_value("Mit Correspondence Prayer Letter", name, ["status", "letter_date"])
@@ -79,7 +90,7 @@ class TestUpgradePatches(IntegrationTestCase):
 		]
 		self.assertEqual(
 			[(status, str(date)) for status, date in found],
-			[("Sent", "2026-12-09"), ("Draft", "None"), ("Draft", "None")],
+			[("Sent", "2026-12-09"), ("Draft", "None"), ("Draft", "None"), ("Sent", "2026-12-10")],
 		)
 
 	def test_a_deleted_contact_leaves_its_household_and_gift(self):

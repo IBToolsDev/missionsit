@@ -10,8 +10,6 @@ security plans and reports. A Tentmaker sees their own work, and an admin that o
 tentmakers in their reach (missionsit.tentmaker_scope).
 """
 
-from collections import Counter
-
 import frappe
 from frappe import _, _lt
 from frappe.utils import getdate
@@ -337,10 +335,7 @@ def _applications() -> dict:
 def _income() -> dict:
 	months = mh.month_keys()
 	found = mh.rows(INCOME, {"income_date": [">=", months[0]]}, ["name", "income_date", "amount", "currency"])
-	currency = _main_currency(found)
-	found_amounts = [(r.amount, r.currency) for r in found]
-	left_out = mh.sum_in_currency(found_amounts, currency)[1]
-	counted = [r for r in found if (r.currency or currency) == currency]
+	counted, currency, left_out = mh.in_one_currency(found)
 	return mh.section(
 		"chart",
 		"income",
@@ -355,14 +350,6 @@ def _income() -> dict:
 		total_label=mh.join(_("earned in the last 12 months"), mh.left_out_text(left_out)),
 		empty=_("No income recorded in the last 12 months."),
 	)
-
-
-def _main_currency(records) -> str | None:
-	"""The currency that most of *records* are in, and the site's own when they are even. A chart has one
-	scale, so it shows one currency."""
-	site_currency = frappe.db.get_default("currency")
-	found = Counter(r.currency or site_currency for r in records)
-	return max(found, key=lambda c: (found[c], c == site_currency), default=site_currency)
 
 
 def _countries() -> dict:

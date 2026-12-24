@@ -10,6 +10,7 @@ from frappe.utils import today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship.test_stewardship_records import make_account, make_supporter
+from missionsit.patches import drop_donations_by_fund_chart
 from missionsit.test_module_homes import use_currency
 
 DONATION = "Mit Stewardship Donation"
@@ -234,6 +235,34 @@ class TestTotals(IntegrationTestCase):
 			left_out[doctype] = doc.get_onload("left_out")
 		self.assertIn("2 amounts", left_out.pop(ACCOUNT))
 		self.assertEqual(set(left_out.values()), {"1 amount in another currency is not counted."})
+
+	def test_no_chart_adds_gifts_in_different_currencies(self):
+		chart = "Donations by Fund"
+		if not frappe.db.exists("Dashboard Chart", chart):
+			make(
+				{
+					"doctype": "Dashboard Chart",
+					"chart_name": chart,
+					"chart_type": "Group By",
+					"document_type": DONATION,
+					"group_by_based_on": "fund",
+					"group_by_type": "Count",
+					"filters_json": "[]",
+				}
+			)
+		dashboard = make(
+			{
+				"doctype": "Dashboard",
+				"dashboard_name": "Fund Test",
+				"charts": [{"chart": "Pledges by Status"}, {"chart": chart}],
+			}
+		)
+		drop_donations_by_fund_chart.execute()
+		self.assertFalse(frappe.db.exists("Dashboard Chart", chart))
+		self.assertEqual([row.chart for row in dashboard.reload().charts], ["Pledges by Status"])
+		sums = {"module": ["like", "Mit %"], "is_standard": 1}
+		self.assertFalse(frappe.get_all("Dashboard Chart", {**sums, "group_by_type": "Sum"}))
+		self.assertFalse(frappe.get_all("Dashboard Chart", {**sums, "chart_type": "Sum"}))
 
 	def test_a_trip_in_another_currency_counts_its_own(self):
 		self.gift(100)

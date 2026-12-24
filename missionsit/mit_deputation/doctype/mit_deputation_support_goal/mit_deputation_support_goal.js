@@ -1,7 +1,7 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 
-// Support Goal: progress is worked out from the missionary's pledges whenever one changes;
+// Support Goal: progress is worked out from the missionary's pledges and recurring gifts whenever one changes;
 // Work out again does it now, and the bar under the title shows how far it has come.
 
 frappe.ui.form.on("Mit Deputation Support Goal", {

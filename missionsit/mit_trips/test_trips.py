@@ -365,6 +365,33 @@ class TestTrips(IntegrationTestCase):
 			self.assertEqual(editor.get_look(UPDATE, update.missionary)["display_name"], "Trips chosen")
 			self.assertTrue(editor.preview(UPDATE, update.as_dict()))
 
+	def test_who_only_reads_an_update_sees_it_as_it_is_saved(self):
+		_user, missionary = make_missionary("shown")
+		admin = make(
+			{
+				"doctype": "User",
+				"email": "trips-admin@example.com",
+				"first_name": "Trips Admin",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Organization Admin"}],
+			}
+		).name
+		organization = {"doctype": ORGANIZATION, "organization_name": "Trips Shown Agency"}
+		organization = make({**organization, "admin_user": admin}).name
+		ours = make(
+			{"doctype": UPDATE, "trip": trip("Test Shown Trip", missionary).name, "title": "As Saved"}
+		)
+		edited = {**ours.as_dict(), "title": "Not Saved"}
+		self.assertIn("Not Saved", editor.preview(UPDATE, edited))
+		with self.set_user(admin):
+			self.assertRaises(frappe.PermissionError, editor.preview, UPDATE, edited)
+		frappe.db.set_value(MISSIONARY, missionary, "organization", organization)
+		with self.set_user(admin):
+			self.assertFalse(frappe.has_permission(UPDATE, "write", doc=ours.name))
+			shown = editor.preview(UPDATE, edited)
+		self.assertIn("As Saved", shown)
+		self.assertNotIn("Not Saved", shown)
+
 	def test_an_expense_takes_the_missionary_of_its_trip_and_keeps_it(self):
 		_user, missionary = make_missionary("spender")
 		_user, successor = make_missionary("successor")
@@ -396,7 +423,7 @@ class TestTrips(IntegrationTestCase):
 	def test_support_raised_leaves_out_trips_in_another_currency(self):
 		user, missionary = make_missionary("share")
 		ours = trip("Test Share Trip", missionary, currency=frappe.db.get_default("currency"), total_goal=100)
-		trip("Test Share Other Trip", missionary, currency="KES", total_goal=100000)
+		theirs = trip("Test Share Other Trip", missionary, currency="KES", total_goal=100000)
 		goer = make(
 			{"doctype": PARTICIPANT, "trip": ours.name, "full_name": "Test Share Goer", "status": "Confirmed"}
 		)
@@ -407,9 +434,12 @@ class TestTrips(IntegrationTestCase):
 		self.assertEqual(stat["value"], "50%")
 		self.assertIn("1 trip", stat["hint"])
 
-		with patch.object(frappe.db, "get_default", return_value=None):
-			stat = _support_raised(*_trips_and_team())
-		self.assertIn("2 trips", stat["hint"], "no site currency, so the two cannot be added")
+		# With more trips in another currency than in the site's own, the figure is about those.
+		trip("Test Share Third Trip", missionary, currency="KES", total_goal=100000)
+		goer.db_set({"trip": theirs.name, "amount_raised": 50000})
+		stat = _support_raised(*_trips_and_team())
+		self.assertEqual(stat["value"], "25%")
+		self.assertIn("1 trip", stat["hint"])
 
 	def test_home_warns_only_of_trips_it_names(self):
 		user, missionary = make_missionary("warn")

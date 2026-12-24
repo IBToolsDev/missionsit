@@ -136,7 +136,7 @@ def get_record(doctype: str, name: str) -> dict:
 		elif df.fieldtype in RICH_TYPES:
 			entry["value"] = sanitize_html(value, always_sanitize=True)
 		else:
-			entry["value"] = value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
+			entry["value"] = _format(value, df, doc)
 		current["fields"].append(entry)
 	if current["fields"]:
 		sections.append(current)
@@ -153,6 +153,14 @@ def get_record(doctype: str, name: str) -> dict:
 
 
 # --- Helpers ---------------------------------------------------------------------------------
+
+
+def _format(value, df, doc):
+	"""*value* of the field *df* as the desk writes it. The page shows a small text as plain lines, so a line
+	break in it, which Frappe writes as <br>, stays a line break."""
+	if df.fieldtype == "Small Text":
+		return re.sub(r"<br\s*/?>", "\n", value or "")
+	return value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
 
 
 def _linked_doctype(df, row) -> str | None:
@@ -304,6 +312,6 @@ def _table(df, rows) -> dict:
 
 def _cell(df, row) -> str:
 	if df.fieldtype != "Text Editor":
-		return frappe.format_value(row.get(df.fieldname), df, row)
+		return _format(row.get(df.fieldname), df, row)
 	lines = re.sub(r"<br\s*/?>|</p>|</div>", "\n", row.get(df.fieldname) or "")
 	return ", ".join(line.strip() for line in html.unescape(strip_html_tags(lines)).splitlines() if line.strip())

@@ -111,7 +111,7 @@
 - Missions conferences, with the date to apply by and your speaking times
 - Love offerings and honoraria recorded per visit and linked to the monthly pledge a church made afterwards
 - Prayer cards, displays and other materials, with how many are left worked out from what each visit handed out
-- A support goal whose progress comes from your pledges in the currency of the goal, shown on the Deputation home
+- A support goal whose progress comes from your pledges, promised and giving, and your active recurring gifts, in the currency of the goal, shown on the Deputation home
 - The menu has three groups of five lists: Churches, On the Road, and Support
 - Questionnaires: the doctrinal or missions questions a church asks before it votes on support, with your answers, the files each side sent, and when it came, is due and went back. Fill from Past Answers copies your latest answer to the same question from another questionnaire, and the Deputation home lists those still to answer, soonest due first, with how many questions are answered
 
@@ -119,17 +119,17 @@
 - Prayer letters written in the desk for a missionary's supporters, in one shared Editor: Layout, Edit (type on the page itself) and Preview, with 20 block types (photos, prayer and praise lists, quotes, buttons, progress bars, video, HTML and more)
 - Saved blocks and block groups in the Blocks section of the Editor tab (Configs, Settings), offered when you add a block; each missionary can have their own style (name, logo, colors, signature, give link)
 - One letter goes out as email, PDF, print, SMS or a web page. Publish on Web gives the letter a lasting link of its own (/letter/<id>), with a QR code and a share link for printed cards and social media. An email greets each reader by name; the web page, the print, the PDF and the text message say "friend" in its place
-- Readers see the pictures of what is published or sent (letters, web pages, stories, galleries and profiles) without a login: a picture that was private gets a public copy at that moment. Every other file stays private
+- Readers see the pictures of what is published or sent (letters, web pages, stories, galleries, profiles, trips, gift pages and prayer updates) without a login: a picture that was private gets a public copy at that moment. Every other file stays private
 - Newsletters: numbered issues of a missionary's news, sent by an Email Campaign and published on the web at their own link (/newsletter/<id>)
 - Bulletin inserts: a half page for a supporting church's Sunday bulletin, printed two to a letter sheet to cut in half
 - Prayer cards in three sizes (postcard, wallet and bookmark), with a photo, name and tagline on the front and prayer points on the back, printed several to a letter sheet with crop marks for double-sided printing
 - On paper, buttons, videos and the give link print as QR codes, so readers can still follow them. On cards and inserts the give code keeps the bottom right corner, and a text that is too long is cut before it
 - Email campaigns with a scheduled send date, to the supporters of their missionary (or of one mailing list) who gave email consent; each goes out within an hour of its time, and marks the prayer letter or newsletter it sends as Sent. A campaign that cannot be sent says why in a comment, and the Correspondence home lists it
-- An unsubscribe link in campaigns, prayer reminders and trip updates to prayer partners. It needs no login, stops that kind of email, and the same page turns it on again
+- An unsubscribe link in campaigns, emails to a prayer team, prayer reminders and trip updates to prayer partners. It needs no login, and the same page turns the emails on again. In a campaign or a prayer team email it takes back Email Consent, which stops both; the others stop only their own kind
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
 - Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week. A thank-you that still waits follows its gift when the supporter or the amount is corrected
 - Mailing lists: named groups of a missionary's supporters, filled by how each likes to hear from you. An email campaign can send to one list instead of to every supporter
-- Postal mailings: a batch of paper letters or cards to a list, or to the supporters who prefer paper, with postage, a sheet of address labels to print, and a log entry for each supporter when it is sent. A household with a mailing address gets one piece and one label
+- Postal mailings: a batch of paper letters or cards to a list, or to the supporters who prefer paper, with postage, a sheet of address labels to print, and a log entry for each supporter when it is sent. Mark sent also marks the prayer letter in it as Sent. A household with a mailing address gets one piece and one label
 - Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners, each for a supporter or a contact of any other kind
 - Interactions on each supporter (calls, emails, meetings, gifts), so anyone looking at the record sees the whole relationship, and a list of active supporters no one has heard from in 90 days
 - The menu has three groups of five lists: Keep in Touch, Letters and Print, and Sending
@@ -205,7 +205,7 @@
 - An accepted trip application promotes the applicant to a trip participant
 - An online gift is recorded when its giver comes back from the payment page. An hourly job asks Stripe about those who did not come back, and what nobody paid is deleted after 30 days
 - A daily job records the payments of the gifts that repeat, and cancels those that have ended at Stripe
-- The daily scheduler advances recurring donations that are due, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
+- The daily scheduler advances recurring donations that are due, and creates follow-up tasks for birthdays, anniversaries and lapsed donors
 - The Configs menu has a settings page for each module, with that module's automatic jobs and the number of days its home looks ahead or back (receipts due, trips leaving soon, permits to renew and more). Each starts at the number the app has always used
 
 ### Privacy and AI
@@ -351,7 +351,7 @@ Every app DocType is prefixed with its module (`Mit <Module> <Name>`), matching 
 
 **After-install data** (`missionsit/setup/__init__.py` → `after_install`) is user-owned starter data applied once on new installs only. Users can modify or delete it freely; it will not be recreated on migration.
 
-**Patches** (`patches.txt`) are versioned, one-time data migrations. Append to `patches.txt`, never insert above existing entries.
+**Patches** (`patches.txt`) are versioned, one-time data migrations. Add a new line directly above the last one, `work_out_totals_again`, which stays last because it works out the totals after every other correction. When a new patch changes amounts, also change the comment behind that last line, so that sites that already ran it run it again.
 
 ## 🔑 License: MIT-0
 
