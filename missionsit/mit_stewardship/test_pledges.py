@@ -206,6 +206,17 @@ class TestPledges(IntegrationTestCase):
 		pledge.db_set({"status": "Giving", "frequency": "One-time"})
 		self.assertEqual(committed(), {125})
 
+	def test_a_recurring_gift_in_another_currency_than_its_pledge_counts_too(self):
+		goal = self.goal(100, currency="USD")
+		self.recurring(60, self.pledge(10), currency="EUR", frequency="Quarterly")
+		frappe.set_user(self.user)
+		committed = next(s for s in stewardship.get_home()["stats"] if s["label"] == "Committed a month")
+		self.assertIn("20.00", committed["value"])
+		self.assertIn("10.00", committed["value"])
+		frappe.set_user("Administrator")
+		goal.run_method("onload")
+		self.assertIn("1 amount in another currency", goal.get_onload("left_out"))
+
 	def test_a_promise_that_a_recurring_gift_pays_is_not_promised_again(self):
 		frappe.db.set_value("Mit Directory Missionaries", self.missionary, "full_support_target", 1000)
 		self.pledge(40, status="Promised")

@@ -182,11 +182,13 @@ def monthly_rows(doctype: str, filters: dict, fields: tuple[str, ...] = (), read
 
 def commitments(filters: dict, statuses: tuple[str, ...] = ("Giving",), read=rows) -> tuple[list, list]:
 	"""The support behind every monthly figure: the pledges with one of *statuses*, and the active recurring
-	gifts, that match *filters*. A recurring gift that pays one of those pledges counts once, with the pledge."""
+	gifts, that match *filters*. A recurring gift that pays one of those pledges counts once, with the pledge.
+	One in another currency counts beside it, because the pledge does not say what it is worth."""
+	site_currency = frappe.db.get_default("currency")
 	pledges = monthly_rows(PLEDGE, {**filters, "status": ["in", statuses]}, ("church",), read)
-	counted = {pledge.name for pledge in pledges}
+	counted = {(pledge.name, pledge.currency or site_currency) for pledge in pledges}
 	gifts = monthly_rows(RECURRING, {**filters, "status": "Active"}, ("pledge",), read)
-	return pledges, [gift for gift in gifts if gift.pledge not in counted]
+	return pledges, [gift for gift in gifts if (gift.pledge, gift.currency or site_currency) not in counted]
 
 
 def left_out_text(count: int) -> str:

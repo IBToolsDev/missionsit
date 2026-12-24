@@ -44,6 +44,13 @@ class RecurringGivingTestCase(OnlineGivingTestCase):
 		checkout.reload()
 		return frappe.get_doc(RECURRING, checkout.recurring_donation)
 
+	def make_pledge(self, **values):
+		"""A promise of the giver, from before they give online."""
+		supporter = {"doctype": SUPPORTER, "missionary": self.missionary, "email": EMAIL}
+		supporter = make({**supporter, "full_name": "Lydia Purple"}).name
+		pledge = {"doctype": PLEDGE, "supporter": supporter, "start_date": "2026-01-01", "amount": 40}
+		return make({**pledge, "currency": "USD", "frequency": "Monthly", "status": "Promised", **values})
+
 	def get_subscription(self, gift):
 		return self.stripe.stored[gift.gateway_subscription_id]
 
@@ -89,15 +96,17 @@ class TestStart(RecurringGivingTestCase):
 		self.assertEqual((donation.amount, donation.supporter), (40, gift.supporter))
 
 	def test_the_gift_pays_the_only_pledge_of_its_giver(self):
-		supporter = {"doctype": SUPPORTER, "missionary": self.missionary, "email": EMAIL}
-		supporter = make({**supporter, "full_name": "Lydia Purple"}).name
-		pledge = {"doctype": PLEDGE, "supporter": supporter, "start_date": "2026-01-01", "amount": 40}
-		pledge = make({**pledge, "currency": "USD", "frequency": "Monthly", "status": "Promised"})
+		pledge = self.make_pledge()
 		self.assertEqual(self.give(amount="40").pledge, pledge.name)
 		pledge.reload()
 		self.assertEqual((pledge.received, pledge.status), (40, "Giving"))
 		# A second gift is on top of the pledge.
 		self.assertFalse(self.give(amount="5").pledge)
+
+	def test_a_gift_pays_only_a_pledge_in_its_own_currency(self):
+		self.make_pledge(amount=10)
+		euros = self.make_page("Gifts in euros", currency="EUR", allow_recurring=1)
+		self.assertFalse(self.give(page=euros, amount="100").pledge)
 
 	def test_a_first_payment_that_fails_starts_nothing(self):
 		checkout = self.start_and_get(frequency="Monthly")

@@ -290,7 +290,7 @@ def _start_recurring(checkout, subscription, payment, gift: dict) -> str:
 		{
 			"doctype": RECURRING,
 			**{field: value for field, value in gift.items() if field != "campaign"},
-			"pledge": _find_pledge(gift["supporter"]),
+			"pledge": _find_pledge(gift["supporter"], payment.currency),
 			"amount": payment.amount,
 			"currency": payment.currency,
 			"frequency": checkout.frequency,
@@ -306,11 +306,13 @@ def _start_recurring(checkout, subscription, payment, gift: dict) -> str:
 	return doc.insert(ignore_permissions=True).name
 
 
-def _find_pledge(supporter: str) -> str | None:
-	"""The pledge that a new recurring gift of *supporter* pays: their only one, as on the form, unless another
-	recurring gift pays it already."""
+def _find_pledge(supporter: str, currency: str) -> str | None:
+	"""The pledge that a new recurring gift of *supporter* in *currency* pays: their only one in it, as on the
+	form, unless another recurring gift pays it already. An empty currency is the site's own."""
 	regular = {"status": ["in", ["Promised", "Giving"]], "frequency": ["!=", ONE_TIME]}
-	pledges = frappe.get_all(PLEDGE, filters={"supporter": supporter, **regular}, pluck="name")
+	found = frappe.get_all(PLEDGE, filters={"supporter": supporter, **regular}, fields=["name", "currency"])
+	site_currency = frappe.db.get_default("currency")
+	pledges = [pledge.name for pledge in found if (pledge.currency or site_currency) == currency]
 	if len(pledges) != 1 or frappe.db.exists(RECURRING, {"pledge": pledges[0], "status": "Active"}):
 		return None
 	return pledges[0]
