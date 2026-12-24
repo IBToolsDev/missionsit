@@ -54,6 +54,7 @@
   },
   {
    "default": "0",
+   "description": "On the web app, every visitor sees a published page with the missionary's name, status and field country. Where it is not safe to name the country, keep the page unpublished.",
    "fieldname": "is_published",
    "fieldtype": "Check",
    "in_list_view": 1,
@@ -86,7 +87,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-23 14:50:17.600983",
+ "modified": "2026-12-23 20:33:20.676101",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Missionary Profile Page",
