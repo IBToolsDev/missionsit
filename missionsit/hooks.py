@@ -814,6 +814,7 @@ permission_query_conditions = {
 	"Mit Trips Activity": "missionsit.missionary_scope.trip_conditions",
 	"Mit Trips Local Contact": "missionsit.missionary_scope.trip_conditions",
 	"Mit Directory Organizations": "missionsit.missionary_scope.organization_conditions",
+	"File": "missionsit.missionary_scope.file_conditions",
 	# While AI is off, no list shows a Flow agent (missionsit.ai.flow_switch).
 	"Flow Agent": "missionsit.ai.flow_switch.agent_query_conditions",
 }

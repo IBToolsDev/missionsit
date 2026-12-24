@@ -246,6 +246,23 @@ class TestMissionaryMatrix(ScopeMatrixCase):
 				records_follow_missionary.execute()
 				self.assertEqual(frappe.db.get_value(doctype, moved, "missionary"), self.people["other"])
 
+	def test_the_file_list_names_only_the_files_of_records_the_user_may_open(self):
+		names = {}
+		for doctype in scoped_doctypes("missionary"):
+			for record, whose in self.add_rows(doctype, "missionary", self.people).items():
+				link = {"attached_to_doctype": doctype, "attached_to_name": record}
+				names[add_row("File", is_private=1, file_name=f"{doctype} {whose}", **link)] = link
+		for user in self.users.values():
+			frappe.set_user(user)
+			listed = set(frappe.get_list("File", {"name": ["in", list(names)]}, pluck="name", limit=0))
+			expected = {
+				name
+				for name, link in names.items()
+				if frappe.has_permission(link["attached_to_doctype"], "read", link["attached_to_name"])
+			}
+			self.assertEqual(listed, expected, user)
+			self.assertTrue(listed, user)
+
 	def test_every_link_names_only_what_the_user_may_read(self):
 		"""Every link field, on a record or in its tables, to a doctype whose records belong to somebody."""
 		scoped = {*scoped_doctypes("missionary"), *scoped_doctypes("trip")}
