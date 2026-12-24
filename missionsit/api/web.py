@@ -30,6 +30,7 @@ from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web
 	is_signup_open,
 )
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_stewardship.online_giving import get_closed_reason
 from missionsit.mit_trips.doctype.mit_trips.mit_trips import takes_applications
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
 from missionsit.mit_web_app.doctype.mit_web_app_missionary_profile_page.mit_web_app_missionary_profile_page import (
@@ -74,13 +75,15 @@ def get_site() -> dict:
 	portal = frappe.get_cached_doc("Mit Configs Web App Settings")
 	profiles = _published_profiles()
 	countries = {p["field_country"] for p in profiles if p.get("field_country")}
+	giving_closed = get_closed_reason()
 	return {
 		"title": portal.portal_title or _("Missions"),
 		"welcome": portal.welcome_message or "",
 		"footer": portal.footer_text or "",
 		"currency": frappe.db.get_default("currency") or "",
 		"enable_signups": is_signup_open(),
-		"enable_donations": bool(portal.enable_donations),
+		"enable_donations": not giving_closed,
+		"giving_closed": giving_closed or "",
 		"enable_trip_applications": bool(portal.enable_trip_applications),
 		"enable_prayer_requests": _portal_on("enable_prayer_requests"),
 		"enable_marketplace_posts": _portal_on("enable_marketplace_posts"),
@@ -485,7 +488,7 @@ def get_portal() -> dict:
 	user = frappe.session.user
 	if user == "Guest":
 		frappe.throw(_("Sign in to see your member portal."), frappe.PermissionError)
-	email = frappe.db.get_value("User", user, "email") or user
+	email = get_own_email()
 	supporters = frappe.get_all("Mit Contacts Supporter", filters={"email": email}, pluck="name")
 
 	donations, recurring, pledges = [], [], []
@@ -500,8 +503,19 @@ def get_portal() -> dict:
 		recurring = frappe.get_all(
 			"Mit Stewardship Recurring Donation",
 			filters={"supporter": ["in", supporters], "status": ["in", ["Active", "Paused"]]},
-			fields=["name", "amount", "currency", "frequency", "status", "next_payment_date", "missionary"],
+			fields=[
+				"name",
+				"amount",
+				"currency",
+				"frequency",
+				"status",
+				"next_payment_date",
+				"missionary",
+				"stripe_account",
+			],
 		)
+		for row in recurring:
+			row.can_stop = bool(row.pop("stripe_account"))
 		pledges = frappe.get_all(
 			"Mit Stewardship Pledge",
 			filters={"supporter": ["in", supporters], "status": ["in", ["Promised", "Giving", "Paused"]]},
@@ -530,6 +544,11 @@ def get_portal() -> dict:
 		"pledges": pledges,
 		"applications": applications,
 	}
+
+
+def get_own_email() -> str:
+	"""The email of the signed-in member, which finds what is theirs."""
+	return frappe.db.get_value("User", frappe.session.user, "email") or frappe.session.user
 
 
 def _given_this_year(supporters: list[str]) -> list[dict]:

@@ -13,6 +13,7 @@ from frappe import _
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_stewardship.online_giving import STRIPE_SETTINGS, get_stripe_account
 
 MISSIONARY = "Mit Directory Missionaries"
 SUPPORTER = "Mit Contacts Supporter"
@@ -20,7 +21,6 @@ STAGE = "Mit Deputation Partnership Stage"
 FUND = "Mit Stewardship Fund"
 PAGE = "Mit Stewardship Donation Page"
 SETTINGS = "Mit Configs Web App Settings"
-GATEWAY = "Payment Gateway Account"
 FAQ = "Mit Configs Faq"
 ARTICLE = "Help Article"
 JOB_API = "missionsit.mit_configs.page.configs.configs.set_daily_job"
@@ -151,7 +151,7 @@ def _exists(doctype: str, filters: dict | None = None) -> bool:
 
 
 def _checklist() -> list[dict]:
-	has_gateway_app = bool(frappe.db.exists("DocType", GATEWAY))
+	has_payments_app = bool(frappe.db.exists("DocType", STRIPE_SETTINGS))
 	portal_on = False
 	if frappe.db.exists("DocType", SETTINGS):
 		portal = frappe.get_cached_doc(SETTINGS)
@@ -198,11 +198,13 @@ def _checklist() -> list[dict]:
 		},
 		{
 			"label": _("Connect Stripe for online gifts"),
-			"hint": _("Add a Payment Gateway Account for Stripe and make it the default.")
-			if has_gateway_app
-			else _("Install the <b>payments</b> app, then add a Payment Gateway Account for Stripe."),
-			"done": _exists(GATEWAY, {"payment_gateway": ["like", "%Stripe%"]}) if has_gateway_app else False,
-			"doctype": GATEWAY if has_gateway_app else None,
+			"hint": _(
+				"Add a Stripe Settings record with your two keys. With more than one, choose it in Web App Settings."
+			)
+			if has_payments_app
+			else _("Install the <b>payments</b> app, then add a Stripe Settings record with your two keys."),
+			"done": bool(get_stripe_account()),
+			"doctype": STRIPE_SETTINGS if has_payments_app else None,
 		},
 		{
 			"label": _("Switch on the web app"),

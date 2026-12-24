@@ -9,8 +9,11 @@ somebody flips the switch.
 """
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint
+
+from missionsit.mit_stewardship.online_giving import get_stripe_accounts
 
 WEBSITE = "Website Settings"
 
@@ -23,9 +26,16 @@ class MitConfigsWebAppSettings(Document):
 		self.enable_signups = int(is_signup_open())
 		return self
 
+	def onload(self):
+		# The doctype is the payments app's, so a site may lack it and a Link to it would not do.
+		self.set_onload("stripe_accounts", get_stripe_accounts())
+
 	def validate(self):
 		# The API can send it as text, and "0" is not empty.
 		self.enable_signups = cint(self.enable_signups)
+		if self.has_value_changed("stripe_account") and self.stripe_account:
+			if self.stripe_account not in get_stripe_accounts():
+				frappe.throw(_("There is no Stripe Settings record named {0}.").format(self.stripe_account))
 
 	def on_update(self):
 		if self.has_value_changed("enable_signups"):

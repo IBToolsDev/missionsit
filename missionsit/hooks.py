@@ -200,9 +200,6 @@ doc_events = {
 		"on_update": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
 		"after_delete": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
 	},
-	"Payment Request": {
-		"on_update_after_submit": "missionsit.mit_stewardship.doctype.payments.stripe.on_payment_request_update",
-	},
 	# A church or agency account sees only the churches that a User Permission names (mit_directory_church.py).
 	# A Missionary and a Tentmaker find their own name on new records (missionsit.own_names).
 	"User": {
@@ -255,6 +252,11 @@ doc_events = {
 	},
 	"Mit Stewardship Donation Page": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"validate": "missionsit.mit_stewardship.ledger.check_accounts",
+	},
+	# Refused before the giver pays: a gift cannot go to the fund of another missionary.
+	"Mit Stewardship Checkout": {
+		"validate": "missionsit.mit_stewardship.ledger.check_accounts",
 	},
 	"Mit Stewardship Recurring Donation": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -660,6 +662,7 @@ permission_query_conditions = {
 	"Mit Stewardship Pledge": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Donation": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Donation Page": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Checkout": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Recurring Donation": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Ministry Task": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Interaction": "missionsit.missionary_scope.own_conditions",
@@ -834,6 +837,7 @@ has_permission = {
 	"Mit Stewardship Pledge": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Donation": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Donation Page": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Checkout": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Recurring Donation": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Ministry Task": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Interaction": "missionsit.missionary_scope.has_own_permission",
@@ -988,6 +992,9 @@ has_permission = {
 	"Flow Knowledge Source": "missionsit.ai.flow_switch.has_knowledge_source_permission",
 }
 
+# An Online Gift only tells how a gift came in. It does not keep the gift or its page from being deleted.
+ignore_links_on_delete = ["Mit Stewardship Checkout"]
+
 scheduler_events = {
 	"hourly": [
 		"missionsit.mit_correspondence.doctype.mit_correspondence_email_campaign.email_campaign_scheduler.send_due_campaigns",
@@ -999,6 +1006,14 @@ scheduler_events = {
 		"missionsit.mit_correspondence.follow_up_tasks.make_follow_up_tasks",
 		"missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment.send_reminders",
 		"missionsit.mit_trips.reminders.send_reminders",
+		"missionsit.mit_stewardship.online_giving.delete_unpaid_checkouts",
+	],
+	# Long, because they wait for Stripe.
+	"hourly_long": [
+		"missionsit.mit_stewardship.online_giving.check_open_checkouts",
+	],
+	"daily_long": [
+		"missionsit.mit_stewardship.online_giving.check_subscriptions",
 	],
 }
 

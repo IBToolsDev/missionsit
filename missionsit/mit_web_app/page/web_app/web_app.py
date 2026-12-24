@@ -16,6 +16,7 @@ from frappe.email.doctype.email_account.email_account import EmailAccount
 from missionsit import module_home as mh
 from missionsit.api.web import _active_campaigns, _donation_pages
 from missionsit.missionary_scope import missionary_for
+from missionsit.mit_stewardship.online_giving import get_stripe_account
 from missionsit.mit_web_app.doctype.mit_web_app_campaign.mit_web_app_campaign import get_path
 
 SETTINGS = "Mit Configs Web App Settings"
@@ -256,6 +257,10 @@ def _switches(portal) -> dict:
 	if not EmailAccount.find_default_outgoing():
 		hints["enable_subscriptions"] = _(
 			"Set up an outgoing Email Account first. Each signup is confirmed by email."
+		)
+	if not get_stripe_account():
+		hints["enable_donations"] = _(
+			"Set up Stripe first, in Web App Settings. Until then nobody can give online."
 		)
 	return mh.section(
 		"switches",

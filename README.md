@@ -21,7 +21,7 @@
 - One missionary manages supporters from first contact through active partnership, moving them through a partnership funnel (Contact, Appointment, Presentation, Partner, Lapsed) that a System Manager can customize for the site
 - Pledges track each supporter's commitment and frequency, with what has come in so far and the last gift, and the Stewardship home compares what was pledged for this month, quarter and year with the gifts received
 - Donations allocate to named funds (General Support, project funds), roll up to the missionary, and credit any linked pledge automatically
-- Recurring donations advance on their due date through a daily scheduler and record the gateway subscription when they renew
+- Recurring donations advance on their due date through a daily scheduler. One that is given by card follows Stripe: each payment is recorded as a gift, and one whose card fails shows on the Stewardship home as past its payment date
 - Each gift waits to be thanked in Gift Thank Yous, and a supporter's first gift also makes a task, so no gift goes unacknowledged
 - Referred By on each supporter names who introduced them, so a missionary can thank that person, and the referrer's Connections list everyone they introduced
 - Birthday, anniversary and lapsed-donor (no gift in 90 days) ministry tasks created each morning so follow-up stays on the calendar. Each kind has its own switch, and the 90 days are set, under Correspondence in Configs
@@ -81,8 +81,9 @@
 - The home shows gifts to thank, with a Mark thanked button, references still to come in, the home team and guests on their way, beside the partnership funnel, birthdays and the newest supporters
 
 ### Online giving
-- Stripe checkout donation pages with a fund picker and an optional recurring-gift toggle
-- Payment Request paid creates the Donation (and the Recurring Donation on renewals) itself, with the gateway subscription id for later changes
+- Gift pages at `/donate/<slug>` that take a gift by card in the page's currency, through Stripe's own payment page, so no card number ever reaches your site. Each page names its fund, its smallest gift and its own thank you
+- A page can also offer a gift every month, three months or year. Stripe charges the card each time. The missionary stops or pauses such a gift by its status, and a signed-in giver stops their own in the Member Portal
+- A gift that is paid is recorded by itself, once: with its supporter (found by email, or made), its fund and its campaign, and waiting to be thanked. **Online Gifts** lists what was started, paid and not paid
 - Themed campaigns (peer-to-peer, special project, matching) with their own goal and running total
 - Publishable missionary profile pages with a headline, photo, field summary and bio. Until a page is published, only admins and its own missionary see it
 - A member portal with signups, donations and trip applications that each sending organization can turn on
@@ -202,7 +203,8 @@
 ### Automatic actions
 - Each donation waits to be thanked in Gift Thank Yous and credits any linked pledge; a supporter's first gift also makes a task
 - An accepted trip application promotes the applicant to a trip participant
-- A paid payment request records a donation (and a recurring donation on renewals) by itself
+- An online gift is recorded when its giver comes back from the payment page. An hourly job asks Stripe about those who did not come back, and what nobody paid is deleted after 30 days
+- A daily job records the payments of the gifts that repeat, and cancels those that have ended at Stripe
 - The daily scheduler advances recurring donations that are due, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
 - The Configs menu has a settings page for each module, with that module's automatic jobs and the number of days its home looks ahead or back (receipts due, trips leaving soon, permits to renew and more). Each starts at the number the app has always used
 
@@ -282,7 +284,7 @@ The web app's pages:
 - **Trips**: the trips that are being planned or open, with a link to the application form of each one that takes applications. Visitors need no account.
 - **Contact us**: a message to the mission or to one missionary. It is kept under Contact Messages, and whoever answers it gets it by email.
 - **Give**: gift pages and campaigns, each linked to the missionary's profile. A campaign opens its own page, whose Give button opens the missionary's gift page while online giving is on.
-- **Member Portal**: a signed-in member's gifts, monthly giving, trip applications and upcoming trips. Under **Your work** (`/missions/portal/work`), a read-only list for each desk module their account can open. A list can name a record that the member may not open, such as a church; that row is plain text.
+- **Member Portal**: a signed-in member's gifts, monthly giving (with a button to stop a gift by card), trip applications and upcoming trips. Under **Your work** (`/missions/portal/work`), a read-only list for each desk module their account can open. A list can name a record that the member may not open, such as a church; that row is plain text.
 
 On a phone (narrower than 768px, or a touch screen whose shorter side is, so a turned phone too) the web app is laid out like an app: a header bar, the page, and a tab bar at the bottom. The website's tabs are Home, Missionaries, Prayer and Give; the Member Portal's are My giving, Trips and Your work. A More sheet holds the other pages and the account. From a tablet up it is a website with a top bar and a footer. Both layouts are in `missionsit/frontend/src/layouts/`, built on frappe-ui's `MobileShell`, `MobileNav` and `BottomSheet`. On a phone, a page that is pulled down from its top reads its data again; a page takes part with `pageResource()` or `readOnPull()` from `data.js`. When the read fails, the page keeps what it shows and a short message says so.
 
@@ -302,9 +304,16 @@ Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/tr
 
 ## ⚙️ Stripe setup
 
-1. Open **Payment Gateway Account** and create one with `payment_gateway` set to **Stripe**, `is_default` checked, and your Stripe keys.
-2. Create a **Mit Stewardship Donation Page**, set a slug, pick the missionary and fund, and tick **Allow recurring** if you want monthly gifts.
-3. Share the public link `/donate/<slug>`.
+1. Install Frappe's [payments](https://github.com/frappe/payments) app on the site.
+2. Open **Stripe Settings** and add a record with your publishable key and your secret key.
+3. With more than one such record, choose the one that gifts go to in **Configs > Web App Settings**.
+4. In the same place, switch on **Online Giving**.
+
+Then make a **Donation Page** with a missionary and a slug, tick **Allow Recurring Gifts** if you want monthly gifts, and share `/donate/<slug>`. A link from a campaign, `/donate/<slug>?campaign=<id>`, credits the gift to that campaign too. There is no webhook to set up: the site asks Stripe itself.
+
+For receipts of the gifts that repeat, switch on Stripe's email for successful payments. Gifts that repeat keep coming in while Online Giving is off, until each one is cancelled. Cancel or pause them here and not in Stripe, so that both say the same.
+
+Try it with Stripe's test keys first, and delete the test gifts afterwards: they count like any other gift until you do. Refund a gift in Stripe, and then correct or delete it here by hand. Other payment services than Stripe are not supported.
 
 ## 🆘 Support
 
