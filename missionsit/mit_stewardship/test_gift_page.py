@@ -14,6 +14,7 @@ from missionsit.api.web import get_site
 from missionsit.mit_deputation.test_deputation_log import make_missionary
 from missionsit.mit_stewardship.online_giving import StripeError
 from missionsit.mit_stewardship.test_online_giving import DONATION, SETTINGS, OnlineGivingTestCase
+from missionsit.www.donate import get_checkout
 
 FORM = 'id="missionsit-donate-form"'
 
@@ -91,6 +92,13 @@ class TestGiftPage(OnlineGivingTestCase):
 
 		# Another page does not know this payment.
 		self.assertIn(FORM, self.open_page(session_id=checkout.session_id))
+
+	def test_only_the_whole_id_finds_a_payment(self):
+		self.stripe.pay(self.start_and_get())
+		for wrong in (["is", "set"], ["like", "cs_%"], ""):
+			frappe.local.form_dict = frappe._dict(session_id=wrong)
+			with self.subTest(wrong):
+				self.assertIsNone(get_checkout(self.page))
 
 	def test_a_page_offers_a_gift_that_repeats_only_when_it_may(self):
 		self.assertNotIn("Every month", self.open_page())

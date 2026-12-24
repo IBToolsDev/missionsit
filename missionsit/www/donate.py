@@ -48,8 +48,9 @@ def get_context(context):
 
 
 def get_checkout(page):
-	"""The checkout that the giver comes back from. Its ID is known only to them."""
-	filters = {"session_id": frappe.form_dict.get("session_id") or "", "donation_page": page.name}
+	"""The checkout that the giver comes back from. Its ID is known only to them, so it must be the whole one:
+	a request can also hold a list, which the database would read as a condition."""
+	filters = {"session_id": str(frappe.form_dict.get("session_id") or ""), "donation_page": page.name}
 	name = frappe.db.get_value(CHECKOUT, filters)
 	return frappe.get_doc(CHECKOUT, name) if name else None
 
