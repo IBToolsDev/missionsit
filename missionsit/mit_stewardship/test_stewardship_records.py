@@ -556,6 +556,17 @@ class TestFirstGifts(IntegrationTestCase):
 		again = self.gift(self.giver)
 		self.check(self.giver, again, tasks=1)
 
+	def test_no_task_asks_to_thank_who_wants_no_contact(self):
+		frappe.db.set_value("Mit Contacts Supporter", self.other, "status", "Do Not Contact")
+		task = {"supporter": self.other, "status": "Open"}
+		self.gift(self.other).delete()
+		self.assertFalse(frappe.db.exists("Mit Correspondence Ministry Task", task))
+		moved = self.gift(self.giver)
+		moved.supporter = self.other
+		moved.save()
+		self.assertFalse(frappe.db.exists("Mit Correspondence Ministry Task", task))
+		self.check(self.giver)
+
 	def test_the_next_gift_is_the_first_when_the_first_is_deleted(self):
 		first, second = self.gift(self.giver), self.gift(self.giver)
 		self.gift(self.giver)
