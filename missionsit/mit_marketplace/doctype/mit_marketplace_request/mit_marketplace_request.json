@@ -142,7 +142,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 09:45:31.100023",
+ "modified": "2026-12-19 23:40:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "name": "Mit Marketplace Request",
@@ -193,7 +193,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Church User",
+   "role": "Missions Church User",
    "share": 0,
    "write": 1
   },

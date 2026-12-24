@@ -260,7 +260,7 @@
    "link_fieldname": "listing"
   }
  ],
- "modified": "2026-12-19 09:46:34.234650",
+ "modified": "2026-12-19 23:40:00.000000",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "name": "Mit Marketplace Listing",
@@ -313,7 +313,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Church User",
+   "role": "Missions Church User",
    "share": 0,
    "write": 1
   },
@@ -350,7 +350,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Church User",
+   "role": "Missions Church User",
    "share": 0,
    "write": 0
   },

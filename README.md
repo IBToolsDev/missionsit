@@ -44,6 +44,7 @@
 - Churches, with submissions, verifications and access requests
 - Admins and approved missionaries read every church. Another missionary reads their own sending church and church plants, and a church or agency account reads the churches that its User Permissions allow. Every other member sees only Active Public churches in lists and reports, without their email, phone, notes, updates or places to stay. They cannot open a church, because its history shows those details
 - A verification is open to those who read its church in full, and to the missionary who recorded it
+- A church finder for EvangelizeIT (the `ibt_church_finder` hook): the Active Public churches nearest a map point, nearest first and at most 20 at a time, with their place, website and phone
 - Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
 - Submissions, verifications and access requests are reached from the Directory home and the Church form, not the menu
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
@@ -162,11 +163,13 @@
 - Decisions with their follow up, baptisms, Bible distributions, and groups with a table of members
 - Discipleship lesson by lesson from a lesson library, national leaders in training, and training sessions that count the leaders who came
 - A Missionary sees only their own outreach records, and links only their own projects, groups and campaigns; admins see every missionary's
+- The Outreach home shows your own totals for the last 12 months from another app on the site, such as EvangelizeIT, which gives them through the `ibt_outreach_totals` hook
 
 ### Marketplace
 - Listings posted by churches, organizations and missionaries: ministry opportunities, resources and short-term housing, with map location and host church
 - Providers kept once (church, agency, business or person) and linked from their listings, goods, events, volunteers and vouchers
 - Requests: a missionary asks to use a listing, claim a good or join an event; the provider who posted it reads and answers them, and an event counts its places left
+- A church or an agency posts and answers through its own login, with the Missions Church User or Agency User role
 - Reviews read by every member, which give each listing its average rating; flags for listings that are closed, wrong or unsafe
 - Needs a missionary posts for churches and supporters to answer; an accepted response marks the need met
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings

@@ -208,7 +208,7 @@ def attention(label: str, doctype: str, filters: dict, icon: str) -> dict | None
 
 def section(kind: str, key: str, title: str, area: str = "main", **data) -> dict:
 	"""A block on the page. *kind* is one of list, progress, bars, chart, days, checklist, faq,
-	switches.
+	switches, stats.
 	*area* is main (the wide column), side, or full."""
 	return {"kind": kind, "key": key, "title": title, "area": area, **data}
 

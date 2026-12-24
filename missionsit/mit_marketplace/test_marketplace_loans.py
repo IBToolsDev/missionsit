@@ -52,7 +52,7 @@ class TestMarketplaceLoans(IntegrationTestCase):
 			make_loan(someone, "Minivan again", request=request.name)
 
 	def test_loan_reaches_its_missionary_and_lender_only(self):
-		lender = make_user("loan-lender@example.com", "Church User")
+		lender = make_user("loan-lender@example.com", "Missions Church User")
 		user, missionary = make_missionary("loan-reader")
 		_, someone = make_missionary("loan-elsewhere")
 		mine = make_loan(missionary, "Projector")

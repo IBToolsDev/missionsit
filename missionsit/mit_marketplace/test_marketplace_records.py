@@ -28,7 +28,7 @@ class TestMarketplaceRecords(IntegrationTestCase):
 		frappe.set_user("Administrator")
 
 	def test_requests_reach_their_missionary_and_provider_only(self):
-		provider = make_user("market-provider@example.com", "Church User")
+		provider = make_user("market-provider@example.com", "Missions Church User")
 		mine = make_listing("Provider's house", owner=provider)
 		other = make_listing("Someone else's house")
 		user, missionary = make_missionary("market-asks")

@@ -4,7 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-22 14:30:00.000000",
+ "modified": "2026-12-23 00:45:42.378438",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "owner": "Administrator",
@@ -217,7 +217,7 @@
    "read": 1,
    "report": 1,
    "write": 1,
-   "role": "Church User",
+   "role": "Missions Church User",
    "share": 0,
    "if_owner": 1
   },

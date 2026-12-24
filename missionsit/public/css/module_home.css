@@ -254,6 +254,25 @@
 	padding-left: 0;
 }
 
+/* A section is narrower than the header, so its figures go in rows of three. A phone has rows of two. */
+@media (min-width: 641px) {
+	.mh-block--stats .mh-stats {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.mh-block--stats .mh-stats > li:nth-child(3n + 1) {
+		border-left: 0;
+	}
+
+	.mh-block--stats .mh-stats > li:nth-child(3n + 1) .mh-stat {
+		padding-left: 0;
+	}
+
+	.mh-block--stats .mh-stats > li:nth-child(n + 4) {
+		border-top: 1px solid var(--mh-line);
+	}
+}
+
 .mh-stat:hover:not(:disabled) .mh-stat__label {
 	color: var(--mh-accent);
 }

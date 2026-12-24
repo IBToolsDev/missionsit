@@ -5,7 +5,8 @@
 
 What the gifts are accomplishing on the field: the projects under way, the people reached each
 month, the decisions and baptisms that came of it, the groups meeting, the campaigns ahead, the
-believers waiting for follow up, and the areas still to reach.
+believers waiting for follow up, and the areas still to reach. Another app, such as EvangelizeIT,
+adds the reader's own totals through the `ibt_outreach_totals` hook.
 """
 
 import frappe
@@ -26,6 +27,7 @@ DISCIPLESHIP = "Mit Outreach Discipleship"
 TRAINING = "Mit Outreach Training Session"
 AREA = "Mit Outreach Target Area"
 
+TOTALS_HOOK = "ibt_outreach_totals"
 SETTINGS = ModuleSettings("Mit Configs Outreach Settings")
 MEETING_GROUPS = ["Starting", "Meeting"]
 WAITING = ["Not Yet", "Following Up"]
@@ -111,6 +113,7 @@ def get_home() -> dict:
 		],
 		attention_rows=get_attention(active),
 		sections=[
+			*_totals_from_other_apps(months),
 			_trend(activities, campaigns, months),
 			_projects(),
 			_campaigns(today),
@@ -120,6 +123,38 @@ def get_home() -> dict:
 			_partners(),
 		],
 	)
+
+
+def _totals_from_other_apps(months: list) -> list[dict]:
+	"""A block of figures for each `ibt_outreach_totals` hook that has any: the reader's own totals
+	in that app for the page's 12 months. A hook that fails is logged and left out."""
+	from_date, to_date = str(months[0]), str(mh.today())
+	blocks = []
+	for index, path in enumerate(frappe.get_hooks(TOTALS_HOOK)):
+		messages = len(frappe.local.message_log)
+		try:
+			totals = frappe.get_attr(path)(frappe.session.user, from_date, to_date)
+			rows = [mh.stat(str(total["label"]), int(total["value"])) for total in totals]
+			app = path.split(".")[0]
+			title = (frappe.get_hooks("app_title", app_name=app) or [app])[0]
+		except Exception:
+			# frappe.throw leaves its message, which the page would show as an error dialog.
+			del frappe.local.message_log[messages:]
+			# The page is a GET request, which Frappe rolls back at its end.
+			frappe.log_error(title=_("Outreach totals from {0} failed").format(path), defer_insert=True)
+			continue
+		if rows:
+			blocks.append(
+				mh.section(
+					"stats",
+					f"totals-{index}",
+					title,
+					rows=rows,
+					note=_("Your own totals in the last 12 months."),
+					card=True,
+				)
+			)
+	return blocks
 
 
 def get_attention(active: list | None = None) -> list:

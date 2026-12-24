@@ -63,13 +63,15 @@ def make(doc: dict):
 
 def make_missionary(key: str) -> tuple[str, str, str]:
 	user = f"scope-{key}@example.com"
+	# A Frappe without Flow has no Flow User.
+	roles = [role for role in ("Missionary", "Flow User") if frappe.db.exists("Role", role)]
 	make(
 		{
 			"doctype": "User",
 			"email": user,
 			"first_name": f"Scope {key}",
 			"send_welcome_email": 0,
-			"roles": [{"role": "Missionary"}, {"role": "Flow User"}],
+			"roles": [{"role": role} for role in roles],
 		}
 	)
 	organization = make(
