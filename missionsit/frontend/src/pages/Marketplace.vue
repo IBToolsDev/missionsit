@@ -2,6 +2,7 @@
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
 import { computed, ref } from 'vue'
+import Drawing from '@/components/Drawing.vue'
 import ListingCard from '@/components/ListingCard.vue'
 import ListingForm from '@/components/ListingForm.vue'
 import PageState from '@/components/PageState.vue'
@@ -82,8 +83,8 @@ const shown = computed(() => {
         <button type="button" class="font-semibold text-airmail hover:underline" @click="(query = ''), (type = '')">{{ __('Show everything') }}</button>
       </div>
       <div v-else class="mt-10 rounded-6 border border-dashed border-ink/15 px-6 py-12 text-center">
-        <span class="lucide-store mx-auto block size-8 text-ink-soft/60" aria-hidden="true" />
-        <p class="mt-3 font-medium text-ink">{{ __('Nothing has been posted yet.') }}</p>
+        <Drawing name="crate" class="in-harvest" />
+        <p class="mt-5 font-medium text-ink">{{ __('Nothing has been posted yet.') }}</p>
         <p class="mt-1 text-sm text-ink-soft">
           <template v-if="site.data?.enable_marketplace_posts">{{ __('Have something to give?') }} <a href="#post" class="font-semibold text-airmail hover:underline">{{ __('Be the first to post') }}</a></template>
           <template v-else>{{ __('Free resources appear here once our team adds them.') }}</template>

@@ -6,7 +6,7 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { createResource } from 'frappe-ui'
 import PageState from '@/components/PageState.vue'
-import { portalModules } from '@/data'
+import { portalModules, readOnPull } from '@/data'
 import { usePageTitle } from '@/layouts/pageTitle'
 import { day } from '@/utils'
 
@@ -24,6 +24,7 @@ const record = createResource({
   params: { doctype: props.doctype, name: props.name },
   auto: true,
 })
+readOnPull(record)
 const mod = computed(() => (portalModules.data || []).find((m) => m.slug === props.module))
 usePageTitle(() => record.data?.title)
 const RICH = ['Text Editor', 'HTML Editor']

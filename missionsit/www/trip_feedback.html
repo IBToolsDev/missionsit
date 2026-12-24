@@ -15,6 +15,7 @@
 {% endmacro %}
 
 {% block page_content %}
+<link rel="stylesheet" href="/assets/missionsit/css/drawings.css">
 <div class="container py-5" style="max-width: 720px">
 	<h1 class="mb-1">{{ trip.trip_name }}</h1>
 	<p class="text-muted">
@@ -58,7 +59,7 @@
 		<p id="feedback-error" class="text-danger mt-3" style="display:none"></p>
 	</form>
 	<div id="feedback-thanks" class="card p-4" style="display:none">
-		<p class="mb-0">{{ _("Thank you. Your feedback is in.") }}</p>
+		<p class="done-line text-success mb-0">{% include "missionsit/public/drawings/done.svg" %}{{ _("Thank you. Your feedback is in.") }}</p>
 	</div>
 	{% endif %}
 </div>
@@ -98,7 +99,10 @@
 			var data = await response.json();
 			if (data.message && data.message.name) {
 				form.style.display = "none";
-				document.getElementById("feedback-thanks").style.display = "block";
+				var thanks = document.getElementById("feedback-thanks");
+				thanks.style.display = "block";
+				// The form was taller, so this could end up above the screen.
+				thanks.scrollIntoView({ block: "center" });
 			} else {
 				err.textContent = data._server_messages
 					? JSON.parse(data._server_messages).map(function (m) { return JSON.parse(m).message; }).join(" ")

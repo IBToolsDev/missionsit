@@ -1,0 +1,7 @@
+<svg class="drawing" xmlns="http://www.w3.org/2000/svg" width="96" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+	<circle cx="32" cy="32" r="16.5" /><path d="M16.8 26h30.4M16.8 38h30.4M32 15.5c-5 5-7.5 10-7.5 16.5S27 43.5 32 48.5c5-5 7.5-10 7.5-16.5S37 20.5 32 15.5Z" />
+	<g class="orbit">
+		<path stroke-dasharray="0.1 4.5" d="M8.4 21A26 26 0 0 1 22 8" />
+		<path fill="var(--accent, #2d4e9c)" stroke="var(--accent, #2d4e9c)" stroke-width="1" d="M39 6.5c0-.9-.8-1.3-1.8-1.3H34L30.3.5h-1.8L30 5.2h-2.9l-1.6-1.7h-1.2l.9 3-.9 3h1.2l1.6-1.7H30l-1.5 4.7h1.8L34 7.8h3.2c1 0 1.8-.4 1.8-1.3Z" />
+	</g>
+</svg>
