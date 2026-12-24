@@ -460,9 +460,10 @@ def check_subscriptions() -> None:
 
 
 def delete_unpaid_checkouts() -> None:
-	"""Daily job: forget who opened Stripe's page and did not give."""
+	"""Daily job: forget who opened Stripe's page and did not give. Stripe closes the page after a day, so one
+	that still counts as started could not be asked about or recorded, and may have been paid."""
 	created = ["<", add_days(now_datetime(), -KEEP_UNPAID_DAYS)]
-	frappe.db.delete(CHECKOUT, {"status": ["!=", "Paid"], "creation": created})
+	frappe.db.delete(CHECKOUT, {"status": "Expired", "creation": created})
 
 
 def check_each(doctype: str, filters: dict, check) -> None:

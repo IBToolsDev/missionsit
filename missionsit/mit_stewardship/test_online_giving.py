@@ -430,8 +430,9 @@ class TestJobs(OnlineGivingTestCase):
 			frappe.db.set_value(CHECKOUT, checkout.name, {"creation": created, "status": status})
 			return checkout.name
 
-		kept = [make_old(30, "Started"), make_old(400, "Paid")]
-		gone = [make_old(31, "Started"), make_old(31, "Expired")]
+		# Stripe has not said about a started one that it was not paid.
+		kept = [make_old(30, "Expired"), make_old(400, "Paid"), make_old(400, "Started")]
+		gone = [make_old(31, "Expired")]
 		delete_unpaid_checkouts()
 		self.assertEqual([name for name in kept + gone if frappe.db.exists(CHECKOUT, name)], kept)
 
