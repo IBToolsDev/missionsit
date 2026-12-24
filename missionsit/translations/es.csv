@@ -1891,7 +1891,7 @@ Marked answered. Praise God!,Marcada como respondida. ¡Gloria a Dios!
 Marketplace,Mercado
 Marketplace Listings,Anuncios del Mercado
 Marketplace posts to review,Publicaciones del Mercado por revisar
-Matching,Coincidencia
+Matching,Ofrendas igualadas
 Material,Material
 Materials,Materiales
 Materials Handed Out,Materiales entregados
@@ -2716,7 +2716,7 @@ Page,Página
 Page not found,Página no encontrada
 Page Title,Título de la página
 Pages,Páginas
-Paid,Se paga
+Paid,Pagado
 Paid Automatically,Pago automático
 Paid By,Pagado por
 Paid From,Pagado desde
@@ -4457,7 +4457,7 @@ delete its tokens,elimine sus tokens
 {0} is marked Do Not Contact.,{0} está marcado como No contactar.
 {0} is not a contact of this missionary.,{0} no es un contacto de este misionero.
 {0} is not one of the automatic jobs.,{0} no es una de las tareas automáticas.
-{0} is not a Matching campaign. Change its type to Matching first.,{0} no es una campaña de igualación. Cambie primero su tipo a Igualación.
+{0} is not a Matching campaign. Change its type to Matching first.,{0} no es una campaña de igualación. Cambie primero su tipo a Ofrendas igualadas.
 {0} is not a photo on this site. Leave photos out: the person adds them in the Editor.,{0} no es una foto de este sitio. Deje fuera las fotos: la persona las agrega en el Editor.
 {0} is not a residence of this missionary.,{0} no es una residencia de este misionero.
 {0} is not a supporter of this missionary.,{0} no es sostenedor de este misionero.
@@ -4806,3 +4806,6 @@ No active church is given to your account yet. Ask an administrator.,Su cuenta a
 This list shows what every member may see. A church's full profile opens only for missionaries with approved access to the directory and for the church's own account.,Esta lista muestra lo que todo miembro puede ver. El perfil completo de una iglesia se abre solo para misioneros con acceso aprobado al directorio y para la cuenta de la propia iglesia.
 "Other missionaries still use this fund, in {0} recurring gifts and {1} gift pages. New payments of those gifts go to a default fund. Choose another fund on the gift pages, because they take no gifts until then.","Otros misioneros todavía usan este fondo, en {0} ofrendas recurrentes y {1} páginas de ofrendas. Los pagos nuevos de esas ofrendas van a un fondo predeterminado. Elija otro fondo en las páginas de ofrendas, porque hasta entonces no reciben ofrendas."
 "1 active church, {0}% checked in the last year.","1 iglesia activa, {0}% verificada el último año."
+Matching,Igualando ofrendas,Mit Web App Campaign Match
+Paid,Se paga,Mit Contacts Household Staff
+Paid,Se paga,Mit Furlough Insurance
