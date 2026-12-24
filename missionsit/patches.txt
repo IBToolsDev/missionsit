@@ -79,4 +79,5 @@ missionsit.patches.point_short_links_at_campaign_pages
 missionsit.patches.space_mailing_addresses
 missionsit.patches.drop_donations_by_fund_chart
 missionsit.patches.name_supporters_on_gifts
+missionsit.patches.title_furloughs
 missionsit.patches.work_out_totals_again #after every other correction
