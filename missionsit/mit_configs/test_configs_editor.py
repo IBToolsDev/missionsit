@@ -8,6 +8,8 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.utils import set_request
+from frappe.website.serve import get_response
 
 from missionsit.mit_configs.editor import api as editor
 from missionsit.mit_configs.editor import renderer
@@ -134,6 +136,15 @@ class TestConfigsEditor(IntegrationTestCase):
 		self.assertEqual(context.title, "Dear friend")
 		self.assertEqual(context.metatags["description"], "Thank you, friend.")
 		self.assertNotIn("{first_name}", context.letter_html)
+
+	def test_a_wrong_link_from_a_letter_opens_page_not_found(self):
+		self.addCleanup(setattr, frappe.local, "request", getattr(frappe.local, "request", None))
+		for path, key in (("letter/no-such-letter", "name"), ("trip-feedback/no-such-link", "key")):
+			self.addCleanup(frappe.form_dict.pop, key, None)
+			set_request(method="GET", path=f"/{path}")
+			with self.subTest(path), patch("frappe.website.serve.ErrorPage") as error_page:
+				self.assertEqual(get_response(path).status_code, 404)
+				error_page.assert_not_called()
 
 	def test_unpublished_letter_has_no_web_link(self):
 		doc = letter()

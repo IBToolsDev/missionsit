@@ -22,7 +22,7 @@ def get_context(context):
 	)
 	letter = get_published_letter(unquote(web_id)) if web_id else None
 	if not letter:
-		raise frappe.DoesNotExistError(frappe._("Letter not found."))
+		raise frappe.PageDoesNotExistError
 	config = renderer.get_config(letter.doctype)
 	title, intro = (
 		renderer.apply_text_merge(text, renderer.get_merge_for_everyone(config), config["merge_fields"])
