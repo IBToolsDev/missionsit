@@ -345,6 +345,15 @@ class TestPledge(RecurringGivingTestCase):
 		self.set_status(self.gift, "Cancelled")
 		self.check_pledge("Ended")
 
+	def test_the_member_portal_shows_a_gift_and_its_pledge_once(self):
+		frappe.set_user(self.make_giver(EMAIL))
+		for status in ("Active", "Paused"):
+			self.gift.db_set("status", status)
+			portal = get_portal()
+			self.assertEqual([gift.name for gift in portal["recurring"]], [self.gift.name])
+			self.assertEqual(portal["pledges"], [])
+
+
 class TestPortal(RecurringGivingTestCase):
 	"""What a signed-in giver can do. Their records are the ones with their email."""
 
