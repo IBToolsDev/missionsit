@@ -37,7 +37,7 @@ class TestStripeLibrary(IntegrationTestCase):
 
 		page = frappe._dict(title="Test", slug="test")
 		for frequency in (ONE_TIME, *REPEATS):
-			checkout = {"doctype": CHECKOUT, "name": "ONLINE-TEST", "email": EMAIL, "frequency": frequency}
+			checkout = {"doctype": CHECKOUT, "name": "test", "email": EMAIL, "frequency": frequency}
 			checkout.update({"amount": 25, "currency": "USD"})
 			checkout = frappe.get_doc(checkout)
 			with patch.object(online_giving.frappe.db, "get_value", return_value=page):
@@ -101,7 +101,7 @@ class TestStripeLibrary(IntegrationTestCase):
 				try:
 					raise raised.exception
 				except StripeError:
-					online_giving.log_failure("ONLINE-TEST")
+					online_giving.log_failure("test")
 		self.assertEqual(log_error.call_count, 2)
 		self.assertNotIn(key, str(log_error.call_args_list))
 

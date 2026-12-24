@@ -1,12 +1,11 @@
 {
  "actions": [],
- "autoname": "naming_series:",
+ "autoname": "hash",
  "creation": "2026-12-23 14:47:10.377860",
  "description": "one visit of a giver to Stripe's payment page.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
   "giver_name",
   "email",
   "missionary",
@@ -28,16 +27,6 @@
   "session_id"
  ],
  "fields": [
-  {
-   "default": "ONLINE-.YYYY.-.#####",
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "hidden": 1,
-   "label": "Series",
-   "options": "ONLINE-.YYYY.-.#####",
-   "read_only": 1,
-   "reqd": 1
-  },
   {
    "fieldname": "giver_name",
    "fieldtype": "Data",
@@ -175,11 +164,11 @@
  ],
  "in_create": 1,
  "links": [],
- "modified": "2026-12-23 14:47:10.377860",
+ "modified": "2026-12-23 19:05:27.376255",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Checkout",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "Random",
  "owner": "Administrator",
  "permissions": [
   {

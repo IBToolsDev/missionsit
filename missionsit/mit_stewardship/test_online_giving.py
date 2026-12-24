@@ -184,6 +184,12 @@ class TestStartCheckout(OnlineGivingTestCase):
 		self.assertEqual((checkout.status, checkout.missionary), ("Started", self.missionary))
 		self.assertEqual(checkout.stripe_account, ACCOUNT)
 
+	def test_givers_do_not_wait_for_each_other(self):
+		"""The next number of a series is locked until the request ends, which is after Stripe has answered."""
+		with patch("frappe.model.naming.getseries") as getseries:
+			self.start()
+		getseries.assert_not_called()
+
 	def test_who_does_not_pay_leaves_no_supporter_and_no_gift(self):
 		checkout = self.start_and_get()
 		self.assertEqual(check_checkout(checkout.name), "open")
@@ -360,7 +366,11 @@ class TestPayment(OnlineGivingTestCase):
 		self.assertEqual(self.get_gifts(), [])
 
 	def test_the_name_of_a_giver_does_not_lose_the_gift(self):
-		names = {"x" * 140: "x" * 140, "<b>Lydia</b> Purple": "Lydia Purple", "Tom & Jane <3": "Tom & Jane <3"}
+		names = {
+			"x" * 140: "x" * 140,
+			"<b>Lydia</b> Purple": "Lydia Purple",
+			"Tom & Jane <3": "Tom & Jane <3",
+		}
 		for typed, kept in names.items():
 			with self.subTest(typed):
 				checkout = self.start_and_get(giver_name=typed, email=f"{len(typed)}@example.com")
