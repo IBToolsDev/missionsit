@@ -157,8 +157,11 @@
 ### Outreach
 - Projects and activities so a missionary can report what the funds are accomplishing on the field, with partners named after the church, missionary, organization or supporter they link to, and milestones for each project
 - Target areas (villages, neighborhoods and people groups) from Unreached to Church Planted, and campaigns that count the decisions made at them
-- Decisions with their follow up, baptisms, Bible distributions, and groups with a table of members
+- Decisions, baptisms, Bible distributions, and groups with a table of members
+- Follow-ups: each visit, call or message to a person who made a decision, what came of it and when the next one is due. The decision shows its last and next follow-up, and the Outreach home lists the follow-ups to make, the late ones first, and the people with none planned
+- The Outreach home also shows how many people went from a decision to baptism and discipleship in the last 12 months, the campaigns and training ahead, and the national leaders by stage
 - Discipleship lesson by lesson from a lesson library, national leaders in training, and training sessions that count the leaders who came
+- The menu has three groups of five lists: Plan, Reach, and Disciple and Train
 - A Missionary sees only their own outreach records, and links only their own projects, groups and campaigns; admins see every missionary's
 
 ### Marketplace

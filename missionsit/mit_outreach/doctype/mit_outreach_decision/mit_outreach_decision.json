@@ -15,6 +15,8 @@
   "column_break_7",
   "status",
   "follow_up_by",
+  "last_follow_up_on",
+  "next_follow_up_on",
   "section_break_8",
   "campaign",
   "activity",
@@ -95,6 +97,22 @@
    "label": "Followed Up By"
   },
   {
+   "description": "The day of the latest follow-up.",
+   "fieldname": "last_follow_up_on",
+   "fieldtype": "Date",
+   "label": "Last Follow-up",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Set by the latest follow-up.",
+   "fieldname": "next_follow_up_on",
+   "fieldtype": "Date",
+   "label": "Next Follow-up",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "section_break_8",
    "fieldtype": "Section Break",
    "label": "Where"
@@ -152,6 +170,11 @@
  "links": [
   {
    "group": "Next Steps",
+   "link_doctype": "Mit Outreach Follow Up",
+   "link_fieldname": "decision"
+  },
+  {
+   "group": "Next Steps",
    "link_doctype": "Mit Outreach Baptism",
    "link_fieldname": "decision"
   },
@@ -161,7 +184,7 @@
    "link_fieldname": "decision"
   }
  ],
- "modified": "2026-12-19 11:36:58.170996",
+ "modified": "2026-12-28 06:03:59.232312",
  "modified_by": "Administrator",
  "module": "Mit Outreach",
  "name": "Mit Outreach Decision",

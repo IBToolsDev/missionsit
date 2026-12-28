@@ -1386,21 +1386,44 @@ _LIST_RECORDS = [
 	]),
 ]
 
-# The outreach of Paul in Corinth and Philip in Meroe, in the order the records link to each other.
+# The outreach of Paul in Corinth, Timothy in Ephesus, Silas in Berea and Philip in Meroe, in the order the records link to each other.
 _OUTREACH_RECORDS = [
+	("Mit Outreach Project", "project_name", [
+		{"missionary": "Timothy Judean", "project_name": "Ephesus evening school", "project_type": "School", "status": "Active", "church": "Ephesus Baptist Church", "country": "Türkiye", "city": "Ephesus", "start_date": -220, "target_date": 200, "description": "<p>Reading and Bible classes each evening in the school of Tyrannus.</p>", "notes": "The hall is ours from the fifth to the tenth hour."},
+		{"missionary": "Silas Antiochan", "project_name": "Berea youth camp", "project_type": "Camp", "status": "On Hold", "church": "Berea Baptist Church", "country": "Greece", "city": "Berea", "start_date": -120, "target_date": 150, "notes": "Waiting for a new camp site."},
+	]),
+	("Mit Outreach Partner", "role_in_project", [
+		{"project": "Ephesus evening school", "partner_type": "Organization", "status": "Active", "organization": "Antioch Sending Society", "role_in_project": "Pays the rent of the hall", "start_date": -220, "notes": "Renewed each year."},
+		{"project": "Ephesus evening school", "partner_type": "Missionary", "status": "Active", "partner_missionary": "Paul of Tarsus", "role_in_project": "Teaches the leaders' class", "start_date": -200},
+		{"project": "Berea youth camp", "partner_type": "Church", "status": "Ended", "church": "Berea Baptist Church", "role_in_project": "Lent the camp site", "start_date": -120, "end_date": -30, "notes": "The site was sold."},
+	]),
+	("Mit Outreach Activity", "activity_name", [
+		{"missionary": "Timothy Judean", "project": "Ephesus evening school", "church": "Ephesus Baptist Church", "activity_name": "Evening reading class", "activity_type": "Class", "frequency": "Weekly", "activity_date": -6, "location": "School of Tyrannus", "attendance": 22, "notes": "Four came for the first time."},
+		{"missionary": "Timothy Judean", "project": "Ephesus evening school", "church": "Ephesus Baptist Church", "activity_name": "Open day at the school", "activity_type": "Outreach", "frequency": "One-time", "activity_date": -75, "location": "School of Tyrannus", "attendance": 65},
+		{"missionary": "Timothy Judean", "church": "Ephesus Baptist Church", "activity_name": "Visits by the theater", "activity_type": "Visitation", "frequency": "Weekly", "activity_date": -130, "location": "The theater quarter", "attendance": 18},
+		{"missionary": "Silas Antiochan", "project": "Berea youth camp", "church": "Berea Baptist Church", "activity_name": "Camp work day", "activity_type": "Construction", "frequency": "One-time", "activity_date": -105, "location": "The old camp site", "attendance": 14},
+		{"missionary": "Paul of Tarsus", "project": "Corinth church plant", "church": "Corinth Baptist Church", "activity_name": "Harvest supper for the neighbors", "activity_type": "Outreach", "frequency": "Annual", "activity_date": -165, "location": "House of Justus", "attendance": 85},
+		{"missionary": "Paul of Tarsus", "project": "Corinth church plant", "church": "Corinth Baptist Church", "activity_name": "Baptism service at the spring", "activity_type": "Service", "frequency": "One-time", "activity_date": -200, "location": "The spring of Peirene", "attendance": 55},
+		{"missionary": "Philip Evangelist", "activity_name": "Reading Isaiah with travelers", "activity_type": "Bible Study", "frequency": "Weekly", "activity_date": -250, "location": "The road to Gaza", "attendance": 9},
+	]),
 	("Mit Outreach Target Area", "area_name", [
 		{"missionary": "Paul of Tarsus",    "area_name": "Cenchrea",      "area_type": "Town",         "country": "Greece",   "city": "Cenchrea", "status": "Group Started", "population": 4000, "language": "Greek",   "religion": "Pagan temples", "project": "Corinth church plant", "engaged_on": -300},
 		{"missionary": "Paul of Tarsus",    "area_name": "Lechaion port", "area_type": "Neighborhood", "country": "Greece",   "city": "Corinth",  "status": "Engaged",       "population": 2500, "language": "Greek",   "project": "Corinth church plant", "engaged_on": -90},
 		{"missionary": "Philip Evangelist", "area_name": "Meroe villages", "area_type": "People Group", "country": "Ethiopia", "city": "Meroe",   "status": "Unreached",     "population": 30000, "language": "Amharic"},
+		{"missionary": "Timothy Judean", "area_name": "Theater quarter", "area_type": "Neighborhood", "country": "Türkiye", "state_province": "Izmir", "city": "Ephesus", "status": "Church Planted", "population": 12000, "language": "Greek", "religion": "Worship of Diana", "project": "Ephesus evening school", "engaged_on": -210, "church": "Ephesus Baptist Church", "notes": "<p>The silversmiths are against us, but many come to the evening classes.</p>"},
+		{"missionary": "Silas Antiochan", "area_name": "Villages below Berea", "area_type": "Village", "country": "Greece", "state_province": "Macedonia", "city": "Berea", "status": "Engaged", "population": 1800, "language": "Greek", "engaged_on": -60},
 	]),
 	("Mit Outreach Lesson", "lesson_title", [
 		{"missionary": "Paul of Tarsus", "lesson_title": "Who is Jesus?",         "subject": "Evangelism",    "level": "Seeker",       "language": "Greek", "status": "Ready", "series": "First steps", "lesson_number": 1, "scripture": "John 1:1-18", "content": "<p>Read the passage together and ask: who does John say Jesus is?</p>"},
 		{"missionary": "Paul of Tarsus", "lesson_title": "Baptism and the church", "subject": "New Believers", "level": "New Believer", "language": "Greek", "status": "Ready", "series": "First steps", "lesson_number": 2, "scripture": "Romans 6:1-11"},
 		{"missionary": "Paul of Tarsus", "lesson_title": "The work of an elder",   "subject": "Leadership",    "level": "Leader",       "language": "Greek", "status": "Draft", "scripture": "1 Timothy 3:1-7"},
+		{"missionary": "Timothy Judean", "lesson_title": "How to pray", "subject": "Discipleship", "level": "Growing", "language": "Greek", "status": "Ready", "series": "First steps", "lesson_number": 3, "scripture": "Matthew 6:5-15", "link": "https://example.com/lessons/how-to-pray", "content": "<p>Read the Lord's Prayer, then pray it together one line at a time.</p>"},
 	]),
 	("Mit Outreach National Leader", "leader_name", [
 		{"missionary": "Paul of Tarsus", "leader_name": "Stephanas", "role": "Pastor",       "church": "Corinth Baptist Church", "status": "Leading", "training_started_on": -600, "notes": "<p>The firstfruits of Achaia; his household serves the saints.</p>"},
 		{"missionary": "Paul of Tarsus", "leader_name": "Phoebe",    "role": "Group Leader", "target_area": "Cenchrea", "status": "Serving", "training_started_on": -250},
+		{"missionary": "Timothy Judean", "leader_name": "Tychicus", "role": "Teacher", "church": "Ephesus Baptist Church", "target_area": "Theater quarter", "status": "Training Others", "phone": "+90 232 000 121", "email": "tychicus@example.com", "training_started_on": -500, "notes": "<p>A beloved brother and faithful minister.</p>"},
+		{"missionary": "Timothy Judean", "leader_name": "Trophimus", "role": "Evangelist", "church": "Ephesus Baptist Church", "status": "Learning", "phone": "+90 232 000 122", "email": "trophimus.leader@example.com", "training_started_on": -80},
 	]),
 	("Mit Outreach Group", "group_name", [
 		{"missionary": "Paul of Tarsus", "group_name": "Cenchrea house group", "group_type": "House Church", "project": "Corinth church plant", "target_area": "Cenchrea", "status": "Meeting", "meeting_day": "Sunday", "meeting_time": "17:00:00", "place": "Phoebe's house", "national_leader": "Phoebe", "lesson": "Baptism and the church", "started_on": -240, "members": [
@@ -1411,24 +1434,47 @@ _OUTREACH_RECORDS = [
 		{"missionary": "Paul of Tarsus", "group_name": "Dockworkers' Bible study", "group_type": "Men", "project": "Corinth church plant", "target_area": "Lechaion port", "status": "Starting", "meeting_day": "Wednesday", "place": "The fish market", "leader_name": "Gaius", "lesson": "Who is Jesus?", "started_on": -14, "members": [
 			{"member_name": "Gaius", "is_believer": 1, "is_baptized": 1, "joined_on": -14},
 		]},
+		{"missionary": "Timothy Judean", "group_name": "Women's prayer by the river", "group_type": "Women", "project": "Ephesus evening school", "target_area": "Theater quarter", "status": "Meeting", "meeting_day": "Friday", "meeting_time": "09:30:00", "place": "Eunice's house", "leader_name": "Eunice", "lesson": "How to pray", "started_on": -150, "notes": "<p>They bring their neighbors, and the group is ready to become two.</p>", "members": [
+			{"member_name": "Eunice", "phone": "+90 232 000 123", "is_believer": 1, "is_baptized": 1, "joined_on": -150},
+			{"member_name": "Priscilla", "is_believer": 1, "is_baptized": 1, "joined_on": -140},
+			{"member_name": "Damaris", "is_believer": 1, "is_baptized": 0, "joined_on": -45},
+		]},
 	]),
 	("Mit Outreach Campaign", "campaign_name", [
 		{"missionary": "Paul of Tarsus",    "campaign_name": "Harbor meetings",          "campaign_type": "Evangelistic Meetings", "project": "Corinth church plant", "target_area": "Lechaion port", "status": "Done",    "start_date": -45, "end_date": -40, "place": "Lechaion harbor square", "attendance": 180, "workers": 12},
 		{"missionary": "Paul of Tarsus",    "campaign_name": "Children's week in Cenchrea", "campaign_type": "Vacation Bible School", "project": "Corinth church plant", "target_area": "Cenchrea", "status": "Planned", "start_date": 40, "end_date": 44, "place": "Phoebe's courtyard"},
 		{"missionary": "Philip Evangelist", "campaign_name": "Film nights in Meroe",     "campaign_type": "Film Showing", "target_area": "Meroe villages", "status": "Planned", "start_date": 75, "end_date": 78},
+		{"missionary": "Timothy Judean", "campaign_name": "Clinic week in the theater quarter", "campaign_type": "Medical Outreach", "project": "Ephesus evening school", "target_area": "Theater quarter", "status": "Done", "start_date": -70, "end_date": -66, "place": "School of Tyrannus", "attendance": 140, "workers": 9, "description": "<p>Free checkups by Luke, with a Gospel for each family.</p>", "notes": "<p>Bring more reading glasses next time.</p>"},
+		{"missionary": "Timothy Judean", "campaign_name": "Street meetings at the harbor road", "campaign_type": "Street Evangelism", "target_area": "Theater quarter", "status": "Planned", "start_date": 12, "end_date": 14, "place": "Harbor road"},
 	]),
 	("Mit Outreach Decision", "person_name", [
 		{"missionary": "Paul of Tarsus", "person_name": "Erastus",  "decision_type": "Salvation",    "decision_date": -43, "status": "Discipled",    "follow_up_by": "Stephanas", "campaign": "Harbor meetings", "project": "Corinth church plant", "target_area": "Lechaion port"},
 		{"missionary": "Paul of Tarsus", "person_name": "Chloe",    "decision_type": "Salvation",    "decision_date": -42, "status": "Following Up", "follow_up_by": "Phoebe",    "campaign": "Harbor meetings", "project": "Corinth church plant"},
 		{"missionary": "Paul of Tarsus", "person_name": "Tertius",  "decision_type": "Salvation",    "decision_date": -110, "status": "Following Up", "group": "Cenchrea house group", "target_area": "Cenchrea"},
 		{"missionary": "Paul of Tarsus", "person_name": "Achaicus", "decision_type": "Rededication", "decision_date": -20, "status": "Not Yet", "project": "Corinth church plant"},
+		{"missionary": "Timothy Judean", "person_name": "Damaris", "decision_type": "Salvation", "decision_date": -68, "status": "Discipled", "phone": "+90 232 000 124", "follow_up_by": "Eunice", "campaign": "Clinic week in the theater quarter", "group": "Women's prayer by the river", "project": "Ephesus evening school", "target_area": "Theater quarter", "notes": "<p>Came for her son's checkup and stayed to hear the gospel.</p>"},
+		{"missionary": "Timothy Judean", "person_name": "Alexander", "decision_type": "Salvation", "decision_date": -67, "status": "Following Up", "phone": "+90 232 000 125", "follow_up_by": "Trophimus", "campaign": "Clinic week in the theater quarter", "project": "Ephesus evening school"},
+		{"missionary": "Timothy Judean", "person_name": "Epaenetus", "decision_type": "Call to Ministry", "decision_date": -6, "status": "Not Yet", "phone": "+90 232 000 126", "follow_up_by": "Tychicus", "activity": "Evening reading class", "project": "Ephesus evening school"},
+		{"missionary": "Timothy Judean", "person_name": "Demetrius", "decision_type": "Salvation", "decision_date": -74, "status": "Lost Contact", "follow_up_by": "Trophimus", "activity": "Open day at the school", "project": "Ephesus evening school"},
+	]),
+	("Mit Outreach Follow Up", ("person_name", "result"), [
+		{"decision": "Chloe",     "person_name": "Chloe",     "follow_up_date": -30, "method": "Visit",   "result": "Not Home", "next_follow_up_on": -13},
+		{"decision": "Chloe",     "person_name": "Chloe",     "follow_up_date": -12, "method": "Visit",   "result": "Wants a Bible Study", "next_follow_up_on": -2, "notes": "<p>Her household wants to read Mark together.</p>"},
+		{"decision": "Tertius",   "person_name": "Tertius",   "follow_up_date": -8,  "method": "Call",    "result": "Reached", "done_by": "Phoebe", "next_follow_up_on": 6},
+		{"decision": "Erastus",   "person_name": "Erastus",   "follow_up_date": -41, "method": "Meeting", "result": "Reached", "notes": "<p>He asked to be baptized.</p>"},
+		{"decision": "Damaris",   "person_name": "Damaris",   "follow_up_date": -66, "method": "Visit",   "result": "Wants a Bible Study"},
+		{"decision": "Alexander", "person_name": "Alexander", "follow_up_date": -20, "method": "Message", "result": "Reached", "next_follow_up_on": 2},
+		{"decision": "Demetrius", "person_name": "Demetrius", "follow_up_date": -60, "method": "Visit",   "result": "Asked Not to Return", "notes": "<p>His trade is making silver shrines.</p>"},
 	]),
 	("Mit Outreach Baptism", "person_name", [
 		{"missionary": "Paul of Tarsus", "decision": "Erastus", "person_name": "Erastus", "baptism_date": -20, "church": "Corinth Baptist Church", "baptized_by": "Stephanas", "place": "The spring of Peirene", "testimony": "The city treasurer, who heard the gospel at the harbor."},
+		{"missionary": "Timothy Judean", "decision": "Damaris", "person_name": "Damaris", "baptism_date": -25, "church": "Ephesus Baptist Church", "baptized_by": "Tychicus", "place": "The river Cayster", "group": "Women's prayer by the river", "testimony": "She heard the gospel at the clinic week.", "notes": "<p>Her whole household came to see it.</p>"},
 	]),
 	("Mit Outreach Discipleship", "disciple_name", [
 		{"missionary": "Paul of Tarsus", "disciple_name": "Erastus", "decision": "Erastus", "national_leader": "Stephanas", "mentor": "Stephanas", "status": "Active", "start_date": -40, "next_meeting_on": 3, "current_lesson": "Baptism and the church", "lessons_done": 4, "lessons_total": 10},
 		{"missionary": "Paul of Tarsus", "disciple_name": "Tertius", "decision": "Tertius", "national_leader": "Phoebe", "mentor": "Phoebe", "status": "Active", "start_date": -100, "next_meeting_on": 5, "current_lesson": "Who is Jesus?", "lessons_done": 7, "lessons_total": 10},
+		{"missionary": "Timothy Judean", "disciple_name": "Damaris", "decision": "Damaris", "mentor": "Eunice", "status": "Completed", "start_date": -64, "end_date": -8, "current_lesson": "How to pray", "lessons_done": 8, "lessons_total": 8, "notes": "<p>She now helps to lead the women's prayer.</p>"},
+		{"missionary": "Timothy Judean", "disciple_name": "Alexander", "decision": "Alexander", "national_leader": "Tychicus", "mentor": "Tychicus", "status": "Active", "start_date": -30, "next_meeting_on": -4, "current_lesson": "How to pray", "lessons_done": 3, "lessons_total": 8},
 	]),
 	("Mit Outreach Training Session", "session_title", [
 		{"missionary": "Paul of Tarsus", "session_title": "Leading a house church", "topic": "Teaching and caring for a group", "session_date": -10, "status": "Held", "place": "House of Justus", "lesson": "The work of an elder", "project": "Corinth church plant", "attendees": [
@@ -1439,16 +1485,23 @@ _OUTREACH_RECORDS = [
 			{"national_leader": "Stephanas", "attended": 0},
 			{"national_leader": "Phoebe",    "attended": 0},
 		]},
+		{"missionary": "Timothy Judean", "session_title": "Teaching a reading class", "topic": "Reading and the Gospel of John", "session_date": 9, "status": "Planned", "place": "School of Tyrannus", "lesson": "How to pray", "project": "Ephesus evening school", "notes": "<p>Bring the new primers.</p>", "attendees": [
+			{"national_leader": "Tychicus", "attended": 0},
+			{"national_leader": "Trophimus", "attended": 0},
+		]},
 	]),
 	("Mit Outreach Distribution", "material", [
 		{"missionary": "Paul of Tarsus",    "material": "Gospel of Mark in Greek", "material_type": "Gospel Portion", "quantity": 300, "language": "Greek",   "distribution_date": -44, "place": "Lechaion harbor", "target_area": "Lechaion port", "campaign": "Harbor meetings", "project": "Corinth church plant"},
 		{"missionary": "Philip Evangelist", "material": "Isaiah scroll copies",    "material_type": "Book",           "quantity": 40,  "language": "Amharic", "distribution_date": -15, "place": "The road to Gaza"},
+		{"missionary": "Timothy Judean", "material": "Gospel of John in Greek", "material_type": "Gospel Portion", "quantity": 120, "language": "Greek", "distribution_date": -68, "place": "School of Tyrannus", "target_area": "Theater quarter", "campaign": "Clinic week in the theater quarter", "project": "Ephesus evening school", "notes": "<p>One for each family at the clinic.</p>"},
 	]),
 	("Mit Outreach Milestone", "milestone_title", [
 		{"project": "Corinth church plant",  "milestone_title": "First baptisms",           "status": "Done",    "target_date": -60, "done_on": -20},
 		{"project": "Corinth church plant",  "milestone_title": "Elders appointed",         "status": "Planned", "target_date": 180},
 		{"project": "Corinth church plant",  "milestone_title": "A building of our own",    "status": "Late",    "target_date": -30, "description": "The house of Justus is full each first day."},
 		{"project": "Meroe Bible institute", "milestone_title": "First evening class",      "status": "Planned", "target_date": 90},
+		{"project": "Ephesus evening school", "milestone_title": "Twenty adults reading", "status": "Done", "target_date": -20, "done_on": -15, "description": "Reading the Gospel of John on their own."},
+		{"project": "Ephesus evening school", "milestone_title": "A leader for each class", "status": "Planned", "target_date": 70},
 	]),
 ]
 
@@ -3042,13 +3095,15 @@ def _ensure_outreach_records() -> None:
 		"group": ("Mit Outreach Group", "group_name"),
 		"campaign": ("Mit Outreach Campaign", "campaign_name"),
 		"decision": ("Mit Outreach Decision", "person_name"),
+		"activity": ("Mit Outreach Activity", "activity_name"),
 	}
-	lookups = {"missionary": _missionary, "church": _church_name}
+	lookups = {"missionary": _missionary, "partner_missionary": _missionary, "church": _church_name}
 	for field, (doctype, title) in titles.items():
 		lookups[field] = lambda name, doctype=doctype, title=title: frappe.db.get_value(doctype, {title: name})
 	for doctype, key, rows in _OUTREACH_RECORDS:
+		keys = (key,) if isinstance(key, str) else key
 		for row in rows:
-			if frappe.db.exists(doctype, {key: row[key]}):
+			if frappe.db.exists(doctype, {field: row[field] for field in keys}):
 				continue
 			data = {
 				field: lookups[field](value) if field in lookups else _day(field, value)
@@ -3057,8 +3112,11 @@ def _ensure_outreach_records() -> None:
 			if any(row.get(field) and not data.get(field) for field in lookups):
 				continue
 			for table in ("members", "attendees"):
-				for child in data.get(table, []):
-					child.update({field: _day(field, value) for field, value in child.items()})
+				# New rows, so the constant keeps the names for the next load.
+				data[table] = [
+					{field: _day(field, value) for field, value in child.items()} for child in data.get(table, [])
+				]
+				for child in data[table]:
 					if child.get("national_leader"):
 						child["national_leader"] = lookups["national_leader"](child["national_leader"])
 			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
@@ -3389,10 +3447,16 @@ def _ensure_support_goals() -> None:
 
 
 def _ensure_missionary_records() -> None:
+	"""The sample records in _MISSIONARY_RECORDS. A list told apart by a date loads only for a missionary who
+	has none of it yet: the sample dates move with today, so a load on a later day would not find its rows."""
 	for doctype, key, rows in _MISSIONARY_RECORDS:
+		is_dated = _day(key, 0) != 0
+		loaded = set(frappe.get_all(doctype, pluck="missionary")) if is_dated else set()
 		for row in rows:
 			missionary = _missionary(row["missionary"])
-			if not missionary or frappe.db.exists(doctype, {"missionary": missionary, key: _day(key, row[key])}):
+			if not missionary or missionary in loaded:
+				continue
+			if not is_dated and frappe.db.exists(doctype, {"missionary": missionary, key: row[key]}):
 				continue
 			data = {field: _day(field, value) for field, value in row.items()}
 			for field in ("institution", "language_school"):
