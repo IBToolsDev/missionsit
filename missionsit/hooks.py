@@ -718,6 +718,7 @@ permission_query_conditions = {
 	"Mit Trips Activity": "missionsit.missionary_scope.trip_conditions",
 	"Mit Trips Local Contact": "missionsit.missionary_scope.trip_conditions",
 	"Mit Directory Organizations": "missionsit.missionary_scope.organization_conditions",
+	"Mit Configs Help Request": "missionsit.mit_configs.doctype.mit_configs_help_request.mit_configs_help_request.asked_conditions",
 	# While AI is off, no list shows a Flow agent (missionsit.ai.flow_switch).
 	"Flow Agent": "missionsit.ai.flow_switch.agent_query_conditions",
 }
@@ -887,6 +888,7 @@ has_permission = {
 	"Mit Trips Activity": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Trips Local Contact": "missionsit.missionary_scope.has_trip_permission",
 	"Mit Directory Organizations": "missionsit.missionary_scope.has_organization_permission",
+	"Mit Configs Help Request": "missionsit.mit_configs.doctype.mit_configs_help_request.mit_configs_help_request.has_asked_permission",
 	# The AI switch, public agents and chats open to Everyone (missionsit.ai.flow_switch). Frappe asks
 	# Flow's own hooks too, and refuses when any says no.
 	"Flow Agent": "missionsit.ai.flow_switch.has_agent_permission",

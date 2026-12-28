@@ -4,8 +4,9 @@
 """Server side of the Configs home, read by the shared module home island.
 
 A first-run checklist that ticks itself off as the site is set up, and the daily jobs that the module
-settings pages switch on and off. Then the shared lists a missions office keeps: partnership stages, funds and gift pages. Last, the help for everyone using
-MissionsIT: the questions people ask, answered and searchable, and the longer how-to articles.
+settings pages switch on and off. Then the shared lists a missions office keeps: partnership stages, funds
+and gift pages. Last, the help for everyone using MissionsIT: what they asked the office, the common
+questions, answered and searchable, and the longer how-to articles.
 """
 
 import frappe
@@ -23,6 +24,8 @@ SETTINGS = "Mit Configs Web App Settings"
 GATEWAY = "Payment Gateway Account"
 FAQ = "Mit Configs Faq"
 ARTICLE = "Help Article"
+HELP_REQUEST = "Mit Configs Help Request"
+HELP_TONE = {"New": "accent", "Answered": "green", "Closed": "gray"}
 JOB_API = "missionsit.mit_configs.page.configs.configs.set_daily_job"
 # key: (settings page, switch, label, hint)
 DAILY_JOBS = {
@@ -102,7 +105,7 @@ def get_home() -> dict:
 			),
 		],
 		actions=[
-			mh.action(_("New partnership stage"), STAGE, "layers"),
+			mh.action(_("Ask for help"), HELP_REQUEST, "life-buoy"),
 			mh.action(_("New gift page"), PAGE, "globe"),
 			mh.action(_("New question"), FAQ, "message-circle-question"),
 		],
@@ -113,6 +116,7 @@ def get_home() -> dict:
 			_stages(),
 			_funds(),
 			_pages(),
+			_help_requests(),
 			_faq(),
 			_articles(),
 		],
@@ -296,7 +300,7 @@ def _pages() -> dict:
 		{},
 		["name", "title", "slug", "is_active", "missionary"],
 		order_by="is_active desc, modified desc",
-		limit=6,
+		limit=5,
 	)
 	mh.with_names(found, "missionary")
 	return mh.section(
@@ -320,10 +324,11 @@ def _pages() -> dict:
 
 
 def get_attention() -> list:
-	"""Questions and articles still to answer or publish, for the people who write them."""
+	"""Requests, questions and articles still to answer or publish, for the people who write them."""
 	rows = []
 	if frappe.has_permission(FAQ, "write"):
 		rows += [
+			mh.attention(_("Help requests to answer"), HELP_REQUEST, {"status": "New"}, "life-buoy"),
 			mh.attention(_("Questions not yet published"), FAQ, {"is_published": 0}, "eye-off"),
 			mh.attention(
 				_("Published questions with no answer"),
@@ -335,6 +340,38 @@ def get_attention() -> list:
 	if mh.can_read(ARTICLE) and frappe.has_permission(ARTICLE, "write"):
 		rows.append(mh.attention(_("Articles not yet published"), ARTICLE, {"published": 0}, "file-pen"))
 	return rows
+
+
+def _help_requests() -> dict:
+	"""What people asked the office, newest first: a missionary's own requests, or everyone's for admins."""
+	found = mh.rows(
+		HELP_REQUEST,
+		{"status": ["!=", "Closed"]},
+		["name", "question", "about", "status", "asked_by", "asked_on"],
+		order_by="asked_on desc",
+		limit=5,
+	)
+	names = mh.titles("User", "full_name", [r.asked_by for r in found])
+	return mh.section(
+		"list",
+		"help_requests",
+		_("Help requests"),
+		area="full",
+		rows=[
+			mh.row(
+				r.question,
+				HELP_REQUEST,
+				r.name,
+				meta=mh.join(names.get(r.asked_by, r.asked_by), _(r.about) if r.about else ""),
+				badge=r.status,
+				tone=HELP_TONE.get(r.status),
+				date=mh.iso(r.asked_on),
+			)
+			for r in found
+		],
+		empty=_("No open help requests. Ask the office when the questions below do not cover it."),
+		more=mh.more(_("All help requests"), HELP_REQUEST),
+	)
 
 
 def _faq() -> dict:

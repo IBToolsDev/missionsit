@@ -1696,6 +1696,15 @@ _CHURCH_SHARED = {
 }
 
 
+# Questions to the office. asked_by names a login in _MISSIONARY_LOGINS, faq a question in the FAQ.
+_HELP_REQUESTS = [
+	{"asked_by": "paul@example.com", "question": "How do I share one gift between two funds?", "about": "Stewardship", "asked_on": -1, "details": "A supporter sent one check for General Support and for the Corinth work."},
+	{"asked_by": "silas@example.com", "question": "Can two churches share one visit?", "about": "Deputation", "asked_on": -2, "details": "Two churches in Berea want to meet together on the same evening."},
+	{"asked_by": "paul@example.com", "question": "Can I sell the tents I make through the app?", "about": "Tentmaker", "asked_on": -9, "status": "Answered", "answer": "<p>Not yet. For now, post them in the Marketplace and take the payment yourself.</p>", "answered_by": "Administrator", "answered_on": -8, "faq": "Can I sell my handcrafts through the app?"},
+	{"asked_by": "silas@example.com", "question": "How do I change my password?", "about": "Other", "asked_on": -20, "status": "Closed", "answer": "<p>Open My Settings from your picture, then choose Change Password.</p>", "answered_by": "Administrator", "answered_on": -20},
+]
+
+
 def load_sample_data() -> None:
 	"""Create the KJV-themed demo dataset. Safe to re-run."""
 	org = _ensure_organization()
@@ -1774,6 +1783,7 @@ def load_sample_data() -> None:
 	_ensure_teams(org)
 	_ensure_tentmakers(org)
 	_ensure_missionary_logins()
+	_ensure_help_requests()
 	_ensure_church_shared()
 	frappe.db.commit()
 
@@ -3956,6 +3966,19 @@ def _ensure_missionary_logins() -> None:
 	for login in _MISSIONARY_LOGINS:
 		_ensure_missionary_login(login)
 	_ensure_user(_MEMBER_CARE_LOGIN, "Member Care")
+
+
+def _ensure_help_requests() -> None:
+	"""The questions in _HELP_REQUESTS, once the logins that ask them exist."""
+	for row in _HELP_REQUESTS:
+		if not frappe.db.exists("User", row["asked_by"]):
+			continue
+		if frappe.db.exists("Mit Configs Help Request", {"question": row["question"]}):
+			continue
+		data = {field: _day(field, value) for field, value in row.items()}
+		if row.get("faq"):
+			data["faq"] = frappe.db.get_value("Mit Configs Faq", {"question": row["faq"]})
+		frappe.get_doc({"doctype": "Mit Configs Help Request", **data}).insert(ignore_permissions=True)
 
 
 def _ensure_missionary_login(login: dict) -> None:
