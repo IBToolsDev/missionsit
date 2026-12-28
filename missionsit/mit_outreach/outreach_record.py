@@ -6,7 +6,7 @@
 Projects, activities, partners, target areas, groups, lessons, decisions and the other outreach lists each
 name a missionary, so a missionary reads only their own (missionsit.missionary_scope). A record that a
 Missionary makes is under their own name (fill_own_missionary). A partner or a milestone takes its
-missionary from its project. A link field checks only that the record exists, so each record also refuses a
+missionary from its project, and a follow-up from its decision, which the user must be able to read. A link field checks only that the record exists, so each record also refuses a
 project, group, campaign or other outreach record of another missionary.
 """
 
@@ -28,8 +28,11 @@ class OutreachRecord(Document):
 
 	def before_validate(self):
 		if self.parent_link and self.get(self.parent_link):
-			doctype = self.meta.get_field(self.parent_link).options
-			self.missionary = frappe.db.get_value(doctype, self.get(self.parent_link), "missionary")
+			doctype, name = self.meta.get_field(self.parent_link).options, self.get(self.parent_link)
+			# Frappe checks the create permission before the missionary is filled in here, so check the parent.
+			if not self.flags.ignore_permissions:
+				frappe.has_permission(doctype, "read", name, throw=True)
+			self.missionary = frappe.db.get_value(doctype, name, "missionary")
 
 	def validate(self):
 		self.check_links_in_reach()

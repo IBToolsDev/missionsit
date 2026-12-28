@@ -136,6 +136,7 @@ A training requirement that coming to this meeting helps meet. The requirement s
 "a village, neighborhood or people group a missionary means to reach.","una aldea, barrio o grupo étnico que un misionero quiere alcanzar."
 A visa or permit that lets a tentmaker live and work in a country.,Una visa o permiso que permite a un hacedor de tiendas vivir y trabajar en un país.
 A visit with a supporter while home.,Una visita a un colaborador mientras está en casa.
+"a visit, call or message to a person who made a decision, and when the next one is due.","una visita, llamada o mensaje a una persona que tomó una decisión, y cuándo toca el siguiente."
 A visitor can send up to this many churches at once from the web app.,Un visitante puede enviar hasta esta cantidad de iglesias a la vez desde la aplicación web.
 "A week after the gift, set when the thank-you is made.",Una semana después de la ofrenda; se fija al crear el agradecimiento.
 A week has only {0} hours.,Una semana tiene solo {0} horas.
@@ -283,6 +284,7 @@ All decisions,Todas las decisiones
 All donations,Todas las donaciones
 All field reports,Todos los informes de campo
 All field supplies,Todos los suministros para el campo
+All follow-ups,Todos los seguimientos
 All funds,Todos los fondos
 All gift pages,Todas las páginas de ofrendas
 all gifts,todas las ofrendas
@@ -426,6 +428,7 @@ Ask for Feedback Within (Days),Pedir comentarios dentro de (días)
 Ask for prayer,Pedir oración
 Ask the office if you think there should be.,Pregunte a la oficina si cree que debería haber algo.
 Asked,Pedido
+Asked Not to Return,Pidió que no volvamos
 Asked today,Pedida hoy
 Asked {0},Pedida {0}
 Asking For,Pide
@@ -470,6 +473,7 @@ Bedrooms,Dormitorios
 Beds,Camas
 Before Going Back,Antes de regresar
 Before Leaving the Field,Antes de dejar el campo
+Began discipleship,Empezaron el discipulado
 Beginner,Principiante
 Behaviour,Conducta
 "Behind by {0}: {1} was due by today, and {2} is raised.",Atrasado por {0}: {1} vencía hasta hoy y se han recaudado {2}.
@@ -576,7 +580,7 @@ Campaign Name,Nombre de la campaña
 Campaign Updates,Novedades de campañas
 Campaigns,Campañas
 Campaigns Ahead (Days),Campañas por delante (días)
-Campaigns coming up,Campañas que vienen
+Campaigns and training coming up,Campañas y capacitación que vienen
 campaigns waiting to go out,campañas por enviar
 Campground,Campamento
 Camping Gear,Equipo de campamento
@@ -906,6 +910,7 @@ Directory access requests,Solicitudes de acceso al directorio
 Directory Health,Salud del directorio
 Disbanded,Disuelto
 Disciple,Discípulo
+Disciple and Train,Discipular y capacitar
 Discipled,Discipulado
 Discipleship,Discipulado
 Discipleship meetings overdue,Reuniones de discipulado atrasadas
@@ -944,6 +949,7 @@ Donations by Fund,Donaciones por fondo
 Donations grouped by fund will appear here.,Aquí aparecerán las donaciones agrupadas por fondo.
 "Donations, pledges and recurring gifts rolled up into funds, the accounts the money sits in, and the expenses, claims and statements that keep the books straight.","Donaciones, promesas y ofrendas recurrentes reunidas en fondos, las cuentas donde está el dinero, y los gastos, solicitudes y estados que mantienen las cuentas en orden."
 Done,Hecho
+Done By,Hecho por
 Done On,Hecho el
 Done when every task is ticked.,Hecha cuando cada tarea está marcada.
 Dormant,Inactiva
@@ -984,6 +990,7 @@ Each missionary can have only one style.,Cada misionero puede tener solo un esti
 "Each one is on the field, at home on assignment, or raising support to go.","Cada uno está en el campo, en casa por asignación o levantando sostén para ir."
 "Each participant gets these to tick off, such as a passport, a visa or a signed waiver.","Cada participante los recibe para marcarlos, como un pasaporte, una visa o una exención firmada."
 Each recurring gift moves on to its next date.,Cada ofrenda recurrente pasa a su siguiente fecha.
+Each step in the last 12 months.,Cada paso en los últimos 12 meses.
 Each team member is on a booking once.,Cada miembro del equipo va una sola vez en una reserva.
 Each team member packs its personal items. Its team gear fills the table below when the table is empty.,Cada miembro del equipo empaca sus artículos personales. Su equipo del grupo llena la tabla de abajo cuando está vacía.
 Earned,Ganado
@@ -1109,7 +1116,7 @@ Every Two Weeks,Cada dos semanas
 Every visit and meeting on this route already has a Church Visit.,Cada visita y reunión de esta ruta ya tiene una Visita a iglesia.
 Every Year,Cada año
 Every {0},Cada {0}
-Everyone who made a decision is being followed up.,Todos los que tomaron una decisión reciben seguimiento.
+Everyone waiting for follow up has a next day.,Todos los que esperan seguimiento tienen un próximo día.
 Everything,Todo
 Everything is set up.,Todo está configurado.
 Everything you have had printed or bought; add to it when you restock.,Todo lo que ha mandado imprimir o comprado; agregue más cuando reponga.
@@ -1182,6 +1189,7 @@ Filled in for each recipient (click to copy),Se completa para cada destinatario 
 Filled in from From and To.,Se llena con Desde y Hasta.
 "Filled in from the church, missionary, organization or supporter below.","Se completa con la iglesia, el misionero, la organización o el colaborador de abajo."
 Filled in from the country and the year.,Se llena con el país y el año.
+Filled in from the decision.,Se toma de la decisión.
 Filled in from the kind and value.,Se llena con el tipo y el valor.
 Filled in from the supporter for a birthday or an anniversary.,Se toma del simpatizante para un cumpleaños o un aniversario.
 Filled in from the supporter or the user.,Se llena a partir del sostenedor o del usuario.
@@ -1243,7 +1251,11 @@ Follow-up Needed,Requiere seguimiento
 Follow-up planned,Seguimiento planificado
 Follow-up Task,Tarea de seguimiento
 "Follow-up tasks, prayer letters and email campaigns: everything you send to supporters.","Tareas de seguimiento, cartas de oración y campañas de correo: todo lo que envía a sus sostenedores."
+Follow-ups,Seguimientos
 Follow-ups due,Seguimientos pendientes
+Follow-ups past their date,Seguimientos con la fecha vencida
+Follow-ups to make,Seguimientos por hacer
+Followed up,Recibieron seguimiento
 Followed Up By,Seguimiento por
 Following Up,En seguimiento
 Food,Comida
@@ -1315,6 +1327,7 @@ Friends,Amigos
 From,Desde
 From Account,Desde la cuenta
 From Churches,De iglesias
+From decision to disciple,De la decisión al discipulado
 from field reports,de los informes de campo
 From Fund,Desde el fondo
 from giving pledges,de los compromisos que dan
@@ -1704,6 +1717,8 @@ Lapsed,Vencido
 Last 12 months,Últimos 12 meses
 Last 4 Digits,Últimos 4 dígitos
 Last Contacted,Último contacto
+Last Follow-up,Último seguimiento
+Last follow-up {0},Último seguimiento {0}
 Last Name,Apellido
 Last Paid On,Último pago el
 Last Reminded On,Último recordatorio el
@@ -1725,6 +1740,7 @@ Lawyer,Abogado
 Layout,Diseño
 Leader,Líder
 Leaders,Líderes
+leaders,líderes
 Leaders Only,Solo para líderes
 Leadership,Liderazgo
 Leading,Liderando
@@ -1758,6 +1774,7 @@ Left,Se fue
 "Left blank on a request day, it becomes the request's title.","Si se deja en blanco en un día de petición, toma el título de la petición."
 "Left blank, it becomes ""Prayer calendar"" and the month.","Si se deja en blanco, será ""Calendario de oración"" y el mes."
 "Left empty, a travel entry is named from its type and places.","Si se deja vacío, un registro de viaje toma su nombre del tipo y los lugares."
+"Left empty, it is the person who follows up the decision.","Si se deja vacío, es la persona que da seguimiento a la decisión."
 Left for Ministry,Queda para el ministerio
 Left On,Salió el
 Left photo,Foto izquierda
@@ -1831,6 +1848,7 @@ Location,Ubicación
 Locations,Ubicaciones
 Lodging,Alojamiento
 Log a conversation,Registrar una conversación
+Log a follow-up,Registrar un seguimiento
 Log an activity,Registrar una actividad
 Log an interaction,Registrar una interacción
 Log Interaction,Registrar interacción
@@ -1854,6 +1872,7 @@ Love Offerings,Ofrendas de amor
 Love offerings with no thank-you sent,Ofrendas de amor sin agradecimiento enviado
 Low,Baja
 Lower numbers come first.,Los números más bajos van primero.
+Made a decision,Tomaron una decisión
 Mail Forwarding,Reenvío de correo
 Mailing Address,Dirección postal
 Mailing Date,Fecha de envío
@@ -2156,8 +2175,22 @@ Mit Missionary Vaccination,Vacuna
 Mit Missionary Vehicle,Vehículo
 Mit Outreach,Alcance
 Mit Outreach Activity,Actividad
+Mit Outreach Baptism,Bautismo
+Mit Outreach Campaign,Campaña
+Mit Outreach Decision,Decisión
+Mit Outreach Discipleship,Discipulado
+Mit Outreach Distribution,Reparto
+Mit Outreach Follow Up,Seguimiento
+Mit Outreach Group,Grupo
+Mit Outreach Group Member,Miembro del grupo
+Mit Outreach Lesson,Lección
+Mit Outreach Milestone,Hito
+Mit Outreach National Leader,Líder nacional
 Mit Outreach Partner,Socio de alcance
 Mit Outreach Project,Proyecto
+Mit Outreach Target Area,Zona objetivo
+Mit Outreach Training Attendee,Asistente a la capacitación
+Mit Outreach Training Session,Sesión de capacitación
 Mit Overview,Resumen
 Mit Prayer Alert,Alerta de oración
 Mit Prayer Alert Recipient,Destinatario de la alerta de oración
@@ -2294,6 +2327,7 @@ Names,Nombres
 Nanny,Niñera
 National Leader,Líder nacional
 National Leaders,Líderes nacionales
+National leaders,Líderes nacionales
 National Partner,Socio nacional
 National Worker,Obrero nacional
 Native,Nativo
@@ -2340,7 +2374,6 @@ New postal mailing,Nuevo envío postal
 New prayer letter,Nueva carta de oración
 New presentation,Nueva presentación
 New profile page,Nueva página de perfil
-New project,Nuevo proyecto
 New question,Nueva pregunta
 New request,Nueva petición
 New supporter,Nuevo sostenedor
@@ -2404,7 +2437,7 @@ No birthdays or anniversaries in the next {0} days.,No hay cumpleaños ni aniver
 No Booster Needed,No necesita refuerzo
 No budget lines for this period yet.,Aún no hay partidas presupuestarias para este período.
 No bulletin inserts or prayer cards yet.,Aún no hay insertos para boletín de iglesia ni tarjetas de oración.
-No campaigns ahead.,No hay próximas campañas.
+No campaigns or training sessions ahead.,No hay campañas ni sesiones de capacitación por delante.
 No church by that name on the map.,No hay ninguna iglesia con ese nombre en el mapa.
 "No church has been verified yet. A visit, a call or a look at the website all count.","Aún no se ha verificado ninguna iglesia. Una visita, una llamada o una revisión del sitio web cuentan."
 "No church list at {0}. Put the CSV there, or pass path=...",No hay lista de iglesias en {0}. Ponga el CSV allí o indique path=...
@@ -2412,8 +2445,11 @@ No church visits linked to a furlough yet. Set the furlough on a visit to see it
 No church with a map location matches these filters.,Ninguna iglesia con ubicación en el mapa coincide con estos filtros.
 No completed furloughs yet.,Aún no hay licencias completadas.
 No completed visits in the last 12 months.,No hay visitas completadas en los últimos 12 meses.
+No decisions recorded in the last 12 months.,No hay decisiones registradas en los últimos 12 meses.
 No events ahead.,No hay próximos eventos.
 No field reports in the last 12 months.,No hay informes de campo en los últimos 12 meses.
+No follow-up planned,Sin seguimiento planeado
+No follow-ups planned. Set the next one when you log a visit or a call.,No hay seguimientos planeados. Indique el próximo al registrar una visita o una llamada.
 No full support target yet. Set it on your record to follow your progress here.,Aún no hay meta de sostén completo. Defínala en su registro para seguir su avance aquí.
 No funds yet.,Aún no hay fondos.
 No furlough planned.,No hay licencia planificada.
@@ -2448,6 +2484,7 @@ No missionaries yet.,Aún no hay misioneros.
 No missionaries yet. Add them under Missionaries in the Directory.,"Aún no hay misioneros. Agréguelos en Misioneros, dentro del Directorio."
 No Missionary,Sin misionero
 No missionary has this country as their field.,Ningún misionero tiene este país como su campo.
+No national leaders yet. Add the people you are training to lead.,Aún no hay líderes nacionales. Agregue a las personas que capacita para dirigir.
 No newsletters yet.,Aún no hay boletines.
 No one has added to it yet. Be the first to share what you know.,Nadie ha agregado nada todavía. Sea el primero en compartir lo que sabe.
 No one has committed to pray today. Add a prayer commitment for each team member's day.,Nadie se ha comprometido a orar hoy. Añada un compromiso de oración para el día de cada miembro del equipo.
@@ -2514,6 +2551,7 @@ None of these churches has a map location yet.,Ninguna de estas iglesias tiene t
 Northbound,Hacia el norte
 Not checked yet,Sin revisar todavía
 Not heard from in {0} days,Sin noticias en {0} días
+Not Home,No estaba en casa
 Not Needed,No se necesita
 Not ready yet: {0}. Tick each material when you have it.,Todavía no está listo: {0}. Marque cada material cuando lo tenga.
 Not set,No definido
@@ -3061,6 +3099,7 @@ Rate,Tarifa
 Rate per Mile,Tarifa por milla
 Rating,Calificación
 Ratings,Calificaciones
+Reach,Alcanzar
 Reach It By,Alcanzarla antes de
 Reached,Alcanzado
 Reached By,Contactado por
@@ -3199,6 +3238,7 @@ Rest Area,Área de descanso
 Rest Areas,Áreas de descanso
 Restricted,Restringido
 Restrooms,Baños
+Result,Resultado
 Results,Resultados
 Resume,Currículum
 Resume File,Archivo del currículum
@@ -3374,6 +3414,7 @@ set a goal on a trip,ponga una meta en un viaje
 Set a Scheduled Date before marking the campaign Scheduled.,Defina una fecha programada antes de marcar la campaña como Programada.
 Set a total goal on the trip to track its support.,Defina una meta total en el viaje para seguir su sostén.
 Set by an administrator once the missionary's agency or sending church confirms them.,Lo marca un administrador cuando la agencia o la iglesia que envía confirma al misionero.
+Set by the latest follow-up.,Lo indica el último seguimiento.
 Set in Editor settings,Se configura en el Editor
 Set the Missionary before you send the campaign.,Indique el Misionero antes de enviar la campaña.
 Set up,Configurar
@@ -3717,6 +3758,7 @@ The clinic or doctor.,La clínica o el médico.
 The Contacts home warns a week before this date until the reference is received.,El inicio de Contactos avisa una semana antes de esta fecha hasta que se recibe la referencia.
 "The contacts who live here, from any contact list. One letter or card goes to the household.","Los contactos que viven aquí, de cualquier lista de contactos. Una sola carta o tarjeta llega al hogar."
 The date of the latest one marked sent. Updated each day.,La fecha del último marcado como enviado. Se actualiza cada día.
+The day of the latest follow-up.,El día del último seguimiento.
 The day of the month must be from 1 to 31.,El día del mes debe ser del 1 al 31.
 The Departure Date must be after the Arrival Date.,La fecha de salida debe ser posterior a la fecha de llegada.
 The Due date is before the Received date.,La fecha de vencimiento es anterior a la fecha de recepción.
@@ -3814,6 +3856,7 @@ The next {0} days.,Los próximos {0} días.
 The Offer,La oferta
 The opening balance and every ledger line for this account since.,El saldo inicial y cada línea del libro mayor de esta cuenta desde entonces.
 The Outreach home could not load: {0},No se pudo cargar el inicio de Alcance: {0}
+The Outreach home shows the decision when this day passes with no newer follow-up.,El inicio de Alcance muestra la decisión cuando pasa este día sin un seguimiento más reciente.
 The overview could not load: {0},No se pudo cargar el resumen: {0}
 The Overview measures monthly support against it.,El Resumen mide el sostén mensual frente a ella.
 "The part after /go/. Letters, numbers and dashes.","La parte después de /go/. Letras, números y guiones."
@@ -4169,7 +4212,6 @@ Vouchers,Vales
 Vouchers Expiring (Days),Vales que vencen (días)
 Vouchers expiring in the next {0} days,Vales que vencen en los próximos {0} días
 waiting for an answer,esperan una respuesta
-Waiting for follow up,Esperando seguimiento
 Waiting for review,Esperando revisión
 waiting on an answer,esperando respuesta
 Waiting on you,Esperándole
@@ -4178,6 +4220,7 @@ Waiting to hear back,Esperando respuesta
 Waitlist,Lista de espera
 Wallet,Billetera
 Wanted,Se busca
+Wants a Bible Study,Quiere un estudio bíblico
 Washers,Lavadoras
 Watch the video,Ver el video
 Water,Agua

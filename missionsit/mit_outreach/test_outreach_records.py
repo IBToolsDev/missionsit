@@ -3,17 +3,21 @@
 
 """Tests for the Outreach lists: a missionary reaches only their own records and links only their own work,
 a partner is named after the record it links to, a milestone takes its project's missionary, a campaign
-counts its decisions and a training session counts the leaders who came."""
+counts its decisions, a decision keeps the days of its follow-ups, the menu has three groups of five lists
+and a training session counts the leaders who came."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.utils import add_days, nowdate
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_outreach.page.outreach.outreach import get_attention, get_home
 
 PROJECT = "Mit Outreach Project"
 PARTNER = "Mit Outreach Partner"
 CAMPAIGN = "Mit Outreach Campaign"
 DECISION = "Mit Outreach Decision"
+FOLLOW_UP = "Mit Outreach Follow Up"
 
 
 def make_project(missionary: str, name: str) -> str:
@@ -90,6 +94,148 @@ class TestOutreachRecords(IntegrationTestCase):
 		decisions[1].delete()
 		counts = [frappe.db.get_value(CAMPAIGN, name, "decision_count") for name in (first, second)]
 		self.assertEqual(counts, [0, 1])
+
+	def make_decision(self, missionary: str, name: str):
+		return make(
+			{"doctype": DECISION, "person_name": name, "missionary": missionary, "follow_up_by": "Phoebe"}
+		)
+
+	def follow_up_days(self, decision: str) -> tuple:
+		found = frappe.db.get_value(
+			DECISION, decision, ["status", "last_follow_up_on", "next_follow_up_on"], as_dict=True
+		)
+		return (
+			found.status,
+			*(str(day) if day else None for day in (found.last_follow_up_on, found.next_follow_up_on)),
+		)
+
+	def test_decision_keeps_the_days_of_its_latest_follow_up(self):
+		_, missionary = make_missionary("outreach-follow-up")
+		decision = self.make_decision(missionary, "Damaris").name
+		week_ago, yesterday, today, later = (add_days(nowdate(), days) for days in (-7, -1, 0, 7))
+		first = make(
+			{
+				"doctype": FOLLOW_UP,
+				"decision": decision,
+				"follow_up_date": week_ago,
+				"next_follow_up_on": yesterday,
+			}
+		)
+		self.assertEqual(
+			(first.missionary, first.person_name, first.done_by), (missionary, "Damaris", "Phoebe")
+		)
+		self.assertEqual(self.follow_up_days(decision), ("Following Up", week_ago, yesterday))
+		second = make(
+			{"doctype": FOLLOW_UP, "decision": decision, "follow_up_date": today, "next_follow_up_on": later}
+		)
+		self.assertEqual(self.follow_up_days(decision), ("Following Up", today, later))
+		second.result = "Asked Not to Return"
+		second.save()
+		self.assertEqual(self.follow_up_days(decision), ("Following Up", today, None))
+		other = self.make_decision(missionary, "Dionysius").name
+		second.decision = other
+		second.save()
+		self.assertEqual(self.follow_up_days(decision), ("Following Up", week_ago, yesterday))
+		self.assertEqual(self.follow_up_days(other), ("Following Up", today, None))
+		first.delete()
+		self.assertEqual(self.follow_up_days(decision), ("Following Up", None, None))
+
+	def test_follow_up_refuses_a_next_day_before_it(self):
+		_, missionary = make_missionary("outreach-follow-up-dates")
+		follow_up = frappe.get_doc(
+			{
+				"doctype": FOLLOW_UP,
+				"decision": self.make_decision(missionary, "Jason").name,
+				"follow_up_date": nowdate(),
+				"next_follow_up_on": add_days(nowdate(), -1),
+			}
+		)
+		self.assertRaises(frappe.ValidationError, follow_up.insert)
+
+	def test_missionary_follows_up_only_their_own_decisions(self):
+		user, missionary = make_missionary("outreach-follow-up-own")
+		_, other = make_missionary("outreach-follow-up-other")
+		mine = self.make_decision(missionary, "Lydia").name
+		theirs = self.make_decision(other, "Crispus").name
+		hidden = make({"doctype": FOLLOW_UP, "decision": theirs}).name
+		frappe.set_user(user)
+		own = frappe.get_doc(
+			{"doctype": FOLLOW_UP, "decision": mine, "next_follow_up_on": nowdate()}
+		).insert()
+		names = frappe.get_list(FOLLOW_UP, filters={"name": ["in", [own.name, hidden]]}, pluck="name")
+		self.assertEqual(names, [own.name])
+		self.assertFalse(frappe.has_permission(FOLLOW_UP, "read", hidden))
+		self.assertRaises(
+			frappe.PermissionError, frappe.get_doc({"doctype": FOLLOW_UP, "decision": theirs}).insert
+		)
+
+	def test_missionary_adds_nothing_under_another_missionarys_project(self):
+		user, _ = make_missionary("outreach-parent-own")
+		_, other = make_missionary("outreach-parent-other")
+		theirs = make_project(other, "Their school")
+		frappe.set_user(user)
+		for fields in (
+			{"doctype": "Mit Outreach Milestone", "milestone_title": "First class"},
+			{"doctype": PARTNER, "partner_type": "Missionary", "partner_missionary": other},
+		):
+			self.assertRaises(frappe.PermissionError, frappe.get_doc({**fields, "project": theirs}).insert)
+
+	def test_home_counts_follow_ups_past_their_date(self):
+		user, missionary = make_missionary("outreach-follow-up-home")
+		for name, days in (("Late", -1), ("Today", 0)):
+			make(
+				{
+					"doctype": FOLLOW_UP,
+					"decision": self.make_decision(missionary, name).name,
+					"follow_up_date": add_days(nowdate(), -5),
+					"next_follow_up_on": add_days(nowdate(), days),
+				}
+			)
+		frappe.set_user(user)
+		waiting = {row["label"]: row["count"] for row in get_attention() if row}
+		self.assertEqual(waiting["Follow-ups past their date"], 1)
+		self.make_decision(missionary, "Unplanned")
+		sections = {
+			section["key"]: section["rows"] for section in get_home()["sections"] if "rows" in section
+		}
+		self.assertEqual([row["title"] for row in sections["follow_ups"]], ["Late", "Today"])
+		self.assertTrue(sections["follow_ups"][0]["meta"].startswith("Overdue"))
+		self.assertFalse(sections["follow_ups"][1]["meta"].startswith("Overdue"))
+		self.assertEqual([row["title"] for row in sections["unplanned"]], ["Unplanned"])
+		self.assertEqual([row["value"] for row in sections["journey"]], [3, 2, 0, 0])
+
+	def test_home_lists_campaigns_and_training_soonest_first(self):
+		user, missionary = make_missionary("outreach-coming-up")
+		for days, doctype, fields in (
+			(9, CAMPAIGN, {"campaign_name": "Later", "end_date": add_days(nowdate(), 10)}),
+			(3, "Mit Outreach Training Session", {"session_title": "Sooner"}),
+			(-3, "Mit Outreach Training Session", {"session_title": "Past"}),
+		):
+			date = "start_date" if doctype == CAMPAIGN else "session_date"
+			make({"doctype": doctype, "missionary": missionary, date: add_days(nowdate(), days), **fields})
+		frappe.set_user(user)
+		coming = next(section for section in get_home()["sections"] if section["key"] == "coming_up")
+		self.assertEqual([row["title"] for row in coming["rows"]], ["Sooner", "Later"])
+
+	def test_home_names_the_project_of_an_activity(self):
+		user, missionary = make_missionary("outreach-recent")
+		project = make_project(missionary, "Harbor chapel")
+		activity = {"activity_name": "Bible hour", "project": project, "activity_date": nowdate()}
+		make({"doctype": "Mit Outreach Activity", "missionary": missionary, **activity})
+		frappe.set_user(user)
+		recent = next(section for section in get_home()["sections"] if section["key"] == "recent")
+		self.assertIn("Harbor chapel", recent["rows"][0]["meta"])
+
+	def test_menu_has_three_groups_of_five(self):
+		groups = {}
+		for item in frappe.get_doc("Sidebar", "Outreach").items:
+			if item.type == "Section Break":
+				groups[item.label] = links = []
+			elif groups:
+				links.append(item.link_to)
+		self.assertEqual(list(groups), ["Plan", "Reach", "Disciple and Train"])
+		self.assertEqual([len(links) for links in groups.values()], [5, 5, 5])
+		self.assertIn(FOLLOW_UP, groups["Reach"])
 
 	def test_training_session_counts_the_leaders_who_came(self):
 		_, missionary = make_missionary("outreach-training")

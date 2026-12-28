@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 06:03:59.232312",
+ "description": "a visit, call or message to a person who made a decision, and when the next one is due.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "decision",
+  "person_name",
+  "follow_up_date",
+  "method",
+  "column_break_7",
+  "done_by",
+  "result",
+  "next_follow_up_on",
+  "section_break_10",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "FUP-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "FUP-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "decision.missionary",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decision",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Decision",
+   "options": "Mit Outreach Decision",
+   "reqd": 1
+  },
+  {
+   "description": "Filled in from the decision.",
+   "fetch_from": "decision.person_name",
+   "fieldname": "person_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Person",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "follow_up_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "reqd": 1
+  },
+  {
+   "default": "Visit",
+   "fieldname": "method",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Method",
+   "options": "Visit\nCall\nMessage\nMeeting"
+  },
+  {
+   "fieldname": "column_break_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Left empty, it is the person who follows up the decision.",
+   "fieldname": "done_by",
+   "fieldtype": "Data",
+   "label": "Done By"
+  },
+  {
+   "default": "Reached",
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Result",
+   "options": "Reached\nNot Home\nWants a Bible Study\nAsked Not to Return",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.result != 'Asked Not to Return'",
+   "description": "The Outreach home shows the decision when this day passes with no newer follow-up.",
+   "fieldname": "next_follow_up_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Next Follow-up"
+  },
+  {
+   "fieldname": "section_break_10",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 06:03:59.232312",
+ "modified_by": "Administrator",
+ "module": "Mit Outreach",
+ "name": "Mit Outreach Follow Up",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "person_name,follow_up_date,result",
+ "show_title_field_in_link": 1,
+ "sort_field": "follow_up_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "person_name",
+ "track_changes": 1
+}

@@ -3,7 +3,7 @@
 
 """Decision: a person who trusted Christ, rededicated their life or answered a call to ministry.
 
-The campaign it names counts its decisions.
+The campaign it names counts its decisions, and its follow-ups set the days of the last and the next one.
 """
 
 import frappe
