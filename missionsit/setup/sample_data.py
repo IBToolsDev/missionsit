@@ -880,8 +880,6 @@ _MISSIONARY_LOGINS = [
 
 # The Missionary module's own lists: (doctype, the field that tells records apart, rows). A whole number
 # in a date field is a day offset from today, so the expiry warnings always have something to show.
-# `last_changed` is a day offset too: it backdates a record that is old history, so Paul's menu has lists
-# under Rarely Used.
 # Training institutions: (name, type, country, city, languages taught).
 _TRAINING_INSTITUTIONS = [
 	("School of Gamaliel",                "Seminary",                   "Israel",  "Jerusalem", None),
@@ -1032,15 +1030,15 @@ _MISSIONARY_RECORDS = [
 		{"missionary": "Timothy Judean",    "member_name": "Eunice of Lystra",     "relationship": "Other",    "passport_country": "Türkiye", "notes": "His mother, in whom dwelt unfeigned faith."},
 	]),
 	("Mit Missionary Language", "language_name", [
-		{"missionary": "Paul of Tarsus",    "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1, "last_changed": -400},
-		{"missionary": "Paul of Tarsus",    "language_name": "Hebrew",  "proficiency": "Fluent",       "last_tested_on": -4000, "language_school": "School of Gamaliel", "last_changed": -4000},
-		{"missionary": "Paul of Tarsus",    "language_name": "Latin",   "proficiency": "Intermediate", "last_changed": -400},
+		{"missionary": "Paul of Tarsus",    "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1},
+		{"missionary": "Paul of Tarsus",    "language_name": "Hebrew",  "proficiency": "Fluent",       "last_tested_on": -4000, "language_school": "School of Gamaliel"},
+		{"missionary": "Paul of Tarsus",    "language_name": "Latin",   "proficiency": "Intermediate"},
 		{"missionary": "Barnabas Levi",     "language_name": "Greek",   "proficiency": "Native",       "is_ministry_language": 1},
 		{"missionary": "Philip Evangelist", "language_name": "Greek",   "proficiency": "Fluent",       "is_ministry_language": 1},
 		{"missionary": "Philip Evangelist", "language_name": "Ge'ez",   "proficiency": "Beginner",     "last_tested_on": -90, "language_school": "Meroe Language School"},
 	]),
 	("Mit Missionary Training", "training_name", [
-		{"missionary": "Paul of Tarsus",  "training_name": "Study of the law",           "training_type": "Seminary",        "status": "Completed", "institution": "School of Gamaliel",            "start_date": -5500, "completion_date": -4400, "last_changed": -4400},
+		{"missionary": "Paul of Tarsus",  "training_name": "Study of the law",           "training_type": "Seminary",        "status": "Completed", "institution": "School of Gamaliel",            "start_date": -5500, "completion_date": -4400},
 		{"missionary": "Timothy Judean",  "training_name": "Ministry training with Paul", "training_type": "Cross-Cultural",  "status": "Completed", "institution": "Antioch Missionary Training Center","start_date": -1800, "completion_date": -600},
 		{"missionary": "Silas Antiochan", "training_name": "Greek for the field",        "training_type": "Language School", "status": "Planned",   "institution": "Berea Greek Language School","start_date": 30},
 	]),
@@ -3540,12 +3538,9 @@ def _ensure_missionary_records() -> None:
 					data[field] = find(missionary, data[field])
 			# Insert sets the owner to the person loading the data, so a record a missionary wrote gets theirs after.
 			owner = data.pop("owner", None)
-			last_changed = data.pop("last_changed", None)
 			doc = frappe.get_doc({"doctype": doctype, **data, "missionary": missionary}).insert(ignore_permissions=True)
 			if owner:
 				doc.db_set("owner", owner, update_modified=False)
-			if last_changed:
-				doc.db_set("modified", add_days(today(), last_changed), update_modified=False)
 
 
 def _ensure_list_records() -> None:

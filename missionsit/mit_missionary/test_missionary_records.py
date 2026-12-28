@@ -3,7 +3,8 @@
 
 """Tests for vaccinations, health profiles, member care check-ins and household bills: a later shot clears
 the booster, only a missionary's latest check-in counts, check-ins and health profiles stay private, paying
-a bill moves it on, and the Missionary home shows the family and the next check-in."""
+a bill moves it on, the Missionary home shows the family and the next check-in, and the menu has three
+groups of five lists."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -192,3 +193,15 @@ class TestMissionaryRecords(IntegrationTestCase):
 		self.assertIn("Next member care check-in", details)
 		coming = [r["doctype"] for r in sections["coming_up"]["rows"]]
 		self.assertTrue({VACCINATION, CHECK_IN} <= set(coming), coming)
+
+	def test_menu_has_three_groups_of_five(self):
+		groups, icons = {}, []
+		for item in frappe.get_doc("Sidebar", "Missionary").items:
+			icons += [item.icon] if item.icon else []
+			if item.type == "Section Break":
+				groups[item.label] = links = []
+			elif groups:
+				links.append(item.link_to)
+		self.assertEqual(list(groups), ["Family and Health", "Home and Belongings", "Ministry and Growth"])
+		self.assertEqual([len(links) for links in groups.values()], [5, 5, 5])
+		self.assertEqual(len(icons), len(set(icons)))
