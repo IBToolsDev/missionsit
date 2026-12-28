@@ -1189,6 +1189,7 @@ Eye,Vista
 Failed,Fallido
 Fair,Aceptable
 Family,Familia
+Family and Health,Familia y salud
 Family Camp,Campamento familiar
 Family Holiday,Vacaciones en familia
 Family Home,Casa de la familia
@@ -1587,6 +1588,7 @@ Holds Power of Attorney,Tiene poder notarial
 Holds power of attorney,Tiene poder notarial
 Home,Inicio
 Home Address,Dirección particular
+Home and Belongings,Hogar y pertenencias
 Home Assignment,Asignación en casa
 Home Base,Base en casa
 Home Contact,Contacto en casa
@@ -2034,7 +2036,6 @@ Meningitis,Meningitis
 Mentor,Mentor
 Mentored By Leader,Mentoreado por el líder
 Menu,Menú
-Menu In Use (Days),Menú En uso (días)
 Menu Links,Enlaces del menú
 Merge Fields,Campos de combinación
 Message,Mensaje
@@ -2058,6 +2059,7 @@ Minimum donation is {0}.,La donación mínima es {0}.
 Minimum: {0},Mínimo: {0}
 Ministries,Ministerios
 Ministry,Ministerio
+Ministry and Growth,Ministerio y crecimiento
 Ministry Goals,Metas ministeriales
 Ministry goals,Metas ministeriales
 Ministry goals for {0},Metas ministeriales de {0}
@@ -2423,7 +2425,6 @@ Neighbor,Vecino
 Neighborhood,Barrio
 Network,Red de contactos
 Neutral,Neutral
-Never Used,Nunca usado
 New,Nuevo
 New article,Nuevo artículo
 New Baby,Nuevo bebé
@@ -3187,7 +3188,6 @@ Radio,Radio
 Raised,Recaudado
 Raised When Posted,Recaudado al publicar
 raising toward a goal,recaudando hacia una meta
-Rarely Used,Poco usado
 Rate,Tarifa
 Rate per Mile,Tarifa por milla
 Rating,Calificación
@@ -3953,7 +3953,6 @@ The Marketplace is not taking posts right now.,El Mercado no está recibiendo pu
 The Missionary home does not warn about a bill that pays itself.,El inicio de Misionero no avisa de una factura que se paga sola.
 "The Missionary home warns ahead of this date, as far ahead as Expiry warning days in Configs.","El inicio de Misionero avisa antes de esta fecha, con la anticipación de Aviso de vencimiento en Configuración."
 The Missionary home warns when a profile has not been reviewed in a year.,El inicio de Misionero avisa cuando un perfil no se ha revisado en un año.
-"The Missionary menu lists a list under In Use when a record was added or changed this recently. Lists with only older records show under Rarely Used, and lists with none under Never Used.","El menú de Misionero pone una lista en En uso cuando se agregó o cambió un registro en este plazo. Las listas con solo registros más antiguos aparecen en Poco usado, y las que no tienen ninguno en Nunca usado."
 The missionary preaches or teaches in this language.,El misionero predica o enseña en este idioma.
 "The missionary whose request it is, filled in from the request.","El misionero de la petición, tomado de la petición."
 The missionary will see that you are praying.,El misionero verá que está orando.

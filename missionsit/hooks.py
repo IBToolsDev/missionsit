@@ -45,7 +45,6 @@ app_include_css = ["/assets/missionsit/css/desk.css"]
 app_include_js = [
 	"/assets/missionsit/js/letter_editor.js",
 	"/assets/missionsit/js/overview_menu.js",
-	"/assets/missionsit/js/menu_groups.js",
 ]
 extend_bootinfo = "missionsit.mit_configs.editor.api.extend_bootinfo"
 # PDF links in letters sent before the editor moved out of its doctype folder.
