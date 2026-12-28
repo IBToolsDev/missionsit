@@ -20,6 +20,7 @@
   "section_break_online",
   "donation_page",
   "campaign",
+  "fundraiser",
   "column_break_online",
   "trip",
   "trip_participant",
@@ -131,6 +132,15 @@
    "options": "Mit Web App Campaign"
   },
   {
+   "depends_on": "eval:doc.campaign",
+   "description": "Who raised this gift, for a Peer-to-Peer campaign.",
+   "fieldname": "fundraiser",
+   "fieldtype": "Link",
+   "label": "Fundraiser",
+   "link_filters": "[[\"Mit Web App Fundraiser\",\"campaign\",\"=\",\"eval: doc.campaign\"]]",
+   "options": "Mit Web App Fundraiser"
+  },
+  {
    "fieldname": "column_break_online",
    "fieldtype": "Column Break"
   },
@@ -191,7 +201,7 @@
    "link_fieldname": "donation"
   }
  ],
- "modified": "2026-12-19 11:59:52.276466",
+ "modified": "2026-12-28 07:39:25.287032",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation",

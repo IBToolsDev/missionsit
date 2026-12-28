@@ -622,9 +622,10 @@ _GIFT_PAGES = [
 ]
 
 _CAMPAIGNS = [
-	# (name, missionary, type, goal, end offset in days)
-	("A Bible for every new believer", "Philip Evangelist", "Special Project", 5000, 45),
-	("A meeting place in Corinth",     "Paul of Tarsus",    "Matching",        10000, 60),
+	# (name, missionary, type, goal, end offset in days, description)
+	("A Bible for every new believer", "Philip Evangelist", "Special Project", 5000, 45, "<p>A Bible in Amharic for each new believer in Meroe.</p>"),
+	("A meeting place in Corinth",     "Paul of Tarsus",    "Matching",        10000, 60, "<p>Rent and benches for a meeting place near the harbor.</p>"),
+	("Run for the Ephesus school",     "Timothy Judean",    "Peer-to-Peer",    2000, 50, "<p>Friends of the evening school run, walk and bake to pay for its books.</p>"),
 ]
 
 # Gifts given through the gift pages, so their progress bars move.
@@ -1612,28 +1613,34 @@ _WEB_APP_RECORDS = [
 		{"label": "Give",             "location": "Header", "position": 2, "link_to": "Site Section", "section": "Give"},
 		{"label": "What we believe",  "location": "Footer", "position": 1, "link_to": "Page",         "page": "beliefs"},
 		{"label": "Church Directory", "location": "Footer", "position": 2, "link_to": "Site Section", "section": "Church Directory"},
+		{"label": "Missions conference", "location": "Footer", "position": 3, "link_to": "Address", "url": "https://berea.example.com/missions", "open_in_new_tab": 1},
 	]),
 	("Mit Web App Announcement", "message", [
 		{"message": "Missions conference at Berea this Sunday, 10 AM", "tone": "Notice", "starts_on": -2, "ends_on": 5, "link_label": "Find out more", "link_url": "https://berea.example.com/missions"},
 		{"message": "The Bible campaign passed half its goal. Thank you!", "tone": "Celebration", "starts_on": -12, "ends_on": -1},
+		{"message": "Run for the Ephesus school: choose who to cheer on", "tone": "Notice", "starts_on": -1, "ends_on": 20},
 	]),
 	("Mit Web App Contact Message", "email", [
 		{"sender_name": "Erastus of Corinth", "email": "erastus@example.com", "subject": "Taking on a missionary", "message": "Our church would like to support a missionary. Where do we start?"},
 		{"missionary": "Paul of Tarsus", "sender_name": "Gaius of Corinth", "email": "gaius@example.com", "subject": "A visit in the spring", "message": "Could you report to our church when you are home in the spring?", "status": "Replied", "replied_on": -1},
 		{"sender_name": "Best Deals", "email": "deals@spam.example", "subject": "Cheap followers", "message": "Buy followers for your church today."},
+		{"missionary": "Timothy Judean", "sender_name": "Phoebe of Cenchrea", "email": "phoebe@example.com", "phone": "+30 555 0170", "supporter": "Phoebe of Cenchrea", "subject": "Books for the school", "message": "May I send a box of primers with the team in the spring?", "notes": "Ask the team what the bags can hold."},
 	]),
 	("Mit Web App Subscription", "email", [
 		{"missionary": "Paul of Tarsus",  "full_name": "Tertius the Scribe", "email": "tertius@example.com", "status": "Confirmed"},
 		{"missionary": "Paul of Tarsus",  "full_name": "Erastus of Corinth", "email": "erastus@example.com"},
 		{"missionary": "Silas Antiochan", "full_name": "Sopater of Berea",   "email": "sopater@example.com", "status": "Confirmed"},
+		{"missionary": "Timothy Judean", "full_name": "Demas of Thessalonica", "email": "demas.reader@example.com", "status": "Unsubscribed", "unsubscribed_on": -5},
 	]),
 	("Mit Web App Story", "story_title", [
 		{"missionary": "Paul of Tarsus",    "story_title": "A household baptized in Corinth", "story_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "story": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
 		{"missionary": "Philip Evangelist", "story_title": "The first Bible class in Meroe",  "story_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "story": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
+		{"missionary": "Timothy Judean", "story_title": "Damaris and her household", "story_date": -6, "is_published": 1, "has_consent": 1, "project": "Ephesus evening school", "decision": "Damaris", "baptism": "Damaris", "cover_image": "village", "summary": "She came for a checkup and stayed to hear the gospel.", "story": "<p>Her whole household came to the river to see her baptized.</p>"},
 	]),
 	("Mit Web App Gallery", "gallery_title", [
 		{"missionary": "Paul of Tarsus",  "gallery_title": "Corinth, this autumn", "gallery_date": -14, "is_published": 1, "description": "The city, the harbour and the market where Paul teaches.", "photos": [("harbour", "The harbour at Cenchreae"), ("market", "The market in Corinth"), ("hills", "The hills above the city")]},
 		{"missionary": "Silas Antiochan", "gallery_title": "On the road to Macedonia", "gallery_date": -20, "photos": [("road", "The road out of Antioch"), ("village", "A village where the team stayed")]},
+		{"missionary": "Timothy Judean", "gallery_title": "Evenings at the school", "gallery_date": -7, "is_published": 1, "campaign": "Run for the Ephesus school", "trip": "Ephesus Outreach", "description": "The reading class and the street outside.", "photos": [("class", "The reading class"), ("market", "The street by the school")]},
 	]),
 	("Mit Web App Campaign Update", "update_title", [
 		{"campaign": "A Bible for every new believer", "update_title": "The first 100 Bibles are printed", "posted_on": -1, "image": "class", "update": "<p>The printer in Addis Ababa finished the first 100 this week.</p>"},
@@ -1641,15 +1648,29 @@ _WEB_APP_RECORDS = [
 	("Mit Web App Campaign Match", "matcher_name", [
 		{"campaign": "A meeting place in Corinth", "matcher_name": "A friend in Berea",   "cap": 1000, "match_ratio": 1, "starts_on": -30, "currency": "USD"},
 		{"campaign": "A meeting place in Corinth", "matcher_name": "The Antioch elders", "cap": 500,  "match_ratio": 1, "starts_on": -30, "currency": "USD"},
+		{"campaign": "A meeting place in Corinth", "matcher_name": "Lydia's household", "supporter": "Lydia of Thyatira", "cap": 300, "match_ratio": 0.5, "starts_on": -10, "currency": "USD", "notes": "She will send it to the bank when the match is met."},
 	]),
 	("Mit Web App Short Link", "slug", [
 		{"missionary": "Paul of Tarsus",  "slug": "paul",       "link_to": "Missionary Profile", "profile_page": "Paul of Tarsus"},
 		{"missionary": "Silas Antiochan", "slug": "give-silas", "link_to": "Gift Page",          "donation_page": "send-silas"},
 		{"slug": "about", "link_to": "Page", "page": "about"},
+		{"missionary": "Timothy Judean", "slug": "run", "link_to": "Campaign", "campaign": "Run for the Ephesus school"},
+		{"slug": "conference", "link_to": "Address", "url": "https://berea.example.com/missions"},
 	]),
 	("Mit Web App Endorsement", "endorser_name", [
 		{"missionary": "Paul of Tarsus",  "endorser_name": "Sopater",              "endorser_role": "Pastor",                 "church": "Berea Baptist Church", "status": "Approved", "given_on": -40, "quote": "Paul reasoned with us out of the scriptures, and our church has prayed for him every week since."},
 		{"missionary": "Silas Antiochan", "endorser_name": "Jason of Thessalonica", "endorser_role": "Missions committee chair", "given_on": -3, "quote": "Silas stood with us when the city was in an uproar. We commend him to every church."},
+		{"missionary": "Timothy Judean", "endorser_name": "John", "endorser_role": "Pastor", "church": "Ephesus Baptist Church", "status": "Approved", "given_on": -15, "photo": "hills", "quote": "Timothy cares for our people as his own family."},
+	]),
+	("Mit Web App Fundraiser", "fundraiser_name", [
+		{"campaign": "Run for the Ephesus school", "fundraiser_name": "The Tuesday reading class", "status": "Active", "started_on": -12, "goal_amount": 500, "currency": "USD", "photo": "class", "message": "<p>We learned to read here. Now we run so that others can.</p>"},
+		{"campaign": "Run for the Ephesus school", "fundraiser_name": "Phoebe and friends", "supporter": "Phoebe of Cenchrea", "status": "Active", "started_on": -9, "goal_amount": 300, "currency": "USD", "message": "<p>Five of us will walk from Cenchrea to Corinth.</p>"},
+		{"campaign": "Run for the Ephesus school", "fundraiser_name": "The harbor youth", "started_on": -1, "goal_amount": 250, "currency": "USD", "notes": "Call their leader before approving."},
+	]),
+	("Mit Stewardship Donation", "reference", [
+		{"missionary": "Timothy Judean", "supporter": "Phoebe of Cenchrea", "fundraiser": "Phoebe and friends", "fund": "Evening School Fund", "amount": 120, "currency": "USD", "donation_date": -6, "payment_method": "Bank Transfer", "deposited_to": "Bank of Ephesus", "reference": "RUN-0001"},
+		{"missionary": "Timothy Judean", "supporter": "Onesiphorus Ephesian", "fundraiser": "The Tuesday reading class", "fund": "Evening School Fund", "amount": 200, "currency": "USD", "donation_date": -4, "payment_method": "Cash", "deposited_to": "Bank of Ephesus", "reference": "RUN-0002"},
+		{"missionary": "Timothy Judean", "supporter": "Phoebe of Cenchrea", "fundraiser": "The Tuesday reading class", "fund": "Evening School Fund", "amount": 60, "currency": "USD", "donation_date": -2, "payment_method": "Bank Transfer", "deposited_to": "Bank of Ephesus", "reference": "RUN-0003"},
 	]),
 ]
 
@@ -2694,7 +2715,7 @@ def _ensure_gift_pages() -> None:
 
 
 def _ensure_campaigns() -> None:
-	for name, missionary, campaign_type, goal, ends in _CAMPAIGNS:
+	for name, missionary, campaign_type, goal, ends, description in _CAMPAIGNS:
 		if frappe.db.exists("Mit Web App Campaign", name):
 			continue
 		frappe.get_doc(
@@ -2707,6 +2728,7 @@ def _ensure_campaigns() -> None:
 				"start_date": today(),
 				"end_date": add_days(today(), ends),
 				"goal_amount": goal,
+				"description": description,
 			}
 		).insert(ignore_permissions=True)
 
@@ -3635,6 +3657,13 @@ def _ensure_web_app_records() -> None:
 			"Mit Web App Missionary Profile Page", {"missionary": _missionary(name)}
 		),
 		"donation_page": lambda slug: frappe.db.get_value("Mit Stewardship Donation Page", {"slug": slug}),
+		"campaign": lambda name: frappe.db.exists("Mit Web App Campaign", name),
+		"fundraiser": lambda name: frappe.db.get_value("Mit Web App Fundraiser", {"fundraiser_name": name}),
+		"supporter": _supporter,
+		"deposited_to": _account,
+		"trip": lambda name: frappe.db.exists("Mit Trips", name),
+		"decision": lambda name: frappe.db.get_value("Mit Outreach Decision", {"person_name": name}),
+		"baptism": lambda name: frappe.db.get_value("Mit Outreach Baptism", {"person_name": name}),
 	}
 	for doctype, key, rows in _WEB_APP_RECORDS:
 		for row in rows:
@@ -3644,7 +3673,7 @@ def _ensure_web_app_records() -> None:
 			}
 			if any(row.get(field) and not data.get(field) for field in lookups):
 				continue
-			for field in ("cover_image", "image"):
+			for field in ("cover_image", "image", "photo"):
 				if data.get(field):
 					data[field] = _LETTER_IMAGE.format(data[field])
 			if "photos" in data:

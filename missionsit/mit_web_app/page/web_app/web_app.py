@@ -5,8 +5,8 @@
 
 It answers three questions for whoever runs the public site at /missions: what visitors can do
 there (the switches in Web App Settings), what is published on it, and what is missing before it looks
-complete. Then what comes in through it: gifts, applications, messages and subscribers, and which short
-links people follow.
+complete. Then what comes in through it: gifts, applications, messages and subscribers, who raises and
+matches money for the campaigns, and which short links people follow.
 """
 
 import frappe
@@ -28,6 +28,7 @@ LISTING = "Mit Marketplace Listing"
 MESSAGE = "Mit Web App Contact Message"
 ENDORSEMENT = "Mit Web App Endorsement"
 MATCH = "Mit Web App Campaign Match"
+FUNDRAISER = "Mit Web App Fundraiser"
 SUBSCRIPTION = "Mit Web App Subscription"
 STORY = "Mit Web App Story"
 GALLERY = "Mit Web App Gallery"
@@ -136,9 +137,11 @@ def get_home() -> dict:
 		sections=[
 			_switches(portal),
 			_giving(),
+			_matches(),
 			_applications(),
-			_published(),
+			_fundraisers(),
 			_messages(),
+			_published(),
 			_gifts(),
 			_short_links(),
 			_trend(),
@@ -187,6 +190,7 @@ def get_attention() -> list:
 			"store",
 		),
 		mh.attention(_("Contact messages to answer"), MESSAGE, {"status": "New", "is_spam": 0}, "mail"),
+		mh.attention(_("Fundraisers to approve"), FUNDRAISER, {"status": "Waiting"}, "hand-coins"),
 		mh.attention(_("Endorsements to approve"), ENDORSEMENT, {"status": "Received"}, "quote"),
 		mh.attention(
 			_("Stories waiting for the people in them to agree"),
@@ -301,6 +305,69 @@ def _giving() -> dict:
 	)
 
 
+def _fundraisers() -> dict:
+	"""The active fundraisers that raised most."""
+	found = mh.rows(
+		FUNDRAISER,
+		{"status": "Active"},
+		["name", "fundraiser_name", "campaign", "amount_raised", "goal_amount", "currency"],
+		order_by="amount_raised desc, started_on desc",
+		limit=5,
+	)
+	return mh.section(
+		"progress",
+		"fundraisers",
+		_("Fundraisers"),
+		area="side",
+		money=True,
+		rows=[
+			{
+				"title": f.fundraiser_name,
+				"doctype": FUNDRAISER,
+				"name": f.name,
+				"meta": f.campaign,
+				"value": f.amount_raised or 0,
+				"target": f.goal_amount or 0,
+				"currency": f.currency,
+			}
+			for f in found
+		],
+		empty=_("No active fundraisers. Add who is raising money for a Peer-to-Peer campaign."),
+		more=mh.more(_("All fundraisers"), FUNDRAISER),
+	)
+
+
+def _matches() -> dict:
+	"""The matches not paid yet, each against its limit."""
+	found = mh.rows(
+		MATCH,
+		{"status": ["!=", "Paid"]},
+		["name", "matcher_name", "campaign", "matched_so_far", "cap", "currency"],
+		order_by="starts_on desc, creation desc",
+		limit=4,
+	)
+	return mh.section(
+		"progress",
+		"matches",
+		_("Campaign matches"),
+		money=True,
+		rows=[
+			{
+				"title": m.matcher_name,
+				"doctype": MATCH,
+				"name": m.name,
+				"meta": m.campaign,
+				"value": m.matched_so_far or 0,
+				"target": m.cap or 0,
+				"currency": m.currency,
+			}
+			for m in found
+		],
+		empty=_("No matches waiting. Add someone who will match the gifts to a Matching campaign."),
+		more=mh.more(_("All matches"), MATCH),
+	)
+
+
 def _applications() -> dict:
 	found = mh.rows(
 		APPLICATION,
@@ -358,6 +425,7 @@ def _published() -> dict:
 		"list",
 		"published",
 		_("Published lately"),
+		area="side",
 		rows=found[:6],
 		empty=_("Nothing published yet. Add a story, a gallery or a page."),
 		more=mh.more(_("All stories"), STORY, {"is_published": 1}),

@@ -94,9 +94,14 @@
    "group": "Giving",
    "link_doctype": "Mit Stewardship Donation",
    "link_fieldname": "campaign"
+  },
+  {
+   "group": "Giving",
+   "link_doctype": "Mit Web App Fundraiser",
+   "link_fieldname": "campaign"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-28 07:39:25.287032",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Campaign",

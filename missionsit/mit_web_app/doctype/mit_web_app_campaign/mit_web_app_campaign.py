@@ -3,7 +3,8 @@
 
 """Campaign: a time-boxed fundraising push toward a goal.
 
-Each gift to the campaign adds up into what it has raised, and moves on what its matches have matched.
+What its gifts add up to is worked out again whenever a gift to it is added, changed, moved to another
+campaign or deleted, and so is what its matches have matched.
 """
 
 import frappe
@@ -38,8 +39,8 @@ class MitWebAppCampaign(Document):
 
 
 def refresh_amount_raised(doc, method=None):
-	"""Donation hook: refresh linked Campaign's amount_raised."""
-	if not doc.campaign:
-		return
-	campaign = frappe.get_doc("Mit Web App Campaign", doc.campaign)
-	campaign.recalculate_amount_raised()
+	"""on_update and after_delete of a gift: work out again what its campaign has raised, and the one it
+	named before."""
+	before = doc.get_doc_before_save()
+	for name in {doc.campaign, before and before.campaign} - {None, ""}:
+		frappe.get_doc("Mit Web App Campaign", name).recalculate_amount_raised()

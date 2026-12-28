@@ -3,17 +3,19 @@
 
 """Tests for the Web App lists: pages and short links keep to safe web addresses, a blocked sender's message
 is spam, a confirmed subscription joins the missionary's mailing list, a story needs consent, a gallery
-needs a photo, a match follows the gifts to its campaign, the settings carry the new switches, and a
-missionary reaches only their own web app records."""
+needs a photo, a match and a fundraiser follow the gifts to their campaign, the settings carry the new
+switches, the menu has three groups of five lists, and a missionary reaches only their own web app records."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_web_app.page.web_app.web_app import get_attention, get_home
 
 P = "Mit Web App "
 CAMPAIGN, MESSAGE, SUBSCRIPTION = P + "Campaign", P + "Contact Message", P + "Subscription"
+FUNDRAISER, DONATION = P + "Fundraiser", "Mit Stewardship Donation"
 LIST_MEMBER = "Mit Correspondence Mailing List Member"
 
 
@@ -30,20 +32,25 @@ def make_campaign(missionary: str, name: str, campaign_type: str = "Matching") -
 	).name
 
 
-def give(missionary: str, campaign: str, amount: float) -> None:
+def give(missionary: str, campaign: str | None, amount: float, **fields):
 	supporter = make(
 		{"doctype": "Mit Contacts Supporter", "full_name": "Web Giver", "missionary": missionary}
 	)
-	make(
+	return make(
 		{
-			"doctype": "Mit Stewardship Donation",
+			"doctype": DONATION,
 			"supporter": supporter.name,
 			"missionary": missionary,
 			"amount": amount,
 			"donation_date": today(),
 			"campaign": campaign,
+			**fields,
 		}
 	)
+
+
+def make_fundraiser(campaign: str, name: str, **fields):
+	return make({"doctype": FUNDRAISER, "campaign": campaign, "fundraiser_name": name, **fields})
 
 
 class TestWebAppRecords(IntegrationTestCase):
@@ -168,6 +175,126 @@ class TestWebAppRecords(IntegrationTestCase):
 		self.assertEqual((doc.matched_so_far, doc.status), (300, "Met"))
 		update = make({"doctype": P + "Campaign Update", "campaign": campaign, "update_title": "Halfway"})
 		self.assertEqual((update.missionary, update.raised_when_posted), (missionary, 200))
+
+	def test_campaign_and_match_follow_changed_gifts(self):
+		_, missionary = make_missionary("web-total")
+		first, second = (make_campaign(missionary, f"Web total {n}") for n in ("one", "two"))
+		match = make(
+			{
+				"doctype": P + "Campaign Match",
+				"campaign": first,
+				"matcher_name": "A friend",
+				"cap": 100,
+				"starts_on": add_days(today(), -1),
+			}
+		)
+
+		def totals() -> tuple:
+			return tuple(frappe.db.get_value(CAMPAIGN, name, "amount_raised") for name in (first, second))
+
+		gift = give(missionary, first, 100)
+		give(missionary, first, 10)
+		self.assertEqual(totals(), (110, 0))
+		match.reload()
+		self.assertEqual(match.status, "Met")
+		gift.amount = 40
+		gift.save()
+		self.assertEqual(totals(), (50, 0))
+		match.reload()
+		self.assertEqual((match.matched_so_far, match.status), (50, "Matching"))
+		gift.campaign = second
+		gift.save()
+		self.assertEqual(totals(), (10, 40))
+		gift.delete()
+		self.assertEqual(totals(), (10, 0))
+		gift = give(missionary, second, 25)
+		gift.campaign = None
+		gift.save()
+		self.assertEqual(totals(), (10, 0))
+
+	def raised(self, fundraiser) -> tuple:
+		return frappe.db.get_value(FUNDRAISER, fundraiser.name, ["amount_raised", "gift_count"])
+
+	def test_fundraiser_follows_its_gifts(self):
+		_, missionary = make_missionary("web-fund")
+		plain = make_campaign(missionary, "Web fund plain")
+		self.assertRaises(frappe.ValidationError, make_fundraiser, plain, "Nobody")
+		campaign = make_campaign(missionary, "Web fund run", "Peer-to-Peer")
+		first, second = make_fundraiser(campaign, "The runners"), make_fundraiser(campaign, "The class")
+		self.assertEqual(
+			(first.missionary, first.status, self.raised(first)), (missionary, "Waiting", (0, 0))
+		)
+		gift = give(missionary, None, 40, fundraiser=first.name)
+		self.assertEqual(gift.campaign, campaign)
+		give(missionary, campaign, 10, fundraiser=first.name)
+		self.assertEqual(self.raised(first), (50, 2))
+		self.assertEqual(frappe.db.get_value(CAMPAIGN, campaign, "amount_raised"), 50)
+		gift.amount = 60
+		gift.save()
+		self.assertEqual(self.raised(first), (70, 2))
+		gift.fundraiser = second.name
+		gift.save()
+		self.assertEqual((self.raised(first), self.raised(second)), ((10, 1), (60, 1)))
+		gift.delete()
+		self.assertEqual(self.raised(second), (0, 0))
+		other = make_campaign(missionary, "Web fund other", "Peer-to-Peer")
+		self.assertRaises(frappe.ValidationError, give, missionary, other, 5, fundraiser=first.name)
+		first.reload()
+		first.campaign = other
+		self.assertRaises(frappe.ValidationError, first.save)
+
+	def test_missionary_reaches_only_their_own_fundraisers(self):
+		user, missionary = make_missionary("web-fund-own")
+		_, other = make_missionary("web-fund-other")
+		mine = make_campaign(missionary, "Web fund mine", "Peer-to-Peer")
+		theirs = make_campaign(other, "Web fund theirs", "Peer-to-Peer")
+		hidden = make_fundraiser(theirs, "Their friends")
+		self.assertRaises(frappe.PermissionError, give, missionary, None, 5, fundraiser=hidden.name)
+		frappe.set_user(user)
+		values = {"doctype": FUNDRAISER, "fundraiser_name": "A friend"}
+		own = frappe.get_doc({**values, "campaign": mine}).insert()
+		names = frappe.get_list(FUNDRAISER, filters={"name": ["in", [own.name, hidden.name]]}, pluck="name")
+		self.assertEqual(names, [own.name])
+		self.assertFalse(frappe.has_permission(FUNDRAISER, "read", hidden.name))
+		self.assertRaises(frappe.PermissionError, frappe.get_doc({**values, "campaign": theirs}).insert)
+
+	def test_home_lists_who_raises_and_matches(self):
+		user, missionary = make_missionary("web-fund-home")
+		campaign = make_campaign(missionary, "Web fund home", "Peer-to-Peer")
+		make_fundraiser(campaign, "Still waiting")
+		less, more = (make_fundraiser(campaign, name, status="Active") for name in ("Less", "More"))
+		give(missionary, None, 5, fundraiser=less.name)
+		give(missionary, None, 9, fundraiser=more.name)
+		matching = make_campaign(missionary, "Web match home")
+		for name, status in (("Paid", "Paid"), ("Open", "Promised")):
+			make(
+				{
+					"doctype": P + "Campaign Match",
+					"campaign": matching,
+					"matcher_name": name,
+					"cap": 50,
+					"status": status,
+				}
+			)
+		frappe.set_user(user)
+		waiting = {row["doctype"]: row["count"] for row in get_attention() if row}
+		self.assertEqual(waiting[FUNDRAISER], 1)
+		sections = {section["key"]: section.get("rows") for section in get_home()["sections"]}
+		self.assertEqual(
+			[(row["title"], row["value"]) for row in sections["fundraisers"]], [("More", 9), ("Less", 5)]
+		)
+		self.assertEqual([row["title"] for row in sections["matches"]], ["Open"])
+
+	def test_menu_has_three_groups_of_five(self):
+		groups = {}
+		for item in frappe.get_doc("Sidebar", "Web App").items:
+			if item.type == "Section Break":
+				groups[item.label] = links = []
+			elif groups:
+				links.append(item.link_to)
+		self.assertEqual(list(groups), ["Fundraising", "From the Field", "Site and Visitors"])
+		self.assertEqual([len(links) for links in groups.values()], [5, 5, 5])
+		self.assertIn(FUNDRAISER, groups["Fundraising"])
 
 	def test_settings_carry_the_new_switches(self):
 		from missionsit.api.web import get_site

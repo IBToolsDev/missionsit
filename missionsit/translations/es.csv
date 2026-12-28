@@ -57,6 +57,7 @@
 2 weeks,2 semanas
 30 days,30 días
 90 days,90 días
+"a banner across the top of the web app for a few days, such as a conference this Sunday.","un aviso en la parte superior de la aplicación web por unos días, como una conferencia este domingo."
 "a believer baptized, with the church and the decision that came before it.","un creyente bautizado, con la iglesia y la decisión que vino antes."
 "a Bible study, prayer group or house church that meets.","un estudio bíblico, grupo de oración o iglesia en casa que se reúne."
 A business a tentmaker owns or runs in the field country.,Un negocio que un hacedor de tiendas posee o dirige en el país del campo.
@@ -92,17 +93,25 @@ A group adds all its blocks at once. Its blocks are the rows whose In Group is t
 "A job a tentmaker has applied for, from the first letter to the answer.","Un empleo que un hacedor de tiendas solicitó, desde la primera carta hasta la respuesta."
 A leader invited to a training session.,Un líder invitado a una sesión de capacitación.
 A letter needs 1 to {0} blocks.,Una carta necesita de 1 a {0} bloques.
+a link in the web app's header or footer menu.,un enlace en el menú del encabezado o del pie de la aplicación web.
 A list of churches,Una lista de iglesias
 "A list of things a missionary needs, to share with supporters who want to give them.","Una lista de cosas que un misionero necesita, para compartir con los colaboradores que quieran darlas."
 a local pastor or worker a missionary trains to lead without them.,un pastor u obrero local al que un misionero capacita para dirigir sin él.
+"a message sent in from the web app's contact form, to the mission or to one missionary.","un mensaje enviado desde el formulario de contacto de la aplicación web, a la misión o a un misionero."
 "A missionary asks to use a listing, claim a good or join an event.","Un misionero pide usar un anuncio, reclamar un artículo o asistir a un evento."
 "A missionary's review of a listing they used, read by every member.","La reseña de un misionero sobre un anuncio que usó, que leen todos los miembros."
 "A need a missionary posts for churches, agencies and supporters to answer.","Una necesidad que un misionero publica para que la respondan iglesias, agencias y colaboradores."
 A new participant's fundraising goal starts at this amount.,La meta de recaudación de un nuevo participante empieza con este monto.
+"a page of the mission's own on the web app, such as About Us or What We Believe.","una página propia de la misión en la aplicación web, como Quiénes somos o Lo que creemos."
+"a pastor's or supporter's word about a missionary, shown on their profile once approved.","las palabras de un pastor o colaborador sobre un misionero, que se muestran en su perfil una vez aprobadas."
 A payment,Un pago
+A Peer-to-Peer campaign.,Una campaña entre pares.
 A person who comes to a group.,Una persona que asiste a un grupo.
 "A person who gives their time to missionaries, such as for repairs, childcare or rides.","Una persona que da su tiempo a los misioneros, por ejemplo para reparaciones, cuidado de niños o transporte."
 "a person who trusted Christ, rededicated their life or answered a call to ministry.","una persona que confió en Cristo, reconsagró su vida o respondió a un llamado al ministerio."
+"a person, family, class or team who raises money for a Peer-to-Peer campaign.","una persona, familia, clase o equipo que recauda dinero para una campaña entre pares."
+"A person, family, class or team, such as The Tuesday Bible class.","Una persona, familia, clase o equipo, como La clase bíblica de los martes."
+A photo in a gallery.,Una foto de una galería.
 "A public agent lets people who are not signed in chat with it, and its tools run without asking. Leave this off unless an agent has only tools and knowledge that are safe for anyone.","Un agente público permite chatear con él a personas que no han iniciado sesión, y sus herramientas se ejecutan sin preguntar. Déjelo desactivado a menos que el agente tenga solo herramientas y conocimientos seguros para cualquiera."
 "A region or province, not a town.","Una región o provincia, no un pueblo."
 A report on the work and the ministry for the sending church or the agency.,Un informe del trabajo y del ministerio para la iglesia que envía o la agencia.
@@ -114,8 +123,10 @@ A review of the last term with the people who send.,Una revisión del último pe
 A saved search for listings a missionary wants. See matching listings opens them.,Una búsqueda guardada de los anuncios que un misionero quiere. Ver anuncios que coinciden los abre.
 "A settings page for every module, a checklist that ticks itself off as you set up, and answers to the questions people ask.","Una página de ajustes para cada módulo, una lista que se marca sola a medida que configura, y respuestas a las preguntas que la gente hace."
 "A shared directory kept up by every missionary who uses it: the people in the work, the churches and ministries around it, and places to stop on the road. The public map in the web app shows every active church; approved missionaries also see the full profiles.","Un directorio compartido que mantiene cada misionero que lo usa: las personas de la obra, las iglesias y los ministerios a su alrededor, y lugares donde parar en el camino. El mapa público de la aplicación web muestra cada iglesia activa; los misioneros aprobados también ven los perfiles completos."
+"a short address, such as /go/paul, for prayer cards, bulletins and slides.","una dirección corta, como /go/paul, para tarjetas de oración, boletines y diapositivas."
 "A short text message: the title, the intro and the letter's link.","Un mensaje de texto corto: el título, la introducción y el enlace de la carta."
 "a step an outreach project means to reach, and when.","un paso que un proyecto de alcance quiere lograr, y cuándo."
+a story from the field to share on the web app.,una historia del campo para compartir en la aplicación web.
 "a study or teaching a missionary uses with seekers, believers or leaders.","un estudio o enseñanza que un misionero usa con buscadores, creyentes o líderes."
 A supporter added in this many days counts as new.,Un simpatizante agregado en esta cantidad de días cuenta como nuevo.
 A supporter cannot refer themselves.,Un sostenedor no puede referirse a sí mismo.
@@ -138,6 +149,7 @@ A visa or permit that lets a tentmaker live and work in a country.,Una visa o pe
 A visit with a supporter while home.,Una visita a un colaborador mientras está en casa.
 "a visit, call or message to a person who made a decision, and when the next one is due.","una visita, llamada o mensaje a una persona que tomó una decisión, y cuándo toca el siguiente."
 A visitor can send up to this many churches at once from the web app.,Un visitante puede enviar hasta esta cantidad de iglesias a la vez desde la aplicación web.
+a visitor who asked for a missionary's updates from the web app.,un visitante que pidió las novedades de un misionero en la aplicación web.
 "A week after the gift, set when the thank-you is made.",Una semana después de la ofrenda; se fija al crear el agradecimiento.
 A week has only {0} hours.,Una semana tiene solo {0} horas.
 "A whole address, or @ and a domain, such as @spam.example.","Una dirección completa, o @ y un dominio, como @spam.example."
@@ -289,6 +301,7 @@ All donations,Todas las donaciones
 All field reports,Todos los informes de campo
 All field supplies,Todos los suministros para el campo
 All follow-ups,Todos los seguimientos
+All fundraisers,Todos los recaudadores
 All funds,Todos los fondos
 All gift pages,Todas las páginas de ofrendas
 all gifts,todas las ofrendas
@@ -301,6 +314,7 @@ All itineraries,Todos los itinerarios
 All jobs,Todos los empleos
 All listings,Todos los anuncios
 All loans,Todos los préstamos
+All matches,Todas las igualaciones
 All messages,Todos los mensajes
 All missionaries,Todos los misioneros
 All missionaries not verified,Todos los misioneros sin verificar
@@ -356,7 +370,9 @@ An active page with a link shares <code>/donate/&lt;link&gt;</code> for online g
 An active project with nothing logged in this many days shows as quiet.,Un proyecto activo sin nada registrado en esta cantidad de días se muestra como inactivo.
 An active request older than this many days shows as long in prayer.,Una petición activa con más de esta cantidad de días se muestra como mucho tiempo en oración.
 An AI agent can save a draft letter of up to this many blocks.,Un agente de IA puede guardar un borrador de carta de hasta esta cantidad de bloques.
+an album of photos from the field for the web app.,un álbum de fotos del campo para la aplicación web.
 "An answer to a missionary's need from a church, agency or supporter.","Una respuesta a la necesidad de un misionero de parte de una iglesia, agencia o colaborador."
+an email address or domain that the web app's forms refuse.,una dirección o un dominio de correo que los formularios de la aplicación web rechazan.
 An email to each person on the day they pray.,Un correo a cada persona el día que ora.
 An expense claimed on a reimbursement.,Un gasto reclamado en un reembolso.
 An offering cannot be less than zero.,Una ofrenda no puede ser menor que cero.
@@ -584,6 +600,7 @@ Came,Vino
 Camp,Campamento
 Campaign,Campaña
 Campaign Matches,Igualaciones de campañas
+Campaign matches,Igualaciones de campañas
 Campaign matches met and not yet paid,Igualaciones de campaña cumplidas y aún sin pagar
 Campaign Name,Nombre de la campaña
 Campaign Updates,Novedades de campañas
@@ -1348,6 +1365,7 @@ From Listing,Del anuncio
 From missionaries' reviews.,De las reseñas de los misioneros.
 From Recurring Gift,De ofrenda recurrente
 from the field,desde el campo
+From the Field,Desde el campo
 From the furlough.,De la licencia.
 From the original church directory list. It never changes: what has changed since is in the updates.,De la lista original del directorio de iglesias. Nunca cambia: lo que ha cambiado desde entonces está en las actualizaciones.
 From the web app,Desde la aplicación web
@@ -1368,6 +1386,10 @@ Fund,Fondo
 Fund Name,Nombre del fondo
 Fund Transfer,Transferencia entre fondos
 Fund Transfers,Transferencias entre fondos
+Fundraiser,Recaudador
+Fundraisers,Recaudadores
+Fundraisers to approve,Recaudadores por aprobar
+Fundraising,Recaudación
 Fundraising Goal,Meta de recaudación
 Funds,Fondos
 Funds and Accounts,Fondos y cuentas
@@ -2286,6 +2308,7 @@ Mit Web App Campaign Match,Igualación de campaña
 Mit Web App Campaign Update,Novedad de campaña
 Mit Web App Contact Message,Mensaje de contacto
 Mit Web App Endorsement,Recomendación
+Mit Web App Fundraiser,Recaudador
 Mit Web App Gallery,Galería
 Mit Web App Gallery Photo,Foto de galería
 Mit Web App Menu Link,Enlace del menú
@@ -2411,6 +2434,7 @@ Newest listings,Anuncios más recientes
 Newest supporters,Sostenedores más recientes
 News,Noticias
 News From,Noticias del
+"news posted on a campaign's page, such as passing half the goal.","noticias publicadas en la página de una campaña, como pasar la mitad de la meta."
 Newsletter,Boletín
 Newsletters,Boletines
 Newsletters in draft,Boletines en borrador
@@ -2438,6 +2462,7 @@ No,No
 No account checked yet. Compare one with its statement or count the cash.,Aún no se ha revisado ninguna cuenta. Compare una con su estado o cuente el efectivo.
 no accounts yet,aún no hay cuentas
 "No accounts yet. Add the bank, cash or agency accounts the money sits in.","Aún no hay cuentas. Agregue las cuentas de banco, efectivo o agencia donde está el dinero."
+No active fundraisers. Add who is raising money for a Peer-to-Peer campaign.,No hay recaudadores activos. Agregue a quien recauda dinero para una campaña entre pares.
 No AI app is connected.,No hay ninguna app de IA conectada.
 next {0} days,próximos {0} días
 No active churches yet.,Aún no hay iglesias activas.
@@ -2503,6 +2528,7 @@ No jobs yet.,Aún no hay empleos.
 No link yet,Aún sin enlace
 "No list at {0}. Put the CSV there, or pass path=...","No hay ninguna lista en {0}. Ponga el CSV allí, o indique path=..."
 No listings yet.,Aún no hay anuncios.
+No matches waiting. Add someone who will match the gifts to a Matching campaign.,No hay igualaciones en espera. Agregue a alguien que iguale las ofrendas de una campaña de igualación.
 No messages yet.,Aún no hay mensajes.
 "No ministry goals for this year yet. Add one, and the field reports count toward it.",Aún no hay metas ministeriales este año. Agregue una y los informes de campo contarán para ella.
 No missionaries yet.,Aún no hay misioneros.
@@ -3117,6 +3143,7 @@ Quiet Supporter After (Days),Simpatizante sin contacto después de (días)
 Quote,Cita
 Rabies,Rabia
 Radio,Radio
+Raised,Recaudado
 Raised When Posted,Recaudado al publicar
 raising toward a goal,recaudando hacia una meta
 Rarely Used,Poco usado
@@ -3511,6 +3538,7 @@ Since,Desde
 since 1 January,desde el 1 de enero
 since the 1st,desde el día 1
 Single Submission,Envío individual
+Site and Visitors,Sitio y visitantes
 Site Section,Sección del sitio
 Sites,Sitios
 Situation,Situación
@@ -3535,6 +3563,7 @@ Sole Trader,Trabajador autónomo
 Some Days,Algunos días
 Someone,Alguien
 Someone visiting,Alguien de visita
+"someone who matches the gifts to a Matching campaign, up to a limit.","alguien que iguala las ofrendas de una campaña de igualación, hasta un límite."
 Somewhere to stay,Un lugar donde quedarse
 Son,Hijo
 Sort Order,Orden de clasificación
@@ -3804,6 +3833,7 @@ the first expires {0},el primero vence el {0}
 "The first photo, when left empty.","La primera foto, si se deja vacío."
 "The flight, bus or ship that brings them to the trip.","El vuelo, autobús o barco que los lleva al viaje."
 "The form the church sent, if any.","El formulario que envió la iglesia, si lo hay."
+The gifts that name this fundraiser.,Las ofrendas que nombran a este recaudador.
 "The gifts to the campaign since the start, times the ratio, up to the limit.","Las ofrendas a la campaña desde el inicio, por la proporción, hasta el límite."
 The gifts to this missionary recorded in the period.,Las ofrendas a este misionero registradas en el período.
 The home counts and lists the answered prayers and praise reports of this many days. The Overview uses this too.,El inicio cuenta y muestra las oraciones contestadas y los testimonios de alabanza de esta cantidad de días. El Resumen también lo usa.
@@ -3960,6 +3990,7 @@ The whole log,Todo el registro
 The whole Prayer Wall,Todo el Muro de Oración
 The Work,La obra
 "The work that keeps a tentmaker on the field: jobs, resumes, permits, credentials, contracts, companies, income and taxes.","El trabajo que mantiene a un hacedor de tiendas en el campo: empleos, currículums, permisos, credenciales, contratos, compañías, ingresos e impuestos."
+Their Page,Su página
 Their Prayer Requests,Sus peticiones de oración
 Their Questionnaire,Su cuestionario
 Their Stay,Su estadía
@@ -3979,6 +4010,9 @@ This church declined. Change the status first if they have said yes since.,Esta 
 This church was not on the original directory list.,Esta iglesia no estaba en la lista original del directorio.
 This email address cannot sign up for updates.,Esta dirección de correo no puede inscribirse a las novedades.
 This feedback link is not valid.,Este enlace de opinión no es válido.
+This fundraiser belongs to another missionary.,Este recaudador pertenece a otro misionero.
+"This fundraiser has gifts, so its campaign cannot change.","Este recaudador tiene ofrendas, así que su campaña no se puede cambiar."
+This fundraiser is for the campaign {0}.,Este recaudador es de la campaña {0}.
 This gift has been thanked already.,Esta ofrenda ya fue agradecida.
 This line comes from {0} {1}. Change it there.,Esta línea viene de {0} {1}. Cámbiela allí.
 This line comes from {0} {1}. Delete or change it there.,Esta línea viene de {0} {1}. Elimínela o cámbiela allí.
@@ -4245,12 +4279,14 @@ Voucher,Vale
 Vouchers,Vales
 Vouchers Expiring (Days),Vales que vencen (días)
 Vouchers expiring in the next {0} days,Vales que vencen en los próximos {0} días
+Waiting,En espera
 waiting for an answer,esperan una respuesta
 Waiting for review,Esperando revisión
 waiting on an answer,esperando respuesta
 Waiting on you,Esperándole
 Waiting to be verified,Esperando verificación
 Waiting to hear back,Esperando respuesta
+Waiting until you approve it. Hidden keeps its gifts and takes it out of view.,En espera hasta que lo apruebe. Oculto conserva sus ofrendas y lo quita de la vista.
 Waitlist,Lista de espera
 Wallet,Billetera
 Wanted,Se busca
@@ -4355,6 +4391,7 @@ When Returned,Al devolverlo
 When the accountant is in the Member Care Providers list.,Cuando el contador está en la lista de proveedores de cuidado.
 When the doctor is in the Member Care Providers list.,Cuando el médico está en la lista de proveedores de cuidado.
 "When the first one is due, if none has gone out yet.","Cuándo toca el primero, si aún no se ha enviado ninguno."
+When the person raising the money is one of your supporters.,Cuando la persona que recauda el dinero es uno de sus colaboradores.
 "When the trip's prayer partners got it by email. It goes to them once, when it is first marked Sent.","Cuándo la recibieron por correo los compañeros de oración del viaje. Les llega una vez, la primera vez que se marca Enviada."
 When They Can Help,Cuándo pueden ayudar
 When this tentmaker is also a missionary in the app.,Cuando este hacedor de tiendas también es misionero en la aplicación.
@@ -4413,11 +4450,13 @@ Who May Use It,Quién puede usarla
 Who offers or runs the place.,Quién ofrece o administra el lugar.
 Who Prayed,Quién oró
 Who Prays,Quién ora
+"Who raised this gift, for a Peer-to-Peer campaign.","Quién recaudó esta ofrenda, para una campaña entre pares."
 Who Sees Them,Quién los atiende
 Who You Spoke To,Con quién habló
 Who sees what this model is sent. Set it from the provider's terms.,Quién ve lo que se envía a este modelo. Defínala según los términos del proveedor.
 Why do you want to join this trip?,¿Por qué quiere unirse a este viaje?
 "Why the two differ, when nothing is wrong. For example: a check not cashed yet.",Por qué difieren cuando no hay ningún error. Por ejemplo: un cheque aún no cobrado.
+"Why they are raising money, in their own words.","Por qué recaudan dinero, en sus propias palabras."
 Why They Declined,Por qué declinaron
 Wi-Fi,Wi-Fi
 Wish Lists,Listas de deseos
@@ -4548,6 +4587,7 @@ delete its tokens,elimine sus tokens
 {0} is not a contact of this missionary.,{0} no es un contacto de este misionero.
 {0} is not a daily job.,{0} no es una tarea diaria.
 {0} is not a Matching campaign. Change its type to Matching first.,{0} no es una campaña de igualación. Cambie primero su tipo a Igualación.
+{0} is not a Peer-to-Peer campaign. Change its type to Peer-to-Peer first.,{0} no es una campaña entre pares. Cambie primero su tipo a Entre pares.
 {0} is not a photo on this site. Leave photos out: the person adds them in the Editor.,{0} no es una foto de este sitio. Deje fuera las fotos: la persona las agrega en el Editor.
 {0} is not a residence of this missionary.,{0} no es una residencia de este misionero.
 {0} is not a supporter of this missionary.,{0} no es sostenedor de este misionero.
