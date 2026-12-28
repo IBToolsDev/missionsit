@@ -191,7 +191,8 @@
 - An accepted trip application promotes the applicant to a trip participant
 - A paid payment request records a donation (and a recurring donation on renewals) by itself
 - The daily scheduler advances recurring donations that are due, sends scheduled email campaigns, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
-- The Configs menu has a settings page for each module, with that module's daily jobs and the number of days its home looks ahead or back (receipts due, trips leaving soon, permits to renew and more). Each starts at the number the app has always used
+- Help requests: ask the office a question about using MissionsIT and get the answer on the same record, with a bell notice when it comes. An admin can copy a good answer into a draft FAQ question. A missionary sees only the requests they asked
+- The Configs menu has three groups of five: People and Prayer, Field and Travel, and Office and Help. It has a settings page for each module, with that module's daily jobs and the number of days its home looks ahead or back (receipts due, trips leaving soon, permits to renew and more). Each starts at the number the app has always used
 
 ### Privacy and AI
 - Each missionary sees only their own supporters, contacts, trips, funds, campaigns and other records; missionaries share only church profiles
