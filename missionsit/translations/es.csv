@@ -151,8 +151,12 @@ accepted or confirmed,aceptados o confirmados
 Accepting New Missionaries,Acepta nuevos misioneros
 Accepts Walk-ins,Atiende sin cita
 Access for Missionaries,Acceso para misioneros
+Account Name,Nombre de la cuenta
 Accountant,Contador
 Accounts,Cuentas
+Accounts checked,Cuentas revisadas
+Accounts not checked in {0} days,Cuentas sin revisar en {0} días
+Accounts that do not match their statement,Cuentas que no coinciden con su estado
 Accredited,Acreditado
 Achieved,Logrado
 across {0} accounts,en {0} cuentas
@@ -314,6 +318,7 @@ All presentations,Todas las presentaciones
 All projects,Todos los proyectos
 All questionnaires,Todos los cuestionarios
 All questions,Todas las preguntas
+All reconciliations,Todas las conciliaciones
 All references,Todas las referencias
 All reimbursements,Todos los reembolsos
 All requests,Todas las solicitudes
@@ -345,6 +350,7 @@ Amount Paid,Monto pagado
 Amount per Person,Monto por persona
 Amount Raised,Monto recaudado
 Amounts,Montos
+"an account's balance checked against its bank statement, card or cash.","el saldo de una cuenta comparado con su estado bancario, tarjeta o efectivo."
 An active listing unchanged in this many days shows as stale.,Un anuncio activo sin cambios en esta cantidad de días se muestra como desactualizado.
 An active page with a link shares <code>/donate/&lt;link&gt;</code> for online giving.,Una página activa con enlace comparte <code>/donate/&lt;link&gt;</code> para ofrendar en línea.
 An active project with nothing logged in this many days shows as quiet.,Un proyecto activo sin nada registrado en esta cantidad de días se muestra como inactivo.
@@ -456,6 +462,8 @@ Back,Atrás
 Back to the Field,De vuelta al campo
 Baggage,Equipaje
 Balance,Saldo
+Balance Here,Saldo aquí
+Balances,Saldos
 Bank,Banco
 Bank or Agency,Banco o agencia
 Bank Transfer,Transferencia bancaria
@@ -559,6 +567,7 @@ Button text (optional),Texto del botón (opcional)
 Button URL,URL del botón
 Buy,Comprar
 Buying,Comprando
+"by category, the last 12 months","por categoría, los últimos 12 meses"
 "by fund, the last 12 months","por fondo, últimos 12 meses"
 By Hand,En mano
 "by post, since 1 January","por correo postal, desde el 1 de enero"
@@ -615,6 +624,7 @@ Changed,Cambiado
 Characters,Caracteres
 Chats open to Everyone are turned off on this site.,Los chats abiertos a Todos están desactivados en este sitio.
 Check,Cheque
+Check Accounts Every (Days),Revisar las cuentas cada (días)
 Check In,Reportarse
 Check This Agent,Revise este agente
 Check This Knowledge Source,Revise esta fuente de conocimiento
@@ -933,6 +943,7 @@ Document Number,Número de documento
 Document Type,Tipo de documento
 Documents,Documentos
 Documents that expire within {0} days,Documentos que vencen dentro de {0} días
+Does Not Match,No coincide
 donated for missionaries,donados para misioneros
 "Donated goods for missionaries to claim, such as books, clothes or supplies.","Artículos donados para que los misioneros los reclamen, como libros, ropa o útiles."
 Donation,Donación
@@ -1133,6 +1144,8 @@ Expires,Vence
 Expires On,Vence el
 Expiry Date,Fecha de vencimiento
 Expiry Warning (Days),Aviso de vencimiento (días)
+Explained,Explicado
+Explanation,Explicación
 Explore,Explorar
 Extra space between sections.,Espacio adicional entre secciones.
 Extra support needed,Sostén adicional necesario
@@ -1357,6 +1370,7 @@ Fund Transfer,Transferencia entre fondos
 Fund Transfers,Transferencias entre fondos
 Fundraising Goal,Meta de recaudación
 Funds,Fondos
+Funds and Accounts,Fondos y cuentas
 Furlough,Licencia
 Furlough Report,Informe de licencia
 Furlough Type,Tipo de licencia
@@ -1895,6 +1909,7 @@ Mark this mailing sent and log it for each recipient?,¿Marcar este envío como 
 Marketplace Posts,Publicaciones del Mercado
 Marketplace posts,Publicaciones del Mercado
 Marriage Retreat,Retiro matrimonial
+Matched,Coincide
 Matched By,Igualado por
 Matched So Far,Igualado hasta ahora
 Matches Gifts From,Iguala ofrendas desde
@@ -2205,15 +2220,23 @@ Mit Prayer Team Member,Miembro del equipo de oración
 Mit Prayer Update,Actualización de oración
 Mit Prayer Wall,Muro de Oración
 Mit Stewardship,Mayordomía
+Mit Stewardship Account,Cuenta
+Mit Stewardship Agency Statement,Estado de la agencia
 Mit Stewardship Budget,Presupuesto
 Mit Stewardship Donation,Donación
 Mit Stewardship Donation Page,Página de ofrendas
 Mit Stewardship Expense,Gasto
 Mit Stewardship Financial Period,Período financiero
 Mit Stewardship Fund,Fondo
+Mit Stewardship Fund Transfer,Transferencia entre fondos
 Mit Stewardship General Ledger,Libro mayor
+Mit Stewardship Giving Statement,Estado de ofrendas
+Mit Stewardship Giving Statement Gift,Ofrenda del estado
 Mit Stewardship Pledge,Promesa
+Mit Stewardship Reconciliation,Conciliación
 Mit Stewardship Recurring Donation,Donación recurrente
+Mit Stewardship Reimbursement,Reembolso
+Mit Stewardship Reimbursement Expense,Gasto del reembolso
 Mit Tentmaker,Hacedor de tiendas
 Mit Tentmaker Company,Compañía
 Mit Tentmaker Contract,Contrato
@@ -2412,6 +2435,7 @@ Next Term Plans,Planes del próximo período
 Next Term Starts,El próximo período empieza
 Next up:,A continuación:
 No,No
+No account checked yet. Compare one with its statement or count the cash.,Aún no se ha revisado ninguna cuenta. Compare una con su estado o cuente el efectivo.
 no accounts yet,aún no hay cuentas
 "No accounts yet. Add the bank, cash or agency accounts the money sits in.","Aún no hay cuentas. Agregue las cuentas de banco, efectivo o agencia donde está el dinero."
 No AI app is connected.,No hay ninguna app de IA conectada.
@@ -2447,6 +2471,7 @@ No completed furloughs yet.,Aún no hay licencias completadas.
 No completed visits in the last 12 months.,No hay visitas completadas en los últimos 12 meses.
 No decisions recorded in the last 12 months.,No hay decisiones registradas en los últimos 12 meses.
 No events ahead.,No hay próximos eventos.
+No expenses recorded in the last 12 months.,No hay gastos registrados en los últimos 12 meses.
 No field reports in the last 12 months.,No hay informes de campo en los últimos 12 meses.
 No follow-up planned,Sin seguimiento planeado
 No follow-ups planned. Set the next one when you log a visit or a call.,No hay seguimientos planeados. Indique el próximo al registrar una visita o una llamada.
@@ -3127,6 +3152,7 @@ Recipients,Destinatarios
 Recognised in the Field Country,Reconocida en el país del campo
 Recommendations,Recomendaciones
 Recommended By,Recomendado por
+Reconciliations,Conciliaciones
 Record,Registro
 Record a decision,Registrar una decisión
 Record a donation,Registrar una donación
@@ -3521,6 +3547,7 @@ Spam,Correo no deseado
 Special Project,Proyecto especial
 Specialist,Especialista
 Specialty,Especialidad
+Spending and Reports,Gastos e informes
 "Spent against each line, the fullest first.","Gastado en cada partida, la más llena primero."
 spent since 1 January,gastado desde el 1 de enero
 Spent So Far,Gastado hasta ahora
@@ -3553,6 +3580,8 @@ State / Province,Estado / Provincia
 State or province,Estado o provincia
 State or Province,Estado o provincia
 Statement,Estado
+Statement Balance,Saldo del estado
+Statement Date,Fecha del estado
 Stateside Representative,Representante en el país de origen
 Status,Estado
 Staying,Hospedado
@@ -3740,6 +3769,7 @@ that gifts can go to,a los que pueden ir las ofrendas
 That missionary profile is not published.,Ese perfil de misionero no está publicado.
 That prayer request is not on the Prayer Wall.,Esa petición de oración no está en el Muro de Oración.
 The account the gift went into.,La cuenta a la que entró la ofrenda.
+"The account's opening balance and its ledger lines up to that day. It follows the ledger, so adding a missed gift or expense can make the two match.","El saldo inicial de la cuenta y sus líneas del libro mayor hasta ese día. Sigue al libro mayor, así que agregar una ofrenda o un gasto que faltaba puede hacer que coincidan."
 The address the missionary gave the government for their visa or residence permit.,La dirección que el misionero dio al gobierno para su visa o permiso de residencia.
 The AI settings in Configs block this doctype from Flow knowledge.,La configuración de IA en Configuración bloquea este DocType del conocimiento de Flow.
 "The AI settings in Configs block {0} from Flow knowledge, because Flow copies its records without checking who may read them.","La configuración de IA en Configuración bloquea {0} del conocimiento de Flow, porque Flow copia sus registros sin comprobar quién puede leerlos."
@@ -3760,6 +3790,7 @@ The Contacts home warns a week before this date until the reference is received.
 The date of the latest one marked sent. Updated each day.,La fecha del último marcado como enviado. Se actualiza cada día.
 The day of the latest follow-up.,El día del último seguimiento.
 The day of the month must be from 1 to 31.,El día del mes debe ser del 1 al 31.
+"The day the statement ends, or the day the cash was counted.","El día en que termina el estado de cuenta, o el día en que se contó el efectivo."
 The Departure Date must be after the Arrival Date.,La fecha de salida debe ser posterior a la fecha de llegada.
 The Due date is before the Received date.,La fecha de vencimiento es anterior a la fecha de recepción.
 The Due Date must be after the date the reference was requested.,La fecha límite debe ser posterior a la fecha en que se solicitó la referencia.
@@ -3777,6 +3808,7 @@ the first expires {0},el primero vence el {0}
 The gifts to this missionary recorded in the period.,Las ofrendas a este misionero registradas en el período.
 The home counts and lists the answered prayers and praise reports of this many days. The Overview uses this too.,El inicio cuenta y muestra las oraciones contestadas y los testimonios de alabanza de esta cantidad de días. El Resumen también lo usa.
 The home counts and lists the church visits planned this far ahead.,El inicio cuenta y muestra las visitas a iglesias planeadas con esta anticipación.
+"The home counts the active accounts with no reconciliation in this many days. Agency accounts are left out, because Agency Statements check them.","El inicio cuenta las cuentas activas sin conciliación en esta cantidad de días. Las cuentas de la agencia no se incluyen, porque los Estados de la agencia las revisan."
 The home counts the planned furloughs that start this far ahead.,El inicio cuenta las licencias planeadas que comienzan con esta anticipación.
 The home counts the trips that leave this far ahead and warns about the ones not ready.,El inicio cuenta los viajes que salen con esta anticipación y avisa de los que no están listos.
 The home lists the birthdays and anniversaries this far ahead.,El inicio muestra los cumpleaños y aniversarios con esta anticipación.
@@ -3894,6 +3926,7 @@ The sending church or agency that receives this report.,La iglesia que envía o 
 The shipment or the bags it goes back in.,El envío o las maletas en que vuelve.
 The standard block {0} is listed twice.,El bloque estándar {0} aparece dos veces.
 The Statement,El estado
+"The statement balance, less the balance here.",El saldo del estado menos el saldo aquí.
 The Stewardship home could not load: {0},No se pudo cargar el inicio de Mayordomía: {0}
 The Story,La historia
 The Sunday or date you asked for.,El domingo o la fecha que pidió.
@@ -3936,6 +3969,7 @@ There is nothing to plan for this item.,No hay nada que planificar para este ele
 There is nowhere to give online yet,Todavía no hay dónde ofrendar en línea
 These columns will be left out: {0}.,Estas columnas se omitirán: {0}.
 "They get each trip update by email when it is sent, and a thank-you with the trip report.","Reciben por correo cada noticia del viaje cuando se envía, y un agradecimiento con el informe del viaje."
+This account opens on {0}. Choose that day or a later one.,Esta cuenta se abre el {0}. Elija ese día o uno posterior.
 This alert has already been sent.,Esta alerta ya fue enviada.
 "This app can now see and change what {0} can see and change, and it sends what it reads to the company behind it. If you did not expect this, revoke it: {1}.","Esta app ahora puede ver y cambiar lo que {0} puede ver y cambiar, y envía lo que lee a la empresa que la ofrece. Si no lo esperaba, revóquela: {1}."
 This browser cannot tell where you are.,Este navegador no puede saber dónde está usted.
@@ -4267,6 +4301,7 @@ What it is about,De qué se trata
 What kind of help it is,Qué tipo de ayuda es
 "What our missionaries and the people around us are asking God for. Pray for one, tap the button to say you did, and come back to see what He has answered.","Lo que nuestros misioneros y las personas a nuestro alrededor piden a Dios. Ore por una, toque el botón para decir que lo hizo y vuelva para ver lo que Él ha respondido."
 What should we change next time?,¿Qué deberíamos cambiar la próxima vez?
+"What the bank, card or cash box really holds.","Lo que de verdad hay en el banco, la tarjeta o la caja."
 What the campaign had raised when this was first saved.,Lo que la campaña había recaudado cuando esto se guardó por primera vez.
 what the Contacts home counts as new and looks ahead to.,lo que el inicio de Contactos cuenta como nuevo y lo que mira por adelantado.
 what the Deputation home looks ahead to.,lo que el inicio de Diputación mira por adelantado.
@@ -4345,6 +4380,7 @@ Where the churches are,Dónde están las iglesias
 Where the family stays while home on furlough.,Dónde se queda la familia durante la licencia en casa.
 Where the gifts went,A dónde fueron las ofrendas
 Where the hours went,Adónde fueron las horas
+Where the money went,En qué se gastó el dinero
 Where the short address takes a visitor.,A dónde lleva la dirección corta a un visitante.
 Where the team gathers if it is separated.,Dónde se reúne el equipo si se separa.
 Where the Team Stays,Dónde se aloja el equipo
@@ -4381,6 +4417,7 @@ Who Sees Them,Quién los atiende
 Who You Spoke To,Con quién habló
 Who sees what this model is sent. Set it from the provider's terms.,Quién ve lo que se envía a este modelo. Defínala según los términos del proveedor.
 Why do you want to join this trip?,¿Por qué quiere unirse a este viaje?
+"Why the two differ, when nothing is wrong. For example: a check not cashed yet.",Por qué difieren cuando no hay ningún error. Por ejemplo: un cheque aún no cobrado.
 Why They Declined,Por qué declinaron
 Wi-Fi,Wi-Fi
 Wish Lists,Listas de deseos
@@ -4401,6 +4438,7 @@ Work Permits,Permisos de trabajo
 Work permits to renew now,Permisos de trabajo que renovar ya
 Work Project,Proyecto de trabajo
 "Work to do, gifts to bring, customs to keep.","Trabajo que hacer, regalos que llevar, costumbres que respetar."
+Worked out from the difference when it is saved.,Se calcula a partir de la diferencia al guardar.
 Workers,Obreros
 Workshop,Taller
 worth a call or a letter,vale la pena una llamada o una carta

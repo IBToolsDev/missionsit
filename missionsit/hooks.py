@@ -218,6 +218,9 @@ doc_events = {
 	"Mit Stewardship Giving Statement": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	"Mit Stewardship Reconciliation": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Stewardship Agency Statement": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -582,6 +585,7 @@ permission_query_conditions = {
 	"Mit Stewardship Reimbursement": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Giving Statement": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Agency Statement": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Reconciliation": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Contact Message": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Subscription": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Story": "missionsit.missionary_scope.own_conditions",
@@ -747,6 +751,7 @@ has_permission = {
 	"Mit Stewardship Reimbursement": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Giving Statement": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Agency Statement": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Reconciliation": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Contact Message": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Subscription": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Story": "missionsit.missionary_scope.has_own_permission",

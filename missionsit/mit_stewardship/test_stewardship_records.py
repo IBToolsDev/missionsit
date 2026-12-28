@@ -3,17 +3,19 @@
 
 """Tests for the Stewardship lists: gifts, expenses, transfers and paid claims post their own ledger lines
 and keep each account's balance, a claim marks its expenses, a statement lists a supporter's gifts and
-marks their receipts, an agency statement is checked against the gifts, and a missionary reaches only
-their own accounts and books."""
+marks their receipts, an agency statement is checked against the gifts, a reconciliation follows the
+ledger, the menu has three groups of five lists, and a missionary reaches only their own accounts and books."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
+from missionsit.mit_stewardship.page.stewardship.stewardship import get_attention, get_home
 
 P = "Mit Stewardship "
 ACCOUNT, LEDGER, DONATION, EXPENSE = P + "Account", P + "General Ledger", P + "Donation", P + "Expense"
+RECONCILIATION = P + "Reconciliation"
 
 
 def make_account(missionary: str, name: str, opening: float = 0) -> str:
@@ -189,6 +191,133 @@ class TestStewardshipRecords(IntegrationTestCase):
 		self.assertEqual(
 			(statement.net_to_ministry, statement.recorded_gifts, statement.difference), (200, 300, 200)
 		)
+
+	def make_check(self, missionary: str, account: str, balance: float, days: int = 0, **fields):
+		return make(
+			{
+				"doctype": RECONCILIATION,
+				"missionary": missionary,
+				"account": account,
+				"statement_date": add_days(today(), days),
+				"statement_balance": balance,
+				**fields,
+			}
+		)
+
+	def check_values(self, check) -> tuple:
+		return frappe.db.get_value(RECONCILIATION, check.name, ["balance_here", "difference", "status"])
+
+	def test_reconciliation_follows_the_ledger(self):
+		_, missionary = make_missionary("steward-check")
+		account = make_account(missionary, "Checked bank", 100)
+		check = self.make_check(missionary, account, 70, -5)
+		self.assertEqual(self.check_values(check), (100, -30, "Does Not Match"))
+
+		def spend(amount: float, days: int):
+			return make(
+				{
+					"doctype": EXPENSE,
+					"missionary": missionary,
+					"expense_date": add_days(today(), days),
+					"category": "Office",
+					"amount": amount,
+					"paid_from": account,
+				}
+			)
+
+		spend(15, -1)
+		self.assertEqual(self.check_values(check), (100, -30, "Does Not Match"))
+		missed = spend(30, -5)
+		self.assertEqual(self.check_values(check), (70, 0, "Matched"))
+		missed.expense_date = today()
+		missed.save()
+		self.assertEqual(self.check_values(check), (100, -30, "Does Not Match"))
+		missed.delete()
+		opened = frappe.get_doc(ACCOUNT, account)
+		opened.opening_balance = 70
+		opened.save()
+		self.assertEqual(self.check_values(check), (70, 0, "Matched"))
+
+	def test_reconciliation_can_be_explained_and_not_before_the_account_opens(self):
+		_, missionary = make_missionary("steward-explain")
+		account = make_account(missionary, "Explained bank", 100)
+		frappe.db.set_value(ACCOUNT, account, "opening_date", add_days(today(), -30))
+		check = self.make_check(missionary, account, 120, explanation="A check not cashed yet")
+		self.assertEqual(self.check_values(check), (100, 20, "Explained"))
+		self.assertRaises(frappe.ValidationError, self.make_check, missionary, account, 100, -31)
+
+	def test_missionary_checks_only_their_own_accounts(self):
+		user, missionary = make_missionary("steward-check-own")
+		_, other = make_missionary("steward-check-other")
+		mine, theirs = make_account(missionary, "Own bank", 10), make_account(other, "Other bank", 10)
+		hidden = self.make_check(other, theirs, 10).name
+		frappe.set_user(user)
+		values = {"doctype": RECONCILIATION, "statement_date": today(), "statement_balance": 10}
+		own = frappe.get_doc({**values, "account": mine}).insert()
+		self.assertEqual((own.missionary, own.status), (missionary, "Matched"))
+		names = frappe.get_list(RECONCILIATION, filters={"name": ["in", [own.name, hidden]]}, pluck="name")
+		self.assertEqual(names, [own.name])
+		self.assertFalse(frappe.has_permission(RECONCILIATION, "read", hidden))
+		self.assertRaises(frappe.PermissionError, frappe.get_doc({**values, "account": theirs}).insert)
+
+	def test_home_counts_the_accounts_to_check(self):
+		user, missionary = make_missionary("steward-check-home")
+		self.make_check(missionary, make_account(missionary, "Off", 10), 5)
+		self.make_check(missionary, make_account(missionary, "Long ago", 10), 10, -60)
+		make_account(missionary, "Never")
+		new = make_account(missionary, "New")
+		frappe.db.set_value(ACCOUNT, new, "opening_date", today())
+		agency = make_account(missionary, "Agency")
+		frappe.db.set_value(ACCOUNT, agency, "account_type", "Agency")
+		frappe.set_user(user)
+		waiting = {row["doctype"]: row["count"] for row in get_attention() if row}
+		self.assertEqual((waiting[RECONCILIATION], waiting[ACCOUNT]), (1, 2))
+		checks = next(section for section in get_home()["sections"] if section["key"] == "checks")
+		self.assertEqual(
+			[(row["title"], row.get("amount")) for row in checks["rows"]], [("Off", -5), ("Long ago", None)]
+		)
+
+	def test_home_shows_the_period_with_a_budget_and_the_spending(self):
+		user, missionary = make_missionary("steward-budget-home")
+		for name, before, after in (("Steward test month", -1, 1), ("Steward test year", -400, 300)):
+			make(
+				{
+					"doctype": P + "Financial Period",
+					"period_name": name,
+					"period_type": "Custom",
+					"start_date": add_days(today(), before),
+					"end_date": add_days(today(), after),
+				}
+			)
+		make(
+			{
+				"doctype": P + "Budget",
+				"missionary": missionary,
+				"period": "Steward test year",
+				"category": "Office",
+				"amount": 100,
+			}
+		)
+		for category, amount in (("Office", 25), ("Travel", 40)):
+			expense = {"expense_date": today(), "category": category, "amount": amount}
+			make({"doctype": EXPENSE, "missionary": missionary, **expense})
+		frappe.set_user(user)
+		sections = {section["key"]: section for section in get_home()["sections"]}
+		self.assertEqual([(r["title"], r["value"]) for r in sections["budget"]["rows"]], [("Office", 25)])
+		self.assertEqual(
+			[(r["label"], r["value"]) for r in sections["spending"]["rows"]], [("Travel", 40), ("Office", 25)]
+		)
+
+	def test_menu_has_three_groups_of_five(self):
+		groups = {}
+		for item in frappe.get_doc("Sidebar", "Stewardship").items:
+			if item.type == "Section Break":
+				groups[item.label] = links = []
+			elif groups:
+				links.append(item.link_to)
+		self.assertEqual(list(groups), ["Giving", "Funds and Accounts", "Spending and Reports"])
+		self.assertEqual([len(links) for links in groups.values()], [5, 5, 5])
+		self.assertIn(RECONCILIATION, groups["Funds and Accounts"])
 
 	def test_missionary_reaches_only_their_own_accounts_and_books(self):
 		user, missionary = make_missionary("steward-own")

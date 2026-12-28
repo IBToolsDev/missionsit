@@ -16,6 +16,8 @@ import frappe
 from frappe.utils import add_days, add_months, getdate, today
 from frappe.utils.password import update_password
 
+from missionsit.mit_stewardship.ledger import get_balance
+
 _ORG = {"organization_name": "Antioch Sending Society", "organization_type": "Mission Board"}
 
 _CHURCHES = [
@@ -1511,12 +1513,15 @@ _FUNDS = [
 	("Vehicle Fund", "Philip Evangelist"),
 ]
 
-# This year's financial periods, a budget for each missionary line, and ledger entries: (category, amount)
+# This year's budget lines: (missionary, fund, category, amount, notes)
 _BUDGETS = [
-	("Paul of Tarsus",    "General Support", "Housing",  3600),
-	("Paul of Tarsus",    "Field Fund",      "Ministry", 2400),
-	("Silas Antiochan",   "General Support", "Travel",   4800),
-	("Philip Evangelist", "Vehicle Fund",    "Travel",   1500),
+	("Paul of Tarsus",    "General Support", "Housing",  3600, "Rent in Corinth, twelve months."),
+	("Paul of Tarsus",    "Field Fund",      "Ministry", 2400, None),
+	("Silas Antiochan",   "General Support", "Travel",   4800, None),
+	("Philip Evangelist", "Vehicle Fund",    "Travel",   1500, None),
+	("Paul of Tarsus",    "General Support", "Office",   500,  None),
+	("Paul of Tarsus",    "General Support", "Family",   900,  None),
+	("Timothy Judean",    "General Support", "Ministry", 600,  "Books for the evening school."),
 ]
 # (days ago, missionary, Income or Expense, fund, amount, description)
 _LEDGER = [
@@ -1527,8 +1532,9 @@ _LEDGER = [
 	(5,  "Philip Evangelist", "Expense", "Vehicle Fund",    450,  "New tyres for the Land Cruiser"),
 ]
 
-# Where Paul keeps his money, a transfer between funds, Barnabas's and Silas's claims for their trip
-# expenses, statements for Paul's supporters, and the agency's statements for Paul's last two months.
+# Where the missionaries keep their money, Timothy's fund and gift page, gifts and expenses that name their
+# accounts, transfers, claims, statements for Paul's supporters, the agency's statements for Paul's last three
+# months, and accounts checked against their statements. A gift names its pledge or recurring gift by its giver.
 # Day offsets count from today; a statement's months count back from this one.
 _STEWARDSHIP_RECORDS = [
 	("Mit Stewardship Account", "account_name", [
@@ -1536,13 +1542,41 @@ _STEWARDSHIP_RECORDS = [
 		{"missionary": "Paul of Tarsus",  "account_name": "Bank of Corinth",                 "account_type": "Bank",   "institution": "Bank of Corinth", "last_four": "4410", "currency": "USD", "opening_balance": 300, "opening_date": -200},
 		{"missionary": "Paul of Tarsus",  "account_name": "Cash at home",                    "account_type": "Cash",   "currency": "USD"},
 		{"missionary": "Barnabas Levi",   "account_name": "Bank of Salamis",                 "account_type": "Bank",   "institution": "Bank of Salamis", "currency": "USD", "opening_balance": 800, "opening_date": -100},
+		{"missionary": "Timothy Judean", "account_name": "Bank of Ephesus", "account_type": "Bank", "institution": "Bank of Ephesus", "last_four": "0712", "currency": "USD", "opening_balance": 650, "opening_date": -200, "notes": "<p>Eunice can sign for it when Timothy travels.</p>"},
+	]),
+	("Mit Stewardship Fund", "fund_name", [
+		{"missionary": "Timothy Judean", "fund_name": "Evening School Fund", "description": "Books, lamps and rent for the evening school in Ephesus."},
+	]),
+	("Mit Stewardship Donation Page", "slug", [
+		{"missionary": "Timothy Judean", "title": "The evening school in Ephesus", "slug": "evening-school", "is_active": 1, "fund": "Evening School Fund", "goal_amount": 3000, "currency": "USD", "minimum_amount": 5, "allow_recurring": 1, "description": "<p>Help forty adults learn to read the Gospel of John.</p>", "thank_you_message": "<p>Thank you. A student will read because of your gift.</p>"},
+	]),
+	("Mit Stewardship Recurring Donation", "notes", [
+		{"missionary": "Timothy Judean", "supporter": "Phoebe of Cenchrea", "donation_page": "evening-school", "fund": "Evening School Fund", "amount": 25, "currency": "USD", "frequency": "Quarterly", "status": "Active", "start_date": -80, "next_payment_date": 11, "payment_method": "Bank Transfer", "notes": "For the books."},
+	]),
+	("Mit Stewardship Pledge", "notes", [
+		{"missionary": "Timothy Judean", "supporter": "Onesiphorus Ephesian", "fund": "Evening School Fund", "amount": 300, "currency": "USD", "frequency": "One-time", "status": "Ended", "start_date": -190, "end_date": -100, "notes": "A one-time promise for the lamps, given in full."},
+	]),
+	("Mit Stewardship Donation", "reference", [
+		{"missionary": "Paul of Tarsus", "supporter": "Aquila ben Pontus", "pledge": "Aquila ben Pontus", "fund": "General Support", "amount": 150, "currency": "USD", "donation_date": -4, "payment_method": "Bank Transfer", "deposited_to": "Bank of Corinth", "reference": "BOC-1204", "notes": "Sent to the bank here, not through the agency."},
+		{"missionary": "Timothy Judean", "supporter": "Phoebe of Cenchrea", "recurring_donation": "Phoebe of Cenchrea", "is_recurring": 1, "fund": "Evening School Fund", "amount": 25, "currency": "USD", "donation_date": -10, "payment_method": "Bank Transfer", "deposited_to": "Bank of Ephesus", "reference": "BOE-0310"},
+	]),
+	("Mit Stewardship Expense", "description", [
+		{"missionary": "Paul of Tarsus", "expense_date": -7, "category": "Housing", "amount": 300, "currency": "USD", "fund": "General Support", "paid_from": "Bank of Corinth", "description": "Rent for the house by the tentmakers' street"},
+		{"missionary": "Paul of Tarsus", "expense_date": -7, "category": "Office", "amount": 45, "currency": "USD", "fund": "General Support", "paid_from": "Bank of Corinth", "description": "Paper and ink"},
+		{"missionary": "Paul of Tarsus", "expense_date": -5, "category": "Family", "amount": 60, "currency": "USD", "fund": "General Support", "paid_from": "Cash at home", "description": "Food from the market"},
+		{"missionary": "Paul of Tarsus", "expense_date": -4, "category": "Ministry", "amount": 40, "currency": "USD", "fund": "Field Fund", "paid_from": "Cash at home", "description": "Bread and oil for the Sunday meal"},
+		{"missionary": "Barnabas Levi", "expense_date": -14, "category": "Insurance", "amount": 90, "currency": "USD", "fund": "General Support", "paid_from": "Bank of Salamis", "description": "Health insurance for the quarter"},
+		{"missionary": "Timothy Judean", "expense_date": -65, "category": "Office", "amount": 80, "currency": "USD", "fund": "Evening School Fund", "paid_from": "Bank of Ephesus", "description": "Lamps for the evening school"},
+		{"missionary": "Timothy Judean", "expense_date": -12, "category": "Ministry", "amount": 95, "currency": "USD", "fund": "Evening School Fund", "paid_from": "Bank of Ephesus", "description": "Primers for the reading class"},
 	]),
 	("Mit Stewardship Fund Transfer", "reason", [
 		{"missionary": "Paul of Tarsus", "transfer_date": -8, "reason": "Money for the month in Corinth", "amount": 400, "currency": "USD", "from_fund": "General Support", "to_fund": "Field Fund", "from_account": "Antioch Sending Society account", "to_account": "Bank of Corinth"},
+		{"missionary": "Paul of Tarsus", "transfer_date": -7, "reason": "Cash for the market", "amount": 150, "currency": "USD", "from_account": "Bank of Corinth", "to_account": "Cash at home", "notes": "Drawn at the bank by Aquila."},
 	]),
 	("Mit Stewardship Reimbursement", "claim_title", [
 		{"missionary": "Barnabas Levi",   "claim_title": "Cyprus journey costs", "paid_by": "Agency", "organization": "Antioch Sending Society", "status": "Paid", "sent_on": -30, "paid_on": -12, "currency": "USD", "deposited_to": "Bank of Salamis", "expenses": ["Travel", "Housing"]},
 		{"missionary": "Silas Antiochan", "claim_title": "Macedonia travel",      "paid_by": "Church", "church": "First Baptist Church of Antioch", "status": "Draft", "currency": "USD", "expenses": ["Travel"]},
+		{"missionary": "Timothy Judean", "claim_title": "Primers for the school", "paid_by": "Other", "payer_name": "Eunice of Lystra", "status": "Sent", "sent_on": -9, "currency": "USD", "notes": "<p>She offered to pay for the first class.</p>", "expenses": ["Ministry"]},
 	]),
 	("Mit Stewardship Giving Statement", "supporter", [
 		{"missionary": "Paul of Tarsus", "supporter": "Aquila ben Pontus", "from_date": -365, "to_date": 0, "status": "Draft", "message": "Thank you for your fellowship in the gospel this year."},
@@ -1551,6 +1585,13 @@ _STEWARDSHIP_RECORDS = [
 	("Mit Stewardship Agency Statement", "from_date", [
 		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 1, "status": "Checked",    "support_received": 1700, "admin_fee": 170, "salary_paid": 1000, "currency": "USD"},
 		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 2, "status": "Questioned", "support_received": 600, "admin_fee": 60, "salary_paid": 300, "currency": "USD", "notes": "The gifts on this statement are not recorded here yet."},
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 3, "status": "Received", "support_received": 900, "admin_fee": 90, "salary_paid": 500, "other_deductions": 35, "currency": "USD"},
+	]),
+	# "off_by" is how far the statement is from the balance here on that day. Paul's agency account has none.
+	("Mit Stewardship Reconciliation", "account", [
+		{"missionary": "Paul of Tarsus", "account": "Bank of Corinth", "statement_date": -6,  "off_by": 45, "explanation": "The check to Achaia Net is not cashed yet."},
+		{"missionary": "Paul of Tarsus", "account": "Cash at home",    "statement_date": -2,  "off_by": 20, "notes": "<p>Counted twice. A gift may not be recorded yet.</p>"},
+		{"missionary": "Barnabas Levi",  "account": "Bank of Salamis", "statement_date": -10, "off_by": 0},
 	]),
 ]
 
@@ -3535,6 +3576,15 @@ def _ensure_stewardship_records() -> None:
 		"from_account": _account,
 		"to_account": _account,
 		"deposited_to": _account,
+		"account": _account,
+		"paid_from": _account,
+		"donation_page": lambda slug: frappe.db.get_value("Mit Stewardship Donation Page", {"slug": slug}),
+		"pledge": lambda giver: frappe.db.get_value(
+			"Mit Stewardship Pledge", {"supporter": _supporter(giver), "status": "Giving"}
+		),
+		"recurring_donation": lambda giver: frappe.db.get_value(
+			"Mit Stewardship Recurring Donation", {"supporter": _supporter(giver), "status": "Active"}
+		),
 	}
 	for doctype, key, rows in _STEWARDSHIP_RECORDS:
 		for row in rows:
@@ -3547,6 +3597,9 @@ def _ensure_stewardship_records() -> None:
 			if "months_back" in data:
 				start = add_months(getdate(today()).replace(day=1), -data.pop("months_back"))
 				data.update(from_date=start, to_date=add_days(add_months(start, 1), -1))
+			if "off_by" in data:
+				balance = get_balance(data["account"], data["statement_date"])
+				data["statement_balance"] = balance + data.pop("off_by")
 			if "expenses" in data:
 				data["expenses"] = [
 					{"expense": name}
@@ -3621,7 +3674,8 @@ def _ensure_funds() -> None:
 
 
 def _ensure_stewardship_plans() -> None:
-	"""This year's financial periods, the sample budgets in them, and a month of ledger entries."""
+	"""This year's financial periods and the closed one before, the sample budgets, and a month of ledger
+	entries."""
 	year = getdate(today()).year
 	periods = {"Annual": f"FY {year}", "Monthly": getdate(today()).strftime("%B %Y")}
 	month_start = getdate(today()).replace(day=1)
@@ -3642,11 +3696,23 @@ def _ensure_stewardship_plans() -> None:
 					"end_date": end,
 				}
 			).insert(ignore_permissions=True)
-	for missionary, fund, category, amount in _BUDGETS:
+	if not frappe.db.exists("Mit Stewardship Financial Period", f"FY {year - 1}"):
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship Financial Period",
+				"period_name": f"FY {year - 1}",
+				"period_type": "Annual",
+				"fiscal_year": str(year - 1),
+				"start_date": f"{year - 1}-01-01",
+				"end_date": f"{year - 1}-12-31",
+				"is_closed": 1,
+			}
+		).insert(ignore_permissions=True)
+	for missionary, fund, category, amount, notes in _BUDGETS:
 		filters = {"missionary": _missionary(missionary), "category": category, "period": periods["Annual"]}
 		if filters["missionary"] and not frappe.db.exists("Mit Stewardship Budget", filters):
 			frappe.get_doc(
-				{"doctype": "Mit Stewardship Budget", **filters, "fund": fund, "amount": amount}
+				{"doctype": "Mit Stewardship Budget", **filters, "fund": fund, "amount": amount, "notes": notes}
 			).insert(ignore_permissions=True)
 	for days_ago, missionary, entry_type, fund, amount, description in _LEDGER:
 		entry_date = add_days(today(), -days_ago)
