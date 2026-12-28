@@ -1,0 +1,228 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 07:39:25.287032",
+ "description": "a person, family, class or team who raises money for a Peer-to-Peer campaign.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "campaign",
+  "missionary",
+  "fundraiser_name",
+  "supporter",
+  "column_break_1",
+  "status",
+  "started_on",
+  "section_break_1",
+  "goal_amount",
+  "currency",
+  "column_break_2",
+  "amount_raised",
+  "gift_count",
+  "section_break_2",
+  "photo",
+  "message",
+  "section_break_3",
+  "notes",
+  "tab_connections"
+ ],
+ "fields": [
+  {
+   "default": "FND-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "FND-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "description": "A Peer-to-Peer campaign.",
+   "fieldname": "campaign",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Campaign",
+   "link_filters": "[[\"Mit Web App Campaign\",\"campaign_type\",\"=\",\"Peer-to-Peer\"]]",
+   "options": "Mit Web App Campaign",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "campaign.missionary",
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
+  },
+  {
+   "description": "A person, family, class or team, such as The Tuesday Bible class.",
+   "fieldname": "fundraiser_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Fundraiser",
+   "reqd": 1
+  },
+  {
+   "description": "When the person raising the money is one of your supporters.",
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "label": "Supporter",
+   "options": "Mit Contacts Supporter"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Waiting",
+   "description": "Waiting until you approve it. Hidden keeps its gifts and takes it out of view.",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Waiting\nActive\nFinished\nHidden"
+  },
+  {
+   "default": "Today",
+   "fieldname": "started_on",
+   "fieldtype": "Date",
+   "label": "Started On"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Raised"
+  },
+  {
+   "fieldname": "goal_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Goal",
+   "non_negative": 1,
+   "options": "currency"
+  },
+  {
+   "default": "USD",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The gifts that name this fundraiser.",
+   "fieldname": "amount_raised",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount Raised",
+   "no_copy": 1,
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gift_count",
+   "fieldtype": "Int",
+   "label": "Gifts",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Their Page"
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach Image",
+   "label": "Photo"
+  },
+  {
+   "description": "Why they are raising money, in their own words.",
+   "fieldname": "message",
+   "fieldtype": "Text Editor",
+   "label": "Message"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "links": [
+  {
+   "group": "Giving",
+   "link_doctype": "Mit Stewardship Donation",
+   "link_fieldname": "fundraiser"
+  }
+ ],
+ "modified": "2026-12-28 07:39:25.287032",
+ "modified_by": "Administrator",
+ "module": "Mit Web App",
+ "name": "Mit Web App Fundraiser",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "fundraiser_name,campaign,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "started_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "fundraiser_name",
+ "track_changes": 1,
+ "image_field": "photo"
+}
