@@ -9,6 +9,7 @@
   "receipt_window_days",
   "column_break_1",
   "renew_days",
+  "check_account_days",
   "section_break_2",
   "advance_recurring"
  ],
@@ -41,6 +42,15 @@
    "reqd": 1
   },
   {
+   "default": "35",
+   "description": "The home counts the active accounts with no reconciliation in this many days. Agency accounts are left out, because Agency Statements check them.",
+   "fieldname": "check_account_days",
+   "fieldtype": "Int",
+   "label": "Check Accounts Every (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
    "fieldname": "section_break_2",
    "fieldtype": "Section Break",
    "label": "Recurring Gifts"
@@ -55,7 +65,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-20 09:49:00.457822",
+ "modified": "2026-12-28 07:01:51.498357",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Stewardship Settings",

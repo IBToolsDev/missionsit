@@ -3,9 +3,9 @@
 
 """Server side of the Stewardship home, read by the shared module home island.
 
-What came in and when, what it went to, what is on hand in each account, what is committed
-each month, how the budget is holding, and the receipts, claims, statements and renewals that
-need a hand.
+What came in and when, what it went to and was spent on, what is on hand in each account, what is committed
+each month, how the budget is holding, whether each account matches its statement, and the receipts,
+claims, statements and renewals that need a hand.
 """
 
 import frappe
@@ -25,8 +25,10 @@ ACCOUNT = "Mit Stewardship Account"
 REIMBURSEMENT = "Mit Stewardship Reimbursement"
 GIVING_STATEMENT = "Mit Stewardship Giving Statement"
 AGENCY_STATEMENT = "Mit Stewardship Agency Statement"
+RECONCILIATION = "Mit Stewardship Reconciliation"
 
 SETTINGS = ModuleSettings("Mit Configs Stewardship Settings")
+CHECK_TONE = {"Matched": "green", "Does Not Match": "orange", "Explained": "accent"}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -102,8 +104,10 @@ def get_home() -> dict:
 			_trend(gifts, months, currency),
 			_recent(),
 			_by_fund(months[0]),
+			_spending(months[0]),
 			_budget(),
 			_accounts(),
+			_checks(),
 			_claims(),
 			_renewals(),
 		],
@@ -145,7 +149,39 @@ def get_attention() -> list:
 			{"status": "Questioned"},
 			"circle-help",
 		),
+		mh.attention(
+			_("Accounts that do not match their statement"),
+			RECONCILIATION,
+			{"status": "Does Not Match"},
+			"scale",
+		),
+		_unchecked_accounts(),
 	]
+
+
+def _unchecked_accounts() -> dict | None:
+	"""Active accounts with no reconciliation lately. An agency account has its Agency Statements, and one
+	opened since then is not due yet."""
+	if not mh.can_read(ACCOUNT) or not mh.can_read(RECONCILIATION):
+		return None
+	since = mh.days_ago(SETTINGS.check_account_days)
+	checked = {
+		r.account for r in mh.rows(RECONCILIATION, {"statement_date": [">=", since]}, ["name", "account"])
+	}
+	due = [
+		a.name
+		for a in mh.rows(ACCOUNT, {"is_active": 1}, ["name", "account_type", "opening_date"])
+		if a.account_type != "Agency"
+		and a.name not in checked
+		and not (a.opening_date and frappe.utils.getdate(a.opening_date) > frappe.utils.getdate(since))
+	]
+	return {
+		"label": _("Accounts not checked in {0} days").format(SETTINGS.check_account_days),
+		"doctype": ACCOUNT,
+		"filters": {"name": ["in", due]} if due else {},
+		"icon": "landmark",
+		"count": len(due),
+	}
 
 
 def _spent_this_month(since) -> dict:
@@ -268,15 +304,31 @@ def _by_fund(since) -> dict:
 	)
 
 
+def _spending(since) -> dict:
+	bars, currency = mh.sum_rows(EXPENSE, "category", "amount", {"expense_date": [">=", since]}, limit=8)
+	return mh.section(
+		"bars",
+		"spending",
+		_("Where the money went"),
+		area="side",
+		rows=bars,
+		money=True,
+		currency=currency,
+		total_label=_("by category, the last 12 months"),
+		empty=_("No expenses recorded in the last 12 months."),
+		card=True,
+	)
+
+
 def _budget() -> dict:
-	"""Budget lines for the open period that covers today, against what was spent in it."""
+	"""Budget lines for an open period that covers today, against what was spent in it: the latest to start
+	period that has any lines, so a month with none does not hide the year's budget."""
 	today = mh.today()
 	periods = mh.rows(
 		PERIOD,
 		{"is_closed": 0, "start_date": ["<=", today], "end_date": [">=", today]},
 		["name", "period_name", "start_date", "end_date"],
 		order_by="start_date desc",
-		limit=1,
 	)
 	if not periods:
 		return mh.section(
@@ -286,8 +338,14 @@ def _budget() -> dict:
 			rows=[],
 			empty=_("No open financial period covers today. Add one to track spending against a budget."),
 		)
-	period = periods[0]
-	lines = mh.rows(BUDGET, {"period": period.name}, ["name", "category", "missionary", "amount", "currency"])
+	budgeted = mh.rows(
+		BUDGET,
+		{"period": ["in", [p.name for p in periods]]},
+		["name", "period", "category", "missionary", "amount", "currency"],
+	)
+	with_lines = {b.period for b in budgeted}
+	period = next((p for p in periods if p.name in with_lines), periods[0])
+	lines = [b for b in budgeted if b.period == period.name]
 	spent = {}
 	for e in mh.rows(
 		EXPENSE,
@@ -355,6 +413,37 @@ def _accounts() -> dict:
 	)
 
 
+def _checks() -> dict:
+	"""The latest reconciliations, each with what the statement and the books differ by."""
+	found = mh.rows(
+		RECONCILIATION,
+		{},
+		["name", "account_name", "statement_date", "status", "difference", "currency"],
+		order_by="statement_date desc, creation desc",
+		limit=5,
+	)
+	return mh.section(
+		"list",
+		"checks",
+		_("Accounts checked"),
+		area="side",
+		rows=[
+			mh.row(
+				r.account_name or r.name,
+				RECONCILIATION,
+				r.name,
+				date=mh.iso(r.statement_date),
+				badge=r.status,
+				tone=CHECK_TONE.get(r.status),
+				**({"amount": r.difference, "currency": r.currency} if r.difference else {}),
+			)
+			for r in found
+		],
+		empty=_("No account checked yet. Compare one with its statement or count the cash."),
+		more=mh.more(_("All reconciliations"), RECONCILIATION),
+	)
+
+
 def _claims() -> dict:
 	"""Reimbursement claims not yet settled, the oldest first."""
 	found = mh.rows(
@@ -368,6 +457,7 @@ def _claims() -> dict:
 		"list",
 		"claims",
 		_("Claims waiting"),
+		area="side",
 		rows=[
 			mh.row(
 				c.claim_title or c.name,

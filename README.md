@@ -180,6 +180,9 @@
 - Accounts (bank, cash, agency, card or mobile money) with a balance kept from the ledger, and fund transfers between funds or accounts
 - Reimbursements: a claim to the agency or a church with a table of expenses; marking it Paid marks the expenses Reimbursed
 - Giving statements list a supporter's gifts for a period, and mark their receipts sent when the statement is sent
+- Reconciliations: an account's balance on a day checked against its bank statement, card or cash. The status comes from the difference and follows the ledger, so adding a missed expense can make it match; a known reason, such as a check not cashed yet, makes it Explained. The Stewardship home counts the accounts that do not match and the ones not checked lately
+- The Stewardship home shows gifts by fund, spending by category, the budget of the open period, the money in each account and the latest accounts checked
+- The menu has three groups of five lists: Giving, Funds and Accounts, and Spending and Reports
 - Agency statements: the agency's monthly statement, with what is left for ministry and the difference from the gifts recorded here
 - A Missionary sees only their own accounts, budgets, ledger, expenses and statements; admins see every missionary's
 

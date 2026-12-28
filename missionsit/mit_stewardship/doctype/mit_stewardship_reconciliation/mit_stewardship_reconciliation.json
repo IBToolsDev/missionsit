@@ -1,0 +1,209 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 07:01:51.498357",
+ "description": "an account's balance checked against its bank statement, card or cash.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "account",
+  "account_name",
+  "statement_date",
+  "column_break_1",
+  "status",
+  "statement_file",
+  "section_break_1",
+  "statement_balance",
+  "balance_here",
+  "column_break_2",
+  "difference",
+  "currency",
+  "section_break_2",
+  "explanation",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "REC-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "REC-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Account",
+   "link_filters": "[[\"Mit Stewardship Account\",\"missionary\",\"=\",\"eval: doc.missionary\"]]",
+   "options": "Mit Stewardship Account",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "account.account_name",
+   "fieldname": "account_name",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Account Name",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "description": "The day the statement ends, or the day the cash was counted.",
+   "fieldname": "statement_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Statement Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Does Not Match",
+   "description": "Worked out from the difference when it is saved.",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Matched\nDoes Not Match\nExplained",
+   "read_only": 1
+  },
+  {
+   "fieldname": "statement_file",
+   "fieldtype": "Attach",
+   "label": "Statement",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Balances"
+  },
+  {
+   "description": "What the bank, card or cash box really holds.",
+   "fieldname": "statement_balance",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Statement Balance",
+   "no_copy": 1,
+   "options": "currency",
+   "reqd": 1
+  },
+  {
+   "description": "The account's opening balance and its ledger lines up to that day. It follows the ledger, so adding a missed gift or expense can make the two match.",
+   "fieldname": "balance_here",
+   "fieldtype": "Currency",
+   "label": "Balance Here",
+   "no_copy": 1,
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The statement balance, less the balance here.",
+   "fieldname": "difference",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Difference",
+   "no_copy": 1,
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "account.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.difference || doc.explanation",
+   "description": "Why the two differ, when nothing is wrong. For example: a check not cashed yet.",
+   "fieldname": "explanation",
+   "fieldtype": "Small Text",
+   "label": "Explanation",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 07:01:51.498357",
+ "modified_by": "Administrator",
+ "module": "Mit Stewardship",
+ "name": "Mit Stewardship Reconciliation",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "account_name,statement_date,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "statement_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "account_name",
+ "track_changes": 1
+}

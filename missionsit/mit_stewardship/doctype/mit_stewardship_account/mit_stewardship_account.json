@@ -141,6 +141,11 @@
    "link_fieldname": "stewardship_account"
   },
   {
+   "group": "Ledger",
+   "link_doctype": "Mit Stewardship Reconciliation",
+   "link_fieldname": "account"
+  },
+  {
    "group": "Money In",
    "link_doctype": "Mit Stewardship Donation",
    "link_fieldname": "deposited_to"
@@ -161,7 +166,7 @@
    "link_fieldname": "to_account"
   }
  ],
- "modified": "2026-12-19 11:58:37.900623",
+ "modified": "2026-12-28 07:01:51.498357",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Account",
