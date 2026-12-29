@@ -1,4 +1,5 @@
 @import 'frappe-ui/style.css';
+@import '../../public/css/drawings.css';
 
 @layer base {
   html {
@@ -87,6 +88,17 @@
 
   .chip[aria-pressed='true'] {
     @apply border-airmail bg-airmail text-white;
+  }
+}
+
+/* The hands on "I prayed" pop up once when someone taps it. */
+.pop {
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
   }
 }
 
