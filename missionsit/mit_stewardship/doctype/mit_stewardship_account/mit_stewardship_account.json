@@ -83,7 +83,6 @@
    "label": "Active"
   },
   {
-   "default": "USD",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
@@ -166,7 +165,7 @@
    "link_fieldname": "to_account"
   }
  ],
- "modified": "2026-12-28 07:01:51.498357",
+ "modified": "2026-12-29 18:23:33.789754",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Account",

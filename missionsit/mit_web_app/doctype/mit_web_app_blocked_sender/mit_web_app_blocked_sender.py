@@ -18,6 +18,9 @@ class MitWebAppBlockedSender(Document):
 	"""An email address or domain the web app refuses."""
 
 	def validate(self):
+		# Counted by is_blocked, also while the form is open.
+		if before := self.get_doc_before_save():
+			self.refused = before.refused
 		self.sender = (self.sender or "").strip().lower()
 		if self.sender.startswith("@"):
 			if "." not in self.sender or " " in self.sender:

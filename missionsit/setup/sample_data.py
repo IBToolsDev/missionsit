@@ -16,7 +16,7 @@ import frappe
 from frappe.utils import add_days, add_months, getdate, today
 from frappe.utils.password import update_password
 
-from missionsit.mit_stewardship.ledger import get_balance
+from missionsit.mit_stewardship.ledger import get_account, get_balance
 
 _ORG = {"organization_name": "Antioch Sending Society", "organization_type": "Mission Board"}
 
@@ -3625,7 +3625,7 @@ def _ensure_stewardship_records() -> None:
 				start = add_months(getdate(today()).replace(day=1), -data.pop("months_back"))
 				data.update(from_date=start, to_date=add_days(add_months(start, 1), -1))
 			if "off_by" in data:
-				balance = get_balance(data["account"], data["statement_date"])
+				balance = get_balance(get_account(data["account"]), data["statement_date"])[0]
 				data["statement_balance"] = balance + data.pop("off_by")
 			if "expenses" in data:
 				data["expenses"] = [

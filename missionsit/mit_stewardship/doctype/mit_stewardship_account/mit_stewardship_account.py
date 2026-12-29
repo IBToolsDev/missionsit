@@ -10,13 +10,19 @@ opening balance and the ledger lines for it since (missionsit.mit_stewardship.le
 
 from frappe.model.document import Document
 
-from missionsit.mit_stewardship.ledger import refresh_balances
+from missionsit.mit_stewardship.ledger import get_balance, refresh_reconciliations
+from missionsit.module_home import left_out_text
 
 
 class MitStewardshipAccount(Document):
 	"""Where a missionary's money is kept."""
 
+	def onload(self):
+		self.set_onload("left_out", left_out_text(get_balance(self)[1]))
+
+	def validate(self):
+		self.current_balance = get_balance(self)[0]
+
 	def on_update(self):
-		before = self.get_doc_before_save()
-		if not before or before.opening_balance != self.opening_balance:
-			refresh_balances({self.name})
+		if self.has_value_changed("opening_balance") or self.has_value_changed("currency"):
+			refresh_reconciliations(self)

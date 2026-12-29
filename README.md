@@ -113,7 +113,7 @@
 - On paper, buttons, videos and the give link print as QR codes, so readers can still follow them
 - Email campaigns with a scheduled send date, to the supporters of their missionary (or of one mailing list) who gave email consent; the daily scheduler sends each campaign when its date is reached
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
-- Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week
+- Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week. A thank-you that still waits follows its gift when the supporter or the amount is corrected
 - Mailing lists: named groups of a missionary's supporters, filled by how each likes to hear from you. An email campaign can send to one list instead of to every supporter
 - Postal mailings: a batch of paper letters or cards to a list, or to the supporters who prefer paper, with postage, a sheet of address labels to print, and a log entry for each supporter when it is sent
 - Ministry tasks (thank-you notes, calls, visits, follow-ups) as a to-do list with due dates and owners, each for a supporter or a contact of any other kind
@@ -180,6 +180,7 @@
 - Budgets and a general ledger view for the missionary's own bookkeeping
 - Gifts, expenses, fund transfers and paid reimbursements post their own general ledger lines; a posted line is changed only through the record it comes from
 - Accounts (bank, cash, agency, card or mobile money) with a balance kept from the ledger, and fund transfers between funds or accounts
+- A balance, what a campaign, a fundraiser or a trip participant has raised, what a campaign match has matched and what a trip has spent count one currency each: amounts in other currencies are left out, and the form says how many
 - Reimbursements: a claim to the agency or a church with a table of expenses; marking it Paid marks the expenses Reimbursed
 - Giving statements list a supporter's gifts for a period, and mark their receipts sent when the statement is sent
 - Reconciliations: an account's balance on a day checked against its bank statement, card or cash. The status comes from the difference and follows the ledger, so adding a missed expense can make it match; a known reason, such as a check not cashed yet, makes it Explained. The Stewardship home counts the accounts that do not match and the ones not checked lately

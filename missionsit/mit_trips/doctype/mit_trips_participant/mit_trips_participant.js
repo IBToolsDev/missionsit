@@ -9,8 +9,11 @@ const TONE = { Paid: "green", "On Track": "blue", Behind: "red" };
 
 frappe.ui.form.on("Mit Trips Participant", {
 	refresh(frm) {
-		const payment = frm.doc.__onload?.payment;
-		if (!payment?.status) return;
+		const { payment, left_out } = frm.doc.__onload || {};
+		if (!payment?.status) {
+			frm.set_intro(left_out, "orange");
+			return;
+		}
 		const money = (value) => format_currency(value, payment.currency || frappe.boot.sysdefaults.currency);
 		let text;
 		if (payment.status === "Paid") {
@@ -28,6 +31,7 @@ frappe.ui.form.on("Mit Trips Participant", {
 				frappe.datetime.str_to_user(payment.next_date),
 			]);
 		}
+		if (left_out) text += ` ${left_out}`;
 		frm.dashboard.set_headline_alert(
 			`<div class="indicator ${TONE[payment.status]}">${frappe.utils.escape_html(text)}</div>`,
 		);

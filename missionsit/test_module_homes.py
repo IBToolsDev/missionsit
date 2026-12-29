@@ -2,7 +2,7 @@
 # and is licensed under MIT No Attribution (MIT-0).
 
 """Tests for the module homes' headers: five figures, each with a line under it, and at most three
-buttons, so every home reads the same way."""
+buttons, so every home reads the same way. And for how they add up money: never one currency with another."""
 
 import importlib
 from pathlib import Path
@@ -10,8 +10,16 @@ from pathlib import Path
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from missionsit.module_home import left_out_text, sum_in_currency
+
 STATS = 5
 MOST_BUTTONS = 3
+
+
+def use_currency(test, currency: str) -> None:
+	"""Make *currency* the site's own for one test."""
+	test.addCleanup(frappe.db.set_default, "currency", frappe.db.get_default("currency"))
+	frappe.db.set_default("currency", currency)
 
 
 def get_home_modules() -> list[str]:
@@ -36,3 +44,19 @@ class TestModuleHomes(IntegrationTestCase):
 				self.assertLessEqual(len(home.get("actions") or []), MOST_BUTTONS)
 				for stat in stats:
 					self.assertIn("hint", stat, stat["label"])
+
+
+class TestMoney(IntegrationTestCase):
+	def setUp(self):
+		use_currency(self, "EUR")
+
+	def test_a_total_is_in_one_currency_and_counts_what_it_leaves_out(self):
+		amounts = [(100, "USD"), (0.1, "USD"), (0.2, None), (30000, "JPY"), (7, "EUR"), (None, "USD")]
+		self.assertEqual(sum_in_currency(amounts, "USD"), (100.3, 2))
+		self.assertEqual(sum_in_currency(iter(amounts)), (7.2, 4))
+		self.assertEqual(sum_in_currency([]), (0, 0))
+
+	def test_the_text_says_how_many_are_left_out(self):
+		self.assertEqual(left_out_text(0), "")
+		self.assertIn("1 amount ", left_out_text(1))
+		self.assertIn("3 amounts ", left_out_text(3))

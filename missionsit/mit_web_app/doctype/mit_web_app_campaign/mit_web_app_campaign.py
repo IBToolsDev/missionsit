@@ -3,44 +3,55 @@
 
 """Campaign: a time-boxed fundraising push toward a goal.
 
-What its gifts add up to is worked out again whenever a gift to it is added, changed, moved to another
-campaign or deleted, and so is what its matches have matched.
+What its gifts add up to is worked out again whenever it is saved, and whenever a gift to it is added, changed,
+moved to another campaign or deleted, and so is what its matches have matched. The campaign has no currency of
+its own: it raises money in the site's.
 """
 
 import frappe
 from frappe.model.document import Document
-from frappe.query_builder.functions import Sum
 
 from missionsit.mit_web_app.doctype.mit_web_app_campaign_match.mit_web_app_campaign_match import (
 	refresh_matches,
 )
+from missionsit.module_home import left_out_text, sum_in_currency
+
+CAMPAIGN = "Mit Web App Campaign"
+DONATION = "Mit Stewardship Donation"
 
 
 class MitWebAppCampaign(Document):
 	"""A time-boxed fundraising push toward a goal."""
 
+	def onload(self):
+		self.set_onload("left_out", left_out_text(self.get_amount_raised()[1]))
+
 	def validate(self):
 		if self.start_date and self.end_date and self.end_date < self.start_date:
 			frappe.throw(frappe._("End date must be on or after the start date."))
+		self.amount_raised = self.get_amount_raised()[0]
 
-	def recalculate_amount_raised(self):
-		"""Sum linked Donations and store on *amount_raised*."""
-		# Built with the query builder: Frappe v16 refuses SQL functions written as strings,
-		# such as "SUM(amount)", in a field list.
-		donation = frappe.qb.DocType("Mit Stewardship Donation")
-		total = (
-			frappe.qb.from_(donation)
-			.select(Sum(donation.amount))
-			.where(donation.campaign == self.name)
-			.run()[0][0]
+	def after_rename(self, old: str, new: str, merge: bool = False):
+		if merge:
+			self.recalculate_amount_raised()
+
+	def get_amount_raised(self) -> tuple[float, int]:
+		"""What the gifts to this campaign add up to, and how many in another currency are left out."""
+		return sum_in_currency(
+			frappe.get_all(
+				DONATION, filters={"campaign": self.name}, fields=["amount", "currency"], as_list=True
+			)
 		)
-		self.db_set("amount_raised", total or 0, update_modified=False)
+
+	def recalculate_amount_raised(self) -> None:
+		"""Store what the campaign has raised, and what its matches have matched."""
+		self.db_set("amount_raised", self.get_amount_raised()[0], update_modified=False)
 		refresh_matches(self.name)
 
 
-def refresh_amount_raised(doc, method=None):
-	"""on_update and after_delete of a gift: work out again what its campaign has raised, and the one it
-	named before."""
-	before = doc.get_doc_before_save()
-	for name in {doc.campaign, before and before.campaign} - {None, ""}:
-		frappe.get_doc("Mit Web App Campaign", name).recalculate_amount_raised()
+def refresh_amount_raised(doc, method=None) -> None:
+	"""on_update and after_delete of a Donation: work out again what its campaign has raised, and the one
+	it was moved from."""
+	for campaign in {doc.campaign, doc.get_value_before_save("campaign")}:
+		if campaign and frappe.db.exists(CAMPAIGN, campaign):
+			frappe.get_doc(CAMPAIGN, campaign).recalculate_amount_raised()

@@ -36,6 +36,9 @@ class MitWebAppShortLink(Document):
 		self.slug = clean_slug(self.slug, self.meta.get_label("slug"))
 
 	def validate(self):
+		# Counted by go.py, also while the form is open.
+		if before := self.get_doc_before_save():
+			self.clicks = before.clicks
 		self.slug = clean_slug(self.slug, self.meta.get_label("slug"))
 		chosen = TARGET_FIELDS.get(self.link_to)
 		for fieldname in TARGET_FIELDS.values():

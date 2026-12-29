@@ -64,9 +64,8 @@ class MitCorrespondenceEmailCampaign(Document):
 				reference_doctype=self.doctype,
 				reference_name=self.name,
 			)
-		self.db_set("status", "Sent", update_modified=False)
-		self.db_set("sent_date", frappe.utils.now(), update_modified=False)
-		self.db_set("recipients_count", len(recipients), update_modified=False)
+		# This counts as a change, so a form opened before it cannot set the campaign back to unsent.
+		self.db_set({"status": "Sent", "sent_date": frappe.utils.now(), "recipients_count": len(recipients)})
 		return {"count": len(recipients)}
 
 	def get_message(self) -> str:

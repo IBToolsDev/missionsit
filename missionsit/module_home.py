@@ -24,6 +24,7 @@ blanking the page.
 
 import frappe
 from frappe import _
+from frappe.utils import flt
 
 # How many of each frequency fall in a month, for turning commitments into a monthly figure.
 PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12}
@@ -111,6 +112,31 @@ def one_currency(records, field: str = "currency") -> str | None:
 	added, so a total only names a currency when they agree."""
 	found = {r.get(field) for r in records if r.get(field)}
 	return found.pop() if len(found) == 1 else None
+
+
+def sum_in_currency(amounts, currency: str | None = None) -> tuple[float, int]:
+	"""The total of *amounts*, pairs of (amount, currency), that are in *currency*, and how many of them
+	are in another one and left out. An empty currency counts as *currency*, which is the site's own
+	when none is given."""
+	amounts = list(amounts)
+	currency = (
+		currency
+		or frappe.db.get_default("currency")
+		or one_currency([{"currency": own} for _amount, own in amounts])
+	)
+	counted = [amount for amount, own in amounts if not own or own == currency]
+	return flt(sum(flt(amount) for amount in counted), 9), len(amounts) - len(counted)
+
+
+def left_out_text(count: int) -> str:
+	"""What to say beside a total that leaves *count* amounts in other currencies out; empty when none."""
+	if not count:
+		return ""
+	return plural(
+		count,
+		_("1 amount in another currency is not counted."),
+		_("{0} amounts in other currencies are not counted."),
+	)
 
 
 def excerpt(text: str | None, limit: int = 140) -> str:

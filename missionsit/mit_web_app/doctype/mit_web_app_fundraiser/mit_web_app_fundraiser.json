@@ -107,7 +107,6 @@
    "options": "currency"
   },
   {
-   "default": "USD",
    "fieldname": "currency",
    "fieldtype": "Link",
    "label": "Currency",
@@ -173,7 +172,7 @@
    "link_fieldname": "fundraiser"
   }
  ],
- "modified": "2026-12-28 07:39:25.287032",
+ "modified": "2026-12-29 18:23:33.789754",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Fundraiser",

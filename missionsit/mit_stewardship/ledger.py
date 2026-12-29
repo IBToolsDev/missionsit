@@ -15,6 +15,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from missionsit.module_home import sum_in_currency
+
 LEDGER = "Mit Stewardship General Ledger"
 ACCOUNT = "Mit Stewardship Account"
 FUND = "Mit Stewardship Fund"
@@ -72,36 +74,50 @@ def _comparable(line) -> tuple:
 	return tuple(round(flt(line.get(f)), 2) if f == "amount" else str(line.get(f) or "") for f in LINE_FIELDS)
 
 
-def get_balance(account: str, on=None) -> float:
-	"""The balance of *account*: its opening balance and its ledger lines, up to the day *on* if given."""
-	opening = flt(frappe.db.get_value(ACCOUNT, account, "opening_balance"))
-	until = "and entry_date <= %(on)s" if on else ""
-	moved = frappe.db.sql(
-		f"""select sum(case entry_type when 'Expense' then -amount else amount end)
-		from `tab{LEDGER}` where stewardship_account = %(account)s {until}""",
-		{"account": account, "on": on},
-	)[0][0]
-	return opening + flt(moved)
+def get_account(name: str):
+	"""What get_balance needs of the account *name*, or None when there is no such account."""
+	return frappe.db.get_value(ACCOUNT, name, ["name", "opening_balance", "currency"], as_dict=True)
+
+
+def get_balance(account, on=None) -> tuple[float, int]:
+	"""What *account*, a document or its row, holds: its opening balance and its ledger lines, up to the day
+	*on* if given. Also how many lines are in another currency, and so left out."""
+	filters = {"stewardship_account": account.name}
+	if on:
+		filters["entry_date"] = ["<=", on]
+	lines = frappe.get_all(LEDGER, filters=filters, fields=["entry_type", "amount", "currency"])
+	moved, left_out = sum_in_currency(
+		((-line.amount if line.entry_type == "Expense" else line.amount, line.currency) for line in lines),
+		account.currency,
+	)
+	return flt(account.opening_balance) + moved, left_out
 
 
 def refresh_balances(accounts) -> None:
-	"""Set the balance of each of *accounts*, and work out its reconciliations again."""
-	for account in {a for a in accounts if a}:
-		frappe.db.set_value(ACCOUNT, account, "current_balance", get_balance(account), update_modified=False)
-		_refresh_reconciliations(account)
+	"""Work out again the balance of each of *accounts*, and its reconciliations."""
+	for name in {a for a in accounts if a}:
+		if account := get_account(name):
+			frappe.db.set_value(
+				ACCOUNT, name, "current_balance", get_balance(account)[0], update_modified=False
+			)
+			refresh_reconciliations(account)
 
 
-def _refresh_reconciliations(account: str) -> None:
+def refresh_reconciliations(account) -> None:
+	"""Work out again each reconciliation of *account*, a document or its row."""
 	for row in frappe.get_all(
 		RECONCILIATION,
-		filters={"account": account},
-		fields=["name", "statement_date", "statement_balance", "balance_here", "explanation"],
+		filters={"account": account.name},
+		fields=["name", "statement_date", "statement_balance", "balance_here", "explanation", "currency"],
 	):
-		balance = get_balance(account, row.statement_date)
-		if round(balance - flt(row.balance_here), 2):
+		balance = get_balance(account, row.statement_date)[0]
+		if round(balance - flt(row.balance_here), 2) or row.currency != account.currency:
 			values = compare(row.statement_balance, balance, row.explanation)
 			frappe.db.set_value(
-				RECONCILIATION, row.name, {"balance_here": balance, **values}, update_modified=False
+				RECONCILIATION,
+				row.name,
+				{"balance_here": balance, "currency": account.currency, **values},
+				update_modified=False,
 			)
 
 
