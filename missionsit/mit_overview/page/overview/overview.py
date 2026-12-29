@@ -3,8 +3,9 @@
 
 """Server side of the Overview desk page, read by its frappe-ui island.
 
-Sections, in order: support level, work waiting on the reader, the support ledger (number
-cards and web app counts), what is coming up in the next fortnight, trends, module links.
+Sections, in order: support level, work waiting on the reader (grouped by module on the page), the support
+ledger (number cards and web app counts), the prayer wall, what is coming up in the next fortnight, trends,
+module links.
 """
 
 import frappe
@@ -12,6 +13,7 @@ from frappe.desk.doctype.number_card.number_card import get_result as get_card_r
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_prayer_wall.doctype.mit_prayer_meeting.mit_prayer_meeting import get_next_meeting
 
 INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
 
@@ -285,7 +287,11 @@ CALENDAR_RANGES = (14, 30, 90)
 # What each kind of date is grouped under in the filter, and the action a person can take on it.
 CALENDAR_GROUPS = {
 	"Church visit": "visits",
+	"Conference starts": "conferences",
 	"Trip starts": "trips",
+	"Trip meeting": "meetings",
+	"Prayer meeting": "meetings",
+	"Outreach follow-up": "follow_ups",
 	"Furlough starts": "furlough",
 	"Email goes out": "emails",
 	"Birthday": "occasions",
@@ -303,8 +309,9 @@ def get_calendar(days: int = COMING_UP_DAYS) -> list[dict]:
 
 
 def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
-	"""Dated things in the next *days* days: church visits, trips, furlough, scheduled emails, and
-	supporters' birthdays and anniversaries. Soonest first, at most *limit*.
+	"""Dated things in the next *days* days: church visits, missions conferences, trips and their meetings,
+	prayer meetings, outreach follow-ups, furlough, scheduled emails, and supporters' birthdays and
+	anniversaries. Soonest first, at most *limit*. A meeting that repeats shows its next time only.
 
 	Birthdays, anniversaries and church visits carry an action: plan a card, or plan the follow-up
 	after the visit. `planned` says whether that task already exists.
@@ -354,6 +361,32 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 		["name", "start_date"],
 	):
 		add(t.start_date, "Trip starts", t.name, t.doctype, t.name, "plane")
+
+	for c in _list(
+		"Mit Deputation Missions Conference",
+		{"status": ["in", ["Considering", "Applied", "Invited", "Confirmed"]], "start_date": window},
+		["name", "start_date", "conference_name"],
+	):
+		add(c.start_date, "Conference starts", c.conference_name, c.doctype, c.name, "megaphone")
+
+	for m in _list(
+		"Mit Trips Meeting", {"status": "Planned", "starts_on": window}, ["name", "starts_on", "title"]
+	):
+		add(m.starts_on, "Trip meeting", m.title, m.doctype, m.name, "users")
+
+	for m in _list(
+		"Mit Prayer Meeting", {"status": "Planned"}, ["name", "starts_on", "repeats", "meeting_title"]
+	):
+		meets = get_next_meeting(m.starts_on, m.repeats, after=today)
+		if meets and frappe.utils.getdate(meets) <= until:
+			add(meets, "Prayer meeting", m.meeting_title, m.doctype, m.name, "hand-heart")
+
+	for d in _list(
+		"Mit Outreach Decision",
+		{"status": ["in", ["Not Yet", "Following Up"]], "next_follow_up_on": window},
+		["name", "next_follow_up_on", "person_name"],
+	):
+		add(d.next_follow_up_on, "Outreach follow-up", d.person_name, d.doctype, d.name, "phone-call")
 
 	furloughs = _list(
 		"Mit Furlough", {"status": "Planned", "start_date": window}, ["name", "start_date", "missionary"]
@@ -563,6 +596,27 @@ TRENDS_MENU = [
 			},
 		],
 	},
+	{
+		"key": "outreach",
+		"label": frappe.N_("Outreach"),
+		"views": [
+			{
+				"key": "decisions",
+				"label": frappe.N_("Decisions each month"),
+				"total": frappe.N_("decisions in the last 12 months"),
+			},
+			{
+				"key": "types",
+				"label": frappe.N_("Decisions by type"),
+				"total": frappe.N_("decisions in the last 12 months"),
+			},
+			{
+				"key": "baptisms",
+				"label": frappe.N_("Baptisms each month"),
+				"total": frappe.N_("baptisms in the last 12 months"),
+			},
+		],
+	},
 ]
 
 TREND_MONTHS = 12
@@ -591,6 +645,11 @@ def get_trend(subject: str, view: str) -> dict:
 		("trips", "status"): lambda: _group("Mit Trips", "status"),
 		("trips", "month"): _trips_by_month,
 		("trips", "applications"): lambda: _group("Mit Trips Application", "status"),
+		("outreach", "decisions"): lambda: _count_by_month("Mit Outreach Decision", "decision_date"),
+		("outreach", "types"): lambda: _group(
+			"Mit Outreach Decision", "decision_type", filters=_last_year("decision_date")
+		),
+		("outreach", "baptisms"): lambda: _count_by_month("Mit Outreach Baptism", "baptism_date"),
 	}
 	build = builders.get((subject, view))
 	if not build:
@@ -740,6 +799,13 @@ def _trips_by_month() -> dict:
 		["name", "start_date"],
 	)
 	return _trend(_month_labels(months), _by_month(rows, "start_date", months))
+
+
+def _count_by_month(doctype: str, date_field: str) -> dict:
+	"""How many *doctype* records fall in each of the last twelve months, by *date_field*."""
+	months = _last_months()
+	rows = _list(doctype, _last_year(date_field), ["name", date_field])
+	return _trend(_month_labels(months), _by_month(rows, date_field, months))
 
 
 def _count(doctype: str, filters: dict, title: str) -> int:

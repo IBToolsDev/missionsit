@@ -13,6 +13,7 @@
 1 application is waiting on an answer.,1 solicitud espera respuesta.
 1 attended,1 asistió
 1 baptism,1 bautismo
+1 check,1 asunto
 1 church,1 iglesia
 1 church on the map,1 iglesia en el mapa
 1 church visit in the next {0} days.,1 visita a iglesia en los próximos {0} días.
@@ -498,6 +499,8 @@ Banner,Pancarta
 Baptism,Bautismo
 Baptism and the Lord's Supper,El bautismo y la Cena del Señor
 Baptisms,Bautismos
+Baptisms each month,Bautismos de cada mes
+baptisms in the last 12 months,bautismos en los últimos 12 meses
 Baptized,Bautizado
 Baptized By,Bautizado por
 Batch Number,Número de lote
@@ -796,6 +799,8 @@ Conference,Conferencia
 Conference applications due in the next two weeks,Solicitudes de conferencias que vencen en las próximas dos semanas
 Conference Name,Nombre de la conferencia
 Conference Offering,Ofrenda de la conferencia
+Conference starts,Comienza la conferencia
+Conferences,Conferencias
 Configs,Configuración
 Confirm these details,Confirmar estos datos
 Confirmation,Confirmación
@@ -918,6 +923,9 @@ Debriefs,Sesiones de reflexión
 Decision,Decisión
 Decision Follow Up (Days),Seguimiento de decisiones (días)
 Decisions,Decisiones
+Decisions by type,Decisiones por tipo
+Decisions each month,Decisiones de cada mes
+decisions in the last 12 months,decisiones en los últimos 12 meses
 Decisions with no follow up after {0} days,Decisiones sin seguimiento después de {0} días
 Declared Value,Valor declarado
 Declined,Rechazado
@@ -2013,6 +2021,7 @@ Meeting Requests,Solicitudes de reunión
 meeting requests,solicitudes de reunión
 Meeting Time,Hora de reunión
 Meeting with Pastor,Reunión con el pastor
+Meetings,Reuniones
 Meetings to Attend,Reuniones a las que asistir
 Member,Miembro
 Member Care,Cuidado del misionero
@@ -2799,6 +2808,7 @@ Open trips take applications from the web app.,Los viajes abiertos reciben solic
 Open trips with no description,Viajes abiertos sin descripción
 Open trips without a description,Viajes abiertos sin descripción
 Open your record,Abrir su registro
+Open {0},Abrir {0}
 Open: missionaries serve openly. Limited: only with a work visa or a trade. Restricted: mission work is against the law or watched. Closed: missionaries cannot live there.,Abierto: los misioneros sirven abiertamente. Limitado: solo con visa de trabajo o un oficio. Restringido: la obra misionera es ilegal o vigilada. Cerrado: los misioneros no pueden vivir allí.
 Opening Balance,Saldo inicial
 Opening Date,Fecha inicial
@@ -2835,6 +2845,7 @@ Outgoing,Saliente
 Outputs,Salidas
 Outreach,Alcance
 Outreach Event,Evento de alcance
+Outreach follow-up,Seguimiento de alcance
 Overdue,Atrasado
 "Overdue first, then by due date.","Primero los atrasados, luego por fecha de vencimiento."
 Overdue tasks,Tareas atrasadas
@@ -4177,6 +4188,7 @@ Trip expenses this year,Gastos de viajes este año
 Trip Feedback,Opiniones del viaje
 Trip Leader,Líder del viaje
 Trip Manifest,Manifiesto del viaje
+Trip meeting,Reunión del viaje
 Trip Name,Nombre del viaje
 Trip not found or no longer accepting applications.,El viaje no existe o ya no acepta solicitudes.
 Trip Participant,Participante del viaje
@@ -4616,6 +4628,7 @@ delete its tokens,elimine sus tokens
 {0} campaign,Campaña {0}
 {0} cannot be before {1}.,{0} no puede ser anterior a {1}.
 "{0} characters, {1} text message(s).","{0} caracteres, {1} mensaje(s) de texto."
+{0} checks,{0} asuntos
 {0} church visits in the next {1} days.,{0} visitas a iglesias en los próximos {1} días.
 {0} churches,{0} iglesias
 {0} churches on the map,{0} iglesias en el mapa
