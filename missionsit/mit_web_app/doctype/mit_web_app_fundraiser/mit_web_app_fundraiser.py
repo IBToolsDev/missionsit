@@ -4,15 +4,16 @@
 """Fundraiser: a person, family, class or team who raises money for a Peer-to-Peer campaign.
 
 A gift that names a fundraiser counts toward it and toward its campaign. What it has raised is worked out
-again whenever such a gift is added, changed, moved to another fundraiser or deleted.
+again whenever such a gift is added, changed, moved to another fundraiser or deleted. It counts the gifts in
+its own currency, and the form says how many are left out.
 """
 
 import frappe
 from frappe import _
-from frappe.utils import flt
 
 from missionsit.missionary_scope import check_contact_in_reach
 from missionsit.mit_outreach.outreach_record import OutreachRecord
+from missionsit.module_home import left_out_text, sum_in_currency
 
 FUNDRAISER = "Mit Web App Fundraiser"
 CAMPAIGN = "Mit Web App Campaign"
@@ -23,6 +24,9 @@ class MitWebAppFundraiser(OutreachRecord):
 	"""Someone who raises money for a campaign."""
 
 	parent_link = "campaign"
+
+	def onload(self):
+		self.set_onload("left_out", left_out_text(get_raised(self.name, self.currency)[1]))
 
 	def validate(self):
 		super().validate()
@@ -35,18 +39,28 @@ class MitWebAppFundraiser(OutreachRecord):
 		if self.missionary:
 			check_contact_in_reach(self.missionary, self.supporter)
 		self.check_campaign_kept()
-		self.update(get_raised(self.name))
+		self.update(get_raised(self.name, self.currency)[0])
 
 	def check_campaign_kept(self) -> None:
 		"""Refuse another campaign once gifts name this fundraiser, since they count toward the first one."""
-		if self.has_value_changed("campaign") and get_raised(self.name)["gift_count"]:
+		if self.has_value_changed("campaign") and frappe.db.exists(DONATION, {"fundraiser": self.name}):
 			frappe.throw(_("This fundraiser has gifts, so its campaign cannot change."))
 
 
-def get_raised(fundraiser: str | None) -> dict:
-	"""What the gifts that name *fundraiser* add up to, and how many there are."""
-	gifts = frappe.get_all(DONATION, filters={"fundraiser": fundraiser}, pluck="amount") if fundraiser else []
-	return {"amount_raised": sum(flt(amount) for amount in gifts), "gift_count": len(gifts)}
+def get_raised(fundraiser: str, currency: str | None) -> tuple[dict, int]:
+	"""What the gifts that name *fundraiser* add up to in *currency*, and how many gifts there are. Also how
+	many are in another currency, and so not in the amount."""
+	gifts = frappe.get_all(
+		DONATION, filters={"fundraiser": fundraiser}, fields=["amount", "currency"], as_list=True
+	)
+	raised, left_out = sum_in_currency(gifts, currency)
+	return {"amount_raised": raised, "gift_count": len(gifts)}, left_out
+
+
+def refresh_raised(fundraiser: str) -> None:
+	"""Store on *fundraiser* what it has raised."""
+	currency = frappe.db.get_value(FUNDRAISER, fundraiser, "currency")
+	frappe.db.set_value(FUNDRAISER, fundraiser, get_raised(fundraiser, currency)[0], update_modified=False)
 
 
 def check_gift(doc, method=None) -> None:
@@ -66,4 +80,4 @@ def refresh_for_gift(doc, method=None) -> None:
 	named before."""
 	before = doc.get_doc_before_save()
 	for name in {doc.get("fundraiser"), before and before.get("fundraiser")} - {None, ""}:
-		frappe.db.set_value(FUNDRAISER, name, get_raised(name), update_modified=False)
+		refresh_raised(name)

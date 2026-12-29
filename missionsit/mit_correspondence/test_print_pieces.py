@@ -119,6 +119,22 @@ class TestPrintPieces(IntegrationTestCase):
 		campaign.missionary = other
 		self.assertRaises(frappe.ValidationError, campaign.validate)
 
+	def test_a_sent_campaign_is_not_set_back_by_a_form_opened_earlier(self):
+		_user, missionary = make_missionary("campaign-sent")
+		campaign = frappe.get_doc(
+			{"doctype": CAMPAIGN, "title": "Sent once", "missionary": missionary, "content": "<p>Hello</p>"}
+		).insert()
+		form = frappe.get_doc(CAMPAIGN, campaign.name)
+		reader = frappe._dict(email="reader@example.com", first_name="Reader", full_name="Reader")
+		with (
+			patch.object(type(campaign), "_collect_recipient_rows", return_value=[reader]),
+			patch("frappe.sendmail"),
+		):
+			campaign.send_now()
+		self.assertRaises(frappe.TimestampMismatchError, form.save)
+		sent = frappe.db.get_value(CAMPAIGN, campaign.name, ["status", "recipients_count"])
+		self.assertEqual(sent, ("Sent", 1))
+
 	def test_missionary_reaches_only_their_own_pieces(self):
 		user_a, missionary_a = make_missionary("pieces-a")
 		_user_b, missionary_b = make_missionary("pieces-b")

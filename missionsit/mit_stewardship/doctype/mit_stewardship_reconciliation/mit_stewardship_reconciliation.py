@@ -26,5 +26,5 @@ class MitStewardshipReconciliation(Document):
 			frappe.throw(
 				_("This account opens on {0}. Choose that day or a later one.").format(formatdate(opened_on))
 			)
-		self.balance_here = ledger.get_balance(self.account, self.statement_date)
+		self.balance_here = ledger.get_balance(ledger.get_account(self.account), self.statement_date)[0]
 		self.update(ledger.compare(self.statement_balance, self.balance_here, self.explanation))

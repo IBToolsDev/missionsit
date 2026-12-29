@@ -5,4 +5,7 @@ from frappe.model.document import Document
 
 
 class MitPrayerRequest(Document):
-	pass
+	def validate(self):
+		# People pray while the form is open (mit_prayer_log.py), so the form may hold an older count.
+		if before := self.get_doc_before_save():
+			self.prayed_count = before.prayed_count

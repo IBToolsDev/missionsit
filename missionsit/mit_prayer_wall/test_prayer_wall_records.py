@@ -104,6 +104,13 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		shown = next(r for r in web.get_prayer_wall()["requests"] if r["name"] == request)
 		self.assertGreaterEqual(shown["prayed_week"], 1)
 
+	def test_a_form_opened_earlier_keeps_the_later_prayers(self):
+		form = frappe.get_doc(REQUEST, self.requests["b"])
+		result = call(web.pray_for, name=form.name)
+		form.request_text = "Saved after someone prayed."
+		form.save()
+		self.assertEqual(frappe.db.get_value(REQUEST, form.name, "prayed_count"), result["prayed"])
+
 	def test_missionary_sees_and_logs_only_own_requests(self):
 		frappe.set_user(self.user_a)
 		own = frappe.get_doc({"doctype": LOG, "prayer_request": self.requests["a"]}).insert()
@@ -160,6 +167,7 @@ class TestPrayerWallRecords(IntegrationTestCase):
 			["pray-supporter-1@example.com", "pray-supporter-2@example.com"],
 		)
 
+		form = frappe.get_doc(ALERT, alert.name)
 		key = frappe.db.get_value(RECIPIENT, {"parent": alert.name, "idx": 1}, "response_key")
 		logs = frappe.db.count(LOG, {"prayer_request": self.requests["a"]})
 		frappe.set_user("Guest")
@@ -170,6 +178,10 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		frappe.set_user("Administrator")
 		self.assertEqual(frappe.db.get_value(ALERT, alert.name, "praying_count"), 1)
 		self.assertEqual(frappe.db.count(LOG, {"prayer_request": self.requests["a"]}), logs + 1)
+		form.resolution = "A form opened before the answer."
+		form.save()
+		form.reload()
+		self.assertEqual((form.praying_count, [row.is_praying for row in form.recipients]), (1, [1, 0]))
 
 		frappe.set_user(self.user_a)
 		mit_prayer_alert.resolve_alert(alert.name, "Released.")
