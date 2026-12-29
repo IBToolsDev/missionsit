@@ -123,23 +123,6 @@
    "child": 1,
    "collapsible": 1,
    "hidden": 0,
-   "icon": "repeat",
-   "indent": 0,
-   "is_default_module": 0,
-   "keep_closed": 0,
-   "label": "Recurring Donations",
-   "link_to": "Mit Stewardship Recurring Donation",
-   "link_type": "DocType",
-   "open_in_new_tab": 1,
-   "show_arrow": 0,
-   "type": "Link",
-   "filters": "[[\"Mit Stewardship Recurring Donation\", \"status\", \"=\", \"Active\"]]"
-  },
-  {
-   "added": 0,
-   "child": 1,
-   "collapsible": 1,
-   "hidden": 0,
    "icon": "calendar-heart",
    "indent": 0,
    "is_default_module": 0,
@@ -249,7 +232,7 @@
    "filters": "[[\"Mit Stewardship Fund\", \"status\", \"=\", \"Active\"]]"
   }
  ],
- "modified": "2026-12-20 11:17:41.474791",
+ "modified": "2026-12-28 08:50:11.205078",
  "modified_by": "Administrator",
  "module": "Mit Overview",
  "name": "Overview",
