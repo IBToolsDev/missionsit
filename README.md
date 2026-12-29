@@ -42,6 +42,7 @@
 
 ### Directory
 - Churches, with submissions, verifications and access requests
+- A church in a country where a public listing is dangerous is always Private, however the country is spelled. A list row with a country that is not known is held for a person to check, and a church sent from the web app needs a country before it can be approved
 - Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
 - Submissions, verifications and access requests are reached from the Directory home and the Church form, not the menu
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary

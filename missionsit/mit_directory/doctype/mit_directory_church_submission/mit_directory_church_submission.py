@@ -2,11 +2,17 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import now_datetime
 
 
 class MitDirectoryChurchSubmission(Document):
+	def validate(self):
+		# A church in a restricted country is Private, and only its country tells.
+		if self.status == "Approved" and not self.church and not self.country:
+			frappe.throw(_("Set the country before you approve this church."))
+
 	def on_update(self):
 		# Nothing reaches the public directory directly: a submission
 		# becomes a Church only when a reviewer marks it Approved.

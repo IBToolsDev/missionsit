@@ -4,7 +4,9 @@
 """Tests for loading the church list: a re-run fills in what is missing, and update_churches corrects
 the churches that came from the list, but never ones that people have checked."""
 
+import contextlib
 import csv
+import io
 import json
 import os
 import shutil
@@ -14,6 +16,7 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from missionsit.mit_directory.api import get_public_map_pins
 from missionsit.patches import fix_church_map_pin_flags
 from missionsit.setup import church_directory as directory
 
@@ -88,7 +91,7 @@ class TestChurchDirectory(IntegrationTestCase):
 
 	def test_a_church_moved_into_a_restricted_country_turns_private(self):
 		name = self.church("Test Ankara Baptist", visibility="Public")
-		self.write(self.row("Test Ankara Baptist", country="Turkey"))
+		self.write(self.row("Test Ankara Baptist", country="Turkey", location="-96.8 32.9"))
 		directory.update_churches(self.path, save=1)
 		self.assertEqual(frappe.db.get_value(CHURCH, name, ["country", "visibility"]), ("Türkiye", "Private"))
 
@@ -147,6 +150,82 @@ class TestChurchDirectory(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value(CHURCH, name, "has_location"), 1)
 		new = frappe.db.get_value(CHURCH, {"church_name": "Test Moscow Baptist"}, ["country", "visibility"])
 		self.assertEqual(new, ("Russian Federation", "Private"))
+
+	def test_a_restricted_country_in_any_spelling_stays_off_the_public_map(self):
+		spellings = ("Viet Nam", "North Korea", "Burma", "Laos", "Syrian Arab Republic", "PRC", "Nort Korea")
+		self.write(
+			*(
+				self.row(f"Test {country} Baptist", country=country, location=pin(100 + n, 20))
+				for n, country in enumerate(spellings)
+			),
+			self.row("Test United States Baptist"),
+		)
+		counts = directory.import_churches(self.path)
+		self.assertEqual((counts["created"], counts["held"]), (7, 1))
+		frappe.set_user("Guest")
+		self.addCleanup(frappe.set_user, "Administrator")
+		on_map = {church["name"] for church in get_public_map_pins()["churches"]}
+		self.assertEqual(
+			on_map & {f"Test {country} Baptist" for country in (*spellings, "United States")},
+			{"Test United States Baptist"},
+		)
+
+	def test_rows_with_an_unknown_country_are_held_and_counted_by_name(self):
+		self.church("Test Known Baptist")
+		self.write(
+			self.row("Test Nowhere Baptist", country="Atlantis", location=""),
+			self.row("Test Lost Baptist", country="Atlantis"),
+			self.row("Test Blank Baptist", country=""),
+			self.row("Test Known Baptist", country="Atlantis"),
+		)
+		with contextlib.redirect_stdout(io.StringIO()) as printed:
+			counts = directory.import_churches(self.path)
+		self.assertEqual((counts["created"], counts["held"], counts["skipped"]), (1, 2, 1))
+		self.assertIn("2: Country not known: Atlantis", printed.getvalue())
+		self.assertFalse(frappe.db.exists(CHURCH, {"church_name": "Test Nowhere Baptist"}))
+		with open(self.path.replace(".csv", "-held.csv"), newline="") as f:
+			self.assertEqual([row["line"] for row in csv.DictReader(f)], ["2", "3"])
+
+		counts = directory.update_churches(self.path, save=1)
+		self.assertEqual((counts["held"], counts["unmatched"]), (1, 2))
+
+	def test_prophets_chambers_hold_an_unknown_country_too(self):
+		known = self.church("Test Host Baptist")
+		with open(self.path, "w", newline="", encoding="utf-8") as f:
+			writer = csv.writer(f)
+			writer.writerow(("directory_name", "address", "city", "state", "zip", "country", "lat", "lng"))
+			writer.writerow(("Test Hanoi Baptist", "1 Road", "Hanoi", "", "", "Viet Nam", "21", "105.8"))
+			writer.writerow(("Test Nowhere Baptist", "1 Road", "Poseidonis", "", "", "Atlantis", "21", "-30"))
+			writer.writerow(("Test Host Baptist", "", "Testville", "TX", "", "Atlantis", "", ""))
+		counts = directory.import_prophets_chambers(self.path)
+		self.assertEqual((counts["created"], counts["marked"], counts["held"]), (1, 2, 1))
+		self.assertEqual(
+			frappe.db.get_value(CHURCH, {"church_name": "Test Hanoi Baptist"}, ["country", "visibility"]),
+			("Vietnam", "Private"),
+		)
+		self.assertTrue(frappe.get_doc(CHURCH, known).accommodations)
+
+	def test_a_public_church_gets_no_pin_when_the_list_puts_it_in_a_restricted_country(self):
+		rows = (("Test Hanoi Baptist", "Viet Nam"), ("Test Lost Baptist", "Atlantis"))
+		names = [self.church(name, location=None) for name, country in rows]
+		private = self.church("Test Havana Baptist", location=None, country="Cuba")
+		self.write(
+			*(self.row(name, country=country) for name, country in rows),
+			self.row("Test Havana Baptist", country="CUB"),
+		)
+		counts = directory.import_churches(self.path)
+		self.assertEqual((counts["held"], counts["pinned"]), (2, 1))
+
+		with open(self.path, "w", newline="", encoding="utf-8") as f:
+			writer = csv.writer(f)
+			writer.writerow(("directory_name", "city", "state", "country", "lat", "lng"))
+			writer.writerows((name, "Testville", "TX", country, 32.9, -96.8) for name, country in rows)
+		counts = directory.import_prophets_chambers(self.path)
+		self.assertEqual((counts["held"], counts["pinned"]), (2, 0))
+
+		for name in names:
+			self.assertFalse(frappe.db.get_value(CHURCH, name, "has_location"))
+		self.assertTrue(frappe.db.get_value(CHURCH, private, "has_location"))
 
 	def test_patch_sets_the_pin_flag_from_the_location(self):
 		pinned = self.church("Test Flag Baptist")
