@@ -5,6 +5,7 @@
 // goes on the wall only when they show it. An email, if given, is seen by the team only.
 import { reactive, ref } from 'vue'
 import { call } from 'frappe-ui'
+import Sent from '@/components/Sent.vue'
 import { __ } from '@/translation'
 
 defineProps({ categories: { type: Array, default: () => [] } })
@@ -41,11 +42,14 @@ async function submit() {
       {{ __('Tell us what is on your heart. Someone on our team reads every request before it goes on the wall, and we pray for each one.') }}
     </p>
 
-    <div v-if="sent" class="mt-5 rounded-6 bg-white p-5" role="status">
-      <p class="font-semibold text-sage">{{ __('Thank you. We are praying with you.') }}</p>
-      <p class="mt-1 text-sm text-ink-soft">{{ __('Your request is with our team. It appears on the wall once they have read it.') }}</p>
-      <button type="button" class="mt-3 text-sm font-semibold text-airmail hover:underline" @click="sent = false">{{ __('Send another request') }}</button>
-    </div>
+    <Sent
+      v-if="sent"
+      class="mt-5 bg-white"
+      :title="__('Thank you. We are praying with you.')"
+      :text="__('Your request is with our team. It appears on the wall once they have read it.')"
+      :again="__('Send another request')"
+      @again="sent = false"
+    />
 
     <form v-else class="mt-5 grid gap-4" @submit.prevent="submit">
       <label class="label">

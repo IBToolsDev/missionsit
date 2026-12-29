@@ -19,12 +19,14 @@ const props = defineProps({
 const LONG = 240
 const open = ref(false)
 const error = ref('')
+const justPrayed = ref(false)
 const done = computed(() => prayed.has(props.request.name))
 const who = computed(() => props.request.from || {})
 const long = computed(() => (props.request.text || '').length > LONG)
 
 async function pray() {
   error.value = ''
+  justPrayed.value = true
   try {
     await prayFor(props.request)
   } catch {
@@ -102,7 +104,7 @@ async function pray() {
         :aria-label="done ? __('You prayed for this. {0} prayed in all.', [request.prayed]) : __('I prayed for this. {0} prayed so far.', [request.prayed])"
         @click="pray"
       >
-        <span class="lucide-hand-heart size-4" aria-hidden="true" />
+        <span class="lucide-hand-heart size-4" :class="{ pop: done && justPrayed }" aria-hidden="true" />
         {{ done ? __('You prayed') : __('I prayed') }}
         <span class="tabular-nums" :class="done ? 'text-white/80' : 'text-ink-soft'" aria-hidden="true">{{ request.prayed }}</span>
       </button>
