@@ -5,8 +5,11 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from missionsit.countries import get_standard_name
+
 # Tier 1 countries: a public church listing can put the church in danger. A church in one of them
-# is always Private, however it was added. Names are spelled as in Frappe's Country list.
+# is always Private, however it was added. Names are spelled as in Frappe's Country list; a Country
+# record with another spelling counts too (see is_restricted).
 RESTRICTED_COUNTRIES = frozenset(
 	(
 		"Afghanistan",
@@ -86,7 +89,7 @@ class MitDirectoryChurch(Document):
 					row.set(date_field, frappe.utils.today())
 
 	def _make_restricted_private(self):
-		if self.country not in RESTRICTED_COUNTRIES or self.visibility == "Private":
+		if self.visibility == "Private" or not is_restricted(self.country):
 			return
 		if not self.is_new() and not self.has_value_changed("country"):
 			frappe.msgprint(
@@ -116,6 +119,15 @@ class MitDirectoryChurch(Document):
 				frappe.throw(
 					_("Only approved missionaries can add comments or accommodations to a church profile.")
 				)
+
+
+def is_restricted(country: str | None) -> bool:
+	"""Whether a church in *country* is always Private. A Country record that the site named itself counts
+	by its code too, as its name can be in any language."""
+	if not country:
+		return False
+	code = frappe.db.get_value("Country", country, "code")
+	return not RESTRICTED_COUNTRIES.isdisjoint((get_standard_name(country), get_standard_name(code)))
 
 
 def _missionary_for(user):
