@@ -139,6 +139,12 @@ def get_attention() -> list:
 		mh.attention(_("Bulletin inserts in draft"), INSERT, {"status": "Draft"}, "file-text"),
 		mh.attention(_("Postal mailings in draft"), MAILING, {"status": "Draft"}, "mailbox"),
 		mh.attention(_("Email campaigns in draft"), CAMPAIGN, {"status": "Draft"}, "megaphone"),
+		mh.attention(
+			_("Campaigns that could not be sent"),
+			CAMPAIGN,
+			{"status": "Scheduled", "send_error": ["is", "set"]},
+			"megaphone-off",
+		),
 		mh.attention(_("Emails that failed to send"), EMAIL, {"status": "Failed"}, "mail-x"),
 		mh.attention(
 			_("Greeting cards past their Send By Date"),

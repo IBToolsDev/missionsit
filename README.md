@@ -115,7 +115,7 @@
 - Bulletin inserts: a half page for a supporting church's Sunday bulletin, printed two to a letter sheet to cut in half
 - Prayer cards in three sizes (postcard, wallet and bookmark), with a photo, name and tagline on the front and prayer points on the back, printed several to a letter sheet with crop marks for double-sided printing
 - On paper, buttons, videos and the give link print as QR codes, so readers can still follow them
-- Email campaigns with a scheduled send date, to the supporters of their missionary (or of one mailing list) who gave email consent; the daily scheduler sends each campaign when its date is reached
+- Email campaigns with a scheduled send date, to the supporters of their missionary (or of one mailing list) who gave email consent; the scheduler sends each campaign within an hour of its time. One that cannot be sent emails nobody, says why on the campaign, waits on the Correspondence home and is tried again each hour. Letters greet each reader by name, and as a friend on the web, on paper and by text
 - An unsubscribe link in campaigns, prayer alerts and calendars, prayer reminders and trip updates to prayer partners. It needs no login, stops that kind of email, and the same page turns it on again
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
 - Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week. A thank-you that still waits follows its gift when the supporter or the amount is corrected
@@ -133,7 +133,7 @@
 ### Prayer
 - Prayer requests from a missionary, with a category and a status so answered prayer can be marked
 - Prayer teams built from supporters; a request can be shared with the team or kept private
-- Prayer updates post progress and answers to the people praying
+- Prayer updates post progress and answers to the people praying. Email to team sends one to its prayer team, by Email Consent as with alerts, and marks it Sent
 - Prayer log records who prayed for which request and when; the wall shows how many prayed this week
 - Praise reports tell how God answered, with an optional link to the request they answer, and can be shown on the wall
 - Prayer commitments: a supporter or user prays for a missionary every day, on one day each week, or on one day each month. The Prayer Wall home shows who prays today, and each person gets an email reminder on their day. A calendar or a request of one prayer team goes only to that team
@@ -198,7 +198,7 @@
 - A donation creates a thank-you task and credits any linked pledge
 - An accepted trip application promotes the applicant to a trip participant
 - A paid payment request records a donation (and a recurring donation on renewals) by itself
-- The daily scheduler advances recurring donations that are due, sends scheduled email campaigns, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
+- The hourly scheduler sends the email campaigns whose time has come. The daily scheduler advances recurring donations that are due, and creates follow-up tasks for birthdays, partnership anniversaries and lapsed donors
 - Help requests: ask the office a question about using MissionsIT and get the answer on the same record, with a bell notice when it comes. An admin can copy a good answer into a draft FAQ question. A missionary sees only the requests they asked
 - The Configs menu has three groups of five: People and Prayer, Field and Travel, and Office and Help. It has a settings page for each module, with that module's daily jobs and the number of days its home looks ahead or back (receipts due, trips leaving soon, permits to renew and more). Each starts at the number the app has always used
 

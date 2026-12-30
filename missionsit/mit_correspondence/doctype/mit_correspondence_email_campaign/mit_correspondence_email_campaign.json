@@ -25,6 +25,7 @@
   "column_break_sending",
   "status",
   "scheduled_date",
+  "send_error",
   "section_sent",
   "sent_date",
   "column_break_sent",
@@ -150,7 +151,17 @@
   {
    "fieldname": "scheduled_date",
    "fieldtype": "Datetime",
-   "label": "Scheduled Date"
+   "label": "Scheduled Date",
+   "description": "The campaign goes out within an hour of this time."
+  },
+  {
+   "depends_on": "eval:doc.status != 'Sent' && doc.send_error",
+   "description": "Correct this, and the campaign goes out within the hour.",
+   "fieldname": "send_error",
+   "fieldtype": "Small Text",
+   "label": "Not Sent Because",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "section_sent",
@@ -202,7 +213,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 09:46:24.634109",
+ "modified": "2026-12-30 10:45:23.470199",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Email Campaign",

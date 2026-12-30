@@ -108,6 +108,19 @@ class TestConfigsEditor(IntegrationTestCase):
 			renderer.apply_merge("{email} {first_name}", {"email": "x@y"}, allowed), "{email} {first_name}"
 		)
 
+	def test_every_reader_is_greeted(self):
+		names = renderer.get_reader_names
+		self.assertEqual(names("Ann", "Ann Lee")["first_name"], "Ann")
+		self.assertEqual(names(None, "  Ann   Lee "), {"first_name": "Ann", "full_name": "Ann Lee"})
+		self.assertEqual(names("Ann")["full_name"], "Ann")
+		self.assertEqual(names(None, "Grace Baptist Church")["first_name"], "Grace Baptist Church")
+		self.assertEqual(names(), {"first_name": "friend", "full_name": "friend"})
+		doc = letter()
+		doc.append("blocks", {"block_type": "Text", "content": "<p>Dear {first_name},</p>"})
+		for mode in ("web", "pdf", "print", "sms"):
+			self.assertIn("Dear friend,", renderer.render(doc, mode), mode)
+		self.assertIn("{first_name}", renderer.render(doc, "email"), "the sender fills in an email")
+
 	def test_unpublished_letter_has_no_web_link(self):
 		doc = letter()
 		doc.name = "Test Letter"

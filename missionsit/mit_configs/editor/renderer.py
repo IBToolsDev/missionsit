@@ -75,6 +75,17 @@ BLOCK_FIELDS = (
 _PAGE_TAGS = {"html", "head", "meta", "link", "body", "title", "style"}
 YOUTUBE = re.compile(r"(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([\w-]{11})")
 MERGE_FIELD = re.compile(r"\{([a-z][a-z0-9_]{0,39})\}")
+# A supporter whose name has one of these is not a person, so its first word is no first name.
+CHURCH_WORDS = {
+	"church",
+	"chapel",
+	"fellowship",
+	"ministries",
+	"mission",
+	"iglesia",
+	"capilla",
+	"ministerios",
+}
 
 BUILTIN = {
 	"Mit Correspondence Prayer Letter": {
@@ -410,10 +421,13 @@ def _date_line(doc, config: dict, date) -> str:
 
 def render(doc, mode: str = "email", fragment: bool = False, merge: dict | None = None) -> str:
 	"""The letter as HTML, or as plain text for sms. *fragment* leaves out <html> and <body> (for
-	frappe.sendmail, which wraps the message itself). *merge* fills in {merge_fields} for one recipient."""
+	frappe.sendmail, which wraps the message itself). *merge* fills in {merge_fields} for one recipient.
+	Without it an email keeps them, for its sender to fill in, and every other output greets a friend."""
 	if mode not in MODES:
 		frappe.throw(frappe._("Unknown letter output: {0}").format(mode))
 	config = get_config(doc.doctype)
+	if merge is None and mode != "email":
+		merge = get_reader_names()
 	if mode == "sms":
 		text = sms_text(doc, config)
 		if merge is not None:
@@ -421,7 +435,8 @@ def render(doc, mode: str = "email", fragment: bool = False, merge: dict | None 
 		return text
 	context = get_context(doc, mode, config)
 	if mode in PAPER_MODES and paper.is_sheet(doc, config):
-		return _render_sheet(doc, context)
+		html = _render_sheet(doc, context)
+		return apply_merge(html, merge or {}, config.get("merge_fields") or [])
 	context["fragment"] = fragment
 	html = frappe.render_template(TEMPLATE, context)
 	if merge is not None:
@@ -476,6 +491,20 @@ def sms_text(doc, config: dict) -> str:
 		pray = ""  # the letter's own words come first
 	body = _shorten(body, room - (len(pray) + 1 if pray else 0))
 	return "\n".join(part for part in (head, body, pray, link) if part)
+
+
+def get_reader_names(first_name: str | None = None, full_name: str | None = None) -> dict:
+	"""The merge values that greet one reader by name, or as a friend. Without a first name it is the first word
+	of the full name, but a church keeps its whole name."""
+	full_name = " ".join((full_name or "").split())
+	words = full_name.split(" ")
+	if not first_name and full_name:
+		is_church = not CHURCH_WORDS.isdisjoint(word.lower().strip(".,") for word in words)
+		first_name = full_name if is_church else words[0]
+	return {
+		"first_name": first_name or frappe._("friend"),
+		"full_name": full_name or first_name or frappe._("friend"),
+	}
 
 
 def apply_text_merge(text: str, values: dict, allowed: list[str]) -> str:
