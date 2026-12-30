@@ -104,6 +104,11 @@
  "links": [
   {
    "group": "Giving",
+   "link_doctype": "Mit Stewardship Online Gift",
+   "link_fieldname": "donation_page"
+  },
+  {
+   "group": "Giving",
    "link_doctype": "Mit Stewardship Donation",
    "link_fieldname": "donation_page"
   },
@@ -113,7 +118,7 @@
    "link_fieldname": "donation_page"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-30 09:29:34.586274",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation Page",

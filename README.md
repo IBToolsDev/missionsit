@@ -75,7 +75,8 @@
 - The home shows gifts to thank, with a Mark thanked button, references still to come in, the home team and guests on their way, beside the partnership funnel, birthdays and the newest supporters
 
 ### Online giving
-- A gift page for a missionary or project, at its own link, with its goal and how to give. The pages take no cards yet
+- A gift page for a missionary or project, at its own link, with its goal and how to give. With the Payments app and a Stripe or PayPal account it also takes one-time gifts online
+- Each online gift is recorded as a donation only when the gateway charged exactly what the giver chose, and the giver gets a receipt by email. A charge that differs waits under Online gifts to check for an admin to record or close
 - Themed campaigns (peer-to-peer, special project, matching) with their own goal and running total
 - Publishable missionary profile pages with a headline, photo, field summary and bio
 - A member portal with signups, donations and trip applications that each sending organization can turn on
@@ -305,7 +306,17 @@ Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/tr
 2. Create a **Mit Stewardship Donation Page**, set a slug, and pick the missionary and fund.
 3. Share the public link `/donate/<slug>`.
 
-Gift pages do not take cards yet. Record each gift that comes in as a Donation.
+Without online giving, record each gift that comes in as a Donation.
+
+### Gifts by card or PayPal
+
+1. Install the free [Payments](https://github.com/frappe/payments) app on the site. MissionsIT works without it, and then takes no gifts online.
+2. Enter your account's keys in **Stripe Settings** or **PayPal Settings**. That makes a **Payment Gateway**. Begin with test keys.
+3. In **Stewardship Settings**, tick **Take Gifts Online** and choose the gateway.
+4. Give through a gift page yourself. Stripe's test card is 4242 4242 4242 4242, with any later date and any code.
+5. Before you go live, replace the test keys with your live keys. Keep no gateway with test keys on a live site, because a payment made through it moves no money.
+
+Gifts are whole amounts, one at a time. The Payments app cannot ask for 3-D Secure on Stripe, so a card that needs it is declined, as many cards in the UK and the EU do. Stripe takes no gifts here in a currency without cents, such as the yen. A site whose charge came through but whose gift did not records it the next day by itself.
 
 ## 🆘 Support
 

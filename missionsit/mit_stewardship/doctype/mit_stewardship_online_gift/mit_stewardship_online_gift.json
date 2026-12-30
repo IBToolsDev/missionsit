@@ -1,0 +1,228 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-30 09:29:34.586274",
+ "description": "one try to give by card or PayPal on a gift page, and what became of it.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "donation_page",
+  "missionary",
+  "fund",
+  "column_break_1",
+  "status",
+  "review_note",
+  "section_break_1",
+  "giver_name",
+  "email",
+  "column_break_2",
+  "amount",
+  "currency",
+  "section_break_2",
+  "payment_gateway",
+  "transaction_reference",
+  "column_break_3",
+  "donation",
+  "supporter"
+ ],
+ "fields": [
+  {
+   "default": "OGIFT-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "OGIFT-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "donation_page",
+   "fieldtype": "Link",
+   "label": "Gift Page",
+   "read_only": 1,
+   "options": "Mit Stewardship Donation Page",
+   "in_standard_filter": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "read_only": 1,
+   "options": "Mit Directory Missionaries",
+   "in_standard_filter": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "fund",
+   "fieldtype": "Link",
+   "label": "Fund",
+   "read_only": 1,
+   "options": "Mit Stewardship Fund"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "read_only": 1,
+   "options": "Pending\nPaid\nNeeds Review\nClosed",
+   "default": "Pending",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "review_note",
+   "fieldtype": "Small Text",
+   "label": "Review Note",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "review_note"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Giver"
+  },
+  {
+   "fieldname": "giver_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "read_only": 1,
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "read_only": 1,
+   "options": "Email",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "read_only": 1,
+   "options": "currency",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "read_only": 1,
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Payment"
+  },
+  {
+   "fieldname": "payment_gateway",
+   "fieldtype": "Data",
+   "label": "Payment Gateway",
+   "read_only": 1
+  },
+  {
+   "fieldname": "transaction_reference",
+   "fieldtype": "Data",
+   "label": "Payment Record",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The gateway's Integration Request."
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "donation",
+   "fieldtype": "Link",
+   "label": "Donation",
+   "read_only": 1,
+   "options": "Mit Stewardship Donation",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "label": "Supporter",
+   "read_only": 1,
+   "options": "Mit Contacts Supporter",
+   "no_copy": 1
+  }
+ ],
+ "in_create": 1,
+ "links": [],
+ "modified": "2026-12-30 09:29:34.586274",
+ "modified_by": "Administrator",
+ "module": "Mit Stewardship",
+ "name": "Mit Stewardship Online Gift",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1,
+   "delete": 1
+  },
+  {
+   "role": "Organization Admin",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "role": "Missionary",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Gray",
+   "title": "Pending"
+  },
+  {
+   "color": "Green",
+   "title": "Paid"
+  },
+  {
+   "color": "Orange",
+   "title": "Needs Review"
+  },
+  {
+   "color": "Gray",
+   "title": "Closed"
+  }
+ ],
+ "title_field": "giver_name",
+ "track_changes": 1
+}

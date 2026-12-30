@@ -181,9 +181,6 @@ doc_events = {
 		"on_update": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
 		"after_delete": "missionsit.mit_deputation.doctype.mit_deputation_support_goal.mit_deputation_support_goal.refresh_for_pledge",
 	},
-	"Payment Request": {
-		"on_update_after_submit": "missionsit.mit_stewardship.doctype.payments.stripe.on_payment_request_update",
-	},
 	# Flow, Frappe's AI agents: the master switch and its rules (missionsit.ai.flow_switch,
 	# missionsit.ai.flow_models). A Frappe without Flow never runs them.
 	# AI apps over Frappe's MCP server (missionsit.ai.switch): closed while AI is off, for AI roles only,
@@ -607,6 +604,7 @@ permission_query_conditions = {
 	"Mit Stewardship Giving Statement": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Agency Statement": "missionsit.missionary_scope.own_conditions",
 	"Mit Stewardship Reconciliation": "missionsit.missionary_scope.own_conditions",
+	"Mit Stewardship Online Gift": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Contact Message": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Subscription": "missionsit.missionary_scope.own_conditions",
 	"Mit Web App Story": "missionsit.missionary_scope.own_conditions",
@@ -779,6 +777,7 @@ has_permission = {
 	"Mit Stewardship Giving Statement": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Agency Statement": "missionsit.missionary_scope.has_own_permission",
 	"Mit Stewardship Reconciliation": "missionsit.missionary_scope.has_own_permission",
+	"Mit Stewardship Online Gift": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Contact Message": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Subscription": "missionsit.missionary_scope.has_own_permission",
 	"Mit Web App Story": "missionsit.missionary_scope.has_own_permission",
@@ -916,6 +915,7 @@ scheduler_events = {
 		"missionsit.mit_correspondence.doctype.mit_correspondence_sending_plan.mit_correspondence_sending_plan.refresh_sending_plans",
 		"missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment.send_reminders",
 		"missionsit.mit_trips.reminders.send_reminders",
+		"missionsit.mit_stewardship.online_giving.record_missed_gifts",
 	],
 }
 
