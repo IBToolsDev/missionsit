@@ -126,6 +126,23 @@ class TestTentmakerTimeLog(IntegrationTestCase):
 		missing = next(r for r in home.get_attention() if r and r["label"] == "No time logged last week")
 		self.assertEqual(missing["count"], 0)
 
+	def test_home_adds_up_four_full_weeks(self):
+		user, tentmaker, _ = make_tentmaker("log-four-weeks")
+		monday = get_week_start(today())
+		for weeks_ago in range(6):
+			make(
+				{
+					"doctype": TIME_LOG,
+					"tentmaker": tentmaker,
+					"week_start_date": add_days(monday, -7 * weeks_ago),
+					"job_hours": 10,
+				}
+			)
+		frappe.set_user(user)
+		(row,) = section("hours")["rows"]
+		self.assertEqual(row["value"], 40)
+		self.assertEqual(len(frappe.get_list(TIME_LOG, filters=row["filters"])), 4)
+
 	def test_menu_groups_the_lists_in_three(self):
 		with open(MENU) as f:
 			items = json.load(f)["items"]

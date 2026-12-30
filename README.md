@@ -99,7 +99,7 @@
 - Church map for missionaries raising support, in the desk and the Member Portal: every church in the directory with a map location, coloured by your own visits and filterable by verification and accommodations; click a pin to open the church's profile
 - Meeting requests track each church from first contact to a booked visit: who you spoke to, when to follow up, and a button that turns a yes into a Church Visit
 - Private logs, one list with a tab for each type: a Contact log of every conversation with a church, kept apart from the directory's shared notes, and a Travel log of miles and costs for taxes and board reports, where mileage works out its own amount
-- Route plans put a trip's churches in order with the distance between them, draw the route on a map, and show the churches near it that offer a prophet's chamber, RV space or a room
+- Route plans put a trip's churches in order with the distance between them, draw the route on a map, and show the churches near it that offer a prophet's chamber, RV space or a room. A stop shows only the name and pin of a public church that you may not read, and only the ID of a private one
 - Missions conferences, with the date to apply by and your speaking times
 - Love offerings and honoraria recorded per visit and linked to the monthly pledge a church made afterwards
 - Prayer cards, displays and other materials, with how many are left worked out from what each visit handed out
@@ -136,7 +136,7 @@
 - Prayer updates post progress and answers to the people praying
 - Prayer log records who prayed for which request and when; the wall shows how many prayed this week
 - Praise reports tell how God answered, with an optional link to the request they answer, and can be shown on the wall
-- Prayer commitments: a supporter or user prays for a missionary every day, on one day each week, or on one day each month. The Prayer Wall home shows who prays today, and each person gets an email reminder on their day
+- Prayer commitments: a supporter or user prays for a missionary every day, on one day each week, or on one day each month. The Prayer Wall home shows who prays today, and each person gets an email reminder on their day. A calendar or a request of one prayer team goes only to that team
 - Prayer calendars give a month of daily focus (a request, a person, a city or a ministry), print as a month grid, and can be emailed to the prayer team
 - Urgent prayer alerts go at once to a prayer team by email, or email and SMS, and record who answered "I am praying". Email needs an outgoing Email Account; SMS needs a gateway in SMS Settings
 - The menu groups the lists in three: Prayers (Prayer Requests, Urgent Alerts, Prayer Updates, Praise Reports, Prayer Points), Intercessors (Prayer Teams, Prayer Commitments, Prayer Calendars, Prayer Log, Prayer Meetings) and The Nations (People Groups, Countries, Persecuted Church, Prayer Days, Fasting Days)
