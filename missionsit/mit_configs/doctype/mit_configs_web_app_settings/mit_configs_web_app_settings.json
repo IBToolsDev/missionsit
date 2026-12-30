@@ -53,7 +53,7 @@
   },
   {
    "default": "1",
-   "description": "Gift pages and campaigns take gifts by card.",
+   "description": "The web app links to the gift pages, which say how to give.",
    "fieldname": "enable_donations",
    "fieldtype": "Check",
    "label": "Online Giving"
@@ -122,7 +122,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-19 14:07:01.178921",
+ "modified": "2026-12-30 09:08:04.437731",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Web App Settings",

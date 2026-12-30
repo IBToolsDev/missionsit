@@ -1,7 +1,7 @@
 {
  "actions": [],
  "creation": "2026-12-20 09:49:00.457822",
- "description": "what the Stewardship home warns about, and whether recurring gifts move on by themselves.",
+ "description": "what the Stewardship home warns about, whether recurring gifts move on by themselves, and how gift pages say to give.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -11,7 +11,9 @@
   "renew_days",
   "check_account_days",
   "section_break_2",
-  "advance_recurring"
+  "advance_recurring",
+  "section_break_3",
+  "ways_to_give"
  ],
  "fields": [
   {
@@ -61,11 +63,22 @@
    "fieldname": "advance_recurring",
    "fieldtype": "Check",
    "label": "Move Recurring Gifts On Each Day"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break",
+   "label": "Gift Pages"
+  },
+  {
+   "description": "Shown to visitors on every gift page: for example where to mail a check, or how to make a bank transfer.",
+   "fieldname": "ways_to_give",
+   "fieldtype": "Text Editor",
+   "label": "Ways to Give"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-28 07:01:51.498357",
+ "modified": "2026-12-30 09:08:04.437731",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Stewardship Settings",

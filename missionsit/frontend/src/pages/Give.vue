@@ -46,7 +46,7 @@ const GIFT_PAGES_IN_DESK = `${links.desk}/mit-stewardship-donation-page`
   <div class="page pt-12">
     <h1 class="heading t-h1">{{ __('Give to the work') }}</h1>
     <p class="mt-3 max-w-2xl t-lead text-ink-soft">
-      {{ __('Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.') }}
+      {{ __('Choose a missionary or a project to see how to give to the work.') }}
     </p>
     <p v-if="site.data && !giving" class="mt-4 rounded-4 bg-mist px-4 py-3 text-sm text-ink-soft">
       {{ __('Online giving is paused for now. To give, contact the office.') }}

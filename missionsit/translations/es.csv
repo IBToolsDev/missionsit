@@ -263,7 +263,6 @@ Add a church,Agregar una iglesia
 Add a fund for gifts,Agregar un fondo para ofrendas
 Add a list with a church_name column and at least one church.,Agregue una lista con una columna church_name y al menos una iglesia.
 Add a participant,Agregar un participante
-Add a Payment Gateway Account for Stripe and make it the default.,Agregue una Cuenta de Pasarela de Pago para Stripe y establézcala como predeterminada.
 Add a request,Agregar una petición
 "Add an email, a phone number or a website, so missionaries can reach you.","Agregue un correo, un teléfono o un sitio web, para que los misioneros puedan contactarle."
 Add another,Agregar otra
@@ -373,7 +372,6 @@ Amount Raised,Monto recaudado
 Amounts,Montos
 "an account's balance checked against its bank statement, card or cash.","el saldo de una cuenta comparado con su estado bancario, tarjeta o efectivo."
 An active listing unchanged in this many days shows as stale.,Un anuncio activo sin cambios en esta cantidad de días se muestra como desactualizado.
-An active page with a link shares <code>/donate/&lt;link&gt;</code> for online giving.,Una página activa con enlace comparte <code>/donate/&lt;link&gt;</code> para ofrendar en línea.
 An active project with nothing logged in this many days shows as quiet.,Un proyecto activo sin nada registrado en esta cantidad de días se muestra como inactivo.
 An active request older than this many days shows as long in prayer.,Una petición activa con más de esta cantidad de días se muestra como mucho tiempo en oración.
 An AI agent can save a draft letter of up to this many blocks.,Un agente de IA puede guardar un borrador de carta de hasta esta cantidad de bloques.
@@ -686,7 +684,6 @@ Cholera,Cólera
 Choose a contact type.,Elija un tipo de contacto.
 Choose a mailing list of the same missionary.,Elija una lista de correo del mismo misionero.
 Choose a meeting request with the same church and missionary.,Elija una solicitud de reunión con la misma iglesia y el mismo misionero.
-"Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.","Elija un misionero o un proyecto. Las ofrendas se procesan de forma segura, recibe un recibo por correo y puede dar una vez o cada mes."
 Choose a newsletter of the same missionary.,Elija un boletín del mismo misionero.
 Choose a prayer letter of the same missionary.,Elija una carta de oración del mismo misionero.
 Choose a prayer request of the same missionary.,Elija una petición de oración del mismo misionero.
@@ -808,7 +805,6 @@ Confirmed,Confirmado
 Confirmed Active,Activo confirmado
 Confirmed On,Confirmado el
 "confirmed, getting updates","confirmados, reciben novedades"
-Connect Stripe for online gifts,Conectar Stripe para ofrendas en línea
 Connected AI Apps,Apps de IA conectadas
 Connections,Conexiones
 Considering,Considerando
@@ -853,7 +849,6 @@ Cost per Person,Costo por persona
 Could not email System Managers that an AI app was connected,No se pudo avisar por correo a los Administradores del sistema que se conectó una app de IA
 Could not load the Overview island: {0},No se pudo cargar la isla de Resumen: {0}
 Could not send your feedback.,No se pudo enviar su opinión.
-Could not start checkout.,No se pudo iniciar el pago.
 Could not submit application.,No se pudo enviar la solicitud.
 Counseling,Consejería
 Counselor,Consejero
@@ -1460,7 +1455,6 @@ Gift page,Página de ofrendas
 Gift Page,Página de ofrendas
 Gift page for {0},Página de ofrendas para {0}
 Gift pages,Páginas de ofrendas
-Gift pages and campaigns take gifts by card.,Las páginas de ofrendas y las campañas reciben ofrendas con tarjeta.
 "Gift pages appear here once one is made active. Until then, contact the office to give.","Las páginas de ofrendas aparecen aquí cuando se activa una. Mientras tanto, comuníquese con la oficina para ofrendar."
 Gift Thank You,Agradecimiento de ofrenda
 Gift to {0},Ofrenda para {0}
@@ -1478,7 +1472,6 @@ Give,Ofrendar
 Give a missionary a full support target,Asigne a un misionero una meta de sostén completo
 Give Away,Regalo
 Give Button Label,Texto del botón de ofrendar
-Give securely,Ofrende de forma segura
 Give to the work,Ofrende para la obra
 Give to {0},Ofrendar a {0}
 Give URL,URL para ofrendar
@@ -1721,7 +1714,6 @@ Injury,Lesión
 Insert,Inserto
 Insert Date,Fecha del inserto
 Inspection Due,Inspección pendiente
-"Install the <b>payments</b> app, then add a Payment Gateway Account for Stripe.",Instale la aplicación <b>payments</b> y luego agregue una Cuenta de Pasarela de Pago para Stripe.
 Institution,Institución
 Institution Name,Nombre de la institución
 Institution Type,Tipo de institución
@@ -1985,7 +1977,6 @@ MCP is closed,MCP está cerrado
 MCP is open,MCP está abierto
 Main,Principal
 Make a gift page in the desk,Crear una página de ofrendas en el escritorio
-Make this a recurring gift,Hacer de esta una ofrenda recurrente
 Many churches send the offering to the sending board instead.,Muchas iglesias envían la ofrenda a la junta misionera en su lugar.
 Map,Mapa
 Map key,Leyenda del mapa
@@ -2070,7 +2061,6 @@ Milestones past their target date,Hitos que pasaron su fecha objetivo
 Minimum Amount,Monto mínimo
 Minimum amount cannot be negative.,El monto mínimo no puede ser negativo.
 Minimum donation is {0}.,La donación mínima es {0}.
-Minimum: {0},Mínimo: {0}
 Ministries,Ministerios
 Ministry,Ministerio
 Ministry and Growth,Ministerio y crecimiento
@@ -4781,3 +4771,14 @@ Reminders to pray for {0},Recordatorios para orar por {0}
 {0} gets no more of these emails.,{0} ya no recibe estos correos.
 Get them again,Volver a recibirlos
 Due Day,Día de vencimiento
+How to give,Cómo ofrendar
+Please say that your gift is for {0}.,"Por favor, indique que su ofrenda es para {0}."
+"Online giving is not open yet. To give, contact the mission and say that your gift is for {0}.","Las ofrendas en línea aún no están disponibles. Para ofrendar, comuníquese con la misión e indique que su ofrenda es para {0}."
+Ways to Give,Formas de ofrendar
+Gift Pages,Páginas de ofrendas
+"Shown to visitors on every gift page: for example where to mail a check, or how to make a bank transfer.","Se muestra a los visitantes en cada página de ofrendas: por ejemplo, adónde enviar un cheque o cómo hacer una transferencia bancaria."
+Say how people can give,Indique cómo se puede ofrendar
+"Gift pages show your Ways to Give, such as where to mail a check. They take no cards yet.","Las páginas de ofrendas muestran sus formas de ofrendar, como adónde enviar un cheque. Aún no aceptan tarjetas."
+"An active page with a link shares <code>/donate/&lt;link&gt;</code>, which says how to give.","Una página activa con enlace comparte <code>/donate/&lt;link&gt;</code>, que indica cómo ofrendar."
+"The web app links to the gift pages, which say how to give.","La aplicación web enlaza a las páginas de ofrendas, que indican cómo ofrendar."
+Choose a missionary or a project to see how to give to the work.,Elija un misionero o un proyecto para ver cómo ofrendar a la obra.

@@ -11,6 +11,7 @@ questions, answered and searchable, and the longer how-to articles.
 
 import frappe
 from frappe import _
+from frappe.utils import strip_html
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
@@ -21,7 +22,7 @@ STAGE = "Mit Deputation Partnership Stage"
 FUND = "Mit Stewardship Fund"
 PAGE = "Mit Stewardship Donation Page"
 SETTINGS = "Mit Configs Web App Settings"
-GATEWAY = "Payment Gateway Account"
+STEWARDSHIP = "Mit Configs Stewardship Settings"
 FAQ = "Mit Configs Faq"
 ARTICLE = "Help Article"
 HELP_REQUEST = "Mit Configs Help Request"
@@ -132,7 +133,6 @@ def _exists(doctype: str, filters: dict | None = None) -> bool:
 
 
 def _checklist() -> list[dict]:
-	has_gateway_app = bool(frappe.db.exists("DocType", GATEWAY))
 	portal_on = False
 	if frappe.db.exists("DocType", SETTINGS):
 		portal = frappe.get_cached_doc(SETTINGS)
@@ -172,18 +172,22 @@ def _checklist() -> list[dict]:
 		{
 			"label": _("Publish a gift page"),
 			"hint": _(
-				"An active page with a link shares <code>/donate/&lt;link&gt;</code> for online giving."
+				"An active page with a link shares <code>/donate/&lt;link&gt;</code>, which says how to give."
 			),
 			"done": _exists(PAGE, {"is_active": 1, "slug": ["is", "set"]}),
 			"doctype": PAGE,
 		},
 		{
-			"label": _("Connect Stripe for online gifts"),
-			"hint": _("Add a Payment Gateway Account for Stripe and make it the default.")
-			if has_gateway_app
-			else _("Install the <b>payments</b> app, then add a Payment Gateway Account for Stripe."),
-			"done": _exists(GATEWAY, {"payment_gateway": ["like", "%Stripe%"]}) if has_gateway_app else False,
-			"doctype": GATEWAY if has_gateway_app else None,
+			"label": _("Say how people can give"),
+			"hint": _(
+				"Gift pages show your Ways to Give, such as where to mail a check. They take no cards yet."
+			),
+			"done": bool(
+				frappe.db.exists("DocType", STEWARDSHIP)
+				and strip_html(frappe.get_cached_doc(STEWARDSHIP).ways_to_give or "").strip()
+			),
+			"doctype": STEWARDSHIP,
+			"single": True,
 		},
 		{
 			"label": _("Switch on the web app"),
