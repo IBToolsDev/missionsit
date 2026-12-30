@@ -1,14 +1,17 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests for what visitors send in through the web app: the country they give."""
+"""Tests for what visitors send in through the web app: the country they give, and who reads who sent a
+Marketplace listing."""
 
 from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.api import web
+from missionsit.api import portal, web
+from missionsit.mit_deputation.test_deputation_log import make_missionary
+from missionsit.test_tentmaker_scope import make_user
 
 CHURCH = "Mit Directory Church"
 SUBMISSION = "Mit Directory Church Submission"
@@ -60,7 +63,7 @@ class TestWeb(IntegrationTestCase):
 			submission = self.submit_church(f"Web Church {number}", country)
 			note = f"Country given: {country}" if country else None
 			self.assertFalse(listing.country)
-			self.assertEqual(listing.notes, note)
+			self.assertEqual((listing.review_notes, listing.notes), (note, None))
 			self.assertFalse(submission.country)
 			self.assertEqual(submission.review_notes, note)
 
@@ -75,3 +78,31 @@ class TestWeb(IntegrationTestCase):
 		self.assertEqual(
 			frappe.db.get_value(CHURCH, church, ["country", "visibility"]), ("Vietnam", "Private")
 		)
+
+	def test_the_sender_and_the_review_notes_are_for_admins(self):
+		listing = self.submit_listing("Web Private Sender", email="not an address")
+		self.assertIn("not an address", listing.review_notes)
+		self.assertFalse(listing.notes)
+		listing.update({"status": "Active", "address_line": "1 Elm Street"}).save()
+		listing.update({"review_notes": "Called the sender", "city": "Leeds"}).save(ignore_version=False)
+		history = frappe.db.get_value(
+			"Version", {"docname": listing.name, "data": ["like", "%Leeds%"]}, "data"
+		)
+		self.assertNotIn("Called the sender", history)
+		missionary, _ = make_missionary("web-reader")
+		readers = {
+			missionary: False,
+			make_user("web-church@example.com", "Church User"): False,
+			make_user("web-agency@example.com", "Agency User"): False,
+			make_user("web-admin@example.com", "Organization Admin"): True,
+		}
+		private = ("submitter_name", "submitter_email", "review_notes")
+		for user, is_admin in readers.items():
+			frappe.set_user(user)
+			record = portal.get_record(LISTING, listing.name)
+			shown = {field["fieldname"] for section in record["sections"] for field in section["fields"]}
+			self.assertIn("phone", shown, user)
+			self.assertEqual(shown.issuperset(private), is_admin, user)
+			self.assertEqual(not shown.isdisjoint(private), is_admin, user)
+			row = frappe.get_list(LISTING, filters={"name": listing.name}, fields=["name", *private])[0]
+			self.assertEqual(any(row.get(field) for field in private), is_admin, user)

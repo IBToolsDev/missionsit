@@ -7,8 +7,8 @@ Two kinds of record need more than a role:
 
 - Shared records a missionary writes for others to read (needs, reviews, classifieds): every member reads
   them, but only the missionary they name changes them (has_shared_permission).
-- Requests: the missionary who asks reads their own, and a Church User or Agency User reads the requests
-  for the listings, goods and events they posted, so they can answer them (request_conditions and
+- Requests: the missionary who asks reads their own, and whoever posted a listing, good or event, a
+  missionary too, reads the requests for it, so they can answer them (request_conditions and
   has_request_permission).
 
 - Listings: a member reads the Active listings and their own, so a post from the web app waiting for
@@ -22,7 +22,7 @@ True.
 
 import frappe
 
-from missionsit.missionary_scope import UNLIMITED_ROLES, has_own_permission, missionary_for
+from missionsit.missionary_scope import UNLIMITED_ROLES, has_own_permission, is_new, missionary_for
 
 PROVIDER_ROLES = ("Church User", "Agency User")
 READ_TYPES = ("read", "select", "print", "report", "export", "email")
@@ -46,11 +46,14 @@ def provider_for(user: str) -> bool:
 
 
 def request_conditions(user: str | None = None, doctype: str | None = None) -> str:
-	"""permission_query_conditions: a missionary's own requests, or the requests a provider answers."""
+	"""permission_query_conditions: a missionary's own requests, and the requests a provider answers."""
 	user = user or frappe.session.user
 	missionary = missionary_for(user)
 	if missionary is not None:
-		return f"`tab{doctype}`.`missionary` = {frappe.db.escape(missionary)}" if missionary else "1=0"
+		posted = f"`tab{doctype}`.`provider_user` = {frappe.db.escape(user)}"
+		if not missionary:
+			return posted
+		return f"(`tab{doctype}`.`missionary` = {frappe.db.escape(missionary)} or {posted})"
 	if provider_for(user):
 		return f"`tab{doctype}`.`provider_user` = {frappe.db.escape(user)}"
 	return ""
@@ -60,7 +63,9 @@ def has_request_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission: the missionary who asked, or the provider who posted what is asked for."""
 	user = user or frappe.session.user
 	if missionary_for(user) is not None:
-		return has_own_permission(doc, ptype, user)
+		# A new request is only in their own name, whatever provider it was sent with.
+		posted = not is_new(doc, ptype) and doc.get("provider_user") == user
+		return posted or has_own_permission(doc, ptype, user)
 	if provider_for(user):
 		return doc.get("provider_user") == user
 	return True

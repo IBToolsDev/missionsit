@@ -2,7 +2,7 @@
 # and is licensed under MIT No Attribution (MIT-0).
 
 """Tests for the Marketplace lists: who reads requests and shared records, the listing's rating from its
-reviews, a need met by an accepted response, and an event's places left."""
+reviews, a need met by an accepted response, an event's places left, and a good that goes only as far as its quantity."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -12,6 +12,7 @@ from missionsit.test_tentmaker_scope import make_user
 
 LISTING = "Mit Marketplace Listing"
 REQUEST = "Mit Marketplace Request"
+GOOD = "Mit Marketplace Good"
 REVIEW = "Mit Marketplace Review"
 
 
@@ -120,3 +121,86 @@ class TestMarketplaceRecords(IntegrationTestCase):
 		)
 		event.reload()
 		self.assertEqual((event.places_left, event.status), (0, "Full"))
+
+	def test_a_good_goes_to_as_many_requests_as_there_are(self):
+		_, missionary = make_missionary("market-good")
+
+		def ask(good: str, status: str = "Requested"):
+			return make(
+				{
+					"doctype": REQUEST,
+					"missionary": missionary,
+					"request_for": "Good",
+					"good": good,
+					"status": status,
+				}
+			)
+
+		for quantity, approvals in ((None, 1), (1, 1), (2, 2)):
+			with self.subTest(quantity=quantity):
+				good = make(
+					{"doctype": GOOD, "item_name": f"Market Stove {quantity}", "quantity": quantity}
+				).name
+				approved = [ask(good, "Approved") for _ in range(approvals)]
+				late = ask(good)
+				late.status = "Approved"
+				self.assertRaisesRegex(frappe.ValidationError, "already went to another request", late.save)
+				# A request that has it can still be marked used, and one that is cancelled gives it back.
+				approved[0].status = "Used"
+				approved[0].save()
+				approved[0].status = "Cancelled"
+				approved[0].save()
+				late.reload()
+				late.status = "Approved"
+				late.save()
+
+	def test_only_the_provider_or_an_admin_answers_a_request(self):
+		asker, missionary = make_missionary("market-asker")
+		giver, _ = make_missionary("market-giver")
+		church = make_user("market-church@example.com", "Church User")
+		admin = make_user("market-admin@example.com", "Organization Admin")
+
+		def ask(owner: str, **values):
+			good = make({"doctype": GOOD, "item_name": f"Lamp of {owner}"})
+			good.db_set("owner", owner)
+			frappe.set_user(asker)
+			return frappe.get_doc(
+				{"doctype": REQUEST, "missionary": missionary, "request_for": "Good", "good": good.name}
+				| values
+			).insert()
+
+		def change(user: str, name: str, **values):
+			frappe.set_user(user)
+			frappe.get_doc(REQUEST, name).update(values).save()
+			frappe.set_user("Administrator")
+
+		with self.assertRaises(frappe.PermissionError):
+			ask(church, status="Approved")
+		frappe.set_user("Administrator")
+
+		for provider in (church, giver, admin):
+			with self.subTest(provider=provider):
+				# An admin answers what somebody else posted.
+				name = ask(church if provider == admin else provider).name
+				for values in ({"status": "Approved"}, {"status": "Declined"}, {"reply": "Take it"}):
+					self.assertRaises(frappe.PermissionError, change, asker, name, **values)
+				change(asker, name, message="May I collect it on Friday?")
+				if provider != admin:
+					frappe.set_user(provider)
+					self.assertIn(name, frappe.get_list(REQUEST, pluck="name"))
+					self.assertRaises(frappe.PermissionError, change, provider, name, people=9)
+				change(provider, name, status="Approved", reply="Come on Friday")
+				self.assertRaises(frappe.PermissionError, change, asker, name, people=9)
+				change(asker, name, status="Used")
+				change(asker, name, status="Cancelled")
+				self.assertRaises(frappe.PermissionError, change, asker, name, status="Approved")
+
+	def test_a_missionary_asks_only_in_their_own_name(self):
+		asker, _ = make_missionary("market-self")
+		_, other = make_missionary("market-named")
+		good = make({"doctype": GOOD, "item_name": "Named Lamp"})
+		good.db_set("owner", asker)
+		frappe.set_user(asker)
+		request = {"doctype": REQUEST, "missionary": other, "request_for": "Good", "good": good.name}
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_doc({**request, "provider_user": asker}).insert()

@@ -3365,6 +3365,10 @@ Returned On,Devuelto el
 Review,Revisión
 Review due,Revisión pendiente
 Review Notes,Notas de revisión
+Only the person who posted it or an admin can approve, decline or reply.,Solo la persona que lo publicó o un administrador puede aprobar, rechazar o responder.
+You can change only the status and the reply.,Solo puede cambiar el estado y la respuesta.
+This request is approved. Cancel it and make a new one.,Esta solicitud está aprobada. Cancélela y haga una nueva.
+{0} already went to another request.,{0} ya fue para otra solicitud.
 Review the plan once a year and after any move.,Revise el plan una vez al año y después de cada mudanza.
 Reviewed By,Revisado por
 Reviewed On,Revisado el
