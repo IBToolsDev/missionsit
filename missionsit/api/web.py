@@ -285,7 +285,7 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 			"from_web": 1,
 			"submitter_name": _clean(submitter_name) or values["contact_name"],
 			"submitter_email": submitter_email or values["email"],
-			"notes": "\n".join(notes) or None,
+			"review_notes": "\n".join(notes) or None,
 		}
 	).insert(ignore_permissions=True)
 	return {"received": 1}

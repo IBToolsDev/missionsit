@@ -173,7 +173,7 @@
 ### Marketplace
 - Listings posted by churches, organizations and missionaries: ministry opportunities, resources and short-term housing, with map location and host church
 - Providers kept once (church, agency, business or person) and linked from their listings, goods, events, volunteers and vouchers
-- Requests: a missionary asks to use a listing, claim a good or join an event; the provider who posted it reads and answers them, and an event counts its places left
+- Requests: a missionary asks to use a listing, claim a good or join an event; the person who posted it, a missionary too, reads the requests, and only they or an admin approve, decline or reply. An event counts its places left. A good goes to as many requests as its quantity says
 - Reviews read by every member, which give each listing its average rating; flags for listings that are closed, wrong or unsafe
 - Needs a missionary posts for churches and supporters to answer; an accepted response marks the need met
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings
@@ -275,7 +275,7 @@ The web app's pages:
 - **Trips**: the upcoming trips that somebody set to *Public*, with a form to apply while a trip is Open, has not started, and Trip Applications is on.
 - **Prayer Wall**: prayer requests set to *Shown* in the desk's **On the Prayer Wall** field, with an "I prayed" count and the prayers of the last week on each. The Answered view also shows the praise reports set to show on the wall. Visitors can send a request; it waits as *Waiting for review* until someone shows it.
 - **Church Directory**: the map of churches, a search that flies to a church by name, a "Near me" button, and the form for adding churches.
-- **Marketplace**: free resources for missionaries (a place to stay, a car, care, books, supplies). Anyone can post one; it waits in *Pending Review* until it is made Active. Visitors see what is offered and where; only signed-in missionaries and admins see how to reach the person offering it.
+- **Marketplace**: free resources for missionaries (a place to stay, a car, care, books, supplies). Anyone can post one; it waits in *Pending Review* until it is made Active. Visitors see what is offered and where; only signed-in missionaries and admins see how to reach the person offering it. Who sent the post, and the notes for its reviewer, are for admins only.
 - **Give**: gift pages and campaigns, each linked to the missionary's profile.
 - **Member Portal**: a signed-in member's gifts, monthly giving and trip applications. Under **Your work**, a read-only list for each desk module their account can open.
 
