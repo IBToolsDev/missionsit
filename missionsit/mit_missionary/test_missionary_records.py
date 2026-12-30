@@ -12,6 +12,8 @@ from frappe.utils import add_days, add_months, getdate, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_missionary.page.missionary import missionary as home
+from missionsit.module_home import month_keys
+from missionsit.patches import count_report_periods_once
 
 VACCINATION = "Mit Missionary Vaccination"
 CHECK_IN = "Mit Missionary Member Care Check-in"
@@ -112,6 +114,89 @@ class TestMissionaryRecords(IntegrationTestCase):
 		self.assertEqual(getdate(monthly.next_due_date), getdate(add_months(due, 3)))
 		self.assertEqual(getdate(monthly.last_paid_on), getdate(today()))
 		self.assertEqual(once.status, "Stopped")
+
+	def test_paid_bill_keeps_its_day_after_a_short_month(self):
+		_, missionary = make_missionary("records-bill-day")
+		bill = make(
+			{
+				"doctype": BILL,
+				"missionary": missionary,
+				"bill_name": "Rent",
+				"bill_type": "Rent",
+				"frequency": "Monthly",
+				"next_due_date": "2027-01-31",
+			}
+		)
+		paid = []
+		for _payment in range(3):
+			bill = frappe.get_doc(BILL, bill.name)
+			bill.mark_paid()
+			paid.append(str(bill.next_due_date))
+		self.assertEqual(paid, ["2027-02-28", "2027-03-31", "2027-04-30"])
+
+		bill = frappe.get_doc(BILL, bill.name)
+		bill.next_due_date = "2027-05-15"
+		bill.save()
+		bill.mark_paid()
+		self.assertEqual(str(bill.next_due_date), "2027-06-15")
+
+		# A bill saved before the day was kept has none, and takes it from its date.
+		bill.db_set({"due_day": 0, "next_due_date": "2027-07-29"})
+		bill = frappe.get_doc(BILL, bill.name)
+		bill.mark_paid()
+		self.assertEqual((str(bill.next_due_date), bill.due_day), ("2027-08-29", 29))
+
+	def test_the_same_time_is_reported_once(self):
+		user, missionary = make_missionary("records-periods")
+		year = getdate(today()).year
+		goal = {"doctype": "Mit Missionary Ministry Goal", "missionary": missionary, "measure": "Baptisms"}
+		this_year = make({**goal, "goal_name": "This year", "year": year, "target": 20}).name
+		next_year = make({**goal, "goal_name": "Next year", "year": year + 1, "target": 20}).name
+
+		def report(period: str, date: str, figure: int):
+			return make(
+				{
+					"doctype": "Mit Missionary Field Report",
+					"missionary": missionary,
+					"title": f"{period} {date}",
+					"period": period,
+					"report_date": date,
+					"baptisms": figure,
+					"salvations": figure,
+				}
+			)
+
+		def achieved(name: str) -> int:
+			return frappe.db.get_value("Mit Missionary Ministry Goal", name, "achieved")
+
+		annual = report("Annual", f"{year}-12-20", 100)
+		self.assertEqual(achieved(this_year), 100)
+		report("Quarterly", f"{year}-03-31", 50)
+		self.assertEqual(achieved(this_year), 50)
+		january = report("Monthly", f"{year}-01-31", 4)
+		report("Monthly", f"{year}-02-28", 4)
+		# Another quarter has no monthly report, so its quarterly one counts.
+		report("Quarterly", f"{year}-06-30", 7)
+		self.assertEqual(achieved(this_year), 15)
+		# An annual report written in the next year counts there, where nothing shorter is.
+		report("Annual", f"{year + 1}-01-10", 9)
+		self.assertEqual(achieved(next_year), 9)
+
+		frappe.set_user(user)
+		stats = {s["label"]: s for s in home.get_home()["stats"]}
+		self.assertEqual(stats["Field reports this year"]["value"], 5)
+		months = month_keys()
+		values = next(s for s in home.get_home()["sections"] if s["key"] == "trend")["values"]
+		in_window = {(year, 1): 4, (year, 2): 4, (year, 6): 7, (year + 1, 1): 9}
+		self.assertEqual(values, [in_window.get((m.year, m.month), 0) for m in months])
+		frappe.set_user("Administrator")
+		january.delete()
+		annual.delete()
+		self.assertEqual(achieved(this_year), 11)
+
+		frappe.db.set_value("Mit Missionary Ministry Goal", this_year, "achieved", 999, update_modified=False)
+		count_report_periods_once.execute()
+		self.assertEqual(achieved(this_year), 11)
 
 	def test_bill_refuses_another_missionarys_residence_and_payer(self):
 		_, missionary = make_missionary("records-residence")

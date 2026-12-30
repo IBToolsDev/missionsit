@@ -4,8 +4,8 @@
 """Ministry goals: what a missionary's field reports add up to in a year, against the goals they set.
 
 A goal names one field report figure, such as Baptisms, and a year. Its Achieved is the total of that
-figure over the missionary's field reports dated in that year, drafts included. A field report keeps
-the goals up to date when it is saved or deleted.
+figure over the missionary's field reports dated in that year, drafts included. The same time is counted
+once: see get_counted. A field report keeps the goals up to date when it is saved or deleted.
 """
 
 import frappe
@@ -22,6 +22,8 @@ MEASURE_FIELDS = {
 	"People Discipled": "people_discipled",
 	"Churches Planted": "churches_planted",
 }
+# What get_counted reads from a report.
+PERIOD_FIELDS = ("missionary", "report_date", "period")
 
 
 def get_achieved(missionary: str, year: int, measure: str, leaving: str | None = None) -> int:
@@ -33,8 +35,35 @@ def get_achieved(missionary: str, year: int, measure: str, leaving: str | None =
 	filters = {"missionary": missionary, "report_date": ["between", [f"{year}-01-01", f"{year}-12-31"]]}
 	if leaving:
 		filters["name"] = ["!=", leaving]
-	values = frappe.get_all(FIELD_REPORT, filters=filters, pluck=field)
-	return sum(v or 0 for v in values)
+	reports = frappe.get_all(FIELD_REPORT, filters=filters, fields=[*PERIOD_FIELDS, field])
+	return sum(report.get(field) or 0 for report in get_counted(reports))
+
+
+def get_counted(reports: list) -> list:
+	"""The *reports*, each with PERIOD_FIELDS, whose figures to add up. Shorter periods win: a Quarterly
+	report is left out when a Monthly one of its missionary is dated in the same quarter, and an Annual one
+	when a Monthly or Quarterly one is dated in the same year."""
+	months, shorter = set(), set()
+	for report in reports:
+		period, year, quarter = _period(report)
+		if period == "Monthly":
+			months.add((report.missionary, year, quarter))
+		if period != "Annual":
+			shorter.add((report.missionary, year))
+	counted = []
+	for report in reports:
+		period, year, quarter = _period(report)
+		if period == "Quarterly" and (report.missionary, year, quarter) in months:
+			continue
+		if period == "Annual" and (report.missionary, year) in shorter:
+			continue
+		counted.append(report)
+	return counted
+
+
+def _period(report) -> tuple[str, int, int]:
+	date = getdate(report.report_date)
+	return report.period or "Monthly", date.year, (date.month - 1) // 3
 
 
 def refresh_goals(report, is_leaving: bool = False) -> None:
