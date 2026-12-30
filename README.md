@@ -75,8 +75,7 @@
 - The home shows gifts to thank, with a Mark thanked button, references still to come in, the home team and guests on their way, beside the partnership funnel, birthdays and the newest supporters
 
 ### Online giving
-- Stripe checkout donation pages with a fund picker and an optional recurring-gift toggle
-- Payment Request paid creates the Donation (and the Recurring Donation on renewals) itself, with the gateway subscription id for later changes
+- A gift page for a missionary or project, at its own link, with its goal and how to give. The pages take no cards yet
 - Themed campaigns (peer-to-peer, special project, matching) with their own goal and running total
 - Publishable missionary profile pages with a headline, photo, field summary and bio
 - A member portal with signups, donations and trip applications that each sending organization can turn on
@@ -300,11 +299,13 @@ The pictures on ibtools.org come from `docs/assets/screenshots/` on the `develop
 
 Every module in the desk opens on its own home page (`/desk/contacts`, `/desk/trips`, `/desk/web-app` and so on). Each one shows the work waiting on you, the module's own lists, progress and trends, and every list in the module with its count. One Vue 3 island draws all fourteen: `missionsit/public/js/module_home.island.js` and `missionsit/public/css/module_home.css`. Each module's page has a `get_home` method that builds what it shows from the helpers in `missionsit/module_home.py`. The Overview, which spans every module, keeps its own island. Each page also has a `get_attention` method that returns its Waiting on you rows. The Overview gathers them from every home and shows one line for each module, which opens to its checks; urgent ones and the reader's own tasks stay on top. Its Waiting on you list and the Needs Attention section of its menu leave nothing out. That menu section is filled in the browser by `missionsit/public/js/overview_menu.js`, shows only what has something waiting, and drops an item once its work is done.
 
-## ⚙️ Stripe setup
+## ⚙️ Gift page setup
 
-1. Open **Payment Gateway Account** and create one with `payment_gateway` set to **Stripe**, `is_default` checked, and your Stripe keys.
-2. Create a **Mit Stewardship Donation Page**, set a slug, pick the missionary and fund, and tick **Allow recurring** if you want monthly gifts.
+1. Open **Stewardship Settings** in Configs and write your **Ways to Give**, such as where to mail a check or how to make a bank transfer. Every gift page shows them.
+2. Create a **Mit Stewardship Donation Page**, set a slug, and pick the missionary and fund.
 3. Share the public link `/donate/<slug>`.
+
+Gift pages do not take cards yet. Record each gift that comes in as a Donation.
 
 ## 🆘 Support
 
