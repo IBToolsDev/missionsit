@@ -8,13 +8,12 @@ marketplace resource exists and where it is, and nothing more.
 Full church profiles are protected: the shared data in them was
 collected by missionaries' hard labor, so they are open only to
 admins and to missionaries whose Directory Access Request an
-admin has approved. A missionary can always open his own sending
-church and church plant in full. The same rules are enforced on
-the Church DocType itself (see doctype/church/church.py), so the
-feeds are not the only gate. Churches and agencies reach their
-own churches through the standard permission system (their role
-plus a User Permission naming their church or their
-organization's churches), never through these feeds.
+admin has approved. Everyone else opens only the churches they
+belong to: a missionary's sending church and church plants, a
+tentmaker's sending church, and the churches or organization that
+a User Permission names for an account. The same rules are
+enforced on the Church DocType itself (see
+mit_directory_church.py), so the feeds are not the only gate.
 """
 
 import json
@@ -24,7 +23,7 @@ from frappe import _
 
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	has_full_directory_access,
-	own_church_names,
+	is_member_of,
 )
 
 
@@ -166,11 +165,11 @@ def get_missionary_map(view="all"):
 def get_church_profile(church):
 	"""One full church profile.
 
-	Open to admins and approved missionaries — and to any
-	missionary for his own sending church or church plant.
+	Open to admins and approved missionaries, and to anyone for
+	a church they belong to.
 	"""
 	user = frappe.session.user
-	if church in own_church_names(user) or has_full_directory_access(user):
+	if has_full_directory_access(user) or is_member_of(user, church):
 		return frappe.get_doc("Mit Directory Church", church).as_dict()
 	frappe.throw(
 		_("You can view names and locations for other churches."),

@@ -11,6 +11,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import check_church_in_reach
 from missionsit.tentmaker_scope import tentmaker_for
 
 
@@ -21,6 +22,8 @@ class MitDirectoryTentmakers(Document):
 		self._keep_own_user()
 		self._keep_one_record_per_user()
 		self._keep_own_missionary_record()
+		if self.has_value_changed("sending_church"):
+			check_church_in_reach(self, "sending_church")
 
 	def _keep_own_user(self):
 		"""A Tentmaker cannot hand their record to another user."""

@@ -6,7 +6,11 @@ from frappe import _
 from frappe.model.document import Document
 
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
+	get_permission_query_conditions as church_conditions,
+)
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	has_full_directory_access,
+	is_member_of,
 	own_church_names,
 )
 
@@ -39,3 +43,24 @@ class MitDirectoryChurchVerification(Document):
 		elif self.outcome in ("Confirmed Active", "Details Changed", "Moved"):
 			values["status"] = "Active"
 		frappe.db.set_value("Mit Directory Church", self.church, values)
+
+
+def get_permission_query_conditions(user=None):
+	"""A verification is as closed as its church, and open to the person who recorded it."""
+	user = user or frappe.session.user
+	churches = church_conditions(user)
+	if not churches:
+		return ""
+	table = "`tabMit Directory Church Verification`"
+	return (
+		f"({table}.`owner` = {frappe.db.escape(user)} or {table}.`church` in "
+		f"(select `name` from `tabMit Directory Church` where {churches}))"
+	)
+
+
+def has_permission(doc, ptype=None, user=None):
+	"""The same rules as the list. A new verification is checked in validate, which names the reason."""
+	user = user or frappe.session.user
+	if doc.is_new() or doc.owner == user or has_full_directory_access(user):
+		return True
+	return is_member_of(user, doc.church)
