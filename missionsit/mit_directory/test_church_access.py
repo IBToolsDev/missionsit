@@ -11,7 +11,11 @@ import frappe
 from frappe.permissions import add_user_permission
 from frappe.tests import IntegrationTestCase
 
+from missionsit.mit_deputation.doctype.mit_deputation_route_plan.mit_deputation_route_plan import (
+	get_route_map,
+)
 from missionsit.mit_directory.api import get_church_profile, get_missionary_map, get_public_map_pins
+from missionsit.patches import hide_private_churches_on_routes
 
 CHURCH = "Mit Directory Church"
 NOTE = "Mit Directory Church Note"
@@ -19,6 +23,7 @@ VERIFICATION = "Mit Directory Church Verification"
 MISSIONARY = "Mit Directory Missionaries"
 TENTMAKER = "Mit Directory Tentmakers"
 PROJECT = "Mit Outreach Project"
+ROUTE = "Mit Deputation Route Plan"
 PIN = {"type": "Point", "coordinates": [10.5, 20.5]}
 
 
@@ -165,6 +170,46 @@ class TestChurchAccess(IntegrationTestCase):
 			[p["name"] for p in pins], ["Access Test own", "Access Test other", "Access Test agency"]
 		)
 		self.assertEqual({key for pin in pins for key in pin}, {"name", "lat", "lng"})
+
+	def test_a_route_tells_no_more_of_a_church_than_the_directory(self):
+		frappe.db.set_value(CHURCH, {"name": ["in", self.churches]}, {"city": "Access Town", "country": None})
+
+		def get_stops(route) -> list[tuple]:
+			"""The place each stop keeps, and the place, pin and name on the map."""
+			on_map = get_route_map(route.name)["stops"]
+			return [
+				(stop.place, shown["place"], shown["lat"], shown["title"])
+				for stop, shown in zip(route.stops, on_map, strict=True)
+			]
+
+		def make_route(user: str):
+			"""A plan of *user*, who types the IDs of their own church, a public one and a private one."""
+			frappe.set_user(user)
+			stops = [{"church": church} for church in (self.own, self.other, self.private)]
+			return frappe.get_doc({"doctype": ROUTE, "route_name": "Access Route", "stops": stops}).insert()
+
+		full = [
+			("Access Town", "Access Town", 20.5, f"Access Test {key}") for key in ("own", "other", "private")
+		]
+		self.assertEqual(get_stops(make_route(self.approved)), full)
+		route = make_route(self.missionary)
+		known = [full[0], (None, None, 20.5, "Access Test other"), (None, None, None, self.private)]
+		self.assertEqual(get_stops(route), known)
+		self.assertFalse(route.stops[2].miles_from_previous)
+
+		# An admin sees every church on the map, but the plan still keeps only what its missionary may read.
+		frappe.set_user("Administrator")
+		route.reload()
+		route.save()
+		self.assertEqual([stop.place for stop in route.stops], ["Access Town", None, None])
+		self.assertEqual([stop["place"] for stop in get_route_map(route.name)["stops"]], ["Access Town"] * 3)
+
+		# A plan from before keeps the towns until the patch.
+		for stop in route.stops:
+			stop.db_set("place", "Access Town")
+		hide_private_churches_on_routes.execute()
+		route.reload()
+		self.assertEqual([stop.place for stop in route.stops], ["Access Town", None, None])
 
 	def test_who_changes_a_church(self):
 		for user, church, can_write in (
