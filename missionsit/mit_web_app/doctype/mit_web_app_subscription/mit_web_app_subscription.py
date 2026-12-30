@@ -4,9 +4,9 @@
 """Subscription: a visitor who asked for a missionary's updates from the web app.
 
 It starts Pending, until the visitor confirms it from the email sent to them. Once confirmed, the visitor
-becomes one of the missionary's supporters, matched by email, and joins their "Web App Subscribers"
-mailing list, so the letters and campaigns sent to that list reach them. Unsubscribing takes them off the
-list and keeps the supporter. A blocked sender cannot sign up.
+becomes one of the missionary's supporters, matched by email, with Email Consent, and joins their "Web App
+Subscribers" mailing list, so the letters and campaigns sent to that list reach them. Unsubscribing takes the
+consent back and takes them off the list, and keeps the supporter. A blocked sender cannot sign up.
 """
 
 import frappe
@@ -45,13 +45,21 @@ class MitWebAppSubscription(Document):
 		now = frappe.utils.now_datetime()
 		if self.status == "Confirmed" and not self.confirmed_on:
 			self.confirmed_on = now
+		if self.status == "Confirmed":
+			self.unsubscribed_on = None
 		if self.status == "Unsubscribed" and not self.unsubscribed_on:
 			self.unsubscribed_on = now
 
 	def on_update(self):
 		if self.status == "Confirmed" and not self.mailing_list:
 			self.join_list()
-		elif self.status == "Unsubscribed" and self.mailing_list:
+		elif self.status == "Unsubscribed" and self.has_value_changed("status"):
+			if self.mailing_list:
+				self.leave_list()
+			self.take_back_consent()
+
+	def on_trash(self):
+		if self.mailing_list:
 			self.leave_list()
 
 	def confirm(self) -> None:
@@ -66,6 +74,7 @@ class MitWebAppSubscription(Document):
 	def join_list(self) -> None:
 		"""Add the visitor, as a supporter, to the missionary's Web App Subscribers list."""
 		supporter = self.supporter or self.find_or_make_supporter()
+		self.set_email_consent(supporter, True)
 		mailing_list = frappe.db.get_value(LIST, {"missionary": self.missionary, "list_name": LIST_NAME})
 		doc = frappe.get_doc(LIST, mailing_list) if mailing_list else frappe.new_doc(LIST)
 		if doc.is_new():
@@ -76,10 +85,28 @@ class MitWebAppSubscription(Document):
 		self.db_set({"supporter": supporter, "mailing_list": doc.name})
 
 	def leave_list(self) -> None:
-		doc = frappe.get_doc(LIST, self.mailing_list)
-		doc.members = [row for row in doc.members if row.supporter != self.supporter]
-		doc.save(ignore_permissions=True)
+		if frappe.db.exists(LIST, self.mailing_list):
+			doc = frappe.get_doc(LIST, self.mailing_list)
+			doc.members = [row for row in doc.members if row.supporter != self.supporter]
+			doc.save(ignore_permissions=True)
 		self.db_set("mailing_list", None)
+
+	def set_email_consent(self, supporter: str, consent: bool) -> None:
+		"""Email Consent on *supporter*, which every campaign asks for, with the date it was given."""
+		doc = frappe.get_doc(SUPPORTER, supporter)
+		if bool(doc.consent_email) != consent:
+			doc.update({"consent_email": int(consent), "consent_email_date": None})
+			doc.save(ignore_permissions=True)
+
+	def take_back_consent(self) -> None:
+		"""Nothing more goes to this address: not for the supporter, and not for another one who shares it."""
+		for name in frappe.get_all(
+			SUPPORTER,
+			filters={"missionary": self.missionary, "consent_email": 1},
+			or_filters={"name": self.supporter or "", "email": self.email},
+			pluck="name",
+		):
+			self.set_email_consent(name, False)
 
 	def find_or_make_supporter(self) -> str:
 		"""The missionary's supporter with this email, made from the subscription when there is none."""

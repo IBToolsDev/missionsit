@@ -20,6 +20,7 @@ from frappe.utils import escape_html, getdate, today
 
 from missionsit.missionary_scope import check_contact_in_reach
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_correspondence.unsubscribe import get_unsubscribe_options
 
 SETTINGS = ModuleSettings("Mit Configs Prayer Wall Settings")
 
@@ -136,6 +137,7 @@ def send_reminders() -> int:
 				message=get_reminder(row, day),
 				reference_doctype=COMMITMENT,
 				reference_name=row.name,
+				**get_unsubscribe_options(COMMITMENT, row.name, row.email),
 			)
 		except Exception:
 			frappe.log_error(title=_("Prayer reminder not sent"), reference_doctype=COMMITMENT)

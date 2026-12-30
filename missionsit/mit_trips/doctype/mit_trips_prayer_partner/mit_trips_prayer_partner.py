@@ -15,6 +15,7 @@ from frappe.model.document import Document
 from frappe.utils import escape_html
 
 from missionsit.mit_configs.editor import renderer
+from missionsit.mit_correspondence.unsubscribe import get_unsubscribe_options
 
 PARTNER = "Mit Trips Prayer Partner"
 SUPPORTER = "Mit Contacts Supporter"
@@ -129,6 +130,7 @@ def _send(partner, subject: str, message: str, reference) -> bool:
 			message=message,
 			reference_doctype=reference.doctype,
 			reference_name=reference.name,
+			**get_unsubscribe_options(PARTNER, partner.name, partner.email),
 		)
 	except Exception:
 		frappe.log_error(title=_("Prayer partner email not sent"), reference_doctype=PARTNER)
