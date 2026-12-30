@@ -15,8 +15,11 @@ class MitStewardshipFund(Document):
 			self._clear_other_defaults()
 
 	def _clear_other_defaults(self):
-		"""Ensure only one fund is marked default per missionary (or globally)."""
-		filters = {"is_default": 1, "name": ["!=", self.name]}
-		if self.missionary:
-			filters["missionary"] = self.missionary
+		"""Ensure only one fund is marked default for its missionary, or among the funds that every missionary
+		shares."""
+		filters = {
+			"is_default": 1,
+			"name": ["!=", self.name],
+			"missionary": self.missionary or ["is", "not set"],
+		}
 		frappe.db.set_value("Mit Stewardship Fund", filters, "is_default", 0)

@@ -525,10 +525,12 @@ def _gifts() -> dict:
 
 def _trend() -> dict:
 	months = mh.month_keys()
-	gifts = mh.rows(
-		DONATION,
-		{"donation_page": ["is", "set"], "donation_date": [">=", months[0]]},
-		["name", "donation_date", "amount", "currency"],
+	gifts, currency, left_out = mh.in_currency(
+		mh.rows(
+			DONATION,
+			{"donation_page": ["is", "set"], "donation_date": [">=", months[0]]},
+			["name", "donation_date", "amount", "currency"],
+		)
 	)
 	return mh.section(
 		"chart",
@@ -539,7 +541,8 @@ def _trend() -> dict:
 		values=mh.by_month(gifts, "donation_date", months, lambda g: g.amount or 0),
 		type="bar",
 		money=True,
-		currency=mh.one_currency(gifts),
+		currency=currency,
+		note=mh.left_out_text(left_out),
 		total_label=_("given through the web app in the last 12 months"),
 		empty=_("No gifts through the web app in the last 12 months."),
 	)

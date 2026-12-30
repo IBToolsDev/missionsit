@@ -11,7 +11,12 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
-from missionsit.mit_stewardship.page.stewardship.stewardship import get_attention, get_home
+from missionsit.mit_stewardship.page.stewardship.stewardship import (
+	_spent_on_lines,
+	get_attention,
+	get_home,
+)
+from missionsit.patches import mark_paid_expenses
 
 P = "Mit Stewardship "
 ACCOUNT, LEDGER, DONATION, EXPENSE = P + "Account", P + "General Ledger", P + "Donation", P + "Expense"
@@ -135,6 +140,112 @@ class TestStewardshipRecords(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value(EXPENSE, expense.name, "status"), "Recorded")
 		self.assertEqual(balance(account), 0)
 
+	def make_claim(self, missionary: str, *expenses: str, **fields):
+		rows = [{"expense": name} for name in expenses]
+		claim = {"doctype": P + "Reimbursement", "missionary": missionary, "claim_title": "Costs"}
+		return make({**claim, "expenses": rows, **fields})
+
+	def make_expense(self, missionary: str, amount: float, **fields) -> str:
+		values = {"expense_date": today(), "category": "Travel", "amount": amount, **fields}
+		return make({"doctype": EXPENSE, "missionary": missionary, **values}).name
+
+	def test_an_expense_stays_reimbursed_while_a_paid_claim_counts_it(self):
+		_, missionary = make_missionary("steward-refused")
+		first, second = self.make_expense(missionary, 30), self.make_expense(missionary, 20)
+		refused = self.make_claim(missionary, first, status="Refused")
+		paid = self.make_claim(missionary, first, second, status="Paid")
+		refused.save()
+		self.assertEqual(frappe.db.get_value(EXPENSE, first, "status"), "Reimbursed")
+		refused.status = "Sent"
+		self.assertRaises(frappe.ValidationError, refused.save)
+		refused.delete()
+		self.assertEqual(frappe.db.get_value(EXPENSE, first, "status"), "Reimbursed")
+		paid.expenses = [row for row in paid.expenses if row.expense == first]
+		paid.save()
+		self.assertEqual(frappe.db.get_value(EXPENSE, second, "status"), "Recorded")
+		frappe.db.set_value(EXPENSE, first, "status", "Recorded")
+		mark_paid_expenses.execute()
+		self.assertEqual(frappe.db.get_value(EXPENSE, first, "status"), "Reimbursed")
+		paid.delete()
+		self.assertEqual(frappe.db.get_value(EXPENSE, first, "status"), "Recorded")
+		with self.assertRaises(frappe.ValidationError):
+			self.make_claim(missionary, first, first)
+
+	def test_a_claim_is_in_one_currency(self):
+		_, missionary = make_missionary("steward-claim-currency")
+		dollars = self.make_expense(missionary, 30, currency="USD")
+		shillings = self.make_expense(missionary, 5000, currency="KES")
+		claim = self.make_claim(missionary, shillings, currency="USD")
+		self.assertEqual((claim.currency, claim.total), ("KES", 5000))
+		with self.assertRaises(frappe.ValidationError):
+			self.make_claim(missionary, dollars, shillings, currency="USD")
+
+	def test_a_giving_statement_is_in_one_currency(self):
+		_, missionary = make_missionary("steward-statement-currency")
+		supporter = make_supporter(missionary, "Two Currencies")
+		gift = {
+			"doctype": DONATION,
+			"supporter": supporter,
+			"missionary": missionary,
+			"donation_date": today(),
+		}
+		for amount, currency in ((25, "USD"), (10, "USD"), (900, "KES")):
+			make({**gift, "amount": amount, "currency": currency})
+		for asked, expected in (("USD", ("USD", 35)), ("KES", ("KES", 900)), ("EUR", ("USD", 35))):
+			statement = make(
+				{
+					"doctype": P + "Giving Statement",
+					"missionary": missionary,
+					"supporter": supporter,
+					"from_date": today(),
+					"to_date": today(),
+					"currency": asked,
+				}
+			)
+			self.assertEqual((statement.currency, statement.total), expected)
+		statement.run_method("onload")
+		self.assertIn("1 amount ", statement.get_onload("left_out"))
+
+	def test_a_shared_default_fund_leaves_the_missionarys_own(self):
+		_, missionary = make_missionary("steward-default")
+		fund = {"doctype": P + "Fund", "is_default": 1}
+		own = make({**fund, "fund_name": "Steward Own", "missionary": missionary}).name
+		shared = make({**fund, "fund_name": "Steward Shared"}).name
+		newer = make({**fund, "fund_name": "Steward Newer Shared"}).name
+		defaults = [frappe.db.get_value(P + "Fund", name, "is_default") for name in (own, shared, newer)]
+		self.assertEqual(defaults, [1, 0, 1])
+
+	def test_zero_is_refused_and_an_old_one_does_not_stop_the_daily_job(self):
+		_, missionary = make_missionary("steward-zero")
+		supporter = make_supporter(missionary, "Zero Giver")
+		values = {"supporter": supporter, "missionary": missionary, "start_date": "2026-01-10"}
+		for kind in ("Donation", "Pledge", "Recurring Donation"):
+			with self.assertRaises(frappe.ValidationError, msg=kind):
+				make({"doctype": P + kind, "donation_date": today(), "amount": 0, **values})
+		recurring = make({"doctype": P + "Recurring Donation", "amount": 5, **values, "status": "Active"})
+		recurring.db_set("amount", 0)
+		frappe.get_doc(recurring.doctype, recurring.name).advance_next_payment()
+		recurring.reload()
+		self.assertEqual(str(recurring.next_payment_date), "2026-02-10")
+
+	def test_a_copy_starts_without_the_old_status(self):
+		_, missionary = make_missionary("steward-copy")
+		expense = frappe.get_doc(EXPENSE, self.make_expense(missionary, 30, status="Reimbursed"))
+		self.assertEqual(frappe.copy_doc(expense, ignore_no_copy=False).insert().status, "Recorded")
+		gift = make(
+			{
+				"doctype": DONATION,
+				"supporter": make_supporter(missionary, "Copy Giver"),
+				"missionary": missionary,
+				"amount": 5,
+				"donation_date": today(),
+				"receipt_sent": 1,
+				"reference": "Check 12",
+			}
+		)
+		copy = frappe.copy_doc(gift, ignore_no_copy=False)
+		self.assertFalse(copy.receipt_sent or copy.reference)
+
 	def test_statement_lists_gifts_and_marks_receipts(self):
 		_, missionary = make_missionary("steward-statement")
 		supporter = make_supporter(missionary, "Statement Giver")
@@ -191,6 +302,26 @@ class TestStewardshipRecords(IntegrationTestCase):
 		self.assertEqual(
 			(statement.net_to_ministry, statement.recorded_gifts, statement.difference), (200, 300, 200)
 		)
+		late = make(
+			{
+				"doctype": DONATION,
+				"supporter": make_supporter(missionary, "Late Giver"),
+				"missionary": missionary,
+				"amount": 200,
+				"donation_date": today(),
+			}
+		)
+		self.assertEqual(self.get_compared(statement), (500, 0))
+		late.donation_date = add_days(today(), -30)
+		late.save()
+		self.assertEqual(self.get_compared(statement), (300, 200))
+		late.donation_date = today()
+		late.save()
+		late.delete()
+		self.assertEqual(self.get_compared(statement), (300, 200))
+
+	def get_compared(self, statement) -> tuple:
+		return frappe.db.get_value(statement.doctype, statement.name, ["recorded_gifts", "difference"])
 
 	def make_check(self, missionary: str, account: str, balance: float, days: int = 0, **fields):
 		return make(
@@ -307,6 +438,22 @@ class TestStewardshipRecords(IntegrationTestCase):
 		self.assertEqual(
 			[(r["label"], r["value"]) for r in sections["spending"]["rows"]], [("Travel", 40), ("Office", 25)]
 		)
+
+	def test_a_budget_line_counts_its_own_fund_and_currency(self):
+		lines = [
+			frappe._dict(name=name, missionary="M", category="Travel", currency="USD", fund=fund)
+			for name, fund in (("any", None), ("van", "Van"))
+		]
+		expenses = [
+			frappe._dict(missionary="M", category="Travel", currency=currency, fund=fund, amount=amount)
+			for currency, fund, amount in (
+				("USD", "Van", 10),
+				("USD", "Other", 3),
+				("USD", None, 1),
+				("KES", "Van", 900),
+			)
+		]
+		self.assertEqual(_spent_on_lines(lines, expenses), {"any": 4, "van": 10})
 
 	def test_a_recurring_gift_keeps_its_day_after_a_short_month(self):
 		_, missionary = make_missionary("steward-month")

@@ -166,7 +166,7 @@ def _all_headline() -> str:
 def _own_stats(me, this_year: dict) -> list:
 	mine = {"missionary": me.name}
 	giving = {**mine, "status": "Giving"}
-	pledged, currency = _pledged_monthly(me.name)
+	pledged, currency, left_out = _pledged_monthly(me)
 	return [
 		mh.stat(_("Supporters"), mh.count(SUPPORTER, mine), SUPPORTER, mine, hint=_("yours")),
 		mh.stat(_("Giving pledges"), mh.count(PLEDGE, giving), PLEDGE, giving, hint=_("giving now")),
@@ -176,8 +176,8 @@ def _own_stats(me, this_year: dict) -> list:
 			PLEDGE,
 			giving,
 			money=True,
-			currency=currency or me.currency,
-			hint=_("from giving pledges"),
+			currency=currency,
+			hint=mh.left_out_text(left_out) or _("from giving pledges"),
 		),
 		mh.stat(
 			_("Field reports this year"),
@@ -226,13 +226,16 @@ def _goals_stat(scope: dict) -> dict:
 	)
 
 
-def _pledged_monthly(name: str) -> tuple[float, str | None]:
-	"""Monthly support from *name*'s giving pledges, and their currency when they share one."""
+def _pledged_monthly(me) -> tuple[float, str | None, int]:
+	"""Monthly support from the giving pledges of the missionary *me*, in the currency of their support target;
+	that currency; and how many pledges in other currencies are left out."""
 	pledges = mh.rows(
-		PLEDGE, {"missionary": name, "status": "Giving"}, ["name", "amount", "frequency", "currency"]
+		PLEDGE, {"missionary": me.name, "status": "Giving"}, ["name", "amount", "frequency", "currency"]
 	)
-	total = sum((p.amount or 0) * PER_MONTH.get(p.frequency, 0) for p in pledges)
-	return round(total, 2), mh.one_currency(pledges)
+	recurring = [p for p in pledges if PER_MONTH.get(p.frequency)]
+	counted, currency, left_out = mh.in_currency(recurring, me.currency)
+	total = sum((p.amount or 0) * PER_MONTH[p.frequency] for p in counted)
+	return round(total, 2), currency, left_out
 
 
 # --- Waiting on you -------------------------------------------------------------------------
@@ -355,13 +358,14 @@ def _details(me) -> dict:
 
 
 def _support(me) -> dict:
-	pledged, currency = _pledged_monthly(me.name)
+	pledged, currency, left_out = _pledged_monthly(me)
 	return mh.section(
 		"progress",
 		"support",
 		_("Toward full support"),
 		area="side",
 		money=True,
+		note=mh.left_out_text(left_out),
 		rows=[
 			{
 				"title": _(me.support_model) if me.support_model else _("Support"),
@@ -370,7 +374,7 @@ def _support(me) -> dict:
 				"meta": _("a month"),
 				"value": pledged,
 				"target": me.full_support_target or 0,
-				"currency": me.currency or currency,
+				"currency": currency,
 			}
 		]
 		if me.full_support_target

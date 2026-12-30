@@ -118,6 +118,7 @@ const SupportLevel = {
 							__("Another {0} a month is promised but not yet giving.", [money(s.promised, s.currency)]),
 					  )
 					: null,
+				s.note ? h("p", { class: "ov-support__note" }, s.note) : null,
 			]);
 		};
 	},
@@ -763,6 +764,7 @@ const TrendPanel = {
 								h("span", {}, current ? __(current.total) : ""),
 						  ])
 						: null,
+					trend.value?.note && !empty.value ? h("p", { class: "ov-support__note" }, trend.value.note) : null,
 					failed.value
 						? h("p", { class: "ov-trends__empty" }, __("This trend could not load: {0}", [failed.value]))
 						: empty.value

@@ -4825,3 +4825,5 @@ Payment Record,Registro del pago
 The gateway's Integration Request.,El Integration Request de la pasarela.
 Needs Review,Necesita revisión
 Only an admin can review a church.,Solo un administrador puede revisar una iglesia.
+Row {0}: the expense is already on this claim.,Fila {0}: el gasto ya está en esta solicitud.
+Row {0}: the expense is in {1} and the claim is in {2}. Claim it on its own.,Fila {0}: el gasto está en {1} y la solicitud en {2}. Solicítelo por separado.

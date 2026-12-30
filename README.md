@@ -103,7 +103,7 @@
 - Missions conferences, with the date to apply by and your speaking times
 - Love offerings and honoraria recorded per visit and linked to the monthly pledge a church made afterwards
 - Prayer cards, displays and other materials, with how many are left worked out from what each visit handed out
-- A support goal whose progress comes from your pledges, shown on the Deputation home
+- A support goal whose progress comes from your pledges in its currency, shown on the Deputation home. It is Reached while they cover it, and Active again when they no longer do
 - The menu has three groups of five lists: Churches, On the Road, and Support
 - Questionnaires: the doctrinal or missions questions a church asks before it votes on support, with your answers, the files each side sent, and when it came, is due and went back. Fill from Past Answers copies your latest answer to the same question from another questionnaire, and the Deputation home lists those still to answer, soonest due first, with how many questions are answered
 
@@ -185,7 +185,7 @@
 - Budgets and a general ledger view for the missionary's own bookkeeping
 - Gifts, expenses, fund transfers and paid reimbursements post their own general ledger lines; a posted line is changed only through the record it comes from
 - Accounts (bank, cash, agency, card or mobile money) with a balance kept from the ledger, and fund transfers between funds or accounts
-- A balance, what a campaign, a fundraiser or a trip participant has raised, what a campaign match has matched and what a trip has spent count one currency each: amounts in other currencies are left out, and the form says how many
+- A balance, what a campaign, a fundraiser or a trip participant has raised, what a campaign match has matched and what a trip has spent count one currency each: amounts in other currencies are left out, and the form says how many. The homes add up the currency that most of the records are in, and say how many they leave out. A claim and a giving statement are each in one currency
 - Reimbursements: a claim to the agency or a church with a table of expenses; marking it Paid marks the expenses Reimbursed
 - Giving statements list a supporter's gifts for a period, and mark their receipts sent when the statement is sent
 - Reconciliations: an account's balance on a day checked against its bank statement, card or cash. The status comes from the difference and follows the ledger, so adding a missed expense can make it match; a known reason, such as a check not cashed yet, makes it Explained. The Stewardship home counts the accounts that do not match and the ones not checked lately

@@ -215,7 +215,8 @@ def _count_soon(trips) -> int:
 
 def _support_raised(trips, team) -> dict:
 	"""What the teams have raised, as a share of the goals of the upcoming trips that have one."""
-	goals = {t.name: t.total_goal for t in trips if t.total_goal}
+	with_goal, _currency, left_out = mh.in_currency([t for t in trips if t.total_goal])
+	goals = {t.name: t.total_goal for t in with_goal}
 	raised = sum(p.amount_raised or 0 for p in team if p.trip in goals)
 	total = sum(goals.values())
 	return mh.stat(
@@ -223,7 +224,7 @@ def _support_raised(trips, team) -> dict:
 		f"{min(100, round(raised / total * 100))}%" if total else None,
 		TRIP,
 		{"name": ["in", list(goals)]} if goals else {},
-		hint=_("of the trip goals") if total else _("set a goal on a trip"),
+		hint=(mh.left_out_text(left_out) or _("of the trip goals")) if total else _("set a goal on a trip"),
 	)
 
 
@@ -591,7 +592,7 @@ def _updates() -> dict:
 
 def _expenses() -> dict:
 	since = mh.today().replace(month=1, day=1)
-	bars, currency = mh.sum_rows(
+	bars, currency, left_out = mh.sum_rows(
 		EXPENSE, "category", "amount", {"trip": ["is", "set"], "expense_date": [">=", since]}
 	)
 	return mh.section(
@@ -601,6 +602,7 @@ def _expenses() -> dict:
 		rows=bars,
 		money=True,
 		currency=currency,
+		note=mh.left_out_text(left_out),
 		total_label=_("spent since 1 January"),
 		empty=_("No trip expenses recorded this year."),
 		card=True,
