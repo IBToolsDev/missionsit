@@ -154,6 +154,18 @@ def get_team_people(team: str) -> list[dict]:
 	return people
 
 
+def get_team_to_email(team: str) -> list[dict]:
+	"""The people of *team* who can be emailed. Refuses a team without any."""
+	people = [person for person in get_team_people(team) if person["email"]]
+	if not people:
+		frappe.throw(
+			_(
+				"No one on the prayer team can get this email. A supporter needs an email address and Email Consent."
+			)
+		)
+	return people
+
+
 def get_team_email_options(person: dict) -> dict:
 	"""The unsubscribe link in an email to *person* of a prayer team. Only a supporter has a consent to take
 	back."""

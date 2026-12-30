@@ -31,9 +31,12 @@ def get_context(context):
 		f"api.download_pdf?doctype={quote(letter.doctype)}"
 		f"&web_id={quote(letter.web_id)}"
 	)
+	fields = renderer.get_config(letter.doctype).get("merge_fields") or []
 	context.metatags = {
 		"title": letter.title,
-		"description": letter.get("intro") or "",
+		"description": renderer.apply_text_merge(
+			letter.get("intro") or "", renderer.get_reader_names(), fields
+		),
 		"image": letter.get("cover_image") or "",
 	}
 	return context

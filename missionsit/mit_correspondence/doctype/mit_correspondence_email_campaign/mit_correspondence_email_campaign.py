@@ -54,20 +54,26 @@ class MitCorrespondenceEmailCampaign(Document):
 		recipients = self._collect_recipient_rows()
 		if not recipients:
 			frappe.throw(frappe._("No supporters of {0} have email consent.").format(self.missionary))
-		message = self.get_message()
+		message, fields = self.get_message(), self._merge_fields()
 		for row in recipients:
+			names = renderer.get_reader_names(row.first_name, row.full_name)
 			frappe.sendmail(
 				recipients=[row.email],
-				subject=self.subject or self.title,
-				message=renderer.apply_merge(
-					message, {"first_name": row.first_name, "full_name": row.full_name}, self._merge_fields()
-				),
+				subject=renderer.apply_text_merge(self.subject or self.title, names, fields),
+				message=renderer.apply_merge(message, names, fields),
 				reference_doctype=self.doctype,
 				reference_name=self.name,
 				**get_unsubscribe_options(SUPPORTER, row.name, row.email),
 			)
 		# This counts as a change, so a form opened before it cannot set the campaign back to unsent.
-		self.db_set({"status": "Sent", "sent_date": frappe.utils.now(), "recipients_count": len(recipients)})
+		self.db_set(
+			{
+				"status": "Sent",
+				"sent_date": frappe.utils.now(),
+				"recipients_count": len(recipients),
+				"send_error": None,
+			}
+		)
 		return {"count": len(recipients)}
 
 	def get_message(self) -> str:

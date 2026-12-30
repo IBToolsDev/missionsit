@@ -1037,7 +1037,7 @@ e.g. The Smith Family · Serving in Kenya,"p. ej., La familia Smith · Sirviendo
 "Each day, email the people who pray that day and asked for a reminder.","Cada día, enviar un correo a las personas que oran ese día y pidieron un recordatorio."
 "Each day, email trip teams their reminders. A trip sends them only while its own Send Reminders is on.","Cada día, enviar a los equipos de viaje sus recordatorios. Un viaje los envía solo mientras su propio Enviar recordatorios está activado."
 "Each day, move every active recurring gift whose date has passed to its next date.","Cada día, pasar cada ofrenda recurrente activa cuya fecha ya pasó a su siguiente fecha."
-"Each day, send the email campaigns whose time has come. Turn this off to hold every campaign.","Cada día, enviar las campañas de correo cuya hora ha llegado. Desactívelo para detener todas las campañas."
+"Each hour, send the email campaigns whose time has come. Turn this off to hold every campaign.","Cada hora, enviar las campañas de correo cuya hora ha llegado. Desactívelo para detener todas las campañas."
 "Each missionary appears here once their profile page is published. In the meantime, you can pray with them on the Prayer Wall or give to the work.","Cada misionero aparece aquí cuando se publica su página de perfil. Mientras tanto, puede orar con ellos en el Muro de Oración u ofrendar para la obra."
 "Each missionary can have one style, used on their letters in place of the look above.","Cada misionero puede tener un estilo, que se usa en sus cartas en lugar del aspecto de arriba."
 Each missionary can have only one style.,Cada misionero puede tener solo un estilo.
@@ -4827,3 +4827,12 @@ Needs Review,Necesita revisión
 Only an admin can review a church.,Solo un administrador puede revisar una iglesia.
 Row {0}: the expense is already on this claim.,Fila {0}: el gasto ya está en esta solicitud.
 Row {0}: the expense is in {1} and the claim is in {2}. Claim it on its own.,Fila {0}: el gasto está en {1} y la solicitud en {2}. Solicítelo por separado.
+Email this update to the prayer team now?,¿Enviar ahora esta actualización por correo al equipo de oración?
+Choose the prayer team to send the update to.,Elija el equipo de oración al que enviar la actualización.
+Write the update before you send it.,Escriba la actualización antes de enviarla.
+Use Email to team to send the update.,Use Enviar al equipo para mandar la actualización.
+The team that Email to team sends the update to.,El equipo al que Enviar al equipo manda la actualización.
+Campaigns that could not be sent,Campañas que no se pudieron enviar
+Not Sent Because,No enviada porque
+"Correct this, and the campaign goes out within the hour.","Corrija esto y la campaña saldrá en menos de una hora."
+The campaign goes out within an hour of this time.,La campaña sale en menos de una hora después de esta hora.
