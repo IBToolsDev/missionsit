@@ -4757,6 +4757,7 @@ delete its tokens,elimine sus tokens
 Visibility,Visibilidad
 Public,Público
 Public churches show on the web app's church directory. Private churches show only in the desk and the member portal. A church in a Tier 1 country is always Private.,Las iglesias públicas aparecen en el directorio de iglesias de la aplicación web. Las iglesias privadas aparecen solo en el escritorio y en el Portal de Miembros. Una iglesia en un país de Nivel 1 siempre es privada.
+Ask an admin to set {0}. You can choose only a church you belong to.,Pida a un administrador que establezca {0}. Solo puede elegir una iglesia a la que pertenece.
 "A church in {0} is always Private, so it stays off the public directory.","Una iglesia en {0} siempre es privada, así que no aparece en el directorio público."
 Info & Sources,Información y fuentes
 Changes to Info & Sources,Cambios a la información y fuentes

@@ -13,6 +13,7 @@ from frappe import _
 from frappe.model.document import Document
 
 from missionsit.missionary_scope import is_new, missionary_for
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import check_church_in_reach
 
 
 class MitDirectoryMissionaries(Document):
@@ -20,6 +21,8 @@ class MitDirectoryMissionaries(Document):
 
 	def validate(self):
 		self._keep_own_user()
+		if self.has_value_changed("sending_church"):
+			check_church_in_reach(self, "sending_church")
 
 	def _keep_own_user(self):
 		"""A Missionary cannot hand their record to another user."""

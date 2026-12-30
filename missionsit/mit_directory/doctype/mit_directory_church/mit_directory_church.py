@@ -3,6 +3,7 @@
 
 import frappe
 from frappe import _
+from frappe.core.doctype.user_permission.user_permission import get_user_permissions
 from frappe.model.document import Document
 
 from missionsit.countries import get_standard_name
@@ -163,11 +164,13 @@ def has_full_directory_access(user):
 	"""Full church profiles are for admins and for missionaries
 	whose Directory Access Request an admin has approved. The
 	shared data was collected by missionaries' hard labor, so it
-	is not open by default: a tentmaker (or any missionary) asks,
-	and an admin grants it."""
+	is not open by default: a missionary asks, and an admin
+	grants it."""
 	roles = frappe.get_roles(user)
 	if "System Manager" in roles or "Organization Admin" in roles:
 		return True
+	if "Missionary" not in roles:
+		return False
 	missionary = _missionary_for(user)
 	if not missionary:
 		return False
@@ -179,27 +182,74 @@ def has_full_directory_access(user):
 	)
 
 
-def get_permission_query_conditions(user):
-	if not user:
-		user = frappe.session.user
-	if has_full_directory_access(user):
-		return ""
-	if "Missionary" not in frappe.get_roles(user):
-		# Church and agency accounts are scoped by User Permissions
-		# naming their church or their organization's churches.
-		return ""
-	own = own_church_names(user)
-	if not own:
-		return "1=0"
-	quoted = ", ".join(frappe.db.escape(name) for name in own)
-	return f"`tabMit Directory Church`.`name` in ({quoted})"
+def _user_permission_values(user: str, doctype: str) -> set[str]:
+	"""The *doctype* records that User Permissions tie *user* to, for churches."""
+	return {
+		row.get("doc")
+		for row in get_user_permissions(user).get(doctype, [])
+		if row.get("applicable_for") in (None, "", "Mit Directory Church")
+	}
 
 
-def has_permission(doc, user=None, permission_type=None):
-	if not user:
-		user = frappe.session.user
-	if has_full_directory_access(user):
+def member_church_names(user: str) -> set[str]:
+	"""The churches *user* belongs to: a missionary's own churches, the sending church of a tentmaker, and
+	the churches that User Permissions name for the account."""
+	names = own_church_names(user) | _user_permission_values(user, "Mit Directory Church")
+	if "Tentmaker" in frappe.get_roles(user):
+		names |= set(
+			frappe.get_all("Mit Directory Tentmakers", filters={"user": user}, pluck="sending_church")
+		)
+	return names - {None, ""}
+
+
+def is_member_of(user: str, church: str) -> bool:
+	"""Whether *church* is one that *user* belongs to, by itself or through their organization."""
+	if not church:
+		return False
+	if church in member_church_names(user):
 		return True
-	if "Missionary" not in frappe.get_roles(user):
-		return None
-	return doc.name in own_church_names(user)
+	organization = frappe.db.get_value("Mit Directory Church", church, "organization")
+	return bool(organization) and organization in _user_permission_values(user, "Mit Directory Organizations")
+
+
+def check_church_in_reach(doc, fieldname: str) -> None:
+	"""Refuse a church that the user cannot read, in a field that would let them read it. Otherwise a
+	person could open any church by naming it as their own."""
+	church = doc.get(fieldname)
+	if not church or doc.flags.ignore_permissions:
+		return
+	if not frappe.has_permission("Mit Directory Church", "read", doc=church):
+		frappe.throw(
+			_("Ask an admin to set {0}. You can choose only a church you belong to.").format(
+				_(doc.meta.get_label(fieldname))
+			),
+			frappe.PermissionError,
+		)
+
+
+def get_permission_query_conditions(user=None):
+	"""Admins and approved missionaries list every church. Everyone else lists only the churches they
+	belong to."""
+	user = user or frappe.session.user
+	if has_full_directory_access(user):
+		return ""
+	rules = [
+		f"`tabMit Directory Church`.`{field}` in ({', '.join(frappe.db.escape(name) for name in sorted(names))})"
+		for field, names in (
+			("name", member_church_names(user)),
+			("organization", _user_permission_values(user, "Mit Directory Organizations")),
+		)
+		if names
+	]
+	return f"({' or '.join(rules)})" if rules else "1=0"
+
+
+def has_permission(doc, ptype=None, user=None):
+	"""The same rules as the list. The roles still decide who may change a church. An account that serves
+	an organization may add a church to it."""
+	user = user or frappe.session.user
+	if has_full_directory_access(user) or is_member_of(user, doc.name):
+		return True
+	return doc.is_new() and doc.get("organization") in _user_permission_values(
+		user, "Mit Directory Organizations"
+	)
