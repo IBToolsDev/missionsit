@@ -89,7 +89,7 @@ const STATUS_TONE = {
               </li>
             </ul>
             <p v-else class="mt-3 text-sm text-ink-soft">
-              {{ __('No applications.') }} <RouterLink to="/portal/trips" class="font-semibold text-airmail hover:underline">{{ __('See upcoming trips') }}</RouterLink>
+              {{ __('No applications.') }} <RouterLink to="/trips" class="font-semibold text-airmail hover:underline">{{ __('See upcoming trips') }}</RouterLink>
             </p>
           </section>
         </div>

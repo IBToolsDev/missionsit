@@ -23,6 +23,10 @@ const router = useRouter()
 
 const mod = computed(() => (portalModules.data || []).find((m) => m.slug === props.module))
 usePageTitle(() => mod.value?.title)
+// Trips was a page for every member here once; it is on the website now.
+watch(() => [portalModules.data, props.module], () => {
+  if (portalModules.data && !mod.value && props.module === 'trips') router.replace('/trips')
+}, { immediate: true })
 const doctype = computed(() => {
   const types = mod.value?.doctypes || []
   return types.find((d) => d.doctype === route.query.type)?.doctype || types[0]?.doctype
