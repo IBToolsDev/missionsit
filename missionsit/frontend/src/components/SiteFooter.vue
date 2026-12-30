@@ -15,6 +15,7 @@ import { site } from '@/data'
       </div>
       <nav :aria-label="__('Footer')" class="grid content-start gap-2 text-sm">
         <RouterLink to="/missionaries" class="hover:text-white">{{ __('Missionaries') }}</RouterLink>
+        <RouterLink to="/trips" class="hover:text-white">{{ __('Trips') }}</RouterLink>
         <RouterLink to="/prayer-wall" class="hover:text-white">{{ __('Prayer Wall') }}</RouterLink>
         <RouterLink to="/directory" class="hover:text-white">{{ __('Church Directory') }}</RouterLink>
         <RouterLink to="/marketplace" class="hover:text-white">{{ __('Marketplace') }}</RouterLink>

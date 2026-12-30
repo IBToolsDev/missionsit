@@ -8,10 +8,12 @@
  "field_order": [
   "trip_name",
   "status",
+  "visibility",
   "missionary",
   "organization",
   "column_break_1",
   "destination",
+  "destination_country",
   "start_date",
   "end_date",
   "total_goal",
@@ -96,6 +98,16 @@
    "in_standard_filter": 1
   },
   {
+   "default": "Private",
+   "description": "A Public trip shows on the web app, with its dates, destination, missionary and description. A trip needs a country to be Public, and a trip to a country where that is dangerous is always Private.",
+   "fieldname": "visibility",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Visibility",
+   "no_copy": 1,
+   "options": "Private\nPublic"
+  },
+  {
    "fieldname": "missionary",
    "fieldtype": "Link",
    "label": "Missionary",
@@ -118,6 +130,13 @@
    "fieldtype": "Data",
    "label": "Destination",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "destination_country",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Country",
+   "options": "Country"
   },
   {
    "fieldname": "start_date",
@@ -531,7 +550,7 @@
    "link_fieldname": "trip"
   }
  ],
- "modified": "2026-12-18 11:01:38.953521",
+ "modified": "2026-12-29 19:48:02.186637",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips",

@@ -19,6 +19,7 @@ const routes = [
     props: true,
     meta: { title: __('Missionary'), back: '/missionaries' },
   },
+  { path: '/trips', name: 'Trips', component: () => import('./pages/Trips.vue'), meta: { title: __('Trips') } },
   { path: '/prayer-wall', name: 'PrayerWall', component: () => import('./pages/PrayerWall.vue'), meta: { title: __('Prayer Wall') } },
   { path: '/directory', name: 'Directory', component: () => import('./pages/Directory.vue'), meta: { title: __('Church Directory') } },
   { path: '/marketplace', name: 'Marketplace', component: () => import('./pages/Marketplace.vue'), meta: { title: __('Marketplace') } },
@@ -28,13 +29,14 @@ const routes = [
     component: () => import('./layouts/PortalLayout.vue'),
     children: [
       { path: '', name: 'Portal', component: () => import('./pages/PortalHome.vue'), meta: { title: __('My giving') } },
-      { path: 'trips', name: 'Trips', component: () => import('./pages/Trips.vue'), meta: { title: __('Trips') } },
       { path: 'work', name: 'Work', component: () => import('./pages/PortalWork.vue'), meta: { title: __('Your work') } },
       {
         path: ':module',
         name: 'Module',
         component: () => import('./pages/ModulePage.vue'),
         props: true,
+        // Trips was a portal page once; a link to one trip there still opens it on the website.
+        beforeEnter: (to) => (to.params.module === 'trips' && to.hash ? { path: '/trips', hash: to.hash } : true),
         meta: { back: '/portal/work' },
       },
       {
@@ -46,8 +48,6 @@ const routes = [
       },
     ],
   },
-  // Trips moved into the Member Portal; keep old links working.
-  { path: '/trips', redirect: (to) => ({ path: '/portal/trips', hash: to.hash }) },
   { path: '/prayer', redirect: '/prayer-wall' },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('./pages/NotFound.vue'), meta: { title: __('Page not found') } },
 ]

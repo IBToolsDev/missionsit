@@ -4,7 +4,7 @@
 """Read endpoints for the public web app at /missions.
 
 Everything a guest can call returns only what is meant to be public: published missionary
-profiles, active donation pages and campaigns, trips that are planned or open, prayer requests
+profiles, active donation pages and campaigns, upcoming trips set to Public, prayer requests
 set to show on the Prayer Wall, and active Marketplace listings. Each reads with
 `frappe.get_all` and an explicit field list, so a field added to a DocType later never leaks
 by accident. A listing's contact details are the one thing a guest does not get: they go to
@@ -21,6 +21,7 @@ from frappe.rate_limiter import rate_limit
 
 from missionsit.countries import find_country, get_countries
 from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_trips.doctype.mit_trips.mit_trips import is_public, takes_applications
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
@@ -738,26 +739,28 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 
 
 def _upcoming_trips(limit: int | None = None, with_description: bool = False) -> list[dict]:
-	fields = ["name", "status", "destination", "start_date", "end_date", "missionary"]
+	"""The trips that somebody made Public, soonest first."""
+	fields = ["name", "status", "visibility", "destination_country", "destination"]
+	fields += ["start_date", "end_date", "missionary"]
 	if with_description:
 		fields.append("description")
 	rows = frappe.get_all(
 		"Mit Trips",
 		filters={
+			"visibility": "Public",
 			"status": ["in", list(UPCOMING_TRIP_STATUSES)],
 			"start_date": [">=", frappe.utils.today()],
 		},
 		fields=fields,
 		order_by="start_date asc",
-		limit_page_length=limit or 0,
 	)
-	portal_open = bool(frappe.db.get_single_value("Mit Configs Web App Settings", "enable_trip_applications"))
+	rows = [row for row in rows if is_public(row)][:limit]
 	names = _missionary_names([r.missionary for r in rows])
 	return [
 		{
 			**row,
 			"missionary_name": names.get(row.missionary),
-			"can_apply": portal_open and row.status == "Open",
+			"can_apply": takes_applications(row),
 		}
 		for row in rows
 	]

@@ -1,12 +1,12 @@
 <!-- This source code is freely given for the sake of the gospel (Matthew 10:8)
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
-// The Member Portal: sign in first, then your giving, trips, and a page for each desk module
+// The Member Portal: sign in first, then your giving, and a page for each desk module
 // your account can open. From a tablet up, a sidebar lists them; on a phone, the tab bar and
 // the More sheet do (see AppShell.vue).
 import { watch } from 'vue'
 import { loadPortalModules, portalModules, site } from '@/data'
-import { moduleIcon, MY_GIVING, TRIPS } from '@/layouts/navigation'
+import { moduleIcon, MY_GIVING } from '@/layouts/navigation'
 import { useIsMobile } from '@/layouts/useIsMobile'
 import { links } from '@/utils'
 
@@ -33,9 +33,9 @@ const active = '!bg-airmail-tint !text-airmail'
     <div v-else-if="site.data" class="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
       <nav v-if="!isMobile" :aria-label="__('Member Portal')" class="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
         <ul class="flex gap-1 lg:sticky lg:top-24 lg:grid">
-          <li v-for="item in [MY_GIVING, TRIPS]" :key="item.key">
-            <RouterLink :to="item.route" :class="link" v-bind="item.exact ? { exactActiveClass: active } : { activeClass: active }">
-              <span :class="item.icon" class="size-4 shrink-0" aria-hidden="true" /><span class="whitespace-nowrap">{{ item.label }}</span>
+          <li>
+            <RouterLink :to="MY_GIVING.route" :class="link" :exact-active-class="active">
+              <span :class="MY_GIVING.icon" class="size-4 shrink-0" aria-hidden="true" /><span class="whitespace-nowrap">{{ MY_GIVING.label }}</span>
             </RouterLink>
           </li>
           <li v-if="portalModules.data?.length" class="hidden px-3 pb-1 pt-4 lg:block">

@@ -83,6 +83,7 @@
 
 ### Trips
 - Short-term trip planning: destination, dates, per-person cost and status
+- A trip is Private until somebody makes it Public. Only a Public trip shows on the web app and takes applications there. It needs a country, and a trip to a country where a public listing is dangerous can never be Public
 - Public applications flow into the desk; accepting an application promotes the applicant to a Trip Participant automatically
 - Each participant's support-raising progress rolls up from their linked donations, so trip leaders see who is fully funded at a glance
 - Trip expenses tracked per trip
@@ -271,13 +272,14 @@ A missionary sees only their own stories, galleries, endorsements, campaign upda
 The web app's pages:
 
 - **Missionaries**: every missionary whose Missionary Profile Page is published, with a search and a country filter. Each profile shows the missionary's gift pages, trips and prayer requests.
+- **Trips**: the upcoming trips that somebody set to *Public*, with a form to apply while a trip is Open, has not started, and Trip Applications is on.
 - **Prayer Wall**: prayer requests set to *Shown* in the desk's **On the Prayer Wall** field, with an "I prayed" count and the prayers of the last week on each. The Answered view also shows the praise reports set to show on the wall. Visitors can send a request; it waits as *Waiting for review* until someone shows it.
 - **Church Directory**: the map of churches, a search that flies to a church by name, a "Near me" button, and the form for adding churches.
 - **Marketplace**: free resources for missionaries (a place to stay, a car, care, books, supplies). Anyone can post one; it waits in *Pending Review* until it is made Active. Visitors see what is offered and where; only signed-in missionaries and admins see how to reach the person offering it.
 - **Give**: gift pages and campaigns, each linked to the missionary's profile.
-- **Member Portal**: a signed-in member's gifts, monthly giving, trip applications and upcoming trips. Under **Your work**, a read-only list for each desk module their account can open.
+- **Member Portal**: a signed-in member's gifts, monthly giving and trip applications. Under **Your work**, a read-only list for each desk module their account can open.
 
-On a phone (narrower than 768px) the web app is laid out like an app: a header bar, the page, and a tab bar at the bottom. The website's tabs are Home, Missionaries, Prayer and Give; the Member Portal's are My giving, Trips and Your work. A More sheet holds the other pages and the account. From a tablet up it is a website with a top bar and a footer. Both layouts are in `missionsit/frontend/src/layouts/`, built on frappe-ui's `MobileShell`, `MobileNav` and `BottomSheet`. On a phone, a page that is pulled down from its top reads its data again; a page takes part with `pageResource()` or `readOnPull()` from `data.js`. When the read fails, the page keeps what it shows and a short message says so.
+On a phone (narrower than 768px) the web app is laid out like an app: a header bar, the page, and a tab bar at the bottom. The website's tabs are Home, Missionaries, Trips, Prayer and Give; the Member Portal's are My giving and Your work. A More sheet holds the other pages and the account. From a tablet up it is a website with a top bar and a footer. Both layouts are in `missionsit/frontend/src/layouts/`, built on frappe-ui's `MobileShell`, `MobileNav` and `BottomSheet`. On a phone, a page that is pulled down from its top reads its data again; a page takes part with `pageResource()` or `readOnPull()` from `data.js`. When the read fails, the page keeps what it shows and a short message says so.
 
 Small line drawings help a page to say one thing: nothing is here yet, this did not load, it was sent. They are the SVG files in `missionsit/public/drawings/`, which the web app shows with `Drawing.vue` and a page in `missionsit/www/` includes. A page shows at most one, besides the check of a form that was sent. A drawing is gray lines and one part in the page's color, gold where someone gives and green for an answered prayer. A motion plays once, repeats only while something loads, and is off for visitors who ask for less motion.
 

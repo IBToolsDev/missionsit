@@ -51,10 +51,22 @@ _SUPPORTERS = [
 	("Mnason of Cyprus",     "Mnason",      "of Cyprus",   "Philip Evangelist",  "Presentation",   60),
 ]
 
+# Public trips show on the web app. Ephesus is in a restricted country, so its trip is Private.
 _TRIPS = [
-	{"trip_name": "Macedonia Call 2026",  "status": "Open",      "destination": "Thessalonica", "missionary": "Silas Antiochan",   "total_goal": 12000, "start": 60, "end": 74},
-	{"trip_name": "Ephesus Outreach",     "status": "Planning",  "destination": "Ephesus",      "missionary": "Timothy Judean",    "total_goal":  8500, "start": 90, "end": 97},
-	{"trip_name": "Cyprus Return Journey","status": "Completed", "destination": "Salamis",      "missionary": "Barnabas Levi",     "total_goal":  6000, "start": -40, "end": -30},
+	{"trip_name": "Macedonia Call 2026",   "status": "Open",      "destination": "Thessalonica", "country": "Greece",   "visibility": "Public",  "missionary": "Silas Antiochan",   "total_goal": 12000, "start": 60, "end": 74,
+		"description": "Come over into Macedonia, and help us. The team teaches the scriptures in homes, serves the churches at Philippi and Berea, and prays with the believers by the river."},
+	{"trip_name": "Rome Children's Week",  "status": "Open",      "destination": "Rome",         "country": "Italy",    "visibility": "Public",  "missionary": "Paul of Tarsus",    "total_goal":  9000, "start": 75, "end": 83,
+		"description": "Lead a week of Bible stories, songs and games for the children of the church that meets in the house of Priscilla and Aquila."},
+	{"trip_name": "Ephesus Outreach",      "status": "Planning",  "destination": "Ephesus",      "country": "Türkiye",  "visibility": "Private", "missionary": "Timothy Judean",    "total_goal":  8500, "start": 90, "end": 97,
+		"description": ""},
+	{"trip_name": "Melita Relief Team",    "status": "Full",      "destination": "Melita",       "country": "Malta",    "visibility": "Public",  "missionary": "Paul of Tarsus",    "total_goal":  7000, "start": 100, "end": 108,
+		"description": "Repair storm damage on the island, visit the sick, and thank the people who shewed us no little kindness."},
+	{"trip_name": "Crete Church Work",     "status": "Planning",  "destination": "Crete",        "country": "Greece",   "visibility": "Public",  "missionary": "Timothy Judean",    "total_goal":  8000, "start": 120, "end": 130,
+		"description": "Help set in order the things that are wanting: a roof for the meeting house, and training for new elders in every city."},
+	{"trip_name": "Ethiopia Scripture Trip", "status": "Open",    "destination": "Addis Ababa",  "country": "Ethiopia", "visibility": "Public",  "missionary": "Philip Evangelist", "total_goal": 11000, "start": 150, "end": 162,
+		"description": "Carry Bibles to churches along the desert road, and sit with readers who ask, how can I, except some man should guide me?"},
+	{"trip_name": "Cyprus Return Journey", "status": "Completed", "destination": "Salamis",      "country": "Cyprus",   "visibility": "Public",  "missionary": "Barnabas Levi",     "total_goal":  6000, "start": -40, "end": -30,
+		"description": "Go again and visit our brethren in every city where we have preached the word of the Lord, and see how they do."},
 ]
 
 _APPLICANTS = [
@@ -1911,6 +1923,7 @@ def _ensure_donations() -> None:
 def _ensure_trips() -> None:
 	for t in _TRIPS:
 		if frappe.db.exists("Mit Trips", t["trip_name"]):
+			_fill_public_trip(t)
 			continue
 		frappe.get_doc(
 			{
@@ -1918,12 +1931,25 @@ def _ensure_trips() -> None:
 				"trip_name": t["trip_name"],
 				"status": t["status"],
 				"destination": t["destination"],
+				"destination_country": t["country"],
+				"visibility": t["visibility"],
+				"description": t["description"],
 				"missionary": _missionary(t["missionary"]),
 				"total_goal": t["total_goal"],
 				"start_date": add_days(today(), t["start"]),
 				"end_date": add_days(today(), t["end"]),
 			}
 		).insert(ignore_permissions=True)
+
+
+def _fill_public_trip(t: dict) -> None:
+	"""Give a sample trip from before trips had a country its country, visibility and description."""
+	trip = frappe.get_doc("Mit Trips", t["trip_name"])
+	if trip.destination_country:
+		return
+	trip.update({"destination_country": t["country"], "visibility": t["visibility"]})
+	trip.description = trip.description or t["description"]
+	trip.save(ignore_permissions=True)
 
 
 def _ensure_trip_applications() -> None:

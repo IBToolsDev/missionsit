@@ -74,7 +74,11 @@ def get_home() -> dict:
 	on = [label for field, (label, _hint) in SWITCHES.items() if portal.get(field)]
 	address = frappe.utils.get_url(URL)
 	today = frappe.utils.today()
-	upcoming = {"status": ["in", ["Planning", "Open", "Full"]], "start_date": [">=", today]}
+	upcoming = {
+		"visibility": "Public",
+		"status": ["in", ["Planning", "Open", "Full"]],
+		"start_date": [">=", today],
+	}
 	profiles = mh.count(PROFILE, {"is_published": 1})
 	missionaries = mh.count(MISSIONARY)
 
@@ -168,7 +172,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Open trips without a description"),
 			TRIP,
-			{"status": "Open", "description": ["is", "not set"]},
+			{"visibility": "Public", "status": "Open", "description": ["is", "not set"]},
 			"file-pen",
 		),
 		mh.attention(

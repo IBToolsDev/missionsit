@@ -15,11 +15,19 @@ raises or pays by when (see get_payment_progress in mit_trips_participant.py).
 A trip also keeps its host (church or ministry, contact and lodging), the team gear and who carries it,
 which a packing list fills, and the duties of each day. The team gets reminder emails unless the trip's
 Send Reminders is off (reminders.py). Its emergency plan is on the Plan tab (emergency.py).
+
+A trip is Private until somebody makes it Public. Only a Public trip shows on the web app and takes
+applications there, and a trip to a restricted country is never Public (is_public). Its country is not named
+"country", because Frappe fills a field of that name with the site's own.
 """
+
+import re
 
 import frappe
 from frappe.model.document import Document
+from frappe.utils import getdate
 
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import is_restricted
 from missionsit.mit_trips import emergency
 from missionsit.mit_trips.doctype.mit_trips_packing_list.mit_trips_packing_list import get_packing_items
 from missionsit.mit_trips.doctype.mit_trips_update.mit_trips_update import check_on_trip
@@ -40,6 +48,7 @@ class MitTrips(Document):
 	def validate(self):
 		if self.start_date and self.end_date and self.end_date < self.start_date:
 			frappe.throw(frappe._("End date must be on or after the start date."))
+		self.check_visibility()
 		self.set_budget()
 		self.warn_schedule_against_cost()
 		self.fill_gear()
@@ -50,6 +59,22 @@ class MitTrips(Document):
 		)
 		emergency.check_emergency_plan(self)
 		self.spent = self.get_spent()[0]
+
+	def check_visibility(self) -> None:
+		"""Refuse a Public trip without a country, or one that goes to a restricted country."""
+		if self.visibility != "Public":
+			return
+		if not self.destination_country:
+			frappe.throw(frappe._("Choose the country of the trip before you make it Public."))
+		places = [
+			self.destination_country,
+			self.destination,
+			*(stop.place for stop in self.get("itinerary") or []),
+		]
+		if place := next((place for place in places if names_restricted_country(place)), None):
+			frappe.throw(
+				frappe._("A trip to {0} cannot be Public. Set Visibility to Private.").format(frappe._(place))
+			)
 
 	def on_update(self):
 		before = self.get_doc_before_save()
@@ -141,6 +166,34 @@ class MitTrips(Document):
 			participant = frappe.get_doc(PARTICIPANT, name)
 			if participant.add_trip_requirements(self.required):
 				participant.save()
+
+
+def names_restricted_country(place: str | None) -> bool:
+	"""Whether *place*, such as "Cairo, Egypt", is or names a restricted country. Codes are left out, as
+	"MA" is a state too."""
+	parts = [part.strip() for part in re.split(r"[,;/()]| - ", place or "")]
+	return any(len(part) > 3 and is_restricted(part) for part in (place or "", *parts))
+
+
+def is_public(trip) -> bool:
+	"""Whether the web app may show *trip*, a row with its visibility and destination_country. The country is
+	checked again here, for a value that did not go through a save."""
+	return (
+		trip.visibility == "Public"
+		and bool(trip.destination_country)
+		and not is_restricted(trip.destination_country)
+	)
+
+
+def takes_applications(trip) -> bool:
+	"""Whether *trip* takes applications on the web app: it is Public and Open, it has not started, and
+	Trip Applications is on."""
+	return bool(
+		is_public(trip)
+		and trip.status == "Open"
+		and (not trip.start_date or getdate(trip.start_date) > getdate())
+		and frappe.db.get_single_value("Mit Configs Web App Settings", "enable_trip_applications")
+	)
 
 
 def refresh_trip_spent(doc, method=None) -> None:
