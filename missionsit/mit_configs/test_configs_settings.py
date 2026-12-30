@@ -51,7 +51,7 @@ class TestConfigsSettings(IntegrationTestCase):
 			for field in frappe.get_meta(doctype).fields:
 				if field.fieldtype == "Int":
 					self.assertEqual(getattr(settings, field.fieldname), int(field.default), doctype)
-				elif field.fieldtype == "Check":
+				elif field.fieldtype == "Check" and field.default != "0":
 					self.assertTrue(getattr(settings, field.fieldname), doctype)
 
 	def test_an_empty_number_reads_as_its_default(self):

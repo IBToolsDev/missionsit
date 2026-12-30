@@ -29,7 +29,7 @@ class TestGiftPage(IntegrationTestCase):
 
 	def write_ways(self, text: str) -> None:
 		settings = frappe.get_doc(SETTINGS)
-		settings.ways_to_give = text
+		settings.update({"ways_to_give": text, "take_gifts_online": 0})
 		settings.save()
 
 	def open(self) -> tuple[int, str]:
@@ -42,7 +42,7 @@ class TestGiftPage(IntegrationTestCase):
 		return response.status_code, response.get_data(as_text=True)
 
 	def is_step_done(self) -> bool:
-		return next(step["done"] for step in _checklist() if step["doctype"] == SETTINGS)
+		return next(step["done"] for step in _checklist() if step["label"] == "Say how people can give")
 
 	def test_the_page_shows_the_ways_to_give(self):
 		self.write_ways("<p>Mail a check to <b>Box 12</b>.</p>")

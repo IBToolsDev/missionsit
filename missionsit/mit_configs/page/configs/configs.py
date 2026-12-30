@@ -179,12 +179,22 @@ def _checklist() -> list[dict]:
 		},
 		{
 			"label": _("Say how people can give"),
-			"hint": _(
-				"Gift pages show your Ways to Give, such as where to mail a check. They take no cards yet."
-			),
+			"hint": _("Gift pages show your Ways to Give, such as where to mail a check."),
 			"done": bool(
 				frappe.db.exists("DocType", STEWARDSHIP)
 				and strip_html(frappe.get_cached_doc(STEWARDSHIP).ways_to_give or "").strip()
+			),
+			"doctype": STEWARDSHIP,
+			"single": True,
+		},
+		{
+			"label": _("Take gifts by card or PayPal"),
+			"hint": _(
+				"Install the Payments app, add your keys in Stripe Settings or PayPal Settings, and choose the gateway."
+			),
+			"done": bool(
+				frappe.db.exists("DocType", STEWARDSHIP)
+				and frappe.get_cached_doc(STEWARDSHIP).take_gifts_online
 			),
 			"doctype": STEWARDSHIP,
 			"single": True,

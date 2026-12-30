@@ -4778,7 +4778,49 @@ Ways to Give,Formas de ofrendar
 Gift Pages,Páginas de ofrendas
 "Shown to visitors on every gift page: for example where to mail a check, or how to make a bank transfer.","Se muestra a los visitantes en cada página de ofrendas: por ejemplo, adónde enviar un cheque o cómo hacer una transferencia bancaria."
 Say how people can give,Indique cómo se puede ofrendar
-"Gift pages show your Ways to Give, such as where to mail a check. They take no cards yet.","Las páginas de ofrendas muestran sus formas de ofrendar, como adónde enviar un cheque. Aún no aceptan tarjetas."
 "An active page with a link shares <code>/donate/&lt;link&gt;</code>, which says how to give.","Una página activa con enlace comparte <code>/donate/&lt;link&gt;</code>, que indica cómo ofrendar."
 "The web app links to the gift pages, which say how to give.","La aplicación web enlaza a las páginas de ofrendas, que indican cómo ofrendar."
 Choose a missionary or a project to see how to give to the work.,Elija un misionero o un proyecto para ver cómo ofrendar a la obra.
+Take Gifts Online,Recibir ofrendas en línea
+Gift pages take gifts by card or PayPal. This needs the Payments app and a payment gateway.,Las páginas de ofrendas reciben ofrendas con tarjeta o PayPal. Requiere la aplicación Payments y una pasarela de pago.
+Payment Gateway,Pasarela de pago
+"Stripe or PayPal, with your keys in Stripe Settings or PayPal Settings. Keep no gateway with test keys on a live site.","Stripe o PayPal, con sus claves en Stripe Settings o PayPal Settings. No deje una pasarela con claves de prueba en un sitio en producción."
+Taking gifts online needs the Payments app. Ask a System Manager to install it.,Recibir ofrendas en línea requiere la aplicación Payments. Pida a un administrador del sistema que la instale.
+{0} cannot take gifts here. Choose Stripe or PayPal.,{0} no puede recibir ofrendas aquí. Elija Stripe o PayPal.
+This page does not take gifts online now.,Esta página no recibe ofrendas en línea por ahora.
+Enter your name.,Escriba su nombre.
+"Enter a whole amount, such as 25.","Escriba un monto entero, como 25."
+The smallest gift on this page is {0}.,La ofrenda mínima en esta página es {0}.
+Gift for {0},Ofrenda para {0}
+The gateway charged this gift again.,La pasarela cobró esta ofrenda otra vez.
+"The gateway says it is paid, but no completed payment was found.","La pasarela indica que está pagada, pero no se encontró ningún pago completado."
+The gateway charged another amount than the giver chose.,La pasarela cobró un monto distinto del que eligió el donante.
+"The gift was charged, but it could not be recorded.","La ofrenda se cobró, pero no se pudo registrar."
+Receipt for your gift,Recibo de su ofrenda
+Thank you for your gift of {0} for {1}.,Gracias por su ofrenda de {0} para {1}.
+Date: {0}. Reference: {1}.,Fecha: {0}. Referencia: {1}.
+"{0} Charged: {1}, payment {2}.","{0} Cobrado: {1}, pago {2}."
+Check online gift {0},Revise la ofrenda en línea {0}
+Only a gift that needs review can be settled.,Solo se puede resolver una ofrenda que necesita revisión.
+No completed payment was found for this gift.,No se encontró ningún pago completado para esta ofrenda.
+This payment is recorded already.,Este pago ya está registrado.
+Record What Was Charged,Registrar lo cobrado
+Record the payment as a Donation and email the giver a receipt? Check it at the gateway first.,¿Registrar el pago como donación y enviar un recibo al donante por correo? Verifíquelo primero en la pasarela.
+Close Without Recording,Cerrar sin registrar
+"Close this review? Refund the payment at the gateway first, if there is one.","¿Cerrar esta revisión? Si hay un pago, reembólselo primero en la pasarela."
+Online gifts to check,Ofrendas en línea por revisar
+Take gifts by card or PayPal,Reciba ofrendas con tarjeta o PayPal
+"Install the Payments app, add your keys in Stripe Settings or PayPal Settings, and choose the gateway.","Instale la aplicación Payments, agregue sus claves en Stripe Settings o PayPal Settings y elija la pasarela."
+"Gift pages show your Ways to Give, such as where to mail a check.","Las páginas de ofrendas muestran sus formas de ofrendar, como adónde enviar un cheque."
+Thank you for your gift. Your receipt comes by email.,Gracias por su ofrenda. Recibirá el recibo por correo.
+Thank you. We are checking your payment and will write to you.,Gracias. Estamos verificando su pago y le escribiremos.
+Amount ({0}),Monto ({0})
+Continue to payment,Continuar al pago
+Other ways to give,Otras formas de ofrendar
+Could not start the payment. Nothing was charged.,No se pudo iniciar el pago. No se cobró nada.
+Mit Stewardship Online Gift,Ofrenda en línea
+Review Note,Nota de revisión
+Giver,Donante
+Payment Record,Registro del pago
+The gateway's Integration Request.,El Integration Request de la pasarela.
+Needs Review,Necesita revisión

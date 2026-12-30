@@ -26,6 +26,7 @@ REIMBURSEMENT = "Mit Stewardship Reimbursement"
 GIVING_STATEMENT = "Mit Stewardship Giving Statement"
 AGENCY_STATEMENT = "Mit Stewardship Agency Statement"
 RECONCILIATION = "Mit Stewardship Reconciliation"
+ONLINE_GIFT = "Mit Stewardship Online Gift"
 
 SETTINGS = ModuleSettings("Mit Configs Stewardship Settings")
 CHECK_TONE = {"Matched": "green", "Does Not Match": "orange", "Explained": "accent"}
@@ -118,6 +119,7 @@ def get_attention() -> list:
 	"""The work waiting on the reader in Stewardship, for this home and the Overview."""
 	today = mh.today()
 	return [
+		mh.attention(_("Online gifts to check"), ONLINE_GIFT, {"status": "Needs Review"}, "circle-alert"),
 		mh.attention(
 			_("Receipts to send"),
 			DONATION,
