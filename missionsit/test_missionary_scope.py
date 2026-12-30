@@ -54,6 +54,10 @@ MISSIONARY_DOCTYPES = {
 	"Mit Correspondence Mailing List": {"list_name": "Scope List"},
 	"Mit Correspondence Postal Mailing": {"mailing_title": "Scope Mailing"},
 	"Mit Correspondence Log": {"subject": "Scope Log"},
+	"Mit Correspondence Email": {"email_date": "2026-01-15 09:00:00", "recipient": "lydia@example.com"},
+	"Mit Deputation Presentation": {"presentation_name": "Scope Slides"},
+	"Mit Deputation Schedule": {"schedule_name": "Scope Schedule"},
+	"Mit Directory Access Request": {"request_type": "View Church Profiles"},
 }
 
 
@@ -412,3 +416,56 @@ class TestMissionaryScope(IntegrationTestCase):
 			home.get_home()["headline"].split(":")[0],
 			frappe.db.get_value("Mit Directory Missionaries", self.a, "missionary_name"),
 		)
+
+	def test_a_missionary_sees_the_pledges_that_an_admin_records(self):
+		pledges = {}
+		for key, missionary in (("a", self.a), ("b", self.b)):
+			supporter = make(
+				{"doctype": "Mit Contacts Supporter", "full_name": f"Giver {key}", "missionary": missionary}
+			).name
+			pledges[key] = make(
+				{
+					"doctype": "Mit Stewardship Pledge",
+					"supporter": supporter,
+					"missionary": missionary,
+					"amount": 50,
+					"start_date": "2026-01-01",
+				}
+			).name
+		frappe.set_user(self.user_a)
+		self.assertEqual(frappe.get_list("Mit Stewardship Pledge", pluck="name"), [pledges["a"]])
+		frappe.get_doc("Mit Stewardship Pledge", pledges["a"]).check_permission("write")
+		other = frappe.get_doc("Mit Stewardship Pledge", pledges["b"])
+		self.assertRaises(frappe.PermissionError, other.check_permission, "read")
+
+	def test_a_missionary_cannot_approve_their_own_access(self):
+		frappe.set_user(self.user_a)
+		request = frappe.get_doc(
+			"Mit Directory Access Request", self.records["a"]["Mit Directory Access Request"]
+		)
+		request.status = "Approved"
+		self.assertRaises(frappe.ValidationError, request.save)
+
+	def test_the_file_list_follows_the_record(self):
+		doctype = "Mit Missionary Document"
+		files = {
+			key: make(
+				{
+					"doctype": "File",
+					"file_name": f"scope-{key}.txt",
+					"content": f"Passport {key}",
+					"is_private": 1,
+					"attached_to_doctype": doctype,
+					"attached_to_name": self.records[key][doctype],
+				}
+			).name
+			for key in ("a", "b")
+		}
+		for user, expected in (
+			(self.user_a, {files["a"]}),
+			(self.user_b, {files["b"]}),
+			("Administrator", set(files.values())),
+		):
+			frappe.set_user(user)
+			listed = frappe.get_list("File", {"name": ["in", list(files.values())]}, pluck="name")
+			self.assertEqual(set(listed), expected, user)

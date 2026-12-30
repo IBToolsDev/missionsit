@@ -5,8 +5,8 @@
 
 The link is signed, so it needs no login. Opening it only shows a page with a button, because mail scanners
 open every link; the button makes the change, and so does the unsubscribe button of a mail program. A link
-stops one kind of email to its reader's address: the missionary's campaigns, their prayer reminders, or the
-updates of one trip. The same page turns them on again.
+stops one kind of email to its reader's address: the missionary's campaigns and prayer team emails, which go
+out with Email Consent, their prayer reminders, or the updates of one trip. The same page turns them on again.
 """
 
 import hmac
@@ -16,7 +16,6 @@ from frappe import _
 from frappe.utils import escape_html, get_url, now, today
 from frappe.utils.verified_command import get_signed_params
 
-from missionsit.mit_prayer_wall.doctype.mit_prayer_alert.mit_prayer_alert import csrf_input
 from missionsit.mit_web_app.doctype.mit_web_app_subscription.mit_web_app_subscription import OPEN
 
 SUPPORTER = "Mit Contacts Supporter"
@@ -161,6 +160,16 @@ def _get_choice(doctype: str, names: list[str], email: str) -> str:
 		f'<form method="post">{csrf_input()}{again}'
 		f'<button type="submit" class="btn {look}">{escape_html(label)}</button></form>'
 	)
+
+
+def csrf_input() -> str:
+	"""The CSRF token for a signed-in person, whose POST Frappe refuses without it; blank for a guest."""
+	if frappe.session.user == "Guest":
+		return ""
+	token = frappe.sessions.get_csrf_token()
+	# The token has to be stored now: this is a GET, and the form posts with it (as missionsit/www/missions.py).
+	frappe.db.commit()
+	return f'<input type="hidden" name="csrf_token" value="{escape_html(token)}">'
 
 
 def _page(title: str, html: str, http_status_code: int | None = None) -> None:

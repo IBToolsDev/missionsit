@@ -116,7 +116,7 @@
 - Prayer cards in three sizes (postcard, wallet and bookmark), with a photo, name and tagline on the front and prayer points on the back, printed several to a letter sheet with crop marks for double-sided printing
 - On paper, buttons, videos and the give link print as QR codes, so readers can still follow them
 - Email campaigns with a scheduled send date, to the supporters of their missionary (or of one mailing list) who gave email consent; the daily scheduler sends each campaign when its date is reached
-- An unsubscribe link in campaigns, prayer reminders and trip updates to prayer partners. It needs no login, stops that kind of email, and the same page turns it on again
+- An unsubscribe link in campaigns, prayer alerts and calendars, prayer reminders and trip updates to prayer partners. It needs no login, stops that kind of email, and the same page turns it on again
 - Correspondence log: a single record of every letter, email and message sent, filterable per supporter
 - Gift thank-yous: each new gift (and the first gift of a recurring one) waits to be thanked within a week. Email thanks sends the message; marking a gift thanked logs it and closes the supporter's Thank You task, and the home shows how many gifts were thanked within a week. A thank-you that still waits follows its gift when the supporter or the amount is corrected
 - Mailing lists: named groups of a missionary's supporters, filled by how each likes to hear from you. An email campaign can send to one list instead of to every supporter
@@ -138,7 +138,7 @@
 - Praise reports tell how God answered, with an optional link to the request they answer, and can be shown on the wall
 - Prayer commitments: a supporter or user prays for a missionary every day, on one day each week, or on one day each month. The Prayer Wall home shows who prays today, and each person gets an email reminder on their day. A calendar or a request of one prayer team goes only to that team
 - Prayer calendars give a month of daily focus (a request, a person, a city or a ministry), print as a month grid, and can be emailed to the prayer team
-- Urgent prayer alerts go at once to a prayer team by email, or email and SMS, and record who answered "I am praying". Email needs an outgoing Email Account; SMS needs a gateway in SMS Settings
+- Urgent prayer alerts go at once to a prayer team by email, or email and SMS, and record who answered "I am praying". Email needs an outgoing Email Account; SMS needs a gateway in SMS Settings. A supporter is emailed an alert or a calendar only with Email Consent, and unsubscribing from campaigns stops these too. An alert that reaches nobody stays a draft
 - The menu groups the lists in three: Prayers (Prayer Requests, Urgent Alerts, Prayer Updates, Praise Reports, Prayer Points), Intercessors (Prayer Teams, Prayer Commitments, Prayer Calendars, Prayer Log, Prayer Meetings) and The Nations (People Groups, Countries, Persecuted Church, Prayer Days, Fasting Days)
 - Prayer points are short lines a supporter can pray as they stand, each with a category and an optional Scripture and request
 - Prayer meetings meet once, weekly or monthly, in a place or on a video call, with who came. Fasting days set a fast for one need, with who joins. The supporters named must be the missionary's own
@@ -265,7 +265,7 @@ The same switches, the web app's title, welcome and footer, and the email that c
 - **Stories, Galleries and Endorsements**: stories from the field (published only when the people in them agreed), photo albums, and a pastor's or supporter's word about a missionary once approved.
 - **Campaign Updates and Campaign Matches**: news on a campaign's page, and who matches its gifts up to a limit. A match follows the gifts and is Met when it reaches its limit.
 - **Fundraisers**: a person, family, class or team who raises money for a Peer-to-Peer campaign, with a goal and an approval. A gift that names a fundraiser counts toward it and its campaign, and both totals follow the gift when it is changed, moved or deleted.
-- **Contact Messages, Subscriptions and Blocked Senders**: what the contact form sends in, visitors who asked for a missionary's updates (a confirmed subscriber gives Email Consent and joins the missionary's Web App Subscribers mailing list, so campaigns reach them), and the addresses or domains the forms refuse.
+- **Contact Messages, Subscriptions and Blocked Senders**: what the contact form sends in, visitors who asked for a missionary's updates (a confirmed subscriber gives Email Consent and joins the missionary's Web App Subscribers mailing list, so campaigns reach them), and the addresses or domains the forms refuse. What a blocked sender posts on the prayer, Marketplace, church and trip forms is dropped and counted.
 - **Short Links**: short addresses such as `/go/paul` for prayer cards and slides, which go to a profile, campaign, gift page, page or outside address and count their clicks.
 
 A missionary sees only their own stories, galleries, endorsements, campaign updates, matches and fundraisers, subscriptions, short links and the messages sent to them. Pages, menu links, announcements and blocked senders are the mission's, for admins. The menu has three groups of five lists: Fundraising, From the Field, and Site and Visitors.

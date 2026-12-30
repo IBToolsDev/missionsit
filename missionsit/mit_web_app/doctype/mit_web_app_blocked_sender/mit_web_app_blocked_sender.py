@@ -3,8 +3,9 @@
 
 """Blocked Sender: an email address, or a whole domain, that the web app's forms refuse.
 
-A contact message from a blocked sender is kept as spam, and a signup for updates is refused
-(is_blocked). Each refusal is counted.
+A contact message from a blocked sender is kept as spam, and a signup for updates is refused. The forms for
+prayer requests, Marketplace posts, churches and trip applications drop what they send, and thank them as
+they thank everyone (is_blocked). Each refusal is counted.
 """
 
 import frappe

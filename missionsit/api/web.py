@@ -22,6 +22,7 @@ from frappe.rate_limiter import rate_limit
 from missionsit.countries import find_country, get_countries
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_trips.doctype.mit_trips.mit_trips import is_public, takes_applications
+from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
@@ -186,6 +187,8 @@ def submit_prayer_request(
 	if email and not frappe.utils.validate_email_address(email):
 		frappe.throw(_("{0} is not an email address.").format(email))
 	name = _clean(submitter_name)
+	if is_blocked(email):
+		return {"received": 1}
 
 	frappe.get_doc(
 		{
@@ -273,6 +276,9 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 	submitter_email = _clean(submitter_email)
 	if submitter_email and not frappe.utils.validate_email_address(submitter_email):
 		frappe.throw(_("{0} is not an email address.").format(submitter_email))
+
+	if is_blocked(submitter_email) or is_blocked(values["email"]):
+		return {"received": 1}
 
 	types = _options(LISTING, "listing_type")
 	frappe.get_doc(
@@ -393,11 +399,15 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 	batch = frappe.generate_hash(length=10) if len(churches) > 1 else None
 	countries = get_countries()
 	received = 0
+	refused = is_blocked(submitter_email)
 	for row in churches:
 		if not isinstance(row, dict):
 			continue
 		values = {f: (str(row.get(f) or "").strip()[:140] or None) for f in SUBMISSION_FIELDS}
 		if not values["church_name"]:
+			continue
+		if refused:
+			received += 1
 			continue
 		notes = []
 		_look_up_country(values, notes, countries)

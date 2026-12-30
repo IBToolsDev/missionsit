@@ -7,6 +7,7 @@ import frappe
 from frappe.rate_limiter import rate_limit
 
 from missionsit.mit_trips.doctype.mit_trips.mit_trips import takes_applications
+from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
 
 no_cache = 1
 
@@ -58,6 +59,8 @@ def submit_application(
 	"""Insert a Trip Application from a public form. Returns *{name}*."""
 	if not get_open_trip(trip):
 		frappe.throw(frappe._("This trip does not take applications now."))
+	if is_blocked(email):
+		return {"name": ""}
 	application = frappe.get_doc(
 		{
 			"doctype": "Mit Trips Application",

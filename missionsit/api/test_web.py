@@ -1,8 +1,8 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests for what visitors send in through the web app: the country they give, and who reads who sent a
-Marketplace listing."""
+"""Tests for what visitors send in through the web app: the country they give, who reads who sent a
+Marketplace listing, who approves a church, and what a blocked sender posts."""
 
 from unittest.mock import patch
 
@@ -12,6 +12,7 @@ from frappe.tests import IntegrationTestCase
 from missionsit.api import portal, web
 from missionsit.mit_deputation.test_deputation_log import make_missionary
 from missionsit.test_tentmaker_scope import make_user
+from missionsit.www import apply
 
 CHURCH = "Mit Directory Church"
 SUBMISSION = "Mit Directory Church Submission"
@@ -106,3 +107,52 @@ class TestWeb(IntegrationTestCase):
 			self.assertEqual(not shown.isdisjoint(private), is_admin, user)
 			row = frappe.get_list(LISTING, filters={"name": listing.name}, fields=["name", *private])[0]
 			self.assertEqual(any(row.get(field) for field in private), is_admin, user)
+
+	def test_only_an_admin_approves_a_church(self):
+		values = {"doctype": SUBMISSION, "status": "Approved", "country": "United States"}
+		self.assertFalse(frappe.has_permission(SUBMISSION, "create", user="Guest"))
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": "web-missionary@example.com",
+				"first_name": "Web",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Missionary"}],
+			}
+		).insert(ignore_permissions=True)
+		frappe.set_user(user.name)
+		sent = frappe.get_doc({**values, "church_name": "Web Sent Church"}).insert()
+		self.assertEqual((sent.status, sent.church), ("Pending Review", None))
+		sent.status = "Approved"
+		self.assertRaises(frappe.PermissionError, sent.save, ignore_permissions=True)
+		self.assertFalse(frappe.db.exists("Mit Directory Church", {"church_name": "Web Sent Church"}))
+		frappe.set_user("Administrator")
+		added = frappe.get_doc({**values, "church_name": "Web Admin Church"}).insert()
+		added.reload()
+		self.assertTrue(added.church)
+
+	def test_the_forms_drop_what_a_blocked_sender_sends(self):
+		sender = frappe.get_doc(
+			{"doctype": "Mit Web App Blocked Sender", "sender": "@blocked.example.com"}
+		).insert()
+		address = "spam@blocked.example.com"
+		trip = frappe.get_doc({"doctype": "Mit Trips", "trip_name": "Web Blocked Trip"}).insert()
+		frappe.set_user("Guest")
+		with patch.object(web, "_portal_on", return_value=True):
+			web.submit_prayer_request("Web Blocked Prayer", submitter_email=address)
+			web.submit_listing(
+				{"listing_title": "Web Blocked Room", "description": "A room", "email": address}
+			)
+		web.submit_churches([{"church_name": "Web Blocked Church"}], submitter_email=address)
+		with patch.object(apply, "takes_applications", return_value=True):
+			apply.submit_application(trip.name, "Web Blocked Applicant", address)
+		frappe.set_user("Administrator")
+		for doctype, field, value in (
+			("Mit Prayer Request", "request_title", "Web Blocked Prayer"),
+			("Mit Marketplace Listing", "listing_title", "Web Blocked Room"),
+			(SUBMISSION, "church_name", "Web Blocked Church"),
+			("Mit Trips Application", "trip", trip.name),
+		):
+			self.assertFalse(frappe.db.exists(doctype, {field: value}), doctype)
+		sender.reload()
+		self.assertEqual(sender.refused, 4)
