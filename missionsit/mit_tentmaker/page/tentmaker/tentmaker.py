@@ -73,7 +73,9 @@ def get_home() -> dict:
 	applications = mh.count(APPLICATION, {"status": ["in", OPEN_APPLICATION]})
 	permits = mh.rows(PERMIT, {"status": "Active"}, ["name", "expiry_date"], order_by="expiry_date asc")
 	earned_filters = {"income_date": [">=", mh.days_ago(SETTINGS.income_days)]}
-	earned = mh.rows(INCOME, earned_filters, ["name", "amount", "currency"])
+	earned, earned_currency, left_out = mh.in_currency(
+		mh.rows(INCOME, earned_filters, ["name", "amount", "currency"])
+	)
 
 	if active:
 		headline = mh.plural(
@@ -120,8 +122,8 @@ def get_home() -> dict:
 				INCOME,
 				earned_filters,
 				money=True,
-				currency=mh.one_currency(earned),
-				hint=_("in the last {0} days").format(SETTINGS.income_days),
+				currency=earned_currency,
+				hint=mh.left_out_text(left_out) or _("in the last {0} days").format(SETTINGS.income_days),
 			),
 			mh.stat(
 				_("Active contracts"),
@@ -328,7 +330,9 @@ def _applications() -> dict:
 
 def _income() -> dict:
 	months = mh.month_keys()
-	found = mh.rows(INCOME, {"income_date": [">=", months[0]]}, ["name", "income_date", "amount", "currency"])
+	found, currency, left_out = mh.in_currency(
+		mh.rows(INCOME, {"income_date": [">=", months[0]]}, ["name", "income_date", "amount", "currency"])
+	)
 	return mh.section(
 		"chart",
 		"income",
@@ -338,7 +342,8 @@ def _income() -> dict:
 		values=mh.by_month(found, "income_date", months, lambda r: r.amount or 0),
 		type="bar",
 		money=True,
-		currency=mh.one_currency(found),
+		currency=currency,
+		note=mh.left_out_text(left_out),
 		total_label=_("earned in the last 12 months"),
 		empty=_("No income recorded in the last 12 months."),
 	)

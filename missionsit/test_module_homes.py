@@ -10,7 +10,7 @@ from pathlib import Path
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.module_home import left_out_text, sum_in_currency
+from missionsit.module_home import in_currency, left_out_text, main_currency, sum_in_currency
 
 STATS = 5
 MOST_BUTTONS = 3
@@ -55,6 +55,14 @@ class TestMoney(IntegrationTestCase):
 		self.assertEqual(sum_in_currency(amounts, "USD"), (100.3, 2))
 		self.assertEqual(sum_in_currency(iter(amounts)), (7.2, 4))
 		self.assertEqual(sum_in_currency([]), (0, 0))
+
+	def test_a_home_counts_the_currency_that_most_records_are_in(self):
+		records = [frappe._dict(currency=currency) for currency in ("USD", "USD", None, "KES")]
+		self.assertEqual(main_currency(records), "USD")
+		self.assertEqual(main_currency(records[1:]), "EUR")
+		self.assertEqual(main_currency([]), "EUR")
+		kept, currency, left_out = in_currency(records)
+		self.assertEqual((len(kept), currency, left_out), (3, "USD", 1))
 
 	def test_the_text_says_how_many_are_left_out(self):
 		self.assertEqual(left_out_text(0), "")

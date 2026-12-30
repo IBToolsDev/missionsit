@@ -14,6 +14,7 @@ from frappe.desk.doctype.number_card.number_card import get_result as get_card_r
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_prayer_wall.doctype.mit_prayer_meeting.mit_prayer_meeting import get_next_meeting
+from missionsit.module_home import in_currency, left_out_text
 
 INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
 
@@ -252,16 +253,21 @@ def get_support() -> dict | None:
 	if not targeted:
 		return None
 
+	# Amounts in different currencies cannot be added, so this counts the one that most targets are in.
+	targeted, currency, skipped = in_currency(targeted)
+
 	names = [m.name for m in targeted]
-	currencies = {m.currency for m in targeted if m.currency}
+	left_out = [skipped]
 
 	def monthly(doctype: str, status: str) -> float:
 		rows = frappe.get_list(
 			doctype,
 			filters={"missionary": ["in", names], "status": status},
-			fields=["amount", "frequency"],
+			fields=["amount", "frequency", "currency"],
 			limit_page_length=0,
 		)
+		rows, _currency, count = in_currency([r for r in rows if PER_MONTH.get(r.frequency)], currency)
+		left_out.append(count)
 		return sum((r.amount or 0) * PER_MONTH.get(r.frequency, 0) for r in rows)
 
 	committed = monthly("Mit Stewardship Pledge", "Giving") + monthly(
@@ -277,8 +283,8 @@ def get_support() -> dict | None:
 		"committed": committed,
 		"promised": promised,
 		"percent": round(committed / target * 100) if target else 0,
-		# Amounts in different currencies cannot be added, so only name one when they agree.
-		"currency": currencies.pop() if len(currencies) == 1 else None,
+		"currency": currency,
+		"note": left_out_text(sum(left_out)),
 	}
 
 
@@ -657,7 +663,7 @@ def get_trend(subject: str, view: str) -> dict:
 	return build()
 
 
-def _trend(labels, values, kind="bar", money=False, currency=None, total=None) -> dict:
+def _trend(labels, values, kind="bar", money=False, currency=None, total=None, left_out=0) -> dict:
 	return {
 		"labels": labels,
 		"values": values,
@@ -665,6 +671,7 @@ def _trend(labels, values, kind="bar", money=False, currency=None, total=None) -
 		"money": money,
 		"currency": currency,
 		"total": sum(values) if total is None else total,
+		"note": left_out_text(left_out),
 	}
 
 
@@ -674,18 +681,19 @@ def _group(
 	"""Count (or sum *amount*) of *doctype* grouped by *field*, largest first."""
 	fields = ["name", field] + ([amount] if amount else []) + (["currency"] if money else [])
 	totals = {}
-	currencies = set()
-	for row in _list(doctype, filters or {}, fields):
+	rows, currency, left_out = _list(doctype, filters or {}, fields), None, 0
+	if money:
+		rows, currency, left_out = in_currency(rows)
+	for row in rows:
 		key = row.get(field) or frappe._("Not set")
 		totals[key] = totals.get(key, 0) + ((row.get(amount) or 0) if amount else 1)
-		if money and row.get("currency"):
-			currencies.add(row.currency)
 	ordered = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
 	return _trend(
 		[k for k, _ in ordered],
 		[round(v, 2) for _, v in ordered],
 		money=money,
-		currency=currencies.pop() if len(currencies) == 1 else None,
+		currency=currency,
+		left_out=left_out,
 	)
 
 
@@ -729,19 +737,21 @@ def _by_month(rows, date_field: str, months: list, value=lambda row: 1) -> list:
 
 def _donations_by_month() -> dict:
 	months = _last_months()
-	rows = _list(
-		"Mit Stewardship Donation",
-		{"donation_date": [">=", months[0]]},
-		["name", "donation_date", "amount", "currency"],
+	rows, currency, left_out = in_currency(
+		_list(
+			"Mit Stewardship Donation",
+			{"donation_date": [">=", months[0]]},
+			["name", "donation_date", "amount", "currency"],
+		)
 	)
 	values = [round(v, 2) for v in _by_month(rows, "donation_date", months, lambda r: r.amount or 0)]
-	currencies = {r.currency for r in rows if r.currency}
 	return _trend(
 		_month_labels(months),
 		values,
 		kind="line",
 		money=True,
-		currency=currencies.pop() if len(currencies) == 1 else None,
+		currency=currency,
+		left_out=left_out,
 	)
 
 
@@ -768,21 +778,21 @@ def _pledges_monthly_by_status() -> dict:
 	"""What each pledge status is worth a month, so promised and paused support can be weighed
 	against what is giving."""
 	totals = {}
-	currencies = set()
-	for row in _list("Mit Stewardship Pledge", {}, ["name", "status", "amount", "frequency", "currency"]):
+	pledges = _list("Mit Stewardship Pledge", {}, ["name", "status", "amount", "frequency", "currency"])
+	rows, currency, left_out = in_currency([row for row in pledges if PER_MONTH.get(row.frequency)])
+	for row in rows:
 		monthly = (row.amount or 0) * PER_MONTH.get(row.frequency, 0)
 		if not monthly:
 			continue
 		totals[row.status] = totals.get(row.status, 0) + monthly
-		if row.currency:
-			currencies.add(row.currency)
 	order = ["Giving", "Promised", "Paused", "Lapsed", "Ended"]
 	labels = [s for s in order if s in totals] + [s for s in totals if s not in order]
 	return _trend(
 		labels,
 		[round(totals[s], 2) for s in labels],
 		money=True,
-		currency=currencies.pop() if len(currencies) == 1 else None,
+		currency=currency,
+		left_out=left_out,
 	)
 
 

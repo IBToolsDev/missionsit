@@ -22,6 +22,8 @@ open in the desk. A doctype that is missing or fails to read gives nothing rathe
 blanking the page.
 """
 
+from collections import Counter
+
 import frappe
 from frappe import _
 from frappe.utils import flt
@@ -126,6 +128,22 @@ def sum_in_currency(amounts, currency: str | None = None) -> tuple[float, int]:
 	)
 	counted = [amount for amount, own in amounts if not own or own == currency]
 	return flt(sum(flt(amount) for amount in counted), 9), len(amounts) - len(counted)
+
+
+def main_currency(records) -> str | None:
+	"""The currency that most of *records* are in. One without a currency counts as the site's own, which also
+	wins a tie."""
+	site = frappe.db.get_default("currency")
+	found = Counter(r.get("currency") or site for r in records)
+	return max(found, key=lambda own: (found[own], own == site, own or ""), default=site)
+
+
+def in_currency(records, currency: str | None = None) -> tuple[list, str | None, int]:
+	"""Those of *records* that can be added up in *currency*, or else in the one that most are in; that
+	currency; and how many are in another one and left out."""
+	currency = currency or main_currency(records)
+	kept = [r for r in records if (r.get("currency") or currency) == currency]
+	return kept, currency, len(records) - len(kept)
 
 
 def left_out_text(count: int) -> str:
@@ -279,9 +297,10 @@ def bar_rows(
 
 
 def sum_rows(doctype: str, field: str, amount: str, filters: dict | None = None, limit: int = 0):
-	"""Totals of *amount* on *doctype* grouped by *field*, largest first, and their currency."""
+	"""Totals of *amount* on *doctype* grouped by *field*, largest first, their currency, and how many records
+	in other currencies they leave out."""
 	totals = {}
-	found = rows(doctype, filters, ["name", field, amount, "currency"])
+	found, currency, left_out = in_currency(rows(doctype, filters, ["name", field, amount, "currency"]))
 	for r in found:
 		key = r.get(field) or ""
 		totals[key] = totals.get(key, 0) + (r.get(amount) or 0)
@@ -297,7 +316,7 @@ def sum_rows(doctype: str, field: str, amount: str, filters: dict | None = None,
 		}
 		for k in keys
 	]
-	return bars, one_currency(found)
+	return bars, currency, left_out
 
 
 def month_keys(months: int = MONTHS, ahead: int = 0) -> list:

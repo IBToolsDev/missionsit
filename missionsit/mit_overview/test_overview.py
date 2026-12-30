@@ -93,6 +93,25 @@ class TestOverview(IntegrationTestCase):
 		self.assertEqual(overview.get_trend("outreach", "types")["total"], 2)
 		self.assertEqual(overview.get_trend("outreach", "baptisms")["total"], 1)
 
+	def test_support_counts_one_currency_and_says_so(self):
+		user, missionary = make_missionary("overview-support")
+		frappe.db.set_value(
+			"Mit Directory Missionaries", missionary, {"full_support_target": 200, "currency": "USD"}
+		)
+		supporter = make(
+			{"doctype": "Mit Contacts Supporter", "full_name": "Giver", "missionary": missionary}
+		)
+		pledge = {"doctype": "Mit Stewardship Pledge", "supporter": supporter.name, "missionary": missionary}
+		for amount, currency in ((50, "USD"), (9000, "KES")):
+			make(
+				{**pledge, "amount": amount, "currency": currency, "status": "Giving", "start_date": today()}
+			)
+		frappe.set_user(user)
+		self.addCleanup(frappe.set_user, "Administrator")
+		support = overview.get_support()
+		self.assertEqual((support["committed"], support["percent"], support["currency"]), (50, 25, "USD"))
+		self.assertIn("1 amount ", support["note"])
+
 	def test_every_trend_on_the_menu_can_be_read(self):
 		for subject in overview.TRENDS_MENU:
 			for view in subject["views"]:
