@@ -120,7 +120,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 09:46:24.634109",
+ "modified": "2026-12-30 10:03:06.877587",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Presentation",
@@ -144,7 +144,6 @@
    "delete": 1,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,

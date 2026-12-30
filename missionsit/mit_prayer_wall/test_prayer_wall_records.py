@@ -69,6 +69,7 @@ class TestPrayerWallRecords(IntegrationTestCase):
 					"full_name": f"Pray Supporter {n}",
 					"missionary": cls.a,
 					"email": f"pray-supporter-{n}@example.com",
+					"consent_email": 1,
 					"status": status,
 				}
 			).name
@@ -213,3 +214,31 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		self.assertFalse(frappe.db.get_value(REQUEST, web_request, "missionary"))
 		fill_prayer_missionary.execute()
 		self.assertEqual(frappe.db.get_value(REQUEST, name, "missionary"), self.a)
+
+	def test_an_alert_emails_only_supporters_with_consent(self):
+		frappe.db.savepoint("consent")
+		self.addCleanup(frappe.db.rollback, save_point="consent")
+		first, second, _do_not_contact = frappe.get_all(
+			"Mit Prayer Team Member", {"parent": self.team}, pluck="supporter", order_by="idx"
+		)
+		frappe.db.set_value("Mit Contacts Supporter", first, {"consent_email": 0, "mobile_no": None})
+		alert = make(
+			{
+				"doctype": ALERT,
+				"alert_title": "Pray Consent",
+				"missionary": self.a,
+				"prayer_team": self.team,
+				"message": "Pray now.",
+			}
+		)
+		with patch("frappe.sendmail") as sendmail:
+			self.assertEqual(alert.send(), 1)
+		sent = sendmail.call_args.kwargs
+		self.assertEqual(sent["unsubscribe_params"], {"doctype": "Mit Contacts Supporter", "name": second})
+
+		frappe.db.set_value("Mit Contacts Supporter", second, {"consent_email": 0, "mobile_no": "555-0102"})
+		again = frappe.copy_doc(frappe.get_doc(ALERT, alert.name))
+		again.update({"status": "Draft", "recipients": []})
+		again.insert()
+		self.assertRaises(frappe.ValidationError, again.send)
+		self.assertEqual(frappe.db.get_value(ALERT, again.name, "status"), "Draft")

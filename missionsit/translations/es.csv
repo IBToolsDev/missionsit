@@ -2578,8 +2578,8 @@ No one has committed to pray today. Add a prayer commitment for each team member
 No one is on furlough right now.,Nadie está de licencia en este momento.
 No one matches.,Nadie coincide.
 No one on an upcoming team has a fundraising goal yet.,Nadie en un equipo próximo tiene todavía una meta de recaudación.
-No one on the prayer team has an email address.,Nadie del equipo de oración tiene correo electrónico.
-No one on the prayer team has an email or a mobile number.,Nadie del equipo de oración tiene correo o número móvil.
+No one on the prayer team can get this email. A supporter needs an email address and Email Consent.,Nadie del equipo de oración puede recibir este correo. Un sostenedor necesita una dirección de correo y su consentimiento.
+"This alert reaches no one on the prayer team. A supporter needs an email address and Email Consent, or a mobile number and an SMS gateway.","Esta alerta no llega a nadie del equipo de oración. Un sostenedor necesita una dirección de correo y su consentimiento, o un número móvil y una pasarela de SMS."
 No open financial period covers today. Add one to track spending against a budget.,Ningún período financiero abierto cubre hoy. Agregue uno para seguir el gasto frente a un presupuesto.
 No open help requests. Ask the office when the questions below do not cover it.,No hay solicitudes de ayuda abiertas. Pregunte a la oficina cuando las preguntas de abajo no lo cubran.
 No open needs. A missionary can post one with Post a need.,No hay necesidades abiertas. Un misionero puede publicar una con Publicar una necesidad.
@@ -4824,3 +4824,4 @@ Giver,Donante
 Payment Record,Registro del pago
 The gateway's Integration Request.,El Integration Request de la pasarela.
 Needs Review,Necesita revisión
+Only an admin can review a church.,Solo un administrador puede revisar una iglesia.

@@ -198,6 +198,18 @@ doc_events = {
 	"Mit Trips": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
+	"Mit Correspondence Email": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Deputation Presentation": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Deputation Schedule": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
+	"Mit Directory Access Request": {
+		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+	},
 	"Mit Correspondence Newsletter": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
@@ -583,6 +595,12 @@ permission_query_conditions = {
 	"Mit Deputation Questionnaire": "missionsit.mit_deputation.doctype.mit_deputation_questionnaire.mit_deputation_questionnaire.get_permission_query_conditions",
 	# A Missionary reads only their own records of these; only church profiles stay shared (missionsit.missionary_scope).
 	"Mit Trips": "missionsit.missionary_scope.own_conditions",
+	# A private file is listed with the record it is attached to.
+	"File": "missionsit.missionary_scope.file_conditions",
+	"Mit Correspondence Email": "missionsit.missionary_scope.own_conditions",
+	"Mit Deputation Presentation": "missionsit.missionary_scope.own_conditions",
+	"Mit Deputation Schedule": "missionsit.missionary_scope.own_conditions",
+	"Mit Directory Access Request": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Newsletter": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Bulletin Insert": "missionsit.missionary_scope.own_conditions",
 	"Mit Correspondence Prayer Card": "missionsit.missionary_scope.own_conditions",
@@ -758,6 +776,10 @@ has_permission = {
 	"Mit Deputation Questionnaire": "missionsit.mit_deputation.doctype.mit_deputation_questionnaire.mit_deputation_questionnaire.has_permission",
 	# A Missionary reads only their own records of these (missionsit.missionary_scope).
 	"Mit Trips": "missionsit.missionary_scope.has_own_permission",
+	"Mit Correspondence Email": "missionsit.missionary_scope.has_own_permission",
+	"Mit Deputation Presentation": "missionsit.missionary_scope.has_own_permission",
+	"Mit Deputation Schedule": "missionsit.missionary_scope.has_own_permission",
+	"Mit Directory Access Request": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Newsletter": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Bulletin Insert": "missionsit.missionary_scope.has_own_permission",
 	"Mit Correspondence Prayer Card": "missionsit.missionary_scope.has_own_permission",
