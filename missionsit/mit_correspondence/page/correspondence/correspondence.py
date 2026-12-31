@@ -124,7 +124,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Gifts not thanked within {0} days").format(SETTINGS.thank_days),
 			THANKS,
-			{"status": "To Thank", "due_date": ["<", today]},
+			{"status": "To Thank", "due_date": mh.before(today)},
 			"heart-handshake",
 		),
 		_gone_quiet(),
@@ -149,7 +149,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Greeting cards past their Send By Date"),
 			GREETING,
-			{"status": "To Send", "send_by": ["<", today]},
+			{"status": "To Send", "send_by": mh.before(today)},
 			"cake",
 		),
 		mh.attention(
@@ -161,7 +161,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Sending plans that are late"),
 			PLAN,
-			{"is_active": 1, "next_due_on": ["<", today]},
+			{"is_active": 1, "next_due_on": mh.before(today)},
 			"calendar-sync",
 		),
 	]

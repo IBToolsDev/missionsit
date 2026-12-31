@@ -129,7 +129,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Recurring gifts past their payment date"),
 			RECURRING,
-			{"status": "Active", "next_payment_date": ["<", today]},
+			{"status": "Active", "next_payment_date": mh.before(today)},
 			"repeat",
 		),
 		mh.attention(_("Pledges promised but not yet giving"), PLEDGE, {"status": "Promised"}, "hourglass"),

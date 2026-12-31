@@ -220,6 +220,50 @@ class TestOutreachRecords(IntegrationTestCase):
 		coming = next(section for section in get_home()["sections"] if section["key"] == "coming_up")
 		self.assertEqual([row["title"] for row in coming["rows"]], ["Sooner", "Later"])
 
+	def test_home_counts_only_what_has_happened(self):
+		user, missionary = make_missionary("outreach-so-far")
+		project = make_project(missionary, "So far plant")
+		activity = {"doctype": "Mit Outreach Activity", "missionary": missionary, "project": project}
+		for name, days, people in (("Held", 0, 20), ("Ahead", 5, 0), ("Expected", 9, 300)):
+			make(
+				{
+					**activity,
+					"activity_name": name,
+					"activity_date": add_days(nowdate(), days),
+					"attendance": people,
+				}
+			)
+		frappe.set_user(user)
+		home = get_home()
+		reached = next(stat for stat in home["stats"] if stat["label"] == "People reached")
+		self.assertEqual(reached["value"], 20)
+		recent = next(block for block in home["sections"] if block["key"] == "recent")
+		self.assertEqual([row["title"] for row in recent["rows"]], ["Held"])
+		waiting = {row["label"]: row["count"] for row in home["attention"]}
+		self.assertEqual(waiting["Activities with no attendance recorded"], 0)
+
+	def test_home_lists_campaigns_with_no_end_date(self):
+		user, missionary = make_missionary("outreach-open-end")
+		for name, days, status, end in (
+			("Running on", -20, "Running", None),
+			("Still ahead", 5, "Planned", None),
+			("Never held", -20, "Planned", None),
+			("Over", -20, "Running", -10),
+		):
+			make(
+				{
+					"doctype": CAMPAIGN,
+					"campaign_name": name,
+					"missionary": missionary,
+					"status": status,
+					"start_date": add_days(nowdate(), days),
+					"end_date": add_days(nowdate(), end) if end else None,
+				}
+			)
+		frappe.set_user(user)
+		block = next(block for block in get_home()["sections"] if block["key"] == "coming_up")
+		self.assertEqual([row["title"] for row in block["rows"]], ["Running on", "Still ahead"])
+
 	def test_home_names_the_project_of_an_activity(self):
 		user, missionary = make_missionary("outreach-recent")
 		project = make_project(missionary, "Harbor chapel")

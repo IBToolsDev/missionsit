@@ -46,6 +46,22 @@ class TestModuleHomes(IntegrationTestCase):
 					self.assertIn("hint", stat, stat["label"])
 
 
+class TestUndatedRecords(IntegrationTestCase):
+	def test_no_home_compares_a_date_in_a_way_that_counts_a_missing_one(self):
+		"""Frappe counts an empty date as before any date, so a waiting row uses mh.before or mh.on_or_before.
+		A text message that is Scheduled always has its time."""
+		for module in get_home_modules():
+			get_attention = getattr(importlib.import_module(module), "get_attention", None)
+			for row in filter(None, get_attention() if get_attention else []):
+				meta = frappe.get_meta(row["doctype"])
+				for fieldname, value in row["filters"].items():
+					field = meta.get_field(fieldname)
+					if not field or field.fieldtype not in ("Date", "Datetime") or field.mandatory_depends_on:
+						continue
+					with self.subTest(home=module, row=row["label"]):
+						self.assertNotIn(value[0], ("<", "<="))
+
+
 class TestMoney(IntegrationTestCase):
 	def setUp(self):
 		use_currency(self, "EUR")

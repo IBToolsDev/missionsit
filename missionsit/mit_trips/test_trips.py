@@ -220,6 +220,29 @@ class TestTrips(IntegrationTestCase):
 		self.assertIn(waiting.name, row["filters"]["name"][1])
 		self.assertNotIn(ready.name, row["filters"]["name"][1])
 
+	def test_home_leaves_undated_records_and_trips_under_way_out(self):
+		user, missionary = make_missionary("figures")
+		away = trip(
+			"Away Now", missionary, start_date=add_days(today(), -2), end_date=add_days(today(), 5)
+		).name
+		trip("Leaving", missionary, start_date=add_days(today(), 10), end_date=add_days(today(), 20))
+		trip("No Dates", missionary, start_date=None, end_date=None)
+		trip("Over", missionary, start_date=add_days(today(), -9), end_date=add_days(today(), -1))
+		flight = {"doctype": "Mit Trips Flight", "trip": away, "status": "Held"}
+		make({**flight, "booking_reference": "UNDATED"})
+		make({**flight, "booking_reference": "DUE", "ticketing_deadline": add_days(today(), -1)})
+		make({"doctype": PARTICIPANT, "trip": away, "full_name": "Goer", "status": "Confirmed"})
+		frappe.set_user(user)
+		self.addCleanup(frappe.set_user, "Administrator")
+		home = get_home()
+		self.assertTrue(home["stats"][0]["hint"].startswith("1 leaving"), home["stats"][0]["hint"])
+		waiting = {row["label"]: row["count"] for row in home["attention"]}
+		self.assertEqual(waiting["Trips past their end date still open"], 1)
+		self.assertEqual(waiting["Held flights to ticket this week"], 1)
+		self.assertEqual(waiting["Leaving within 30 days or under way with no local contact"], 2)
+		alone = next(count for label, count in waiting.items() if label.endswith("no prayer partner"))
+		self.assertEqual(alone, 0)
+
 	def test_budget_gives_the_cost_per_person_and_a_new_participants_goal(self):
 		_user, missionary = make_missionary("budget")
 		planned = trip(
