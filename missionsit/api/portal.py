@@ -16,9 +16,13 @@ import os
 
 import frappe
 from frappe import _
+from frappe.permissions import is_system_user
 
 # Modules the portal leaves out: Overview is the desk's own home, and Web App is the portal.
 SKIPPED_SIDEBARS = {"Overview", "Web App"}
+WORK = "missions/portal/work"
+# A church or agency account is one of these roles, and User Permissions name its churches.
+ACCOUNT_LINKS = ("Mit Directory Church", "Mit Directory Organizations")
 LIST_PAGE = 20
 LIST_COLUMNS = 4
 TEXT_TYPES = {"Text Editor", "HTML Editor", "Markdown Editor", "Text", "Long Text", "Code", "JSON"}
@@ -34,6 +38,18 @@ SKIPPED_TYPES = {
 	"Image",
 	"Signature",
 }
+
+
+def get_account_home_page(user: str) -> str | None:
+	"""get_website_user_home_page hook: Your work in the portal for a church or agency account, or None for
+	Frappe's own choice. ChurchIt gives its members the Church User role too, so beside it such an account is
+	one whose User Permissions name a church or an organization."""
+	roles = set(frappe.get_roles(user))
+	if is_system_user(user) or not roles & {"Church User", "Agency User"}:
+		return None
+	if "Agency User" in roles or "churchit" not in frappe.get_installed_apps():
+		return WORK
+	return WORK if frappe.db.exists("User Permission", {"user": user, "allow": ["in", ACCOUNT_LINKS]}) else None
 
 
 @frappe.whitelist()

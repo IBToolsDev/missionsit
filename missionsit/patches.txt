@@ -57,3 +57,4 @@ missionsit.patches.hide_private_churches_on_routes
 missionsit.patches.reopen_support_goals
 missionsit.patches.compare_agency_statements_again
 missionsit.patches.mark_paid_expenses
+missionsit.patches.read_signups_from_website

@@ -297,7 +297,9 @@ class TestTrips(IntegrationTestCase):
 
 	def test_trip_leader_reaches_trip_expenses_but_not_a_missionarys_own(self):
 		_user, missionary = make_missionary("leader")
+		_user, other = make_missionary("leader-other")
 		costly = trip("Test Leader Trip", missionary)
+		nobodys = trip("Test Leader Nobody", None)
 		leader = make(
 			{
 				"doctype": "User",
@@ -320,5 +322,13 @@ class TestTrips(IntegrationTestCase):
 				frappe.get_doc({**expense, "amount": 50}).insert()
 			recorded = frappe.get_doc({**expense, "trip": costly.name, "amount": 50}).insert()
 			self.assertEqual(recorded.trip, costly.name)
+			# They cannot open the missionaries: the trip names its own.
+			for given in (None, other):
+				filled = frappe.get_doc(
+					{**expense, "missionary": given, "trip": costly.name, "amount": 5}
+				).insert()
+				self.assertEqual(filled.missionary, missionary)
+			with self.assertRaisesRegex(frappe.ValidationError, "names no missionary"):
+				frappe.get_doc({**expense, "trip": nobodys.name, "amount": 5}).insert()
 		finally:
 			frappe.set_user("Administrator")

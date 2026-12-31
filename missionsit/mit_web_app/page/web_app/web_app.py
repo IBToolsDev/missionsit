@@ -41,7 +41,10 @@ URL = "/missions"
 
 # Web App Settings field: (label, what switching it on lets visitors do)
 SWITCHES = {
-	"enable_signups": ("Member signups", "Visitors can make an account and use the member portal."),
+	"enable_signups": (
+		"Member signups",
+		"Visitors can make an account on the sign-in page and use the member portal.",
+	),
 	"enable_donations": ("Online giving", "The web app links to the gift pages, which say how to give."),
 	"enable_trip_applications": ("Trip applications", "Open trips take applications from the web app."),
 	"enable_prayer_requests": (

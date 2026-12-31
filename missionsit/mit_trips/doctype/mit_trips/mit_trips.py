@@ -230,8 +230,26 @@ def has_trip_expense_permission(doc, ptype=None, user=None) -> bool:
 	return bool(doc.get("trip")) or doc.get("owner") == user or ptype == "create" or doc.is_new()
 
 
+def is_leader_of_trips_only() -> bool:
+	"""Whether the user is a Trip Leader who is neither an admin nor a Missionary."""
+	return is_trip_leader_only() and "Missionary" not in frappe.get_roles()
+
+
+def fill_trip_missionary(doc, method=None) -> None:
+	"""Stewardship Expense before_validate: a Trip Leader cannot open the missionaries, so their expense is
+	always under the missionary of its trip."""
+	if not doc.get("trip") or not is_leader_of_trips_only():
+		return
+	doc.missionary = frappe.db.get_value("Mit Trips", doc.trip, "missionary")
+	if not doc.missionary:
+		frappe.throw(
+			frappe._(
+				"The trip {0} names no missionary. Ask the office to add one, then save the expense."
+			).format(doc.trip)
+		)
+
+
 def require_trip_for_trip_leader(doc, method=None) -> None:
 	"""Stewardship Expense validate: a Trip Leader who is not also a Missionary records only trip expenses."""
-	roles = frappe.get_roles()
-	if is_trip_leader_only() and "Missionary" not in roles and not doc.get("trip"):
+	if is_leader_of_trips_only() and not doc.get("trip"):
 		frappe.throw(frappe._("Choose the trip this expense is for."))

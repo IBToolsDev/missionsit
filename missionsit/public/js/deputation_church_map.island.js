@@ -7,13 +7,13 @@
 // mountRoute, further down, draws one Route Plan the same way.
 //
 // Leaflet is the desk's own when it has loaded it (the Geolocation field uses it), otherwise it
-// is pulled from esm.sh, the same as the module home's Vue, so no build step is needed. Nearby
-// churches gather into clusters until you zoom in (Leaflet.markercluster, also from esm.sh, as
+// is a copy in public/vendor, the same as the module home's Vue, so no build step is needed. Nearby
+// churches gather into clusters until you zoom in (Leaflet.markercluster, also in public/vendor, as
 // the portal's map does); if the plugin cannot load, every church is a dot on one canvas instead.
 
 const METHOD = "missionsit.mit_deputation.doctype.mit_deputation_church_map.mit_deputation_church_map.get_church_map";
-const LEAFLET = "1.9.4";
-const MARKERCLUSTER = "1.5.3";
+const LEAFLET = "/assets/missionsit/vendor/leaflet-1.9.4";
+const MARKERCLUSTER = "/assets/missionsit/vendor/markercluster-1.5.3";
 const PROFILE = "Mit Directory Church";
 
 // Each drop-down on the map is a layer with a shape of its own, drawn in this order so a later
@@ -67,15 +67,14 @@ export async function loadLeaflet() {
 async function loadLeafletOnce() {
 	let L = window.L?.map ? window.L : null;
 	if (!L) {
-		ensureStylesheet("mit-leaflet-css", `https://esm.sh/leaflet@${LEAFLET}/dist/leaflet.css`);
-		const mod = await import(`https://esm.sh/leaflet@${LEAFLET}`);
-		L = mod.default || mod;
-		// The cluster plugin attaches itself to a global L.
-		window.L = L;
+		ensureStylesheet("mit-leaflet-css", `${LEAFLET}/leaflet.css`);
+		// It sets the global L, which the cluster plugin attaches itself to.
+		await loadScript(`${LEAFLET}/leaflet.js`);
+		L = window.L;
 	}
 	if (!L.markerClusterGroup) {
-		ensureStylesheet("mit-markercluster-css", `https://esm.sh/leaflet.markercluster@${MARKERCLUSTER}/dist/MarkerCluster.css`);
-		await loadScript(`https://esm.sh/leaflet.markercluster@${MARKERCLUSTER}/dist/leaflet.markercluster.js?raw`).catch(() => {});
+		ensureStylesheet("mit-markercluster-css", `${MARKERCLUSTER}/MarkerCluster.css`);
+		await loadScript(`${MARKERCLUSTER}/leaflet.markercluster.js`).catch(() => {});
 	}
 	return L;
 }
