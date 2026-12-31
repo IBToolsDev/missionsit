@@ -4,7 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-22 09:24:00",
+ "modified": "2026-12-31 10:32:00.164061",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "owner": "Administrator",
@@ -77,13 +77,14 @@
    "default": "Text Message"
   },
   {
+   "default": "Draft",
    "fieldname": "status",
    "fieldtype": "Select",
-   "label": "Status",
-   "options": "Draft\nScheduled\nSent\nCancelled",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "default": "Draft"
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nScheduled\nSent\nCancelled"
   },
   {
    "fieldname": "send_on",
@@ -93,11 +94,12 @@
    "label": "Send At"
   },
   {
+   "depends_on": "eval:doc.status=='Sent'",
    "fieldname": "sent_on",
    "fieldtype": "Datetime",
-   "read_only": 1,
-   "depends_on": "eval:doc.status=='Sent'",
-   "label": "Sent At"
+   "label": "Sent At",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "section_break_1",
@@ -128,11 +130,12 @@
    "label": "Texts per Person"
   },
   {
+   "description": "Members of the mailing list with a mobile number who are not marked Do Not Contact.",
    "fieldname": "recipient_count",
    "fieldtype": "Int",
-   "read_only": 1,
-   "description": "Members of the mailing list with a mobile number who are not marked Do Not Contact.",
-   "label": "People With a Mobile"
+   "label": "People With a Mobile",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "name": "Mit Correspondence Text Message",

@@ -79,13 +79,14 @@
 - Each online gift is recorded as a donation only when the gateway charged exactly what the giver chose, and the giver gets a receipt by email. A charge that differs waits under Online gifts to check for an admin to record or close
 - Themed campaigns (peer-to-peer, special project, matching) with their own goal and running total
 - Two missionaries can use the same name for a fund, gift page, trip, prayer team, email campaign, prayer letter or web app campaign. Each new record has a number as its ID, such as FUND-00001, and shows its name. One missionary uses a name once for each kind. Records from before keep the ID they had
-- Publishable missionary profile pages with a headline, photo, field summary and bio
+- A duplicate starts afresh: a copy of a sent letter, a scheduled campaign, an answered prayer or a trip is a new draft, with none of the old dates, counts or team
+- Publishable missionary profile pages with a headline, photo, field summary and bio. A missionary changes their own page, also one that an admin made
 - A member portal with signups, donations and trip applications that each sending organization can turn on. Member Signups is the same switch as Disable signups in Website Settings. Church and agency accounts open on Your work there, which lists the records they may read
 
 ### Trips
 - Short-term trip planning: destination, dates, per-person cost and status
 - A trip is Private until somebody makes it Public. Only a Public trip shows on the web app and takes applications there. It needs a country, and a trip to a country where a public listing is dangerous can never be Public
-- Public applications flow into the desk; accepting an application promotes the applicant to a Trip Participant automatically
+- Public applications flow into the desk; accepting an application adds the applicant to the team, with their phone, date of birth and emergency contact. Members of a family who share one email are each added
 - Each participant's support-raising progress rolls up from their linked donations, so trip leaders see who is fully funded at a glance
 - Trip expenses tracked per trip
 - The menu has three groups of five lists: Trips, Getting Ready, and On the Field

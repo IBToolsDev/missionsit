@@ -97,13 +97,14 @@
    "search_index": 1
   },
   {
+   "default": "Planning",
    "fieldname": "status",
    "fieldtype": "Select",
-   "label": "Status",
-   "options": "Planning\nOpen\nFull\nCompleted\nCancelled",
-   "default": "Planning",
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Planning\nOpen\nFull\nCompleted\nCancelled"
   },
   {
    "default": "Private",
@@ -275,6 +276,7 @@
    "fieldname": "emergency_status",
    "fieldtype": "Select",
    "label": "Emergency Plan",
+   "no_copy": 1,
    "options": "Draft\nReady"
   },
   {
@@ -371,6 +373,7 @@
    "fieldname": "phone_tree",
    "fieldtype": "Table",
    "label": "Phone Tree",
+   "no_copy": 1,
    "options": "Mit Trips Phone Tree"
   },
   {
@@ -406,6 +409,7 @@
    "fieldname": "duties",
    "fieldtype": "Table",
    "label": "Duties",
+   "no_copy": 1,
    "options": "Mit Trips Duty"
   },
   {
@@ -558,7 +562,7 @@
    "link_fieldname": "trip"
   }
  ],
- "modified": "2026-12-31 08:00:24.807388",
+ "modified": "2026-12-31 10:32:00.164061",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips",

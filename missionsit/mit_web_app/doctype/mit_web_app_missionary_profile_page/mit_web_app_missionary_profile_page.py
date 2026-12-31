@@ -2,13 +2,19 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 
 from missionsit.missionary_scope import UNLIMITED_ROLES, is_new, missionary_for
 
 
 class MitWebAppMissionaryProfilePage(Document):
-	pass
+	"""A missionary's public page. The missionary changes it, also when an admin made it."""
+
+	def validate(self):
+		own = missionary_for(frappe.session.user)
+		if own is not None and not self.flags.ignore_permissions and self.missionary != own:
+			frappe.throw(_("Your profile page must keep your own missionary record."), frappe.PermissionError)
 
 
 def get_permission_query_conditions(user=None):

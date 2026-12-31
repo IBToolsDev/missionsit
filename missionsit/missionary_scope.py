@@ -57,7 +57,9 @@ def has_own_permission(doc, ptype=None, user=None) -> bool:
 
 def fill_own_missionary(doc, method=None) -> None:
 	"""before_validate: a Missionary's new record is under their own name. has_permission refuses a
-	record under another missionary's name."""
+	record under another missionary's name. What they send with a public form, they send as a visitor."""
+	if doc.flags.from_public_form:
+		return
 	missionary = missionary_for(frappe.session.user)
 	if missionary and not doc.get("missionary"):
 		doc.missionary = missionary

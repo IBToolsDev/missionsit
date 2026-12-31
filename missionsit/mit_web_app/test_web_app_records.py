@@ -59,6 +59,24 @@ class TestWebAppRecords(IntegrationTestCase):
 	def tearDown(self):
 		frappe.set_user("Administrator")
 
+	def test_a_missionary_edits_the_profile_page_that_an_admin_made(self):
+		user, missionary = make_missionary("profile-edit")
+		_other_user, other = make_missionary("profile-edit-other")
+		page = {"doctype": P + "Missionary Profile Page", "page_title": "Web Page"}
+		mine, theirs = make({**page, "missionary": missionary}), make({**page, "missionary": other})
+		frappe.set_user(user)
+		doc = frappe.get_doc(mine.doctype, mine.name)
+		doc.update({"headline": "Serving in Crete", "is_published": 1}).save()
+		self.assertEqual(frappe.db.get_value(mine.doctype, mine.name, "headline"), "Serving in Crete")
+		theirs = frappe.get_doc(theirs.doctype, theirs.name)
+		self.assertRaises(frappe.PermissionError, theirs.save)
+		frappe.set_user("Administrator")
+		frappe.delete_doc(theirs.doctype, theirs.name)
+		frappe.set_user(user)
+		doc.missionary = other
+		self.assertRaises(frappe.PermissionError, doc.save)
+		self.assertRaises(frappe.PermissionError, frappe.get_doc({**page, "missionary": other}).insert)
+
 	def test_page_and_short_link_keep_to_safe_addresses(self):
 		page = make(
 			{"doctype": P + "Page", "page_title": "Our Story", "route": " /Our Story/ ", "is_published": 1}
