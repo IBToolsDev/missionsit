@@ -45,7 +45,7 @@
 - A church in a country where a public listing is dangerous is always Private, however the country is spelled. A list row with a country that is not known is held for a person to check, and a church sent from the web app needs a country before it can be approved
 - The public map shows only a church's name and pin. Admins and approved missionaries read every church in full. Everyone else reads only the churches they belong to: a missionary's sending church and church plants, a tentmaker's sending church, and the churches or organization that User Permissions name for an account
 - A person can name as their own only a church they can already read, so an admin sets the sending church of a new tentmaker or missionary
-- A verification is open to those who read its church, and to the person who recorded it
+- A verification is open to those who read its church, and to the person who recorded it. The church shows its newest one by date
 - Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
 - Submissions, verifications and access requests are reached from the Directory home and the Church form, not the menu
 - Missionaries: one record for each missionary, with status, field, sending church, organization and support model, that every other record names as its missionary
@@ -89,6 +89,9 @@
 - Public applications flow into the desk; accepting an application adds the applicant to the team, with their phone, date of birth and emergency contact. Members of a family who share one email are each added
 - Each participant's support-raising progress rolls up from their linked donations, so trip leaders see who is fully funded at a glance
 - Trip expenses tracked per trip
+- A team member's goal follows the trip's cost per person each time the trip is saved, unless somebody typed another goal
+- Trip reminders go out once each, also to somebody who joins after the reminder day
+- Group flights take local times, so a flight may land at an earlier hour than it left. A cancelled or deleted booking takes its flight off the passengers
 - The menu has three groups of five lists: Trips, Getting Ready, and On the Field
 - Local contacts for each trip: the host, translators, drivers, a doctor and others the team needs on the ground, with their phone, languages, when they can help and what they are paid. Those marked for it print on the trip's Emergency Card, and the Trips home shows trips leaving within 30 days with no local contact
 
@@ -99,7 +102,7 @@
 - Deputation schedule: plan a region or itinerary with a target number of churches between two dates
 - Reusable presentations (slides, videos, printed material) attached to visits, with the talk or handout written in the letter editor and printed or saved as a PDF
 - Church map for missionaries raising support, in the desk and the Member Portal: every church in the directory with a map location, coloured by your own visits and filterable by verification and accommodations; click a pin to open the church's profile
-- Meeting requests track each church from first contact to a booked visit: who you spoke to, when to follow up, and a button that turns a yes into a Church Visit
+- Meeting requests track each church from first contact to a booked visit: who you spoke to, when to follow up, and a button that turns a yes into a Church Visit. When that visit is cancelled, the request waits for the church again
 - Private logs, one list with a tab for each type: a Contact log of every conversation with a church, kept apart from the directory's shared notes, and a Travel log of miles and costs for taxes and board reports, where mileage works out its own amount
 - Route plans put a trip's churches in order with the distance between them, draw the route on a map, and show the churches near it that offer a prophet's chamber, RV space or a room. A stop shows only the name and pin of a public church that you may not read, and only the ID of a private one
 - Missions conferences, with the date to apply by and your speaking times

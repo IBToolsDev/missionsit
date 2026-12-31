@@ -244,6 +244,30 @@ class TestTrips(IntegrationTestCase):
 		)
 		self.assertEqual(own_goal.fundraising_goal, 900)
 
+	def test_goals_follow_the_trips_cost_unless_somebody_typed_one(self):
+		_user, missionary = make_missionary("follow")
+		t = trip("Test Cost Later Trip", missionary)
+		waiting = make({"doctype": PARTICIPANT, "trip": t.name, "full_name": "Waiting"})
+		typed = make({"doctype": PARTICIPANT, "trip": t.name, "full_name": "Typed", "fundraising_goal": 900})
+		self.assertEqual(waiting.fundraising_goal, 0)
+
+		def goals() -> tuple:
+			return tuple(
+				frappe.db.get_value(PARTICIPANT, person.name, "fundraising_goal")
+				for person in (waiting, typed)
+			)
+
+		t.append("budget", {"category": "Flights", "planned": 500, "per_person": 1})
+		t.save()
+		self.assertEqual(goals(), (500, 900))
+		t.budget[0].planned = 650
+		t.save()
+		self.assertEqual(goals(), (650, 900))
+		t.status = "Completed"
+		t.budget[0].planned = 700
+		t.save()
+		self.assertEqual(goals(), (650, 900))
+
 	def test_payment_progress_counts_gifts_against_payments_in_date_order(self):
 		schedule = [
 			frappe._dict(label="Deposit", due_date=add_days(today(), -10), amount=300),
