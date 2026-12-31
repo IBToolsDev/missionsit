@@ -15,6 +15,7 @@ from missionsit.mit_web_app.doctype.mit_web_app_campaign_match.mit_web_app_campa
 	refresh_matches,
 )
 from missionsit.module_home import left_out_text, sum_in_currency
+from missionsit.shared_names import check_name_once
 
 CAMPAIGN = "Mit Web App Campaign"
 DONATION = "Mit Stewardship Donation"
@@ -27,6 +28,7 @@ class MitWebAppCampaign(Document):
 		self.set_onload("left_out", left_out_text(self.get_amount_raised()[1]))
 
 	def validate(self):
+		check_name_once(self)
 		if self.start_date and self.end_date and self.end_date < self.start_date:
 			frappe.throw(frappe._("End date must be on or after the start date."))
 		self.amount_raised = self.get_amount_raised()[0]

@@ -1,11 +1,12 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:trip_name",
+ "autoname": "naming_series:",
  "creation": "2026-11-12 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "naming_series",
   "trip_name",
   "status",
   "visibility",
@@ -80,11 +81,18 @@
  ],
  "fields": [
   {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "TRIP-.YYYY.-.#####"
+  },
+  {
    "fieldname": "trip_name",
    "fieldtype": "Data",
    "label": "Trip Name",
    "reqd": 1,
-   "unique": 1,
    "in_list_view": 1,
    "search_index": 1
   },
@@ -550,11 +558,11 @@
    "link_fieldname": "trip"
   }
  ],
- "modified": "2026-12-29 19:48:02.186637",
+ "modified": "2026-12-31 08:00:24.807388",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -594,7 +602,7 @@
    "write": 1
   }
  ],
- "search_fields": "trip_name,destination",
+ "search_fields": "trip_name,destination,missionary",
  "sort_field": "start_date",
  "sort_order": "DESC",
  "states": [
@@ -620,5 +628,6 @@
   }
  ],
  "title_field": "trip_name",
- "track_changes": 1
+ "track_changes": 1,
+ "show_title_field_in_link": 1
 }

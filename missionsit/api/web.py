@@ -23,6 +23,7 @@ from missionsit.countries import find_country, get_countries
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_trips.doctype.mit_trips.mit_trips import is_public, takes_applications
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
+from missionsit.module_home import titles
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
@@ -331,10 +332,16 @@ def get_portal() -> dict:
 		fields=["name", "trip", "status", "application_date"],
 		order_by="application_date desc",
 	)
+	trips = titles("Mit Trips", "trip_name", [a.trip for a in applications])
+	for application in applications:
+		application.trip_name = trips.get(application.trip, application.trip)
 
 	names = _missionary_names([r.missionary for r in donations + recurring + pledges])
 	for row in donations + recurring + pledges:
 		row.missionary_name = names.get(row.missionary, row.missionary)
+	funds = titles("Mit Stewardship Fund", "fund_name", [d.fund for d in donations])
+	for gift in donations:
+		gift.fund = funds.get(gift.fund, gift.fund)
 
 	year_start = frappe.utils.getdate().replace(month=1, day=1)
 	return {
@@ -750,7 +757,7 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 
 def _upcoming_trips(limit: int | None = None, with_description: bool = False) -> list[dict]:
 	"""The trips that somebody made Public, soonest first."""
-	fields = ["name", "status", "visibility", "destination_country", "destination"]
+	fields = ["name", "trip_name", "status", "visibility", "destination_country", "destination"]
 	fields += ["start_date", "end_date", "missionary"]
 	if with_description:
 		fields.append("description")

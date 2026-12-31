@@ -86,7 +86,7 @@ const answered = computed(() => (res.data?.prayers || []).filter((r) => r.answer
             <ul class="mt-3 grid gap-3">
               <li v-for="t in data.trips" :key="t.name">
                 <RouterLink :to="{ path: '/trips', hash: `#${encodeURIComponent(t.name)}` }" class="block hover:text-airmail">
-                  <span class="font-semibold">{{ t.name }}</span>
+                  <span class="font-semibold">{{ t.trip_name }}</span>
                   <span class="block text-sm text-ink-soft">{{ t.destination }}, {{ day(t.start_date) }}</span>
                 </RouterLink>
               </li>

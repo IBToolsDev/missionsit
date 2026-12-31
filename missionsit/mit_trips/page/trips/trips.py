@@ -404,7 +404,7 @@ def _team(team, trips) -> dict:
 		key=lambda p: (p.amount_raised or 0) / p.fundraising_goal,
 	)
 	currency = {t.name: t.currency for t in trips}
-	supporters = mh.titles(*mh.PERSON_LINKS["supporter"], [p.supporter for p in short])
+	supporters = mh.titles(*mh.NAME_LINKS["supporter"], [p.supporter for p in short])
 	return mh.section(
 		"progress",
 		"team",
@@ -537,6 +537,7 @@ def _applications() -> dict:
 		order_by="application_date desc, creation desc",
 		limit=6,
 	)
+	mh.with_names(found, "trip")
 	return mh.section(
 		"list",
 		"applications",
@@ -568,6 +569,7 @@ def _updates() -> dict:
 		order_by="update_date desc, creation desc",
 		limit=5,
 	)
+	mh.with_names(found, "trip")
 	return mh.section(
 		"list",
 		"updates",

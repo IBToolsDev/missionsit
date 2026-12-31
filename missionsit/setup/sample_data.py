@@ -1836,6 +1836,26 @@ def _supporter(full_name: str | None) -> str | None:
 	return full_name and frappe.db.get_value("Mit Contacts Supporter", {"full_name": full_name}, "name")
 
 
+def _trip(trip_name: str) -> str | None:
+	"""Resolve a sample trip's name to its record name."""
+	return frappe.db.get_value("Mit Trips", {"trip_name": trip_name})
+
+
+def _fund(fund_name: str | None) -> str | None:
+	"""Resolve a sample fund's name to its record name."""
+	return fund_name and frappe.db.get_value("Mit Stewardship Fund", {"fund_name": fund_name})
+
+
+def _letter(title: str) -> str | None:
+	"""Resolve a sample prayer letter's title to its record name."""
+	return frappe.db.get_value("Mit Correspondence Prayer Letter", {"title": title})
+
+
+def _web_campaign(campaign_name: str | None) -> str | None:
+	"""Resolve a sample web app campaign's name to its record name."""
+	return campaign_name and frappe.db.get_value("Mit Web App Campaign", {"campaign_name": campaign_name})
+
+
 def _ensure_supporters(org: str) -> None:
 	for full, first, last, missionary, stage, _amount in _SUPPORTERS:
 		if _supporter(full):
@@ -1867,7 +1887,7 @@ def _ensure_pledges() -> None:
 				"doctype": "Mit Stewardship Pledge",
 				"supporter": _supporter(full),
 				"missionary": _missionary(missionary),
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"frequency": "Monthly",
 				"status": "Giving",
@@ -1887,7 +1907,7 @@ def _ensure_recurring_donations() -> None:
 				"doctype": "Mit Stewardship Recurring Donation",
 				"supporter": _supporter(full),
 				"missionary": _missionary(row[3]),
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": row[5],
 				"frequency": "Monthly",
 				"status": "Active",
@@ -1911,7 +1931,7 @@ def _ensure_donations() -> None:
 					"doctype": "Mit Stewardship Donation",
 					"supporter": _supporter(full),
 					"missionary": _missionary(missionary),
-					"fund": "General Support",
+					"fund": _fund("General Support"),
 					"amount": amount,
 					"donation_date": add_days(today(), offset),
 					"payment_method": "Online" if i % 2 == 0 else "Check",
@@ -1922,7 +1942,7 @@ def _ensure_donations() -> None:
 
 def _ensure_trips() -> None:
 	for t in _TRIPS:
-		if frappe.db.exists("Mit Trips", t["trip_name"]):
+		if _trip(t["trip_name"]):
 			_fill_public_trip(t)
 			continue
 		frappe.get_doc(
@@ -1944,7 +1964,7 @@ def _ensure_trips() -> None:
 
 def _fill_public_trip(t: dict) -> None:
 	"""Give a sample trip from before trips had a country its country, visibility and description."""
-	trip = frappe.get_doc("Mit Trips", t["trip_name"])
+	trip = frappe.get_doc("Mit Trips", _trip(t["trip_name"]))
 	if trip.destination_country:
 		return
 	trip.update({"destination_country": t["country"], "visibility": t["visibility"]})
@@ -1953,7 +1973,8 @@ def _fill_public_trip(t: dict) -> None:
 
 
 def _ensure_trip_applications() -> None:
-	for name, email, trip, status in _APPLICANTS:
+	for name, email, trip_name, status in _APPLICANTS:
+		trip = _trip(trip_name)
 		if frappe.db.exists("Mit Trips Application", {"applicant_name": name, "trip": trip}):
 			continue
 		frappe.get_doc(
@@ -1986,9 +2007,9 @@ def _ensure_trip_requirements() -> None:
 def _plan_trips() -> None:
 	"""Give each sample trip its map pin, requirements and itinerary, unless it has an itinerary already."""
 	for trip_name, ((lat, lng), required, stops) in _TRIP_PLANS.items():
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		trip = frappe.get_doc("Mit Trips", trip_name)
+		trip = frappe.get_doc("Mit Trips", _trip(trip_name))
 		if trip.get("itinerary"):
 			continue
 		trip.location = trip.location or _geojson(lat, lng)
@@ -2012,15 +2033,15 @@ def _plan_trips() -> None:
 def _ensure_trip_team() -> None:
 	"""The sample teams, each person with their trip's requirements at a different stage."""
 	for trip_name, name, status, goal, met in _TRIP_TEAM:
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		if frappe.db.exists("Mit Trips Participant", {"trip": trip_name, "full_name": name}):
+		if frappe.db.exists("Mit Trips Participant", {"trip": _trip(trip_name), "full_name": name}):
 			continue
-		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		start = frappe.db.get_value("Mit Trips", _trip(trip_name), "start_date")
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Participant",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"full_name": name,
 				"status": status,
 				"fundraising_goal": goal,
@@ -2039,9 +2060,9 @@ def _ensure_trip_team() -> None:
 def _budget_trips() -> None:
 	"""Give each sample trip its budget and payment schedule, unless it has a budget already."""
 	for trip_name, (size, lines, payments) in _TRIP_BUDGETS.items():
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		trip = frappe.get_doc("Mit Trips", trip_name)
+		trip = frappe.get_doc("Mit Trips", _trip(trip_name))
 		if trip.get("budget"):
 			continue
 		trip.team_size = size
@@ -2055,7 +2076,7 @@ def _budget_trips() -> None:
 
 def _ensure_trip_gifts() -> None:
 	for trip_name, member, giver, amount in _TRIP_GIFTS:
-		participant = frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": member})
+		participant = frappe.db.get_value("Mit Trips Participant", {"trip": _trip(trip_name), "full_name": member})
 		ref = f"trip-{participant}-{giver}"
 		if not participant or frappe.db.exists("Mit Stewardship Donation", {"reference": ref}):
 			continue
@@ -2063,12 +2084,12 @@ def _ensure_trip_gifts() -> None:
 			{
 				"doctype": "Mit Stewardship Donation",
 				"supporter": _supporter(giver),
-				"missionary": frappe.db.get_value("Mit Trips", trip_name, "missionary"),
-				"fund": "General Support",
+				"missionary": frappe.db.get_value("Mit Trips", _trip(trip_name), "missionary"),
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"donation_date": add_days(today(), -15),
 				"payment_method": "Online",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"trip_participant": participant,
 				"reference": ref,
 			}
@@ -2077,15 +2098,15 @@ def _ensure_trip_gifts() -> None:
 
 def _ensure_trip_spending() -> None:
 	for trip_name, category, amount, offset, what in _TRIP_SPENDING:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Stewardship Expense", {"trip": trip_name, "description": what}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Stewardship Expense", {"trip": _trip(trip_name), "description": what}
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Stewardship Expense",
-				"missionary": frappe.db.get_value("Mit Trips", trip_name, "missionary"),
-				"trip": trip_name,
+				"missionary": frappe.db.get_value("Mit Trips", _trip(trip_name), "missionary"),
+				"trip": _trip(trip_name),
 				"category": category,
 				"amount": amount,
 				"expense_date": add_days(today(), offset),
@@ -2111,17 +2132,17 @@ def _ensure_trip_travel() -> None:
 
 def _ensure_trip_updates() -> None:
 	for title, trip_name, writer, offset, status, publish, cover, intro, blocks in _TRIP_UPDATES:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Update", {"title": title, "trip": trip_name}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Update", {"title": title, "trip": _trip(trip_name)}
 		):
 			continue
 		doc = frappe.get_doc(
 			{
 				"doctype": "Mit Trips Update",
 				"title": title,
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"participant": writer
-				and frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": writer}),
+				and frappe.db.get_value("Mit Trips Participant", {"trip": _trip(trip_name), "full_name": writer}),
 				"update_date": add_days(today(), offset),
 				"status": status,
 				"publish_on_web": publish,
@@ -2136,16 +2157,16 @@ def _ensure_trip_updates() -> None:
 
 def _ensure_trip_reports() -> None:
 	for trip_name, (status, photo, figures, summary, testimonies, lessons) in _TRIP_REPORTS.items():
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Report", {"trip": trip_name}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Report", {"trip": _trip(trip_name)}
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Report",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"status": status,
-				"report_date": add_days(frappe.db.get_value("Mit Trips", trip_name, "end_date"), 3),
+				"report_date": add_days(frappe.db.get_value("Mit Trips", _trip(trip_name), "end_date"), 3),
 				"cover_photo": _LETTER_IMAGE.format(photo),
 				"figures": [{"measure": m, "value": v, "notes": n} for m, v, n in figures],
 				"summary": summary,
@@ -2159,14 +2180,14 @@ def _ensure_trip_meetings() -> None:
 	"""The sample team meetings; Team Training takes three, so no one has met it yet."""
 	frappe.db.set_value("Mit Trips Requirement", "Team Training", "meetings_needed", 3)
 	for trip_name, title, kind, offset, status, requirement, came in _TRIP_MEETINGS:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Meeting", {"trip": trip_name, "title": title}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Meeting", {"trip": _trip(trip_name), "title": title}
 		):
 			continue
 		doc = frappe.get_doc(
 			{
 				"doctype": "Mit Trips Meeting",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"title": title,
 				"meeting_type": kind,
 				"status": status,
@@ -2178,7 +2199,7 @@ def _ensure_trip_meetings() -> None:
 		)
 		for person in frappe.get_all(
 			"Mit Trips Participant",
-			filters={"trip": trip_name},
+			filters={"trip": _trip(trip_name)},
 			fields=["name", "full_name"],
 			order_by="full_name",
 		):
@@ -2188,17 +2209,17 @@ def _ensure_trip_meetings() -> None:
 
 def _ensure_trip_incidents() -> None:
 	for trip_name, member, kind, severity, status, day, where, what, done in _TRIP_INCIDENTS:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Incident", {"trip": trip_name, "description": what}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Incident", {"trip": _trip(trip_name), "description": what}
 		):
 			continue
-		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		start = frappe.db.get_value("Mit Trips", _trip(trip_name), "start_date")
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Incident",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"participant": member
-				and frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": member}),
+				and frappe.db.get_value("Mit Trips Participant", {"trip": _trip(trip_name), "full_name": member}),
 				"incident_type": kind,
 				"severity": severity,
 				"status": status,
@@ -2225,15 +2246,15 @@ def _ensure_trip_logistics() -> None:
 			}
 		).insert(ignore_permissions=True)
 	for trip_name, (host, carriers, duties, rooms) in _TRIP_LOGISTICS.items():
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		trip = frappe.get_doc("Mit Trips", trip_name)
+		trip = frappe.get_doc("Mit Trips", _trip(trip_name))
 		if trip.get("duties"):
 			continue
 		team = dict(
 			frappe.get_all(
 				"Mit Trips Participant",
-				filters={"trip": trip_name},
+				filters={"trip": _trip(trip_name)},
 				fields=["full_name", "name"],
 				as_list=True,
 			)
@@ -2279,12 +2300,12 @@ def _ensure_trip_feedback() -> None:
 
 
 def _team_member(trip_name: str | None, full_name: str) -> str | None:
-	filters = {"full_name": full_name, **({"trip": trip_name} if trip_name else {})}
+	filters = {"full_name": full_name, **({"trip": _trip(trip_name)} if trip_name else {})}
 	return frappe.db.get_value("Mit Trips Participant", filters)
 
 
 def _trip_time(trip_name: str, when: tuple) -> str | None:
-	start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+	start = frappe.db.get_value("Mit Trips", _trip(trip_name), "start_date")
 	return f"{add_days(start, when[0])} {when[1]}:00" if start else None
 
 
@@ -2321,9 +2342,9 @@ def _ensure_trip_prayer_partners() -> None:
 def _ensure_trip_emergency_plans() -> None:
 	"""Fill the emergency plan on the sample trips that have none yet."""
 	for trip_name, (values, tree) in _TRIP_EMERGENCY_PLANS.items():
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		trip = frappe.get_doc("Mit Trips", trip_name)
+		trip = frappe.get_doc("Mit Trips", _trip(trip_name))
 		if trip.hospital_name:
 			continue
 		trip.update(values)
@@ -2337,14 +2358,14 @@ def _ensure_trip_emergency_plans() -> None:
 
 def _ensure_trip_flights() -> None:
 	for trip_name, direction, status, airline, ref, ticket_by, fare, legs, people in _TRIP_FLIGHTS:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+		if not _trip(trip_name) or frappe.db.exists(
 			"Mit Trips Flight", {"booking_reference": ref}
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Flight",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"direction": direction,
 				"status": status,
 				"airline": airline,
@@ -2368,15 +2389,15 @@ def _ensure_trip_flights() -> None:
 
 def _ensure_trip_activities() -> None:
 	for trip_name, title, kind, status, day, place, leader, scripture, plan, materials in _TRIP_ACTIVITIES:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Activity", {"trip": trip_name, "title": title}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Activity", {"trip": _trip(trip_name), "title": title}
 		):
 			continue
-		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		start = frappe.db.get_value("Mit Trips", _trip(trip_name), "start_date")
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Activity",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"title": title,
 				"activity_type": kind,
 				"status": status,
@@ -2392,7 +2413,7 @@ def _ensure_trip_activities() -> None:
 
 def _ensure_prayer_letters() -> None:
 	for title, missionary, offset, status in _PRAYER_LETTERS:
-		if not frappe.db.exists("Mit Correspondence Prayer Letter", title):
+		if not _letter(title):
 			frappe.get_doc(
 				{
 					"doctype": "Mit Correspondence Prayer Letter",
@@ -2467,7 +2488,7 @@ def _fill_letter(title: str) -> None:
 	"""Write the letter's blocks with the letter editor, unless it has blocks already."""
 	if title not in _LETTER_BODIES:
 		return
-	letter = frappe.get_doc("Mit Correspondence Prayer Letter", title)
+	letter = frappe.get_doc("Mit Correspondence Prayer Letter", _letter(title))
 	if letter.get("blocks"):
 		return
 	cover, publish, intro, blocks = _LETTER_BODIES[title]
@@ -2652,7 +2673,7 @@ def _ensure_email_campaigns() -> None:
 	"""A scheduled campaign for a missionary whose sample supporters gave no email consent, so it shows
 	on the calendar but can never email anyone."""
 	for title, missionary, offset in _EMAIL_CAMPAIGNS:
-		if frappe.db.exists("Mit Correspondence Email Campaign", title):
+		if frappe.db.exists("Mit Correspondence Email Campaign", {"title": title}):
 			continue
 		frappe.get_doc(
 			{
@@ -2728,7 +2749,7 @@ def _ensure_gift_pages() -> None:
 	for missionary, title, slug, goal, recurring in _GIFT_PAGES:
 		if not _missionary(missionary):
 			continue
-		if frappe.db.exists("Mit Stewardship Donation Page", title) or frappe.db.exists(
+		if frappe.db.exists("Mit Stewardship Donation Page", {"title": title}) or frappe.db.exists(
 			"Mit Stewardship Donation Page", {"slug": slug}
 		):
 			continue
@@ -2739,7 +2760,7 @@ def _ensure_gift_pages() -> None:
 				"missionary": _missionary(missionary),
 				"slug": slug,
 				"is_active": 1,
-				"fund": "General Support" if frappe.db.exists("Mit Stewardship Fund", "General Support") else None,
+				"fund": _fund("General Support"),
 				"goal_amount": goal,
 				"currency": "USD" if frappe.db.exists("Currency", "USD") else None,
 				"allow_recurring": recurring,
@@ -2750,7 +2771,7 @@ def _ensure_gift_pages() -> None:
 
 def _ensure_campaigns() -> None:
 	for name, missionary, campaign_type, goal, ends, description in _CAMPAIGNS:
-		if frappe.db.exists("Mit Web App Campaign", name):
+		if _web_campaign(name):
 			continue
 		frappe.get_doc(
 			{
@@ -2782,13 +2803,13 @@ def _ensure_page_gifts() -> None:
 				"doctype": "Mit Stewardship Donation",
 				"supporter": _supporter(supporter),
 				"missionary": page.missionary,
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"currency": page.currency,
 				"donation_date": add_days(today(), offset),
 				"payment_method": "Online",
 				"donation_page": page.name,
-				"campaign": campaign if campaign and frappe.db.exists("Mit Web App Campaign", campaign) else None,
+				"campaign": _web_campaign(campaign),
 				"reference": ref,
 			}
 		).insert(ignore_permissions=True)
@@ -3385,7 +3406,7 @@ def _ensure_church_pledges() -> None:
 				"supporter": _supporter(supporter),
 				"missionary": _missionary(missionary),
 				"church": _church_name(church_name),
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"frequency": frequency,
 				"status": status,
@@ -3582,7 +3603,7 @@ def _ensure_list_records() -> None:
 		"attendees": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
 		"participants": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
 		"mailing_list": lambda name: frappe.db.get_value("Mit Correspondence Mailing List", {"list_name": name}),
-		"trip": lambda name: frappe.db.exists("Mit Trips", name),
+		"trip": _trip,
 		"shipment": lambda name: frappe.db.get_value("Mit Furlough Shipment", {"shipment_name": name}),
 		"need_by": lambda days: add_days(today(), days),
 		"uses": lambda rows: [{field: _day(field, value) for field, value in row.items()} for row in rows],
@@ -3626,6 +3647,9 @@ def _ensure_stewardship_records() -> None:
 		"missionary": _missionary,
 		"supporter": _supporter,
 		"church": _church_name,
+		"fund": _fund,
+		"from_fund": _fund,
+		"to_fund": _fund,
 		"from_account": _account,
 		"to_account": _account,
 		"deposited_to": _account,
@@ -3688,11 +3712,12 @@ def _ensure_web_app_records() -> None:
 			"Mit Web App Missionary Profile Page", {"missionary": _missionary(name)}
 		),
 		"donation_page": lambda slug: frappe.db.get_value("Mit Stewardship Donation Page", {"slug": slug}),
-		"campaign": lambda name: frappe.db.exists("Mit Web App Campaign", name),
+		"campaign": _web_campaign,
+		"fund": _fund,
 		"fundraiser": lambda name: frappe.db.get_value("Mit Web App Fundraiser", {"fundraiser_name": name}),
 		"supporter": _supporter,
 		"deposited_to": _account,
-		"trip": lambda name: frappe.db.exists("Mit Trips", name),
+		"trip": _trip,
 		"decision": lambda name: frappe.db.get_value("Mit Outreach Decision", {"person_name": name}),
 		"baptism": lambda name: frappe.db.get_value("Mit Outreach Baptism", {"person_name": name}),
 	}
@@ -3723,7 +3748,7 @@ def _ensure_web_app_records() -> None:
 
 def _ensure_funds() -> None:
 	for fund_name, missionary in _FUNDS:
-		if not frappe.db.exists("Mit Stewardship Fund", fund_name):
+		if not _fund(fund_name):
 			frappe.get_doc(
 				{
 					"doctype": "Mit Stewardship Fund",
@@ -3772,7 +3797,7 @@ def _ensure_stewardship_plans() -> None:
 		filters = {"missionary": _missionary(missionary), "category": category, "period": periods["Annual"]}
 		if filters["missionary"] and not frappe.db.exists("Mit Stewardship Budget", filters):
 			frappe.get_doc(
-				{"doctype": "Mit Stewardship Budget", **filters, "fund": fund, "amount": amount, "notes": notes}
+				{"doctype": "Mit Stewardship Budget", **filters, "fund": _fund(fund), "amount": amount, "notes": notes}
 			).insert(ignore_permissions=True)
 	for days_ago, missionary, entry_type, fund, amount, description in _LEDGER:
 		entry_date = add_days(today(), -days_ago)
@@ -3784,7 +3809,7 @@ def _ensure_stewardship_plans() -> None:
 				"doctype": "Mit Stewardship General Ledger",
 				**values,
 				"entry_date": entry_date,
-				"fund": fund,
+				"fund": _fund(fund),
 				"period": periods["Monthly"] if getdate(entry_date) >= month_start else periods["Annual"],
 				"amount": amount,
 			}

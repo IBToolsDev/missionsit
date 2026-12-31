@@ -12,6 +12,7 @@ from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_c
 	get_member_supporters,
 )
 from missionsit.mit_correspondence.unsubscribe import SUPPORTER, get_unsubscribe_options
+from missionsit.shared_names import check_name_once
 
 LIST = "Mit Correspondence Mailing List"
 LETTER = "Mit Correspondence Prayer Letter"
@@ -22,6 +23,7 @@ class MitCorrespondenceEmailCampaign(Document):
 	"""A bulk email from a missionary to their supporters who gave email consent."""
 
 	def validate(self):
+		check_name_once(self)
 		if self.status == "Scheduled" and not self.scheduled_date:
 			frappe.throw(frappe._("Set a Scheduled Date before marking the campaign Scheduled."))
 		if (

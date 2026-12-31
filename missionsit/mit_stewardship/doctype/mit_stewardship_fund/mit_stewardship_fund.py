@@ -6,11 +6,14 @@
 import frappe
 from frappe.model.document import Document
 
+from missionsit.shared_names import check_name_once
+
 
 class MitStewardshipFund(Document):
 	"""A named bucket that donations and pledges target."""
 
 	def validate(self):
+		check_name_once(self)
 		if self.is_default:
 			self._clear_other_defaults()
 

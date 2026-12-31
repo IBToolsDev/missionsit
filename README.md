@@ -78,6 +78,7 @@
 - A gift page for a missionary or project, at its own link, with its goal and how to give. With the Payments app and a Stripe or PayPal account it also takes one-time gifts online
 - Each online gift is recorded as a donation only when the gateway charged exactly what the giver chose, and the giver gets a receipt by email. A charge that differs waits under Online gifts to check for an admin to record or close
 - Themed campaigns (peer-to-peer, special project, matching) with their own goal and running total
+- Two missionaries can use the same name for a fund, gift page, trip, prayer team, email campaign, prayer letter or web app campaign. Each new record has a number as its ID, such as FUND-00001, and shows its name. One missionary uses a name once for each kind. Records from before keep the ID they had
 - Publishable missionary profile pages with a headline, photo, field summary and bio
 - A member portal with signups, donations and trip applications that each sending organization can turn on. Member Signups is the same switch as Disable signups in Website Settings. Church and agency accounts open on Your work there, which lists the records they may read
 
