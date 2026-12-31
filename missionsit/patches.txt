@@ -61,3 +61,4 @@ missionsit.patches.read_signups_from_website
 missionsit.patches.mark_trip_reminders_sent
 missionsit.patches.copy_newest_church_verification
 missionsit.patches.reopen_requests_of_cancelled_visits
+missionsit.patches.date_answered_prayers

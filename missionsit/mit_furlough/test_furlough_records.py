@@ -39,6 +39,15 @@ class TestFurloughRecords(IntegrationTestCase):
 		)
 		self.assertEqual(housing.missionary, missionary)
 
+	def test_a_furlough_cannot_end_before_it_starts(self):
+		_, _, name = make_furlough("backwards")
+		furlough = frappe.get_doc(FURLOUGH, name)
+		furlough.end_date = add_days(today(), -1)
+		self.assertRaisesRegex(frappe.ValidationError, "cannot be before", furlough.save)
+		furlough.reload()
+		furlough.end_date = today()
+		furlough.save()
+
 	def test_missionary_reaches_only_their_own_furloughs_and_records(self):
 		user, _, mine = make_furlough("mine")
 		_, _, theirs = make_furlough("theirs")

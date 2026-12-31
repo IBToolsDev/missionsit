@@ -4,7 +4,8 @@
 """Response: an answer to a missionary's need from a church, agency or supporter.
 
 Its missionary comes from the need, so the missionary reads the answers to their own needs; the church or
-agency that answered reads its own. Accepting a response marks the need Met.
+agency that answered reads its own. Accepting a response marks the need Met, and
+the need opens again when no accepted response is left.
 """
 
 import frappe
@@ -21,5 +22,20 @@ class MitMarketplaceResponse(Document):
 			self.missionary = frappe.db.get_value(NEED, self.need, "missionary")
 
 	def on_update(self):
+		before = self.get_doc_before_save()
+		if before and before.status == "Accepted" and (self.status != "Accepted" or before.need != self.need):
+			reopen_need(before.need)
 		if self.status == "Accepted" and frappe.db.get_value(NEED, self.need, "status") == "Open":
 			frappe.db.set_value(NEED, self.need, "status", "Met")
+
+	def after_delete(self):
+		if self.status == "Accepted":
+			reopen_need(self.need)
+
+
+def reopen_need(need: str) -> None:
+	"""Open a Met need again when no accepted response to it is left. A Closed need stays closed."""
+	if frappe.db.exists("Mit Marketplace Response", {"need": need, "status": "Accepted"}):
+		return
+	if frappe.db.get_value(NEED, need, "status") == "Met":
+		frappe.db.set_value(NEED, need, "status", "Open")
