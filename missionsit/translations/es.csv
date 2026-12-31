@@ -4840,3 +4840,11 @@ Not Sent Because,No enviada porque
 The campaign goes out within an hour of this time.,La campaña sale en menos de una hora después de esta hora.
 There is already a {0} named {1}. Choose another name.,Ya existe {0} con el nombre {1}. Elija otro nombre.
 Name in use,Nombre en uso
+"Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.","Cualquiera que tenga el enlace puede abrir esta foto, incluso antes de que se publique. Tenga cuidado con las personas en países restringidos."
+"Shown to every reader, so anyone with the link can open it.","Se muestra a todos los lectores, así que cualquiera que tenga el enlace puede abrirlo."
+The photos of {0} are not shown to readers.,Las fotos de {0} no se muestran a los lectores.
+"{0} photos could not be made public. You may not open them, or the file is gone. Upload them again.",No se pudieron hacer públicas {0} fotos. Usted no puede abrirlas o el archivo ya no existe. Súbalas de nuevo.
+Readers can see the photos now,Los lectores ya pueden ver las fotos
+"This has a private photo, so readers see a broken picture or none.","Aquí hay una foto privada, así que los lectores ven una imagen rota o ninguna."
+Make Photos Public,Hacer públicas las fotos
+"Anyone with the link can open a public photo, even before this is published. Is every photo here safe to share, also for people in restricted countries?","Cualquiera que tenga el enlace puede abrir una foto pública, incluso antes de que esto se publique. ¿Es seguro compartir todas las fotos, también para las personas en países restringidos?"

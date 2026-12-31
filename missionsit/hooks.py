@@ -46,6 +46,7 @@ fixtures = [
 app_include_css = ["/assets/missionsit/css/desk.css"]
 app_include_js = [
 	"/assets/missionsit/js/letter_editor.js",
+	"/assets/missionsit/js/reader_photos.js",
 	"/assets/missionsit/js/overview_menu.js",
 ]
 extend_bootinfo = "missionsit.mit_configs.editor.api.extend_bootinfo"
@@ -208,6 +209,13 @@ doc_events = {
 	"OAuth Bearer Token": {
 		"after_insert": "missionsit.ai.switch.tell_system_managers_of_new_ai_app",
 	},
+	# Pictures pasted into a letter are for its readers (missionsit.reader_photos).
+	"Mit Correspondence Prayer Letter": {
+		"before_validate": "missionsit.reader_photos.store_pasted_pictures",
+	},
+	"Mit Trips Update": {
+		"before_validate": "missionsit.reader_photos.store_pasted_pictures",
+	},
 	# A Missionary's new record is under their own name (missionsit.missionary_scope).
 	"Mit Trips": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -225,7 +233,10 @@ doc_events = {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
 	},
 	"Mit Correspondence Newsletter": {
-		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"before_validate": [
+			"missionsit.missionary_scope.fill_own_missionary",
+			"missionsit.reader_photos.store_pasted_pictures",
+		],
 	},
 	"Mit Correspondence Bulletin Insert": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
@@ -536,7 +547,10 @@ doc_events = {
 		"before_validate": "missionsit.tentmaker_scope.fill_own_tentmaker",
 	},
 	"Mit Correspondence Email Campaign": {
-		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"before_validate": [
+			"missionsit.missionary_scope.fill_own_missionary",
+			"missionsit.reader_photos.store_pasted_pictures",
+		],
 	},
 	"Mit Correspondence Mailing List": {
 		"before_validate": "missionsit.missionary_scope.fill_own_missionary",

@@ -15,6 +15,7 @@ from frappe.utils import get_url
 from frappe.utils.pdf import get_pdf
 from frappe.utils.print_utils import resolve_pdf_generator
 
+from missionsit import reader_photos
 from missionsit.mit_configs.editor import paper, renderer
 
 PDF_OPTIONS = paper.LETTER_PDF_OPTIONS
@@ -52,6 +53,7 @@ def extend_bootinfo(bootinfo):
 	"""Tell the desk which doctypes have the editor, so letter_editor.js can mount it on their forms."""
 	if frappe.session.user == "Guest":
 		return
+	bootinfo.mit_reader_photos = reader_photos.get_reader_doctypes()
 	bootinfo.mit_letter_editor = {
 		doctype: {
 			"blocks_field": config["blocks_field"],

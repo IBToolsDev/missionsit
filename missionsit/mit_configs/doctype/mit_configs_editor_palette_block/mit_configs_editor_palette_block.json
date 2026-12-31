@@ -106,19 +106,25 @@
    "options": "HTML"
   },
   {
+   "description": "Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.",
    "fieldname": "image",
    "fieldtype": "Attach Image",
-   "label": "Image"
+   "label": "Image",
+   "make_attachment_public": 1
   },
   {
+   "description": "Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.",
    "fieldname": "image_2",
    "fieldtype": "Attach Image",
-   "label": "Image 2"
+   "label": "Image 2",
+   "make_attachment_public": 1
   },
   {
+   "description": "Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.",
    "fieldname": "image_3",
    "fieldtype": "Attach Image",
-   "label": "Image 3"
+   "label": "Image 3",
+   "make_attachment_public": 1
   },
   {
    "default": "Left",
@@ -159,7 +165,8 @@
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-12-17 21:58:21.800519",
+ "make_attachments_public": 1,
+ "modified": "2026-12-31 08:44:09.840548",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Editor Palette Block",

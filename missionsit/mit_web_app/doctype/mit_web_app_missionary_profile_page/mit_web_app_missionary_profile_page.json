@@ -68,9 +68,11 @@
    "label": "Headline"
   },
   {
+   "description": "Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.",
    "fieldname": "profile_image",
    "fieldtype": "Attach Image",
-   "label": "Profile Image"
+   "label": "Profile Image",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "field_summary",
@@ -84,7 +86,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-23 12:00:00.000000",
+ "modified": "2026-12-31 08:44:09.840548",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Missionary Profile Page",
