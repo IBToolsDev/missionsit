@@ -89,19 +89,33 @@ def titles(doctype: str, field: str, names) -> dict[str, str]:
 	return {r.name: r.get(field) for r in found if r.get(field)}
 
 
-# The link fields that name a person, with the doctype and the field that holds the person's name. Their
+def link_titles(doctype: str, field: str, names) -> dict[str, str]:
+	"""The names that the link *field* of *doctype* shows for the IDs in *names*. Empty for any other field."""
+	link = frappe.get_meta(doctype).get_field(field)
+	if not link or link.fieldtype != "Link":
+		return {}
+	meta = frappe.get_meta(link.options)
+	return titles(link.options, meta.title_field, names) if meta.show_title_field_in_link else {}
+
+
+# The link fields to a person or a named record, with the doctype and the field that holds the name. Their
 # IDs are series numbers such as MSN-00001, so a page shows the name instead.
-PERSON_LINKS = {
+NAME_LINKS = {
 	"missionary": ("Mit Directory Missionaries", "missionary_name"),
 	"supporter": ("Mit Contacts Supporter", "full_name"),
+	"fund": ("Mit Stewardship Fund", "fund_name"),
+	"trip": ("Mit Trips", "trip_name"),
+	"campaign": ("Mit Web App Campaign", "campaign_name"),
+	"donation_page": ("Mit Stewardship Donation Page", "title"),
+	"prayer_team": ("Mit Prayer Team", "team_name"),
 }
 
 
 def with_names(rows: list, *fields: str) -> list:
-	"""*rows*, with the missionary or supporter ID in each of *fields* replaced by the person's name.
+	"""*rows*, with the ID in each of *fields* (NAME_LINKS) replaced by the name.
 	Use it only on rows that are shown, never on rows whose IDs still filter or match other rows."""
 	for field in fields:
-		doctype, name_field = PERSON_LINKS[field]
+		doctype, name_field = NAME_LINKS[field]
 		names = titles(doctype, name_field, [row.get(field) for row in rows])
 		for row in rows:
 			if row.get(field):
@@ -285,9 +299,10 @@ def bar_rows(
 	keys += sorted((k for k in totals if k not in keys), key=lambda k: totals[k], reverse=True)
 	if limit:
 		keys = keys[:limit]
+	labels = link_titles(doctype, field, keys)
 	return [
 		{
-			"label": _(k) if k else _("Not set"),
+			"label": labels.get(k) or (_(k) if k else _("Not set")),
 			"value": totals[k],
 			"doctype": doctype,
 			"filters": {**(filters or {}), field: k if k else ["is", "not set"]},
@@ -307,9 +322,10 @@ def sum_rows(doctype: str, field: str, amount: str, filters: dict | None = None,
 	keys = sorted(totals, key=lambda k: totals[k], reverse=True)
 	if limit:
 		keys = keys[:limit]
+	labels = link_titles(doctype, field, keys)
 	bars = [
 		{
-			"label": _(k) if k else _("Not set"),
+			"label": labels.get(k) or (_(k) if k else _("Not set")),
 			"value": round(totals[k], 2),
 			"doctype": doctype,
 			"filters": {**(filters or {}), field: k if k else ["is", "not set"]},

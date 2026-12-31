@@ -82,7 +82,7 @@ const STATUS_TONE = {
             <ul v-if="data.applications.length" class="mt-3 grid gap-3">
               <li v-for="a in data.applications" :key="a.name" class="flex items-center justify-between gap-3 rounded-4 border border-ink/10 p-4">
                 <span>
-                  <span class="block font-semibold">{{ a.trip }}</span>
+                  <span class="block font-semibold">{{ a.trip_name }}</span>
                   <span class="text-sm text-ink-soft">{{ __('Applied {0}', [day(a.application_date)]) }}</span>
                 </span>
                 <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="STATUS_TONE[a.status]">{{ __(a.status) }}</span>

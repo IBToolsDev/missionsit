@@ -52,7 +52,7 @@ watch(
             <p class="text-sm text-ink-soft">{{ __('to {0}', [day(t.end_date)]) }}</p>
           </div>
           <div class="min-w-0">
-            <h2 class="heading t-h2">{{ t.name }}</h2>
+            <h2 class="heading t-h2">{{ t.trip_name }}</h2>
             <p class="mt-1 text-ink-soft">
               {{ t.missionary_name ? __('{0}, led with {1}', [t.destination, t.missionary_name]) : t.destination }}
             </p>

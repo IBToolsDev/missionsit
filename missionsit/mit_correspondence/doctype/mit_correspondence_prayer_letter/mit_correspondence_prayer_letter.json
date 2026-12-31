@@ -1,12 +1,13 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:title",
+ "autoname": "naming_series:",
  "creation": "2026-11-12 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "tab_letter",
+  "naming_series",
   "title",
   "column_break_title",
   "missionary",
@@ -35,6 +36,14 @@
    "fieldname": "tab_letter",
    "fieldtype": "Tab Break",
    "label": "Letter"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "LTR-.YYYY.-.#####"
   },
   {
    "fieldname": "title",
@@ -168,11 +177,11 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 09:46:24.634109",
+ "modified": "2026-12-31 08:00:24.807388",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Prayer Letter",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -214,5 +223,6 @@
   }
  ],
  "title_field": "title",
- "track_changes": 1
+ "track_changes": 1,
+ "show_title_field_in_link": 1
 }

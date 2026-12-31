@@ -357,7 +357,7 @@ def _updates() -> dict:
 		order_by="update_date desc, creation desc",
 		limit=6,
 	)
-	mh.with_names(found, "missionary")
+	mh.with_names(found, "missionary", "prayer_team")
 	return mh.section(
 		"list",
 		"updates",

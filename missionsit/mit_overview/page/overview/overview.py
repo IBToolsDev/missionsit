@@ -14,7 +14,7 @@ from frappe.desk.doctype.number_card.number_card import get_result as get_card_r
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_prayer_wall.doctype.mit_prayer_meeting.mit_prayer_meeting import get_next_meeting
-from missionsit.module_home import in_currency, left_out_text
+from missionsit.module_home import in_currency, left_out_text, link_titles
 
 INTRO_VERSE = '"And whatsoever ye do, do it heartily, as to the Lord, and not unto men" (Colossians 3:23)'
 
@@ -364,9 +364,9 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 	for t in _list(
 		"Mit Trips",
 		{"status": ["not in", ["Cancelled", "Completed"]], "start_date": window},
-		["name", "start_date"],
+		["name", "start_date", "trip_name"],
 	):
-		add(t.start_date, "Trip starts", t.name, t.doctype, t.name, "plane")
+		add(t.start_date, "Trip starts", t.trip_name, t.doctype, t.name, "plane")
 
 	for c in _list(
 		"Mit Deputation Missions Conference",
@@ -406,9 +406,9 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 	for c in _list(
 		"Mit Correspondence Email Campaign",
 		{"status": "Scheduled", "scheduled_date": window},
-		["name", "scheduled_date"],
+		["name", "scheduled_date", "title"],
 	):
-		add(c.scheduled_date, "Email goes out", c.name, c.doctype, c.name, "send")
+		add(c.scheduled_date, "Email goes out", c.title, c.doctype, c.name, "send")
 
 	occasions = []
 	for s in _list(
@@ -688,8 +688,9 @@ def _group(
 		key = row.get(field) or frappe._("Not set")
 		totals[key] = totals.get(key, 0) + ((row.get(amount) or 0) if amount else 1)
 	ordered = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
+	labels = link_titles(doctype, field, totals)
 	return _trend(
-		[k for k, _ in ordered],
+		[labels.get(k, k) for k, _ in ordered],
 		[round(v, 2) for _, v in ordered],
 		money=money,
 		currency=currency,

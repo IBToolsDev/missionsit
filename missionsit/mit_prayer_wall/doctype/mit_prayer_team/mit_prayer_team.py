@@ -7,12 +7,14 @@ and calendars."""
 from frappe.model.document import Document
 
 from missionsit.missionary_scope import check_contact_in_reach
+from missionsit.shared_names import check_name_once
 
 
 class MitPrayerTeam(Document):
 	"""The people who pray for one missionary."""
 
 	def validate(self):
+		check_name_once(self)
 		before = self.get_doc_before_save()
 		saved = {(row.supporter, row.user) for row in before.members} if before else set()
 		for row in self.members:

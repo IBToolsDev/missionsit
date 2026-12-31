@@ -31,7 +31,9 @@ class MitWebAppCampaignMatch(OutreachRecord):
 		super().validate()
 		if frappe.db.get_value(CAMPAIGN, self.campaign, "campaign_type") != "Matching":
 			frappe.throw(
-				_("{0} is not a Matching campaign. Change its type to Matching first.").format(self.campaign)
+				_("{0} is not a Matching campaign. Change its type to Matching first.").format(
+					frappe.db.get_value(CAMPAIGN, self.campaign, "campaign_name")
+				)
 			)
 		if (self.match_ratio or 0) <= 0 or (self.cap or 0) <= 0:
 			frappe.throw(_("The ratio and the limit must be more than 0."))

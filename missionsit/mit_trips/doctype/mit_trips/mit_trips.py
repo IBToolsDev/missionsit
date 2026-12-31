@@ -32,6 +32,7 @@ from missionsit.mit_trips import emergency
 from missionsit.mit_trips.doctype.mit_trips_packing_list.mit_trips_packing_list import get_packing_items
 from missionsit.mit_trips.doctype.mit_trips_update.mit_trips_update import check_on_trip
 from missionsit.module_home import left_out_text, sum_in_currency
+from missionsit.shared_names import check_name_once
 
 PARTICIPANT = "Mit Trips Participant"
 EXPENSE = "Mit Stewardship Expense"
@@ -46,6 +47,7 @@ class MitTrips(Document):
 		self.set_onload("left_out", left_out_text(self.get_spent()[1]))
 
 	def validate(self):
+		check_name_once(self)
 		if self.start_date and self.end_date and self.end_date < self.start_date:
 			frappe.throw(frappe._("End date must be on or after the start date."))
 		self.check_visibility()
@@ -245,7 +247,7 @@ def fill_trip_missionary(doc, method=None) -> None:
 		frappe.throw(
 			frappe._(
 				"The trip {0} names no missionary. Ask the office to add one, then save the expense."
-			).format(doc.trip)
+			).format(frappe.db.get_value("Mit Trips", doc.trip, "trip_name") or doc.trip)
 		)
 
 

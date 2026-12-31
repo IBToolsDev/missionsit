@@ -321,6 +321,7 @@ def _fundraisers() -> dict:
 		order_by="amount_raised desc, started_on desc",
 		limit=5,
 	)
+	mh.with_names(found, "campaign")
 	return mh.section(
 		"progress",
 		"fundraisers",
@@ -353,6 +354,7 @@ def _matches() -> dict:
 		order_by="starts_on desc, creation desc",
 		limit=4,
 	)
+	mh.with_names(found, "campaign")
 	return mh.section(
 		"progress",
 		"matches",
@@ -383,6 +385,7 @@ def _applications() -> dict:
 		order_by="application_date desc, creation desc",
 		limit=5,
 	)
+	mh.with_names(found, "trip")
 	return mh.section(
 		"list",
 		"applications",
@@ -447,7 +450,7 @@ def _messages() -> dict:
 		order_by="received_on desc",
 		limit=5,
 	)
-	names = mh.titles(*mh.PERSON_LINKS["missionary"], [m.missionary for m in found])
+	names = mh.titles(*mh.NAME_LINKS["missionary"], [m.missionary for m in found])
 	return mh.section(
 		"list",
 		"messages",
@@ -503,7 +506,7 @@ def _gifts() -> dict:
 		order_by="donation_date desc, creation desc",
 		limit=5,
 	)
-	mh.with_names(found, "supporter")
+	mh.with_names(found, "supporter", "donation_page")
 	return mh.section(
 		"list",
 		"gifts",

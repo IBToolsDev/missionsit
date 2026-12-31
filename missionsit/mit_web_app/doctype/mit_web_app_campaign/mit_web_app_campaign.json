@@ -1,11 +1,12 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:campaign_name",
+ "autoname": "naming_series:",
  "creation": "2026-11-12 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "naming_series",
   "campaign_name",
   "status",
   "missionary",
@@ -20,11 +21,18 @@
  ],
  "fields": [
   {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "WCAMP-.YYYY.-.#####"
+  },
+  {
    "fieldname": "campaign_name",
    "fieldtype": "Data",
    "label": "Campaign Name",
    "reqd": 1,
-   "unique": 1,
    "in_list_view": 1,
    "search_index": 1
   },
@@ -101,11 +109,11 @@
    "link_fieldname": "campaign"
   }
  ],
- "modified": "2026-12-28 07:39:25.287032",
+ "modified": "2026-12-31 08:00:24.807388",
  "modified_by": "Administrator",
  "module": "Mit Web App",
  "name": "Mit Web App Campaign",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -137,5 +145,6 @@
  "sort_field": "start_date",
  "sort_order": "DESC",
  "title_field": "campaign_name",
- "track_changes": 1
+ "track_changes": 1,
+ "show_title_field_in_link": 1
 }

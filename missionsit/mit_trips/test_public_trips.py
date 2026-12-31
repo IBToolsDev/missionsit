@@ -45,7 +45,7 @@ class TestPublicTrips(IntegrationTestCase):
 
 	def shown(self) -> list[str]:
 		frappe.set_user("Guest")
-		names = [t["name"] for t in web.get_trips() if t["name"].startswith("Public Test")]
+		names = [t["name"] for t in web.get_trips() if t["trip_name"].startswith("Public Test")]
 		frappe.set_user("Administrator")
 		return names
 

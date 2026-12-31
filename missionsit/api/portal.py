@@ -18,6 +18,8 @@ import frappe
 from frappe import _
 from frappe.permissions import is_system_user
 
+from missionsit.module_home import link_titles
+
 # Modules the portal leaves out: Overview is the desk's own home, and Web App is the portal.
 SKIPPED_SIDEBARS = {"Overview", "Web App"}
 WORK = "missions/portal/work"
@@ -86,6 +88,10 @@ def get_records(doctype: str, search: str | None = None, start: int = 0) -> dict
 		start=int(start),
 		page_length=LIST_PAGE + 1,
 	)
+	for field in {*(c["fieldname"] for c in columns if c["fieldtype"] == "Link"), title} - {None}:
+		names = _link_names(doctype, field, [row.get(field) for row in rows])
+		for row in rows:
+			row[field] = names.get(row.get(field), row.get(field))
 	return {
 		"doctype": doctype,
 		"title_field": meta.title_field or "name",
@@ -135,7 +141,7 @@ def get_record(doctype: str, name: str) -> dict:
 			if not entry["value"]:
 				continue
 		else:
-			entry["value"] = value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
+			entry["value"] = value if df.fieldtype in TEXT_TYPES else _shown(value, df, doc)
 		current["fields"].append(entry)
 	if current["fields"]:
 		sections.append(current)
@@ -149,6 +155,23 @@ def get_record(doctype: str, name: str) -> dict:
 		"sections": sections,
 		"desk_url": frappe.utils.get_url_to_form(doctype, doc.name) if user_type == "System User" else None,
 	}
+
+
+def _link_names(doctype: str, field: str, names) -> dict[str, str]:
+	"""The names that the link *field* shows for *names*. A member without the desk gets only those of records
+	they may read, and sees the ID of any other."""
+	found = link_titles(doctype, field, names)
+	if not found or is_system_user():
+		return found
+	linked = frappe.get_meta(doctype).get_field(field).options
+	return {name: title for name, title in found.items() if frappe.has_permission(linked, "read", doc=name)}
+
+
+def _shown(value, df, doc) -> str:
+	"""*value* for a reader: a link by the name of its record, and anything else formatted."""
+	if df.fieldtype == "Link" and value:
+		return _link_names(df.parent, df.fieldname, [value]).get(value) or frappe.format_value(value, df, doc)
+	return frappe.format_value(value, df, doc)
 
 
 # --- Helpers ---------------------------------------------------------------------------------
@@ -256,5 +279,5 @@ def _table(df, rows) -> dict:
 	][:LIST_COLUMNS]
 	return {
 		"columns": [{"fieldname": c.fieldname, "label": _(c.label)} for c in cols],
-		"rows": [{c.fieldname: frappe.format_value(row.get(c.fieldname), c, row) for c in cols} for row in rows],
+		"rows": [{c.fieldname: _shown(row.get(c.fieldname), c, row) for c in cols} for row in rows],
 	}

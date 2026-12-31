@@ -33,7 +33,7 @@ class MitWebAppFundraiser(OutreachRecord):
 		if frappe.db.get_value(CAMPAIGN, self.campaign, "campaign_type") != "Peer-to-Peer":
 			frappe.throw(
 				_("{0} is not a Peer-to-Peer campaign. Change its type to Peer-to-Peer first.").format(
-					self.campaign
+					frappe.db.get_value(CAMPAIGN, self.campaign, "campaign_name")
 				)
 			)
 		if self.missionary:
@@ -71,7 +71,11 @@ def check_gift(doc, method=None) -> None:
 	if missionary and missionary != doc.missionary:
 		frappe.throw(_("This fundraiser belongs to another missionary."), frappe.PermissionError)
 	if doc.campaign and doc.campaign != campaign:
-		frappe.throw(_("This fundraiser is for the campaign {0}.").format(campaign))
+		frappe.throw(
+			_("This fundraiser is for the campaign {0}.").format(
+				frappe.db.get_value(CAMPAIGN, campaign, "campaign_name")
+			)
+		)
 	doc.campaign = campaign
 
 

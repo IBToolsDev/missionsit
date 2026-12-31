@@ -276,7 +276,7 @@ def _recent() -> dict:
 		order_by="donation_date desc, creation desc",
 		limit=8,
 	)
-	mh.with_names(found, "supporter")
+	mh.with_names(found, "supporter", "fund")
 	return mh.section(
 		"list",
 		"recent",
@@ -373,7 +373,8 @@ def _budget() -> dict:
 		),
 	)
 	lines.sort(key=lambda b: (spent[b.name] / b.amount) if b.amount else 0, reverse=True)
-	names = mh.titles(*mh.PERSON_LINKS["missionary"], [b.missionary for b in lines])
+	names = mh.titles(*mh.NAME_LINKS["missionary"], [b.missionary for b in lines])
+	funds = mh.titles(*mh.NAME_LINKS["fund"], [b.fund for b in lines])
 	return mh.section(
 		"progress",
 		"budget",
@@ -386,7 +387,7 @@ def _budget() -> dict:
 				"title": _(b.category) if b.category else b.name,
 				"doctype": BUDGET,
 				"name": b.name,
-				"meta": mh.join(names.get(b.missionary, b.missionary), b.fund),
+				"meta": mh.join(names.get(b.missionary, b.missionary), funds.get(b.fund, b.fund)),
 				"value": round(spent[b.name], 2),
 				"target": b.amount or 0,
 				"currency": b.currency,
