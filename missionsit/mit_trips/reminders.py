@@ -3,9 +3,12 @@
 
 """Trip reminders: the emails a trip's team gets, sent once a day by the scheduler.
 
-- 30 and 7 days before the trip: the requirements a team member has not met yet, with what to pack.
-- 7 days before a payment is due: the amount still short, when their gifts do not cover it.
+- From 30 and from 7 days before the trip: the requirements a team member has not met yet, with what to pack.
+- From 7 days before a payment is due: the amount still short, when their gifts do not cover it.
 - After the trip ends: their own link to give feedback, once, within 30 days of the end.
+
+Each is sent once. A team member who joins late, or whose day the job did not run, gets it the next day the
+job runs; their record keeps what was sent.
 
 Only trips with Send Reminders on, and team members with an email who are not marked Do Not Contact. The days
 above are the standard ones: the Trips settings change them, and can turn every reminder off.
@@ -66,51 +69,74 @@ def _may_contact(participant) -> bool:
 
 
 def _requirements(trip, team, day) -> int:
-	"""Remind each team member of what they have not met, at the first and second reminder before the trip."""
-	days_out = (getdate(trip.start_date) - day).days
-	if (
-		days_out not in (SETTINGS.first_reminder_days, SETTINGS.second_reminder_days)
-		or trip.status == "Completed"
-	):
+	"""Remind each team member of what they have not met, once from each of the two reminder days before the
+	trip. One who is past both gets one email."""
+	start = getdate(trip.start_date)
+	days_out = (start - day).days
+	reached = [
+		days for days in (SETTINGS.first_reminder_days, SETTINGS.second_reminder_days) if 0 < days_out <= days
+	]
+	if not reached or trip.status == "Completed":
 		return 0
-	packing = get_packing_items(trip.packing_list, for_team=False)
+	due = [
+		p
+		for p in team
+		if not p.requirements_reminded_on or (start - getdate(p.requirements_reminded_on)).days > min(reached)
+	]
+	packing = get_packing_items(trip.packing_list, for_team=False) if due else []
 	sent = 0
-	for participant in team:
+	for participant in due:
 		missing = get_open_requirements(participant, trip.end_date or trip.start_date)
 		if not missing and not packing:
 			continue
-		body = [_("{0} leaves in {1} days.").format(escape_html(trip.trip_name), days_out)]
+		if days_out == 1:
+			body = [_("{0} leaves tomorrow.").format(escape_html(trip.trip_name))]
+			subject = _("Tomorrow: {0}").format(trip.trip_name)
+		else:
+			body = [_("{0} leaves in {1} days.").format(escape_html(trip.trip_name), days_out)]
+			subject = _("{0} days to {1}").format(days_out, trip.trip_name)
 		if missing:
 			body.append(_("Still to do:") + _list(missing))
 		if packing:
 			body.append(_("What to pack:") + _list(f"{i.item} ({i.quantity or 1})" for i in packing))
-		subject = _("{0} days to {1}").format(days_out, trip.trip_name)
-		sent += _send(participant, subject, body)
+		sent += _remind(participant, subject, body, "requirements_reminded_on", day)
 	return sent
 
 
 def _payments(trip, team, day) -> int:
-	"""Remind each team member whose gifts will not cover a payment due in 7 days."""
-	due_on = add_days(day, SETTINGS.payment_notice_days)
+	"""Remind each team member of the next payment due in the next 7 days that their gifts will not cover."""
 	schedule = get_payment_schedule(trip.name)
-	if not any(getdate(row.due_date) == getdate(due_on) for row in schedule):
-		return 0
+	until = getdate(add_days(day, SETTINGS.payment_notice_days))
+	coming = [row for row in schedule if day <= getdate(row.due_date) <= until]
 	sent = 0
 	for participant in team:
-		progress = get_payment_progress(participant, schedule, on=due_on)
-		if progress["status"] != "Behind":
+		payment = _next_uncovered(participant, schedule, coming)
+		if not payment:
 			continue
-		short = fmt_money(progress["short"], currency=trip.currency)
+		due_on = getdate(payment.due_date)
+		progress = get_payment_progress(participant, schedule, on=due_on)
 		body = [
-			_("{0} is due for {1} on {2}. Your gifts are {3} short of it.").format(
-				escape_html(progress["next_label"] or _("A payment")),
+			_("{0} is due for {1} on {2}. Your gifts are {3} short of all payments due by then.").format(
+				escape_html(payment.label or _("A payment")),
 				escape_html(trip.trip_name),
 				frappe.utils.formatdate(due_on),
-				short,
+				fmt_money(progress["short"], currency=trip.currency),
 			)
 		]
-		sent += _send(participant, _("Trip payment due soon: {0}").format(trip.trip_name), body)
+		subject = _("Trip payment due soon: {0}").format(trip.trip_name)
+		sent += _remind(participant, subject, body, "payment_reminded_for", due_on)
 	return sent
+
+
+def _next_uncovered(participant, schedule, coming):
+	"""The first of the *coming* payments that *participant* is behind on and was not reminded of."""
+	reminded = participant.payment_reminded_for
+	for payment in coming:
+		if reminded and getdate(payment.due_date) <= getdate(reminded):
+			continue
+		if get_payment_progress(participant, schedule, on=payment.due_date)["status"] == "Behind":
+			return payment
+	return None
 
 
 def _feedback(trip, team, day) -> int:
@@ -128,16 +154,21 @@ def _feedback(trip, team, day) -> int:
 			_("Tell us how it went, so the next team is better prepared:")
 			+ f' <a href="{escape_html(link)}">{escape_html(link)}</a>',
 		]
-		if _send(participant, _("How was {0}?").format(trip.trip_name), body):
-			frappe.db.set_value(
-				PARTICIPANT, participant.name, "feedback_requested_on", day, update_modified=False
-			)
-			sent += 1
+		subject = _("How was {0}?").format(trip.trip_name)
+		sent += _remind(participant, subject, body, "feedback_requested_on", day)
 	return sent
 
 
 def _list(items) -> str:
 	return "<ul>" + "".join(f"<li>{escape_html(item)}</li>" for item in items) + "</ul>"
+
+
+def _remind(participant, subject: str, body: list[str], field: str, value) -> int:
+	"""Email *participant*, and keep *value* in *field* of their record when it went out."""
+	sent = _send(participant, subject, body)
+	if sent:
+		frappe.db.set_value(PARTICIPANT, participant.name, field, value, update_modified=False)
+	return sent
 
 
 def _send(participant, subject: str, body: list[str]) -> int:

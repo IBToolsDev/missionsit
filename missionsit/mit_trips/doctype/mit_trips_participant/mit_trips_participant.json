@@ -20,6 +20,8 @@
   "section_break_2",
   "notes",
   "feedback_requested_on",
+  "requirements_reminded_on",
+  "payment_reminded_for",
   "feedback_key",
   "tab_travel",
   "section_travel",
@@ -140,6 +142,21 @@
    "fieldname": "feedback_requested_on",
    "fieldtype": "Date",
    "label": "Feedback Asked On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "requirements_reminded_on",
+   "fieldtype": "Date",
+   "label": "Requirements Reminded On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "The due date of the last payment they were reminded of.",
+   "fieldname": "payment_reminded_for",
+   "fieldtype": "Date",
+   "label": "Payment Reminded For",
    "no_copy": 1,
    "read_only": 1
   },
@@ -307,7 +324,7 @@
    "link_fieldname": "participant"
   }
  ],
- "modified": "2026-12-18 11:01:55.126865",
+ "modified": "2026-12-31 10:50:05.349675",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Participant",
