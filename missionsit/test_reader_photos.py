@@ -139,6 +139,45 @@ class TestReaderPhotos(IntegrationTestCase):
 		doc = make_letter(cover_image=photo.file_url).insert()
 		self.assertEqual(reader_photos.make_photos_public(LETTER, doc.name), {"made": 0, "left": 1})
 
+	def make_report(self, photo, **values):
+		"""A paper record with *photo* in a block, saved by the user of the session."""
+		doc = frappe.new_doc("Mit Correspondence Prayer Card")
+		doc.update({"card_name": frappe.generate_hash(length=8), "tagline": "Pray for us", **values})
+		doc.append("blocks", {"block_type": "Image", "image": photo.file_url})
+		return doc.insert(ignore_permissions=True, ignore_mandatory=True)
+
+	def can_open(self, url: str, user: str) -> bool:
+		before = frappe.session.user
+		frappe.set_user(user)
+		try:
+			return bool(reader_photos.find_file_by_url(url))
+		finally:
+			frappe.set_user(before)
+
+	def test_whoever_may_read_a_paper_record_sees_its_private_photos(self):
+		reader, stranger = make_user("System Manager"), make_user("Church User")
+		frappe.set_user(make_user("Missionary"))
+		photo = add_file(make_png())
+		self.assertFalse(self.can_open(photo.file_url, reader))
+		first = self.make_report(photo)
+		photo.reload()
+		self.assertEqual((photo.attached_to_name, photo.is_private), (first.name, 1))
+		self.assertTrue(self.can_open(photo.file_url, reader))
+		self.assertFalse(self.can_open(photo.file_url, stranger))
+
+		second = self.make_report(photo)
+		for _again in range(2):
+			second.save(ignore_permissions=True)
+		files = frappe.get_all("File", {"file_url": photo.file_url}, pluck="attached_to_name")
+		self.assertEqual(sorted(files), sorted([first.name, second.name]))
+
+	def test_a_photo_the_user_may_not_open_is_not_attached(self):
+		photo = add_file(make_png())
+		frappe.set_user(make_user("Missionary"))
+		self.make_report(photo)
+		self.assertFalse(self.can_open(photo.file_url, frappe.session.user))
+		self.assertEqual(frappe.db.count("File", {"file_url": photo.file_url}), 1)
+
 	def test_only_a_user_who_may_change_the_letter(self):
 		doc = make_letter(cover_image=add_file(make_png()).file_url).insert(ignore_permissions=True)
 		frappe.set_user(make_user("Church User"))

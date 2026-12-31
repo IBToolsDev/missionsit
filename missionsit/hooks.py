@@ -142,6 +142,8 @@ doc_events = {
 		"before_validate": "missionsit.missionary_scope.keep_row_on_its_record",
 		"before_rename": "missionsit.missionary_scope.keep_row_on_its_record",
 		"before_discard": "missionsit.missionary_scope.keep_row_on_its_record",
+		# Whoever may read a record sees the photos in its editor blocks.
+		"on_update": "missionsit.reader_photos.attach_block_photos",
 	},
 	# Trip money is kept in Stewardship; each trip shows what was spent on it, and a Trip Leader records only
 	# trip expenses (mit_trips.py).
