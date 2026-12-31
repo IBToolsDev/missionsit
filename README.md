@@ -93,7 +93,7 @@
 - Trip reminders go out once each, also to somebody who joins after the reminder day
 - Group flights take local times, so a flight may land at an earlier hour than it left. A cancelled or deleted booking takes its flight off the passengers
 - The menu has three groups of five lists: Trips, Getting Ready, and On the Field
-- Local contacts for each trip: the host, translators, drivers, a doctor and others the team needs on the ground, with their phone, languages, when they can help and what they are paid. Those marked for it print on the trip's Emergency Card, and the Trips home shows trips leaving within 30 days with no local contact
+- Local contacts for each trip: the host, translators, drivers, a doctor and others the team needs on the ground, with their phone, languages, when they can help and what they are paid. Those marked for it print on the trip's Emergency Card, and the Trips home shows trips under way or leaving within 30 days with no local contact
 
 ### Deputation & churches
 - Shared Church directory with submissions and verifications, so church profiles are kept up to date by the people who know them

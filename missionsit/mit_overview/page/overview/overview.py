@@ -531,7 +531,8 @@ def get_web_app() -> dict:
 
 
 def card_payload(name: str) -> dict:
-	"""*name*'s label, value, and document type, for a card in the island."""
+	"""*name*'s label, value and document type, and the filters that open the records it counted, for a card
+	in the island."""
 	doc = frappe.get_doc("Number Card", name)
 	value = get_card_result(doc, doc.filters_json or [])
 	return {
@@ -540,6 +541,10 @@ def card_payload(name: str) -> dict:
 		"value": value,
 		"function": doc.function,
 		"document_type": doc.document_type,
+		"filters": {
+			field: value if operator == "=" else [operator, value]
+			for _doctype, field, operator, value, *_ in frappe.parse_json(doc.filters_json or "[]")
+		},
 	}
 
 

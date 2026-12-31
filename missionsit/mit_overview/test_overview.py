@@ -112,6 +112,41 @@ class TestOverview(IntegrationTestCase):
 		self.assertEqual((support["committed"], support["percent"], support["currency"]), (50, 25, "USD"))
 		self.assertIn("1 amount ", support["note"])
 
+	def test_a_card_opens_the_records_it_counted(self):
+		for name in overview.CARDS:
+			with self.subTest(card=name):
+				card = overview.card_payload(name)
+				if card["function"] == "Count":
+					found = frappe.get_list(
+						card["document_type"], filters=card["filters"], limit_page_length=0
+					)
+					self.assertEqual(len(found), card["value"])
+		self.assertEqual(overview.card_payload("Open Tasks")["filters"], {"status": "Open"})
+
+	def test_pledges_committed_counts_pledges_and_adds_up_no_amounts(self):
+		_, missionary = make_missionary("overview-pledges")
+		before = overview.card_payload("Pledges Committed")["value"]
+		supporter = make(
+			{"doctype": "Mit Contacts Supporter", "full_name": "Pledger", "missionary": missionary}
+		)
+		for amount, currency, status in (
+			(50, "USD", "Giving"),
+			(9000, "KES", "Promised"),
+			(5, "USD", "Ended"),
+		):
+			make(
+				{
+					"doctype": "Mit Stewardship Pledge",
+					"supporter": supporter.name,
+					"missionary": missionary,
+					"amount": amount,
+					"currency": currency,
+					"status": status,
+					"start_date": today(),
+				}
+			)
+		self.assertEqual(overview.card_payload("Pledges Committed")["value"], before + 2)
+
 	def test_every_trend_on_the_menu_can_be_read(self):
 		for subject in overview.TRENDS_MENU:
 			for view in subject["views"]:

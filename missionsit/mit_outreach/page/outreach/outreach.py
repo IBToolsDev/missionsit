@@ -46,15 +46,17 @@ PROJECT_TONE = {
 def get_home() -> dict:
 	today = mh.today()
 	months = mh.month_keys()
+	# What is planned for later has not happened yet, so it does not count.
+	so_far = ["between", [months[0], today]]
 	activities = mh.rows(
-		ACTIVITY, {"activity_date": [">=", months[0]]}, ["name", "activity_date", "attendance", "project"]
+		ACTIVITY, {"activity_date": so_far}, ["name", "activity_date", "attendance", "project"]
 	)
-	campaigns = mh.rows(CAMPAIGN, {"start_date": [">=", months[0]]}, ["name", "start_date", "attendance"])
+	campaigns = mh.rows(CAMPAIGN, {"start_date": so_far}, ["name", "start_date", "attendance"])
 	reached = sum(a.attendance or 0 for a in activities + campaigns)
 	active = mh.rows(PROJECT, {"status": "Active"}, ["name"])
-	this_year = {"decision_date": [">=", months[0]]}
+	this_year = {"decision_date": so_far}
 	decisions = mh.count(DECISION, this_year)
-	baptisms = mh.count(BAPTISM, {"baptism_date": [">=", months[0]]})
+	baptisms = mh.count(BAPTISM, {"baptism_date": so_far})
 
 	if decisions:
 		headline = _("{0} and {1} in the last year.").format(
@@ -88,7 +90,7 @@ def get_home() -> dict:
 				_("People reached"),
 				reached,
 				ACTIVITY,
-				{"activity_date": [">=", months[0]]},
+				{"activity_date": so_far},
 				hint=_("at activities and campaigns, the last 12 months"),
 			),
 			mh.stat(_("Decisions"), decisions, DECISION, this_year, hint=_("the last 12 months")),
@@ -96,7 +98,7 @@ def get_home() -> dict:
 				_("Baptisms"),
 				baptisms,
 				BAPTISM,
-				{"baptism_date": [">=", months[0]]},
+				{"baptism_date": so_far},
 				hint=_("the last 12 months"),
 			),
 			mh.stat(
@@ -171,7 +173,7 @@ def get_attention(active: list | None = None) -> list:
 		mh.attention(
 			_("Activities with no attendance recorded"),
 			ACTIVITY,
-			{"activity_date": [">=", months[0]], "attendance": 0},
+			{"activity_date": ["between", [months[0], today]], "attendance": 0},
 			"users",
 		),
 		mh.attention(
@@ -193,7 +195,10 @@ def _quiet_projects(active) -> dict | None:
 			a.project
 			for a in mh.rows(
 				ACTIVITY,
-				{"project": ["in", names], "activity_date": [">=", mh.days_ago(SETTINGS.quiet_days)]},
+				{
+					"project": ["in", names],
+					"activity_date": ["between", [mh.days_ago(SETTINGS.quiet_days), mh.today()]],
+				},
 				["name", "project"],
 			)
 		}
@@ -237,7 +242,9 @@ def _projects() -> dict:
 	counts, last = {}, {}
 	if found:
 		for a in mh.rows(
-			ACTIVITY, {"project": ["in", [p.name for p in found]]}, ["name", "project", "activity_date"]
+			ACTIVITY,
+			{"project": ["in", [p.name for p in found]], "activity_date": mh.on_or_before(mh.today())},
+			["name", "project", "activity_date"],
 		):
 			counts[a.project] = counts.get(a.project, 0) + 1
 			if a.activity_date and (a.project not in last or a.activity_date > last[a.project]):
@@ -272,7 +279,7 @@ def _projects() -> dict:
 def _recent() -> dict:
 	found = mh.rows(
 		ACTIVITY,
-		{},
+		{"activity_date": mh.on_or_before(mh.today())},
 		["name", "activity_name", "activity_type", "project", "location", "attendance", "activity_date"],
 		order_by="activity_date desc, creation desc",
 		limit=6,
@@ -316,14 +323,18 @@ def _partners() -> dict:
 
 
 def _coming_up(today) -> dict:
-	"""The campaigns and training sessions ahead, soonest first."""
-	campaigns = mh.rows(
-		CAMPAIGN,
-		{"status": ["in", ["Planned", "Running"]], "end_date": [">=", today]},
-		["name", "campaign_name", "campaign_type", "start_date", "end_date", "place", "status"],
-		order_by="start_date asc",
-		limit=6,
-	)
+	"""The campaigns and training sessions ahead, soonest first. A campaign with no end date counts until the
+	day it starts, and after that while it is Running."""
+	campaigns = [
+		c
+		for c in mh.rows(
+			CAMPAIGN,
+			{"status": ["in", ["Planned", "Running"]]},
+			["name", "campaign_name", "campaign_type", "start_date", "end_date", "place", "status"],
+			order_by="start_date asc",
+		)
+		if (c.end_date or c.start_date) >= today or (not c.end_date and c.status == "Running")
+	]
 	sessions = mh.rows(
 		TRAINING,
 		{"status": "Planned", "session_date": [">=", today]},
@@ -431,7 +442,7 @@ def _unplanned() -> dict:
 
 def _journey(months) -> dict:
 	"""How many people took each step in the last 12 months."""
-	since = [">=", months[0]]
+	since = ["between", [months[0], mh.today()]]
 	steps = [
 		(_("Made a decision"), DECISION, {"decision_date": since}),
 		(_("Followed up"), DECISION, {"last_follow_up_on": since}),

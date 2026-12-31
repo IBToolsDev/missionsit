@@ -130,7 +130,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Requests in prayer over {0} days").format(SETTINGS.long_days),
 			REQUEST,
-			{"status": "Active", "date_requested": ["<", mh.days_ago(SETTINGS.long_days)]},
+			{"status": "Active", "date_requested": mh.before(mh.days_ago(SETTINGS.long_days))},
 			"hourglass",
 		),
 		mh.attention(

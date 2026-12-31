@@ -922,7 +922,7 @@ const App = {
 										key: card.name,
 										label: card.label,
 										value: card.value,
-										onOpen: () => openList(card.document_type),
+										onOpen: () => openList(card.document_type, card.filters),
 									}),
 								),
 							),

@@ -127,7 +127,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Churches to follow up with today"),
 			REQUEST,
-			{"status": ["in", WAITING], "next_follow_up": ["<=", today]},
+			{"status": ["in", WAITING], "next_follow_up": mh.on_or_before(today)},
 			"phone-forwarded",
 		),
 		mh.attention(
@@ -163,7 +163,7 @@ def get_attention() -> list:
 		mh.attention(
 			_("Past visits still marked planned"),
 			VISIT,
-			{"status": "Planned", "visit_date": ["<", today]},
+			{"status": "Planned", "visit_date": mh.before(today)},
 			"calendar-x",
 		),
 		mh.attention(
