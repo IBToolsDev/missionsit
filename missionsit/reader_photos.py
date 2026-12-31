@@ -8,6 +8,9 @@ A reader is not signed in, so a private file shows them a broken picture. The ph
 upload as public (*make_attachment_public* in the doctype), and so do pictures pasted into a letter. A photo
 that is private already stays so until somebody chooses to make it public: reader_photos.js warns on the
 form, and make_photos_public puts a public copy in its place.
+
+Photos in the blocks of a paper record (a report, a resume, a prayer card) are private. attach_block_photos
+attaches them to the record, so whoever may read it sees them.
 """
 
 import html
@@ -48,6 +51,33 @@ def store_pasted_pictures(doc, method: str | None = None) -> None:
 			content = row.get(df.fieldname)
 			if content and "data:" in content:
 				row.set(df.fieldname, extract_images_from_html(row, content, is_private=False))
+
+
+def attach_block_photos(doc, method: str | None = None) -> None:
+	"""on_update of every record: attach the private photos in its editor blocks to it. Frappe does this for
+	the record's own photo fields, but not for those in its tables. A photo added before the first save, or
+	copied from another record, would otherwise show only to those who may open the file already."""
+	tables = [df.fieldname for df in doc.meta.get_table_fields() if df.options == renderer.BLOCK]
+	urls = {
+		row.get(field)
+		for table in tables
+		for row in doc.get(table)
+		for field in ("image", "image_2", "image_3")
+	}
+	for url in urls:
+		if not (url or "").startswith(PRIVATE):
+			continue
+		attached = {"attached_to_doctype": doc.doctype, "attached_to_name": doc.name}
+		if frappe.db.exists("File", {"file_url": url, **attached}):
+			continue
+		file = find_file_by_url(url)  # None when the user may not open it
+		if not file:
+			continue
+		if not file.attached_to_name and file.owner == frappe.session.user:
+			frappe.db.set_value("File", file.name, attached)
+		else:
+			copy = {"doctype": "File", "file_name": file.file_name, "file_url": url, "is_private": 1}
+			frappe.get_doc({**copy, **attached}).insert(ignore_permissions=True)
 
 
 @frappe.whitelist(methods=["POST"])

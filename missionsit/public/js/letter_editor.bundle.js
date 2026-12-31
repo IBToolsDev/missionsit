@@ -419,9 +419,22 @@ const Items = {
 	},
 };
 
-// Said where a photo is uploaded, since a public file can be opened before the letter is published.
-const publicPhotoNote = () =>
-	__("Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.");
+// Ask for a photo and pass its address to *done*. A photo is public only on a record that goes out by email or
+// on the web, whose readers do not sign in. On a paper one (a report, a resume, a card) it stays private, and
+// whoever may read the record sees it (missionsit.reader_photos).
+const uploadPhoto = (frm, done) => {
+	const isPublic = (frappe.boot.mit_reader_photos || []).includes(frm.doctype);
+	return new frappe.ui.FileUploader({
+		allow_multiple: false,
+		make_attachments_public: isPublic,
+		upload_notes: isPublic
+			? __("Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.")
+			: null,
+		restrictions: { allowed_file_types: ["image/*"] },
+		...(frm.is_new() ? {} : { doctype: frm.doctype, docname: frm.doc.name }),
+		on_success: (file) => done(file.file_url),
+	});
+};
 
 // For each text box on the page, the function that passes on words still waiting in it.
 const waitingTexts = new Set();
@@ -593,15 +606,7 @@ const Photo = {
 	props: ["modelValue", "readonly", "frm", "empty"],
 	emits: ["update:modelValue"],
 	setup(props, { emit }) {
-		const pick = () =>
-			new frappe.ui.FileUploader({
-				allow_multiple: false,
-				make_attachments_public: true,
-				upload_notes: publicPhotoNote(),
-				restrictions: { allowed_file_types: ["image/*"] },
-				...(props.frm.is_new() ? {} : { doctype: props.frm.doctype, docname: props.frm.doc.name }),
-				on_success: (file) => emit("update:modelValue", file.file_url),
-			});
+		const pick = () => uploadPhoto(props.frm, (url) => emit("update:modelValue", url));
 		return () => {
 			if (!props.modelValue) {
 				return props.readonly
@@ -649,15 +654,7 @@ const ImagePick = {
 	props: ["modelValue", "readonly", "frm"],
 	emits: ["update:modelValue"],
 	setup(props, { emit }) {
-		const pick = () =>
-			new frappe.ui.FileUploader({
-				allow_multiple: false,
-				make_attachments_public: true,
-				upload_notes: publicPhotoNote(),
-				restrictions: { allowed_file_types: ["image/*"] },
-				...(props.frm.is_new() ? {} : { doctype: props.frm.doctype, docname: props.frm.doc.name }),
-				on_success: (file) => emit("update:modelValue", file.file_url),
-			});
+		const pick = () => uploadPhoto(props.frm, (url) => emit("update:modelValue", url));
 		return () =>
 			h("div", { class: "mle-img" }, [
 				props.modelValue
