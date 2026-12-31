@@ -84,12 +84,14 @@
    "fieldtype": "Rating",
    "in_list_view": 1,
    "label": "Average Rating",
+   "no_copy": 1,
    "read_only": 1
   },
   {
    "fieldname": "review_count",
    "fieldtype": "Int",
    "label": "Reviews",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -270,7 +272,7 @@
    "link_fieldname": "listing"
   }
  ],
- "modified": "2026-12-29 20:41:24.370862",
+ "modified": "2026-12-31 10:32:00.164061",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "name": "Mit Marketplace Listing",

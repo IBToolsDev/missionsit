@@ -122,10 +122,11 @@
    "description": "Many churches send the offering to the sending board instead."
   },
   {
+   "default": "0",
    "fieldname": "thank_you_sent",
    "fieldtype": "Check",
    "label": "Thank-you Sent",
-   "default": "0"
+   "no_copy": 1
   },
   {
    "fieldname": "section_break_4",
@@ -146,7 +147,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-04 00:00:00.000000",
+ "modified": "2026-12-31 10:32:00.164061",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "name": "Mit Deputation Love Offering",

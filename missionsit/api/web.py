@@ -191,9 +191,11 @@ def submit_prayer_request(
 	if is_blocked(email):
 		return {"received": 1}
 
-	frappe.get_doc(
+	prayer = frappe.get_doc(
 		{
 			"doctype": PRAYER,
+			# Empty, not left out: Frappe would fill in a signed-in missionary's default.
+			"missionary": "",
 			"request_title": title,
 			"request_text": _clean(request_text, 2000),
 			"category": category if category in _options(PRAYER, "category") else None,
@@ -206,7 +208,9 @@ def submit_prayer_request(
 			"submitter_email": email,
 			"show_name": 1 if name and frappe.utils.cint(show_name) else 0,
 		}
-	).insert(ignore_permissions=True)
+	)
+	prayer.flags.from_public_form = True
+	prayer.insert(ignore_permissions=True)
 	return {"received": 1}
 
 

@@ -4,7 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-22 10:11:00",
+ "modified": "2026-12-31 10:32:00.164061",
  "modified_by": "Administrator",
  "module": "Mit Deputation",
  "owner": "Administrator",
@@ -79,13 +79,14 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "Received",
    "fieldname": "status",
    "fieldtype": "Select",
-   "label": "Status",
-   "options": "Received\nAnswering\nSent\nApproved\nDeclined",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "default": "Received"
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Received\nAnswering\nSent\nApproved\nDeclined"
   },
   {
    "fieldname": "received_on",
@@ -100,11 +101,12 @@
    "label": "Due"
   },
   {
+   "depends_on": "eval:doc.sent_on",
    "fieldname": "sent_on",
    "fieldtype": "Date",
-   "read_only": 1,
-   "depends_on": "eval:doc.sent_on",
-   "label": "Sent Back"
+   "label": "Sent Back",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "section_break_1",

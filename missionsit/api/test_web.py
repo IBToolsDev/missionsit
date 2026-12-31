@@ -131,6 +131,17 @@ class TestWeb(IntegrationTestCase):
 		added.reload()
 		self.assertTrue(added.church)
 
+	def test_a_missionary_who_gives_no_name_stays_unnamed_on_the_wall(self):
+		user, missionary = make_missionary("web-unnamed")
+		frappe.set_user(user)
+		with patch.object(web, "_portal_on", return_value=True):
+			web.submit_prayer_request("Web Unnamed Prayer")
+		own = frappe.get_doc({"doctype": "Mit Prayer Request", "request_title": "Web Desk Prayer"}).insert()
+		frappe.set_user("Administrator")
+		self.assertEqual(own.missionary, missionary)
+		sent = frappe.get_doc("Mit Prayer Request", {"request_title": "Web Unnamed Prayer"})
+		self.assertEqual((sent.missionary or None, sent.show_name), (None, 0))
+
 	def test_the_forms_drop_what_a_blocked_sender_sends(self):
 		sender = frappe.get_doc(
 			{"doctype": "Mit Web App Blocked Sender", "sender": "@blocked.example.com"}

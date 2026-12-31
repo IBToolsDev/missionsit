@@ -94,6 +94,36 @@ class TestPublicTrips(IntegrationTestCase):
 		self.assertEqual(self.shown(), [])
 		self.assertRaises(frappe.ValidationError, self.apply, trip.name)
 
+	def test_each_accepted_applicant_joins_the_team_with_their_details(self):
+		trip = make_trip("Family").name
+		person = {"doctype": APPLICATION, "trip": trip, "email": "family@example.com", "phone": "555-0100"}
+		for name in ("Ann Family", "Ben Family", " ann  family"):
+			application = frappe.get_doc({**person, "applicant_name": name, "date_of_birth": "1990-05-01"})
+			application.emergency_contact = "Grandma, 555-0199"
+			application.insert()
+			application.status = "Accepted"
+			application.save()
+		fields = ["full_name", "status", "phone", "date_of_birth", "emergency_contact_name"]
+		team = frappe.get_all(
+			"Mit Trips Participant", {"trip": trip}, fields, order_by="full_name", as_list=1
+		)
+		details = ("Accepted", "555-0100", frappe.utils.getdate("1990-05-01"), "Grandma, 555-0199")
+		self.assertEqual([tuple(row) for row in team], [("Ann Family", *details), ("Ben Family", *details)])
+
+	def test_somebody_who_applies_again_keeps_their_record(self):
+		trip = make_trip("Again").name
+		person = {"doctype": "Mit Trips Participant", "trip": trip, "full_name": "Ann Again"}
+		person.update({"email": "again@example.com", "phone": "555-0111", "status": "Dropped"})
+		member = frappe.get_doc(person).insert()
+		application = frappe.get_doc({"doctype": APPLICATION, "trip": trip, "applicant_name": "Ann Again"})
+		application.update({"email": "again@example.com", "phone": "555-0122", "status": "Accepted"})
+		application.date_of_birth = "1990-05-01"
+		application.insert()
+		member.reload()
+		self.assertEqual((member.status, member.phone), ("Accepted", "555-0111"))
+		self.assertTrue(member.date_of_birth)
+		self.assertEqual(frappe.db.count("Mit Trips Participant", {"trip": trip}), 1)
+
 	def test_only_an_open_public_trip_takes_applications(self):
 		trip = make_trip("Open")
 		self.assertTrue(frappe.db.exists(APPLICATION, self.apply(trip.name)["name"]))

@@ -148,13 +148,14 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "Draft",
    "fieldname": "status",
    "fieldtype": "Select",
-   "label": "Status",
-   "options": "Draft\nScheduled\nSent",
-   "default": "Draft",
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nScheduled\nSent"
   },
   {
    "fieldname": "scheduled_date",
@@ -181,6 +182,7 @@
    "fieldname": "sent_date",
    "fieldtype": "Datetime",
    "label": "Sent Date",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -191,6 +193,7 @@
    "fieldname": "recipients_count",
    "fieldtype": "Int",
    "label": "Recipients",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -221,7 +224,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-31 08:00:24.807388",
+ "modified": "2026-12-31 10:32:00.164061",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Email Campaign",

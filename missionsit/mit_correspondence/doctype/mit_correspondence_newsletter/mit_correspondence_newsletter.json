@@ -113,6 +113,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Draft\nSent"
   },
   {
@@ -124,7 +125,8 @@
    "description": "Anyone can read it at its own link, /newsletter/ and its Web ID, if the missionary's profile is published.",
    "fieldname": "publish_on_web",
    "fieldtype": "Check",
-   "label": "Publish on Web"
+   "label": "Publish on Web",
+   "no_copy": 1
   },
   {
    "depends_on": "eval:doc.web_id",
@@ -159,7 +161,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-31 08:44:09.840548",
+ "modified": "2026-12-31 10:32:00.164061",
  "modified_by": "Administrator",
  "module": "Mit Correspondence",
  "name": "Mit Correspondence Newsletter",
