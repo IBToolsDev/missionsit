@@ -11,6 +11,7 @@ def after_install():
 	_seed_partnership_stages()
 	_seed_default_fund()
 	_set_up_ai_governance()
+	_read_signups()
 
 
 def _seed_partnership_stages():
@@ -36,6 +37,15 @@ def _seed_default_fund():
 				"status": "Active",
 			}
 		).insert(ignore_permissions=True)
+
+
+def _read_signups():
+	"""Start Member Signups at what the site already allows."""
+	from missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web_app_settings import (
+		read_signups,
+	)
+
+	read_signups()
 
 
 def _set_up_ai_governance():

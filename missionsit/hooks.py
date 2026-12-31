@@ -14,6 +14,8 @@ add_to_apps_screen = [
 		"logo": "/assets/frappe/images/frappe-framework-logo.svg",
 		"title": "MissionsIT",
 		"route": "/desk/overview",
+		# Frappe sends an account to its only tile after sign-in, and the desk refuses one without a desk role.
+		"has_permission": "frappe.permissions.is_system_user",
 	}
 ]
 
@@ -111,6 +113,9 @@ after_migrate = [
 
 after_app_uninstall = "missionsit.ai.flow_switch.forget_missing_blocked_doctypes"
 
+# Church and agency accounts have no desk, so they open on their records in the Member Portal.
+get_website_user_home_page = "missionsit.api.portal.get_account_home_page"
+
 website_route_rules = [
 	{"from_route": "/donate/<slug>", "to_route": "donate"},
 	# A Short Link (mit_web_app_short_link.py).
@@ -127,6 +132,10 @@ website_route_rules = [
 ]
 
 doc_events = {
+	# Member Signups in the Web App Settings follows Disable signups here.
+	"Website Settings": {
+		"on_update": "missionsit.mit_configs.doctype.mit_configs_web_app_settings.mit_configs_web_app_settings.read_signups",
+	},
 	# A table row stays on its own record (missionsit.missionary_scope).
 	"*": {
 		"before_validate": "missionsit.missionary_scope.keep_row_on_its_record",
@@ -137,7 +146,10 @@ doc_events = {
 	# trip expenses (mit_trips.py).
 	# Gifts and expenses post their own General Ledger lines (missionsit.mit_stewardship.ledger).
 	"Mit Stewardship Expense": {
-		"before_validate": "missionsit.missionary_scope.fill_own_missionary",
+		"before_validate": [
+			"missionsit.missionary_scope.fill_own_missionary",
+			"missionsit.mit_trips.doctype.mit_trips.mit_trips.fill_trip_missionary",
+		],
 		"validate": [
 			"missionsit.mit_trips.doctype.mit_trips.mit_trips.require_trip_for_trip_leader",
 			"missionsit.mit_stewardship.ledger.check_accounts",

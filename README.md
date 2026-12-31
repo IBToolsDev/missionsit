@@ -79,7 +79,7 @@
 - Each online gift is recorded as a donation only when the gateway charged exactly what the giver chose, and the giver gets a receipt by email. A charge that differs waits under Online gifts to check for an admin to record or close
 - Themed campaigns (peer-to-peer, special project, matching) with their own goal and running total
 - Publishable missionary profile pages with a headline, photo, field summary and bio
-- A member portal with signups, donations and trip applications that each sending organization can turn on
+- A member portal with signups, donations and trip applications that each sending organization can turn on. Member Signups is the same switch as Disable signups in Website Settings. Church and agency accounts open on Your work there, which lists the records they may read
 
 ### Trips
 - Short-term trip planning: destination, dates, per-person cost and status
@@ -258,6 +258,8 @@ bench --site your-site.localhost set-config missions_map_style "https://tiles.ex
 ```
 
 `bench build` runs the build for you through the root `package.json`. In the desk, **Web App** opens a home page for running it: switch signups, online giving, trip applications, prayer requests, Marketplace posts, the contact form and update signups on or off, and see what is still missing before it looks finished.
+
+The desk home pages load Vue, Leaflet and their font from `missionsit/public/vendor`, not from other websites. Only the map pictures come from outside, from OpenStreetMap.
 
 The same switches, the web app's title, welcome and footer, and the email that contact messages go to are in **Configs > Web App Settings**. The Web App module also keeps what the web app shows and what comes in through it:
 
