@@ -72,9 +72,11 @@
    "label": "Cover & Intro"
   },
   {
+   "description": "Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.",
    "fieldname": "cover_image",
    "fieldtype": "Attach Image",
-   "label": "Cover Photo"
+   "label": "Cover Photo",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "column_break_cover",
@@ -176,7 +178,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-20 09:46:24.634109",
+ "modified": "2026-12-31 08:44:09.840548",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Update",
