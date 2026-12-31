@@ -12,6 +12,7 @@ from frappe.tests import IntegrationTestCase
 from missionsit.api import web
 from missionsit.mit_prayer_wall.doctype.mit_prayer_alert import mit_prayer_alert
 from missionsit.mit_prayer_wall.doctype.mit_prayer_update import mit_prayer_update
+from missionsit.patches import date_answered_prayers
 
 REQUEST = "Mit Prayer Request"
 LOG = "Mit Prayer Log"
@@ -113,6 +114,42 @@ class TestPrayerWallRecords(IntegrationTestCase):
 		form.request_text = "Saved after someone prayed."
 		form.save()
 		self.assertEqual(frappe.db.get_value(REQUEST, form.name, "prayed_count"), result["prayed"])
+
+	def test_an_answered_request_is_dated(self):
+		request = make({"doctype": REQUEST, "request_title": "Pray Dated", "missionary": self.a})
+		self.assertIsNone(request.date_answered)
+		request.status = "Answered"
+		request.save()
+		self.assertEqual(str(request.date_answered), frappe.utils.today())
+		request.status = "Active"
+		request.save()
+		self.assertIsNone(request.date_answered)
+		request.update({"status": "Answered", "date_answered": "2026-01-05"}).save()
+		self.assertEqual(str(request.date_answered), "2026-01-05")
+
+	def test_patch_dates_answered_requests(self):
+		changed, praised = (
+			make(
+				{"doctype": REQUEST, "request_title": title, "missionary": self.a, "status": "Answered"}
+			).name
+			for title in ("Pray Changed", "Pray Praised")
+		)
+		make(
+			{
+				"doctype": PRAISE,
+				"praise_title": "Praised",
+				"missionary": self.a,
+				"prayer_request": praised,
+				"praise_date": "2026-02-01",
+				"story": "Answered.",
+			}
+		)
+		for name in (changed, praised):
+			values = {"date_answered": None, "modified": "2026-03-01 08:00:00"}
+			frappe.db.set_value(REQUEST, name, values, update_modified=False)
+		date_answered_prayers.execute()
+		days = [str(frappe.db.get_value(REQUEST, name, "date_answered")) for name in (changed, praised)]
+		self.assertEqual(days, ["2026-03-01", "2026-02-01"])
 
 	def test_missionary_sees_and_logs_only_own_requests(self):
 		frappe.set_user(self.user_a)

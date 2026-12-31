@@ -4,7 +4,7 @@
 """Need: a need a missionary posts for churches, agencies and supporters to answer.
 
 Every member reads it; only its missionary changes it. Answers come as Responses, and an accepted response
-marks the need Met.
+marks the need Met until it is withdrawn.
 """
 
 import frappe

@@ -42,6 +42,14 @@ class TestTentmakerRecords(IntegrationTestCase):
 		self.assertNotIn(theirs.name, seen)
 		self.assertFalse(frappe.has_permission(INCOME, "read", theirs.name))
 
+	def test_a_job_cannot_end_before_it_starts(self):
+		job = frappe.get_doc(JOB, make_tentmaker("backwards")[2])
+		job.update({"start_date": today(), "end_date": add_days(today(), -1)})
+		self.assertRaisesRegex(frappe.ValidationError, "cannot be before", job.save)
+		job.reload()
+		job.update({"start_date": today(), "end_date": None})
+		job.save()
+
 	def test_record_links_only_to_its_own_tentmakers_work(self):
 		_, tentmaker, _ = make_tentmaker("links")
 		_, _, their_job = make_tentmaker("links-other")

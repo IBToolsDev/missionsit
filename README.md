@@ -137,7 +137,7 @@
 - The home shows the texts, cards and planned pieces going out next, the newest testimonies, and the cards, texts and plans that are late
 
 ### Prayer
-- Prayer requests from a missionary, with a category and a status so answered prayer can be marked
+- Prayer requests from a missionary, with a category and a status so answered prayer can be marked. Marking one Answered dates it today unless you give another day
 - Prayer teams built from supporters; a request can be shared with the team or kept private
 - Prayer updates post progress and answers to the people praying. Email to team sends one to its prayer team, by Email Consent as with alerts, and marks it Sent
 - Prayer log records who prayed for which request and when; the wall shows how many prayed this week
@@ -180,9 +180,9 @@
 ### Marketplace
 - Listings posted by churches, organizations and missionaries: ministry opportunities, resources and short-term housing, with map location and host church
 - Providers kept once (church, agency, business or person) and linked from their listings, goods, events, volunteers and vouchers
-- Requests: a missionary asks to use a listing, claim a good or join an event; the person who posted it, a missionary too, reads the requests, and only they or an admin approve, decline or reply. An event counts its places left. A good goes to as many requests as its quantity says
+- Requests: a missionary asks to use a listing, claim a good or join an event; the person who posted it, a missionary too, reads the requests, and only they or an admin approve, decline or reply. An event counts its places left, and an approval that goes over them gives a warning. A good goes to as many requests as its quantity says
 - Reviews read by every member, which give each listing its average rating; flags for listings that are closed, wrong or unsafe
-- Needs a missionary posts for churches and supporters to answer; an accepted response marks the need met
+- Needs a missionary posts for churches and supporters to answer; an accepted response marks the need met, and the need opens again if that response is withdrawn
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings
 
 ### Stewardship

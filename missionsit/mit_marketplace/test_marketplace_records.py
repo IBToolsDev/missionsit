@@ -96,7 +96,32 @@ class TestMarketplaceRecords(IntegrationTestCase):
 		self.assertEqual(response.missionary, missionary)
 		response.status = "Accepted"
 		response.save()
-		self.assertEqual(frappe.db.get_value(need.doctype, need.name, "status"), "Met")
+
+		def status() -> str:
+			return frappe.db.get_value(need.doctype, need.name, "status")
+
+		self.assertEqual(status(), "Met")
+		second = make(
+			{
+				"doctype": response.doctype,
+				"need": need.name,
+				"offered_by": "Another church",
+				"offer": "A van",
+				"status": "Accepted",
+			}
+		)
+		response.status = "Withdrawn"
+		response.save()
+		self.assertEqual(status(), "Met", "the second offer still stands")
+		second.delete()
+		self.assertEqual(status(), "Open")
+
+		response.status = "Accepted"
+		response.save()
+		frappe.db.set_value(need.doctype, need.name, "status", "Closed")
+		response.status = "Declined"
+		response.save()
+		self.assertEqual(status(), "Closed")
 
 	def test_event_counts_its_places_left(self):
 		_, missionary = make_missionary("market-event")
@@ -121,6 +146,44 @@ class TestMarketplaceRecords(IntegrationTestCase):
 		)
 		event.reload()
 		self.assertEqual((event.places_left, event.status), (0, "Full"))
+
+	def test_an_approval_over_the_places_left_gives_a_warning(self):
+		_, missionary = make_missionary("market-over")
+
+		def make_event(name: str, capacity: int):
+			return make(
+				{
+					"doctype": "Mit Marketplace Event",
+					"event_name": name,
+					"start_date": frappe.utils.today(),
+					"status": "Open",
+					"capacity": capacity,
+				}
+			)
+
+		def warnings(change) -> list[str]:
+			frappe.clear_messages()
+			change()
+			return [m["message"] for m in frappe.get_message_log() if "more than the places" in m["message"]]
+
+		event, other = make_event("Over dinner", 3), make_event("Other dinner", 9)
+		asked = {"doctype": REQUEST, "missionary": missionary, "request_for": "Event", "event": event.name}
+		first = make({**asked, "people": 2})
+		late = make({**asked, "people": 3})
+		first.status = "Approved"
+		self.assertEqual(warnings(first.save), [])
+		late.status = "Approved"
+		self.assertEqual(warnings(late.save), ["This is 2 more than the places left for the event."])
+		self.assertEqual(warnings(late.save), [], "nobody was added")
+
+		late.event = other.name
+		self.assertEqual(warnings(late.save), [])
+		event.reload()
+		other.reload()
+		self.assertEqual((event.places_left, event.status, other.places_left), (1, "Open", 6))
+		late.delete()
+		other.reload()
+		self.assertEqual(other.places_left, 9)
 
 	def test_a_good_goes_to_as_many_requests_as_there_are(self):
 		_, missionary = make_missionary("market-good")

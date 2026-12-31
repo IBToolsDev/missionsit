@@ -6,7 +6,8 @@
 Only the one record asked for is kept, and the request takes its title from it. The user who posted that
 record is kept as its provider user, who reads the requests for what they posted
 (missionsit.mit_marketplace.permissions). Only they or an admin approve, decline or reply. An approved request for an event takes its
-people from the event's places left. A good goes to as many requests as its quantity says, one when it says none.
+people from the event's places left, and an approval that goes over them gives a warning. A good goes to as
+many requests as its quantity says, one when it says none.
 """
 
 import frappe
@@ -49,6 +50,7 @@ class MitMarketplaceRequest(Document):
 		check_date_order(self, "from_date", "to_date")
 		self.check_who_answers()
 		self.check_still_to_be_had()
+		self.warn_over_places()
 
 	def check_who_answers(self) -> None:
 		"""Let only the person who posted what is asked for, or an admin, answer the request. The missionary
@@ -95,12 +97,26 @@ class MitMarketplaceRequest(Document):
 		if frappe.db.count(self.doctype, others) >= max(quantity or 1, 1):
 			frappe.throw(_("{0} already went to another request.").format(self.request_title))
 
+	def warn_over_places(self) -> None:
+		"""Say so when an approval goes over the event's places. The provider may have room after all."""
+		if not self.event or self.status not in TAKEN:
+			return
+		before = self.get_doc_before_save()
+		had = before.people if before and before.status in TAKEN and before.event == self.event else 0
+		added = (self.people or 0) - (had or 0)
+		left = frappe.get_doc(TARGETS["Event"][1], self.event).get_places_left()
+		if left is not None and added > left:
+			frappe.msgprint(
+				_("This is {0} more than the places left for the event.").format(added - left),
+				indicator="orange",
+			)
+
 	def on_update(self):
-		self.update_event()
+		before = self.get_doc_before_save()
+		for event in {self.event, before and before.event} - {None, ""}:
+			frappe.get_doc(TARGETS["Event"][1], event).update_places()
 
-	def on_trash(self):
-		self.update_event()
-
-	def update_event(self) -> None:
+	def after_delete(self):
+		# After, not on_trash: the event counts the requests still in the database.
 		if self.event:
-			frappe.get_doc("Mit Marketplace Event", self.event).update_places()
+			frappe.get_doc(TARGETS["Event"][1], self.event).update_places()
