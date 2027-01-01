@@ -5,7 +5,7 @@
 
 They are shared like the Directory's lists: every missionary reads them and may add to them, and each
 changes only what they added. Persecuted Church is not one of them: it is kept to its own missionary
-(missionsit.missionary_scope), so a believer under pressure is never shown to anyone else.
+(missionsit.reach), so a believer under pressure is never shown to anyone else.
 """
 
 import frappe

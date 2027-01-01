@@ -4,7 +4,7 @@
 """What every outreach record shares: it belongs to one missionary, and links only to that missionary's work.
 
 Projects, activities, partners, target areas, groups, lessons, decisions and the other outreach lists each
-name a missionary, so a missionary reads only their own (missionsit.missionary_scope). A record that a
+name a missionary, so a missionary reads only their own (missionsit.reach). A record that a
 Missionary makes is under their own name (fill_own_missionary). A partner or a milestone takes its
 missionary from its project, and a follow-up from its decision, which the user must be able to read. A link field checks only that the record exists, so each record also refuses a
 project, group, campaign or other outreach record of another missionary.

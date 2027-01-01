@@ -24,11 +24,3 @@ class MitDeputationMissionsConference(Document):
 			frappe.throw(_("The conference cannot end before it starts."))
 		if not self.end_date:
 			self.end_date = self.start_date
-
-
-def get_permission_query_conditions(user: str) -> str:
-	return permissions.query_conditions("Mit Deputation Missions Conference", user)
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	return permissions.has_missionary_permission(doc, user, permission_type)

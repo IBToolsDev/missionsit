@@ -3,7 +3,7 @@
 
 """Persecuted Church: a believer, pastor, family, church or ministry under pressure for the faith.
 
-It is kept private: only its missionary and the admins read it (missionsit.missionary_scope), and it is
+It is kept private: only its missionary and the staff of their organization read it (missionsit.reach), and it is
 named by a first name or an alias and a region, never by a full name or a town.
 """
 

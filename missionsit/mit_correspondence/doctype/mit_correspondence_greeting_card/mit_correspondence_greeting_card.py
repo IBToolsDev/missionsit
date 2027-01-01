@@ -6,7 +6,7 @@
 For a birthday or an anniversary the occasion date comes from the supporter. The Send By Date is a few days
 before it for a card by post, so the card arrives in time. The first time a card is marked Sent it writes one
 Correspondence Log entry. The card belongs to its missionary, and the supporter must be theirs
-(missionsit.missionary_scope).
+(missionsit.reach).
 """
 
 import frappe

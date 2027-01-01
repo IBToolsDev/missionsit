@@ -5,7 +5,7 @@
 
 It counts the characters, the texts each person gets, and the people on the list who have a mobile number and
 are not marked Do Not Contact. Missionsit does not send texts itself yet: the missionary sends the message from
-their phone and marks it Sent. The message belongs to its missionary (missionsit.missionary_scope).
+their phone and marks it Sent. The message belongs to its missionary (missionsit.reach).
 """
 
 import math

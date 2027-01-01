@@ -5,15 +5,13 @@
 
 Housing, travel, checkups, debriefs and the other furlough lists each name a Furlough. Their missionary
 always comes from it, so a missionary reads only the records of their own furloughs
-(missionsit.missionary_scope), and cannot add a record to another missionary's furlough.
+(missionsit.reach), and cannot add a record to another missionary's furlough.
 """
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate
-
-from missionsit.missionary_scope import missionary_for
 
 FURLOUGH = "Mit Furlough"
 
@@ -29,14 +27,7 @@ class FurloughRecord(Document):
 			self.missionary = frappe.db.get_value(FURLOUGH, self.furlough, "missionary")
 
 	def validate(self):
-		self.check_furlough_in_reach()
 		self.check_date_range()
-
-	def check_furlough_in_reach(self) -> None:
-		"""Refuse a Missionary a furlough that is not their own."""
-		own = missionary_for(frappe.session.user)
-		if own is not None and self.missionary != own:
-			frappe.throw(_("Choose one of your own furloughs."), frappe.PermissionError)
 
 	def check_date_range(self) -> None:
 		"""Refuse an end before its start."""

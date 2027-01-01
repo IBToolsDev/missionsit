@@ -14,6 +14,7 @@ from frappe.tests import IntegrationTestCase
 from missionsit.api import portal, portal_forms
 from missionsit.mit_configs.editor.api import preview
 from missionsit.test_member_portal import CHURCH, MISSIONARY, TRIP, make, make_user
+from missionsit.test_tentmaker_scope import serve
 
 SUPPORTER = "Mit Contacts Supporter"
 PARTICIPANT = "Mit Trips Participant"
@@ -137,6 +138,7 @@ class TestPortalForms(IntegrationTestCase):
 
 		frappe.set_user("Administrator")
 		care = make_user("care-form", "Member Care")
+		serve(care, self.record)
 		frappe.set_user(care)
 		form = portal_forms.get_form(MISSIONARY, self.record)
 		self.assertNotIn("is_verified", [df["fieldname"] for df in form["fields"]])

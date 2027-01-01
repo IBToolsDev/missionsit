@@ -28,11 +28,3 @@ class MitDeputationLoveOffering(Document):
 		permissions.set_own_missionary(self)
 		if self.amount is not None and self.amount < 0:
 			frappe.throw(_("An offering cannot be less than zero."))
-
-
-def get_permission_query_conditions(user: str) -> str:
-	return permissions.query_conditions("Mit Deputation Love Offering", user)
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	return permissions.has_missionary_permission(doc, user, permission_type)

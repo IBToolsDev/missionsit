@@ -5,7 +5,7 @@
 
 Email Campaigns and Postal Mailings send to a list instead of to every supporter. Add supporters takes the
 missionary's active supporters by how they like to hear from you. A list holds only its missionary's own
-supporters (missionsit.missionary_scope).
+supporters (missionsit.reach).
 """
 
 import frappe

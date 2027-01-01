@@ -74,11 +74,3 @@ def book_visit(name: str) -> str:
 	request.status = "Booked"
 	request.save()
 	return visit.name
-
-
-def get_permission_query_conditions(user: str) -> str:
-	return permissions.query_conditions("Mit Deputation Meeting Request", user)
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	return permissions.has_missionary_permission(doc, user, permission_type)

@@ -14,6 +14,7 @@ from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_missionary.page.missionary import missionary as home
 from missionsit.module_home import month_keys
 from missionsit.patches import count_report_periods_once
+from missionsit.test_tentmaker_scope import serve
 
 VACCINATION = "Mit Missionary Vaccination"
 CHECK_IN = "Mit Missionary Member Care Check-in"
@@ -87,6 +88,7 @@ class TestMissionaryRecords(IntegrationTestCase):
 		other_user, _ = make_missionary("records-private-other")
 		care = make_user("care", "Member Care")
 		admin = make_user("org-admin", "Organization Admin")
+		serve(care, missionary)
 		by_care = check_in(missionary, 30)
 		frappe.set_user(user)
 		own = frappe.get_doc({"doctype": CHECK_IN, "check_in_date": today()}).insert()
@@ -227,6 +229,7 @@ class TestMissionaryRecords(IntegrationTestCase):
 		other_user, _ = make_missionary("records-health-private-other")
 		care = make_user("health-care", "Member Care")
 		admin = make_user("health-org-admin", "Organization Admin")
+		serve(care, missionary)
 		by_care = make(
 			{
 				"doctype": HEALTH,
