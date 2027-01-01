@@ -147,6 +147,19 @@ class TestOverview(IntegrationTestCase):
 			)
 		self.assertEqual(overview.card_payload("Pledges Committed")["value"], before + 2)
 
+	def test_the_donations_card_adds_up_one_currency_and_says_so(self):
+		user, missionary = make_missionary("overview-donations")
+		supporter = make(
+			{"doctype": "Mit Contacts Supporter", "full_name": "Giver of two", "missionary": missionary}
+		).name
+		gift = {"doctype": "Mit Stewardship Donation", "supporter": supporter, "missionary": missionary}
+		for amount, currency in ((40, "USD"), (2.5, "USD"), (9000, "KES")):
+			make({**gift, "amount": amount, "currency": currency, "donation_date": today()})
+		frappe.set_user(user)
+		card = overview.card_payload("Donations")
+		self.assertEqual((card["value"], card["currency"]), (42.5, "USD"))
+		self.assertIn("1 amount ", card["note"])
+
 	def test_every_trend_on_the_menu_can_be_read(self):
 		for subject in overview.TRENDS_MENU:
 			for view in subject["views"]:

@@ -23,6 +23,7 @@ from frappe.utils import flt
 from missionsit.mit_deputation import permissions
 from missionsit.mit_deputation.doctype.mit_deputation_church_map.mit_deputation_church_map import map_access
 from missionsit.mit_directory.api import _lat_lng
+from missionsit.mit_marketplace.doctype.mit_marketplace_need.mit_marketplace_need import check_date_order
 
 ROUTE = "Mit Deputation Route Plan"
 CHURCH = "Mit Directory Church"
@@ -39,6 +40,7 @@ class MitDeputationRoutePlan(Document):
 
 	def validate(self):
 		permissions.set_own_missionary(self)
+		check_date_order(self, "start_date", "end_date")
 		self.work_out_distances()
 
 	def work_out_distances(self):
