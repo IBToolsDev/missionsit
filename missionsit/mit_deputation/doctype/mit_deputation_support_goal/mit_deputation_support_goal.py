@@ -96,11 +96,3 @@ def refresh_progress(name: str) -> dict:
 	goal.work_out_progress()
 	goal.db_update()
 	return {"pledged_monthly": goal.pledged_monthly, "percent_reached": goal.percent_reached}
-
-
-def get_permission_query_conditions(user: str) -> str:
-	return permissions.query_conditions(GOAL, user)
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	return permissions.has_missionary_permission(doc, user, permission_type)

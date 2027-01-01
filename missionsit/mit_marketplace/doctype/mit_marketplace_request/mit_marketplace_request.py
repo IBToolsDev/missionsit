@@ -14,8 +14,8 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from missionsit.missionary_scope import UNLIMITED_ROLES
 from missionsit.mit_marketplace.doctype.mit_marketplace_need.mit_marketplace_need import check_date_order
+from missionsit.reach import is_staff
 
 # What can be asked for: the field that names it, its doctype, and the field that titles it.
 TARGETS = {
@@ -56,7 +56,7 @@ class MitMarketplaceRequest(Document):
 		"""Let only the person who posted what is asked for, or an admin, answer the request. The missionary
 		who asked may ask again, cancel, and mark an approved request used."""
 		user = frappe.session.user
-		if self.flags.ignore_permissions or set(UNLIMITED_ROLES) & set(frappe.get_roles(user)):
+		if self.flags.ignore_permissions or is_staff(user, self.doctype, "write"):
 			return
 		before = self.get_doc_before_save()
 		if user == self.provider_user:

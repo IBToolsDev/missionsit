@@ -14,7 +14,8 @@ so the list never shows more than the contact records themselves do.
 
 import frappe
 
-from missionsit.missionary_scope import fill_own_missionary, has_own_permission, is_new, own_conditions
+from missionsit import reach
+from missionsit.missionary_scope import fill_own_missionary
 
 ALL = "Mit Contacts All"
 
@@ -107,7 +108,7 @@ def get_permission_query_conditions(user: str | None = None, doctype: str | None
 	kinds = get_readable_kinds(user)
 	if not kinds:
 		return "1=0"
-	conditions = [own_conditions(user, ALL)]
+	conditions = [reach.conditions(user, ALL)]
 	if len(kinds) < len(CONTACT_DOCTYPES):
 		conditions.append(
 			f"`tab{ALL}`.`contact_doctype` in ({', '.join(frappe.db.escape(k) for k in kinds)})"
@@ -118,8 +119,8 @@ def get_permission_query_conditions(user: str | None = None, doctype: str | None
 def has_permission(doc, ptype=None, user=None) -> bool:
 	"""has_permission: the user's own row, of a kind of contact they may read."""
 	user = user or frappe.session.user
-	if not has_own_permission(doc, ptype, user):
+	if not reach.has_permission(doc, ptype, user):
 		return False
 	if doc.get("contact_doctype") not in CONTACT_DOCTYPES:
-		return is_new(doc, ptype)
+		return reach.is_new(doc, ptype)
 	return bool(frappe.has_permission(doc.contact_doctype, "read", user=user))

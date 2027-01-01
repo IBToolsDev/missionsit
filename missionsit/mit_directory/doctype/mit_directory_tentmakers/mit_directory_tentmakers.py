@@ -4,7 +4,7 @@
 """Tentmaker: one tentmaker's own record, which their jobs and skills name as their tentmaker.
 
 A tentmaker works a trade or runs a business abroad, and the work gives them a reason to live there. A
-Tentmaker user reads and changes only the record whose User is theirs (missionsit.tentmaker_scope).
+Tentmaker user reads and changes only the record whose User is theirs (missionsit.reach).
 """
 
 import frappe

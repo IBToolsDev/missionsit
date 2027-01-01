@@ -6,7 +6,7 @@
 A day's focus is a request, a person, a city, a ministry or anything else. Fill from requests puts the
 missionary's active requests shared with the team on the free days. The calendar prints as a month grid
 (the Mit Prayer Calendar print format), and Email to team sends it to each member of the prayer team. The
-calendar belongs to its missionary (missionsit.missionary_scope).
+calendar belongs to its missionary (missionsit.reach).
 """
 
 import calendar

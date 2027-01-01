@@ -3,9 +3,10 @@
 
 """Help Request: a question to the office about using MissionsIT, and its answer.
 
-A Missionary reaches only the requests they asked themselves. The scope is the user, not the Missionary
-record, so that someone whose record is not set up yet can still ask. Only admins write the answer
-(permission level 1). The person who asked gets a bell notice when it is answered, and a good answer can
+Everyone who works in the app asks, and reaches only the requests they asked themselves. The scope is the user,
+not the Missionary record, so that someone whose record is not set up yet can still ask. Organization Admins
+and Web Managers write the answers (permission level 1) for the missionaries they serve, and for anyone who is
+not a missionary. The person who asked gets a bell notice when it is answered, and a good answer can
 become a draft FAQ question for everyone.
 """
 
@@ -14,7 +15,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import escape_html, strip_html, today
 
-from missionsit.missionary_scope import MISSIONARY, is_new, missionary_for
+from missionsit import reach
+from missionsit.reach import MISSIONARY
 
 REQUEST = "Mit Configs Help Request"
 FAQ = "Mit Configs Faq"
@@ -90,19 +92,27 @@ def make_faq(name: str) -> str:
 	return faq.name
 
 
+def _answers(user: str) -> bool:
+	"""Whether a role lets *user* write the answers, which are at permission level 1."""
+	roles = frappe.get_roles(user)
+	rows = frappe.get_meta(REQUEST).permissions
+	return any(row.permlevel == 1 and row.write and row.role in roles for row in rows)
+
+
 def asked_conditions(user: str | None = None, doctype: str | None = None) -> str:
-	"""permission_query_conditions: a Missionary's own requests."""
+	"""permission_query_conditions: the requests a user asked, and for the office those of its people."""
 	user = user or frappe.session.user
-	if missionary_for(user) is None:
+	if reach.is_unlimited(user):
 		return ""
-	return f"`tab{REQUEST}`.`asked_by` = {frappe.db.escape(user)}"
+	asked = f"`tab{REQUEST}`.`asked_by` = {frappe.db.escape(user)}"
+	return f"({asked} or {reach.conditions(user, REQUEST)})" if _answers(user) else asked
 
 
 def has_asked_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: a Missionary reads and changes only the requests they asked."""
+	"""has_permission: a person's own requests, and for the office those of its people."""
 	user = user or frappe.session.user
-	if missionary_for(user) is None:
+	if reach.is_unlimited(user) or doc.get("asked_by") == user:
 		return True
 	if not doc.get("asked_by"):
-		return is_new(doc, ptype)
-	return doc.asked_by == user
+		return reach.is_new(doc, ptype)
+	return _answers(user) and reach.has_permission(doc, ptype, user)

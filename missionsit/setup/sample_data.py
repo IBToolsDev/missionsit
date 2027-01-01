@@ -1130,6 +1130,27 @@ _MISSIONARY_RECORD_LINKS = {
 # A sample Member Care login. It reads every member care check-in, but no other missionary records.
 _MEMBER_CARE_LOGIN = {"email": "onesiphorus@example.com", "first_name": "Onesiphorus", "last_name": "of Ephesus"}
 
+# One login for each other role, to test the app as that person. Each has the email as the password.
+_STAFF_LOGINS = [
+	{"role": "Organization Admin",  "email": "org-admin@example.com",   "first_name": "James",     "last_name": "of Jerusalem"},
+	{"role": "Finance Manager",     "email": "finance@example.com",     "first_name": "Erastus",   "last_name": "the Treasurer"},
+	{"role": "Directory Manager",   "email": "directory@example.com",   "first_name": "Tychicus",  "last_name": "the Messenger"},
+	{"role": "Marketplace Manager", "email": "marketplace@example.com", "first_name": "Lydia",     "last_name": "the Merchant"},
+	{"role": "Web Manager",         "email": "web@example.com",         "first_name": "Tertius",   "last_name": "the Scribe"},
+	{"role": "Trip Leader",         "email": "trip-leader@example.com", "first_name": "Titus",     "last_name": "of Crete", "leads": "Macedonia Call 2026"},
+]
+
+# A church account and an agency account, each tied to its own church or organization by a User Permission.
+_PROFILE_LOGINS = [
+	{"role": "Church User", "email": "church@example.com", "first_name": "Sopater", "last_name": "of Berea", "allow": "Mit Directory Church", "church": "Berea Baptist Church"},
+	{"role": "Agency User", "email": "agency@example.com", "first_name": "Judas", "last_name": "Barsabas", "allow": "Mit Directory Organizations"},
+]
+
+# A second organization, to check that the admin of one does not see the records of the other.
+_OTHER_ORG = {"organization_name": "Alexandria Mission Board", "organization_type": "Mission Board"}
+_OTHER_ORG_LOGIN = {"email": "other-admin@example.com", "first_name": "Ananias", "last_name": "of Alexandria"}
+_OTHER_ORG_MISSIONARY = {"missionary": "Apollos of Alexandria", "email": "apollos@example.com", "first_name": "Apollos", "last_name": "of Alexandria"}
+
 
 # Lists that need only their links looked up by name: (doctype, the field that tells a record apart, rows).
 # A whole number in a date field is days from today. Links name a sample missionary, supporter, church,
@@ -1793,6 +1814,8 @@ def load_sample_data() -> None:
 	_ensure_teams(org)
 	_ensure_tentmakers(org)
 	_ensure_missionary_logins()
+	_ensure_staff_logins()
+	_ensure_other_organization()
 	_ensure_help_requests()
 	_ensure_church_shared()
 	frappe.db.commit()
@@ -4012,6 +4035,52 @@ def _ensure_missionary_logins() -> None:
 	for login in _MISSIONARY_LOGINS:
 		_ensure_missionary_login(login)
 	_ensure_user(_MEMBER_CARE_LOGIN, "Member Care")
+
+
+def _ensure_staff_logins() -> None:
+	"""A login for each other role: staff of the sample organization, a trip leader, and the two accounts that
+	keep one profile."""
+	for login in _STAFF_LOGINS:
+		_ensure_user(login, login["role"])
+		if login.get("leads") and _trip(login["leads"]):
+			_ensure_row("Mit Trips", _trip(login["leads"]), "leaders", login["email"])
+	org = _ORG["organization_name"]
+	for login in (*_STAFF_LOGINS, _MEMBER_CARE_LOGIN):
+		_ensure_row("Mit Directory Organizations", org, "staff", login["email"])
+	if not frappe.db.get_value("Mit Directory Organizations", org, "admin_user"):
+		frappe.db.set_value("Mit Directory Organizations", org, "admin_user", _STAFF_LOGINS[0]["email"])
+	for login in _PROFILE_LOGINS:
+		_ensure_user(login, login["role"])
+		value = org
+		if login.get("church"):
+			value = frappe.db.get_value("Mit Directory Church", {"church_name": login["church"]})
+		permission = {"user": login["email"], "allow": login["allow"], "for_value": value}
+		if value and not frappe.db.exists("User Permission", permission):
+			frappe.get_doc({"doctype": "User Permission", "apply_to_all_doctypes": 1, **permission}).insert(ignore_permissions=True)
+
+
+def _ensure_row(doctype: str, name: str, table: str, user: str) -> None:
+	"""Name *user* in the *table* of a record, once."""
+	doc = frappe.get_doc(doctype, name)
+	if not any(row.user == user for row in doc.get(table)):
+		doc.append(table, {"user": user})
+		doc.save(ignore_permissions=True)
+
+
+def _ensure_other_organization() -> None:
+	"""The second organization, with its own admin, one missionary, a supporter and a trip."""
+	org, login = _OTHER_ORG["organization_name"], _OTHER_ORG_MISSIONARY
+	_ensure_user(_OTHER_ORG_LOGIN, "Organization Admin")
+	if not frappe.db.exists("Mit Directory Organizations", org):
+		frappe.get_doc({"doctype": "Mit Directory Organizations", **_OTHER_ORG, "admin_user": _OTHER_ORG_LOGIN["email"]}).insert(ignore_permissions=True)
+	if not _missionary(login["missionary"]):
+		frappe.get_doc({"doctype": "Mit Directory Missionaries", "missionary_name": login["missionary"], "organization": org, "field_country": "Egypt", "status": "On Field"}).insert(ignore_permissions=True)
+	missionary = _missionary(login["missionary"])
+	_ensure_login(login, "Missionary", "Mit Directory Missionaries", missionary)
+	if not frappe.db.exists("Mit Contacts Supporter", {"missionary": missionary}):
+		frappe.get_doc({"doctype": "Mit Contacts Supporter", "full_name": "Zenas the Lawyer", "missionary": missionary}).insert(ignore_permissions=True)
+	if not frappe.db.exists("Mit Trips", {"trip_name": "Alexandria Teaching Trip"}):
+		frappe.get_doc({"doctype": "Mit Trips", "trip_name": "Alexandria Teaching Trip", "missionary": missionary, "destination": "Alexandria", "status": "Planning"}).insert(ignore_permissions=True)
 
 
 def _ensure_help_requests() -> None:

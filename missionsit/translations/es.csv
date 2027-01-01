@@ -2774,7 +2774,7 @@ Only churches that offer this to a visiting missionary.,Solo las iglesias que of
 Only people who can edit the portal settings can change these.,Solo quienes pueden editar la configuración del portal pueden cambiar esto.
 Only people who can edit the settings pages can change these.,Solo quienes pueden editar las páginas de ajustes pueden cambiar esto.
 Only people who can edit Web App Settings can change these.,Solo quienes pueden editar la Configuración de la aplicación web pueden cambiar esto.
-"Only the trip's missionary, trip leaders and admins see this section. It prints on the Trip Manifest.","Solo el misionero del viaje, los líderes del viaje y los administradores ven esta sección. Se imprime en el Manifiesto del viaje."
+"Only the trip's missionary, its leaders and System Managers see this section. It prints on the Trip Manifest.","Solo el misionero del viaje, sus líderes y los Administradores del sistema ven esta sección. Se imprime en el Manifiesto del viaje."
 "Only you see the desk link. To publish, open a Missionary Profile Page, fill in the headline, photo and summary, and tick Is Published. For sample people to try the site with, run the sample data loader (see the README).","Solo usted ve el enlace al escritorio. Para publicar, abra una Página de perfil del misionero, complete el titular, la foto y el resumen, y marque Publicado. Para tener personas de ejemplo con las que probar el sitio, ejecute el cargador de datos de ejemplo (vea el README)."
 Only your team sees this.,Solo su equipo ve esto.
 Open,Abierto
@@ -4936,3 +4936,12 @@ Delete Table,Eliminar tabla
 Type something...,Escriba algo...
 Table,Tabla
 Ministry Contacts,Contactos del ministerio
+Staff,Personal
+Finance Manager,Administrador de finanzas
+Directory Manager,Administrador del directorio
+Marketplace Manager,Administrador del mercado
+Web Manager,Administrador web
+A person with the Trip Leader role sees only the trips that name them here.,Una persona con el rol Líder del viaje solo ve los viajes que la nombran aquí.
+"Runs this organization in MissionsIT, and with the Organization Admin role sees its missionaries, tentmakers and trips.","Dirige esta organización en MissionsIT y, con el rol Administrador de la organización, ve a sus misioneros, a sus hacedores de tiendas y sus viajes."
+"The people who serve this organization. What each one sees of its missionaries, tentmakers and trips depends on their role, such as Finance Manager or Member Care.","Las personas que sirven a esta organización. Lo que cada una ve de sus misioneros, hacedores de tiendas y viajes depende de su rol, como Administrador de finanzas o Cuidado del misionero."
+"This record is for someone you do not serve. Choose one of your own, or ask a System Manager.",Este registro es de alguien a quien usted no sirve. Elija uno de los suyos o pida ayuda a un Administrador del sistema.

@@ -6,7 +6,7 @@ newsletters and talks.
 
 Who May Read It says where a testimony may go. A Public testimony needs the agreement of the people in it,
 and one marked Not to Share cannot be marked used. Each keeps where it was used, so the same one is not told
-twice to the same people. It belongs to its missionary (missionsit.missionary_scope), and is not the Web
+twice to the same people. It belongs to its missionary (missionsit.reach), and is not the Web
 App's Story, which is for the public site.
 """
 

@@ -5,7 +5,7 @@
 church.
 
 Entries come from the desk, from a Gift Thank You marked Thanked and from a Postal Mailing marked sent. An
-entry belongs to its missionary: a Missionary's own, or else the supporter's (missionsit.missionary_scope).
+entry belongs to its missionary: a Missionary's own, or else the supporter's (missionsit.reach).
 """
 
 import frappe
@@ -25,9 +25,6 @@ class MitCorrespondenceLog(Document):
 			)
 
 	def validate(self):
-		own = missionary_for(frappe.session.user)
-		if own is not None and not self.flags.ignore_permissions and self.missionary != own:
-			frappe.throw(_("Log only your own correspondence."), frappe.PermissionError)
 		before = self.get_doc_before_save()
 		if self.supporter and (not before or before.supporter != self.supporter):
 			check_contact_in_reach(self.missionary, self.supporter)

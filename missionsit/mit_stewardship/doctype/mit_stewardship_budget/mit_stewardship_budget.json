@@ -82,7 +82,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 11:59:52.276466",
+ "modified": "2027-01-01 16:00:07.000000",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Budget",
@@ -124,6 +124,18 @@
    "role": "Organization Admin",
    "share": 0,
    "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Finance Manager",
+   "share": 0,
+   "write": 1
   }
  ],
  "search_fields": "missionary,category,period",

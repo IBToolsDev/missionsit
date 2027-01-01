@@ -36,7 +36,7 @@ LISTING = "Mit Marketplace Listing"
 # Answered prayer stays on the wall as long as these settings say, as a record of what God has done.
 PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
 # Who sees how to reach the person offering a Marketplace listing.
-CONTACT_ROLES = {"Missionary", "Organization Admin", "System Manager"}
+CONTACT_ROLES = {"Missionary", "Organization Admin", "Marketplace Manager", "System Manager"}
 
 # The church map's MapLibre style. OpenFreeMap needs no key; to use your own tile server, set
 # "missions_map_style" in site_config.json to its style URL.

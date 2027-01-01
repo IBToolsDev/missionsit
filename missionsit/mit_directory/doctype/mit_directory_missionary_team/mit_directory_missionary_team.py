@@ -3,10 +3,10 @@
 
 """Missionary Team: missionaries who serve together on one field, with a leader and members.
 
-System Managers manage every team. An Organization Admin manages the teams of the organizations they
-administer. A Missionary reads only the teams they lead or belong to, and a team's leader also changes its
-members. A leader adds only missionaries of the team's organization, and cannot hand the team to another
-leader or organization.
+System Managers manage every team. Organization Admins and Directory Managers manage the teams of the
+organizations they serve. A Missionary reads only the teams they lead or belong to, and a team's leader also
+changes its members. A leader adds only missionaries of the team's organization, and cannot hand the team to
+another leader or organization.
 """
 
 import frappe
@@ -14,12 +14,11 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate, today
 
-from missionsit.missionary_scope import is_new, missionary_for
+from missionsit.reach import get_reach, is_new, is_unlimited
 
 TEAM = "Mit Directory Missionary Team"
 MEMBER = "Mit Directory Missionary Team Member"
 MISSIONARY = "Mit Directory Missionaries"
-ORGANIZATION_ADMIN = "Organization Admin"
 # What a member may do with their team. The leader may also change it.
 MEMBER_PTYPES = {None, "read", "select", "print", "email", "report", "export"}
 
@@ -37,16 +36,25 @@ class MitDirectoryMissionaryTeam(Document):
 		self.member_count = sum(1 for row in self.members if _is_active(row))
 
 	def _keep_to_own_organization(self):
-		"""An Organization Admin keeps a team under one of their own organizations."""
-		organizations = _admin_organizations(frappe.session.user)
-		if organizations is not None and self.organization not in organizations:
+		"""Staff keep a team under one of the organizations they serve."""
+		if not self._is_managed() and not self._is_led():
 			frappe.throw(_("Choose one of your own organizations for this team."), frappe.PermissionError)
+
+	def _is_managed(self) -> bool:
+		"""Whether the user manages the teams of this team's organization."""
+		user = frappe.session.user
+		return is_unlimited(user) or self.organization in get_reach(user, TEAM, "write").organizations
+
+	def _is_led(self) -> bool:
+		"""Whether the user led this team before the change."""
+		before = self.get_doc_before_save()
+		missionary = get_reach(frappe.session.user, TEAM, "write").missionary
+		return bool(before and missionary) and before.leader == missionary
 
 	def _keep_leader_to_members(self):
 		"""A leader who is a Missionary changes the members, not who leads the team or where it belongs."""
-		missionary = missionary_for(frappe.session.user)
 		before = self.get_doc_before_save()
-		if missionary is None or not before:
+		if not before or self._is_managed():
 			return
 		if self.leader != before.leader or self.organization != before.organization:
 			frappe.throw(
@@ -54,19 +62,18 @@ class MitDirectoryMissionaryTeam(Document):
 			)
 
 	def _keep_new_members_in_reach(self):
-		"""A leader adds only missionaries of the team's organization, and an Organization Admin only
-		missionaries of their own organizations. Saving reads each member's name, so a member out of reach
-		would show a missionary the user may not see."""
+		"""A leader adds only missionaries of the team's organization, and staff only missionaries of the
+		organizations they serve. Saving reads each member's name, so a member out of reach would show a
+		missionary the user may not see."""
 		user = frappe.session.user
-		if missionary_for(user) is not None:
-			allowed = set(get_organization_missionaries(self.organization))
-		else:
-			organizations = _admin_organizations(user)
-			if organizations is None:
-				return
-			allowed = set(
-				frappe.get_all(MISSIONARY, filters={"organization": ["in", organizations]}, pluck="name")
-			)
+		if is_unlimited(user):
+			return
+		organizations = [self.organization]
+		if self._is_managed():
+			organizations = get_reach(user, TEAM, "write").organizations
+		allowed = {
+			name for organization in organizations for name in get_organization_missionaries(organization)
+		}
 		before = self.get_doc_before_save()
 		known = {row.missionary for row in before.members} if before else set()
 		for row in self.members:
@@ -130,9 +137,9 @@ def search_team_members(
 	"""Missionaries to add to the team in *filters*: any the reader may see, or, for the team's leader,
 	the missionaries of the team's organization."""
 	team = frappe.db.get_value(TEAM, filters.get("team") or "", ["leader", "organization"], as_dict=True)
-	missionary = missionary_for(frappe.session.user)
+	reach = get_reach(frappe.session.user, TEAM, "write")
 	conditions = {"missionary_name": ["like", f"%{txt}%"]}
-	if missionary is None:
+	if is_unlimited(frappe.session.user) or reach.organizations:
 		return frappe.get_list(
 			MISSIONARY,
 			filters=conditions,
@@ -141,7 +148,7 @@ def search_team_members(
 			limit_page_length=page_len,
 			as_list=True,
 		)
-	if not team or team.leader != missionary or not team.organization:
+	if not team or not reach.missionary or team.leader != reach.missionary or not team.organization:
 		return []
 	return frappe.get_all(
 		MISSIONARY,
@@ -153,49 +160,40 @@ def search_team_members(
 	)
 
 
-def _admin_organizations(user: str) -> list[str] | None:
-	"""The organizations *user* administers, or None when the organization rule does not apply to them."""
-	roles = frappe.get_roles(user)
-	if ORGANIZATION_ADMIN not in roles or "System Manager" in roles:
-		return None
-	return frappe.get_all("Mit Directory Organizations", filters={"admin_user": user}, pluck="name")
-
-
 def get_permission_query_conditions(user: str | None = None) -> str:
-	"""permission_query_conditions: an Organization Admin's teams, or the teams a Missionary is on."""
+	"""permission_query_conditions: the teams of the organizations a user serves, and those they are on."""
 	user = user or frappe.session.user
-	organizations = _admin_organizations(user)
-	if organizations is not None:
-		if not organizations:
-			return "1=0"
-		return f"`tab{TEAM}`.`organization` in ({', '.join(map(frappe.db.escape, organizations))})"
-	missionary = missionary_for(user)
-	if missionary is None:
+	if is_unlimited(user):
 		return ""
-	if not missionary:
-		return "1=0"
-	own = frappe.db.escape(missionary)
-	return (
-		f"(`tab{TEAM}`.`leader` = {own} or `tab{TEAM}`.`name` in "
-		f"(select `parent` from `tab{MEMBER}` where `parenttype` = '{TEAM}' and `missionary` = {own}))"
-	)
+	reach = get_reach(user, TEAM)
+	rules = []
+	if reach.organizations:
+		names = ", ".join(map(frappe.db.escape, reach.organizations))
+		rules.append(f"`tab{TEAM}`.`organization` in ({names})")
+	if reach.missionary:
+		own = frappe.db.escape(reach.missionary)
+		rules.append(f"`tab{TEAM}`.`leader` = {own}")
+		rules.append(
+			f"`tab{TEAM}`.`name` in "
+			f"(select `parent` from `tab{MEMBER}` where `parenttype` = '{TEAM}' and `missionary` = {own})"
+		)
+	return f"({' or '.join(rules)})" if rules else "1=0"
 
 
 def has_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: an Organization Admin's teams, or the teams a Missionary leads or is on."""
+	"""has_permission: the teams of the organizations a user serves, and those a Missionary leads or is on."""
 	user = user or frappe.session.user
-	organizations = _admin_organizations(user)
-	if organizations is not None:
-		if is_new(doc, ptype) and not doc.get("organization"):
-			return True
-		return doc.get("organization") in organizations
-	missionary = missionary_for(user)
-	if missionary is None:
+	if is_unlimited(user):
 		return True
-	if not missionary:
+	reach = get_reach(user, TEAM, ptype)
+	if doc.get("organization") in reach.organizations:
+		return True
+	if is_new(doc, ptype) and reach.organizations and not doc.get("organization"):
+		return True
+	if not reach.missionary:
 		return False
 	if ptype not in MEMBER_PTYPES:
-		return doc.get("leader") == missionary
-	return doc.get("leader") == missionary or any(
-		row.missionary == missionary for row in doc.get("members") or []
+		return doc.get("leader") == reach.missionary
+	return doc.get("leader") == reach.missionary or any(
+		row.missionary == reach.missionary for row in doc.get("members") or []
 	)

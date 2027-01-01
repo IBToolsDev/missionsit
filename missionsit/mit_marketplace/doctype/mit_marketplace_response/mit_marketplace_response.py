@@ -12,7 +12,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from missionsit.missionary_scope import UNLIMITED_ROLES
+from missionsit.reach import is_staff
 
 NEED = "Mit Marketplace Need"
 
@@ -31,7 +31,7 @@ class MitMarketplaceResponse(Document):
 		"""Let only the need's missionary or an admin accept or decline. A decision holds for the need it was
 		made for."""
 		user = frappe.session.user
-		if self.flags.ignore_permissions or set(UNLIMITED_ROLES) & set(frappe.get_roles(user)):
+		if self.flags.ignore_permissions or is_staff(user, self.doctype, "write"):
 			return
 		before = self.get_doc_before_save()
 		if self.status not in ("Accepted", "Declined") or (

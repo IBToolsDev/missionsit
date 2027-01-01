@@ -12,6 +12,7 @@
   "visibility",
   "missionary",
   "organization",
+  "leaders",
   "column_break_1",
   "destination",
   "destination_country",
@@ -129,6 +130,13 @@
    "label": "Organization",
    "options": "Mit Directory Organizations",
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "leaders",
+   "fieldtype": "Table MultiSelect",
+   "label": "Leaders",
+   "options": "Mit Trips Leader",
+   "description": "A person with the Trip Leader role sees only the trips that name them here."
   },
   {
    "fieldname": "column_break_1",
@@ -562,7 +570,7 @@
    "link_fieldname": "trip"
   }
  ],
- "modified": "2026-12-31 10:32:00.164061",
+ "modified": "2027-01-01 16:00:07.000000",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips",
@@ -604,6 +612,30 @@
    "role": "Trip Leader",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Finance Manager",
+   "share": 0,
+   "write": 0
   }
  ],
  "search_fields": "trip_name,destination,missionary",

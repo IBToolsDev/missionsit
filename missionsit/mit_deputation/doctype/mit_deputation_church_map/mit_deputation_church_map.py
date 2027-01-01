@@ -20,13 +20,13 @@ from frappe.model.document import Document
 from missionsit.mit_directory.api import get_missionary_map
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	has_full_directory_access,
+	runs_directory,
 )
 from missionsit.mit_directory.resources import get_resource_pins
 
 CHURCH = "Mit Directory Church"
 VISIT = "Mit Deputation Church Visit"
 MISSIONARY = "Mit Directory Missionaries"
-ADMIN_ROLES = {"System Manager", "Organization Admin"}
 
 # A missionary is seeking support while on deputation, or while their support model raises it
 # from churches (Deputation, or Blended with tentmaking).
@@ -76,7 +76,7 @@ def map_access(user: str | None = None) -> str:
 	user = user or frappe.session.user
 	if user == "Guest":
 		return "not_for_you"
-	if user == "Administrator" or ADMIN_ROLES & set(frappe.get_roles(user)):
+	if runs_directory(user):
 		return "ok"
 	if not is_seeking_support(user):
 		return "not_for_you"

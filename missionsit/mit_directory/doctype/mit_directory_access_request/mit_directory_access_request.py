@@ -6,6 +6,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import now_datetime
 
+from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import runs_directory
+
 
 class MitDirectoryAccessRequest(Document):
 	def validate(self):
@@ -16,8 +18,7 @@ class MitDirectoryAccessRequest(Document):
 		before = self.get_doc_before_save()
 		old_status = before.status if before else "Pending"
 		if self.status != old_status and self.status in ("Approved", "Rejected"):
-			roles = frappe.get_roles(frappe.session.user)
-			if "System Manager" not in roles and "Organization Admin" not in roles:
+			if not runs_directory():
 				frappe.throw(_("Only an admin can approve or reject an access request."))
 			self.reviewed_by = frappe.session.user
 			self.reviewed_on = now_datetime()

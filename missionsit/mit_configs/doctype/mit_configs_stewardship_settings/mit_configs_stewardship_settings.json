@@ -96,7 +96,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-30 09:29:34.586274",
+ "modified": "2027-01-01 16:00:07.000000",
  "modified_by": "Administrator",
  "module": "Mit Configs",
  "name": "Mit Configs Stewardship Settings",
@@ -118,6 +118,15 @@
    "read": 1,
    "role": "Organization Admin",
    "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Finance Manager",
+   "share": 0,
    "write": 1
   }
  ],

@@ -6,7 +6,7 @@
 Get recipients takes the members of the mailing list, or, without a list, the active supporters who prefer
 paper. Each recipient carries their mailing address, and the Address Labels print format prints a sheet of
 labels. Mark sent writes one Correspondence Log entry for each recipient, so each supporter's history shows
-the letter. The mailing belongs to its missionary (missionsit.missionary_scope).
+the letter. The mailing belongs to its missionary (missionsit.reach).
 """
 
 import frappe

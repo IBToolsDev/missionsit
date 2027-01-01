@@ -12,6 +12,7 @@ from frappe.tests import IntegrationTestCase
 
 from missionsit.mit_contacts import all_contacts
 from missionsit.mit_contacts.all_contacts import ALL, CONTACT_DOCTYPES
+from missionsit.test_tentmaker_scope import serve
 
 
 def get_row(doctype: str, name: str):
@@ -103,6 +104,7 @@ class TestAllContacts(IntegrationTestCase):
 				"roles": [{"role": "Organization Admin"}],
 			}
 		).insert(ignore_permissions=True)
+		serve(admin.name, self.missionary)
 		family = get_row("Mit Contacts Family", self.make_family("All Test Admin Family").name)
 		supporter = frappe.get_doc(
 			{

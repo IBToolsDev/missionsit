@@ -4,7 +4,7 @@
 """Prayer Point: one short line a supporter can pray for the missionary's field, as it stands.
 
 A point may go with one of the missionary's own prayer requests. Only active points are given out. The
-point belongs to its missionary (missionsit.missionary_scope).
+point belongs to its missionary (missionsit.reach).
 """
 
 from frappe import _

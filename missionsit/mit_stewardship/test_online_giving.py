@@ -23,6 +23,7 @@ from missionsit.mit_stewardship.online_giving import (
 	record_missed_gifts,
 	start_gift,
 )
+from missionsit.test_tentmaker_scope import serve
 
 DONATION = "Mit Stewardship Donation"
 SUPPORTER = "Mit Contacts Supporter"
@@ -159,9 +160,10 @@ class TestOnlineGiving(IntegrationTestCase):
 				"doctype": "User",
 				"email": "gift-admin@example.com",
 				"first_name": "Gift",
-				"roles": [{"role": "Organization Admin"}],
+				"roles": [{"role": "Finance Manager"}],
 			}
 		)
+		serve(admin.name, self.missionary)
 		for changed in ({"amount": "1"}, {"currency": "MXN"}):
 			with self.subTest(changed=changed):
 				gift, data = self.start()
