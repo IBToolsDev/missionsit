@@ -4,7 +4,6 @@
 import './setup'
 import { createApp } from 'vue'
 import { FrappeUI } from 'frappe-ui'
-import '@fontsource-variable/bricolage-grotesque'
 import './style.css'
 import App from './App.vue'
 import translation from './translation'

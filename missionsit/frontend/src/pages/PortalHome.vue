@@ -3,6 +3,7 @@
 <script setup>
 import { createResource } from 'frappe-ui'
 import PageState from '@/components/PageState.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
 import { readOnPull } from '@/data'
 import { day, money } from '@/utils'
 import { __ } from '@/translation'
@@ -13,18 +14,6 @@ const given = __('You have given {0} this year. Thank you.').split('{0}')
 // The portal layout only renders this once someone is signed in.
 const portal = createResource({ url: '/api/method/missionsit.api.web.get_portal', auto: true })
 readOnPull(portal)
-
-const STATUS_TONE = {
-  Accepted: 'bg-sage-tint text-sage',
-  Submitted: 'bg-airmail-tint text-airmail',
-  'Under Review': 'bg-airmail-tint text-airmail',
-  Waitlist: 'bg-harvest-tint text-harvest-dark',
-  Rejected: 'bg-mist text-ink-soft',
-  Giving: 'bg-sage-tint text-sage',
-  Active: 'bg-sage-tint text-sage',
-  Promised: 'bg-airmail-tint text-airmail',
-  Paused: 'bg-harvest-tint text-harvest-dark',
-}
 </script>
 
 <template>
@@ -67,7 +56,7 @@ const STATUS_TONE = {
               <li v-for="r in [...data.recurring, ...data.pledges]" :key="r.name" class="rounded-4 border border-ink/10 p-4">
                 <div class="flex items-center justify-between gap-3">
                   <span class="font-semibold">{{ money(r.amount, r.currency) }} {{ __(r.frequency || '').toLowerCase() }}</span>
-                  <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="STATUS_TONE[r.status]">{{ __(r.status) }}</span>
+                  <StatusBadge v-if="r.status" :value="r.status" />
                 </div>
                 <p class="mt-1 text-sm text-ink-soft">
                   {{ r.next_payment_date ? __('For {0}, next on {1}', [r.missionary_name, day(r.next_payment_date)]) : __('For {0}', [r.missionary_name]) }}
@@ -85,7 +74,7 @@ const STATUS_TONE = {
                   <span class="block font-semibold">{{ a.trip_name }}</span>
                   <span class="text-sm text-ink-soft">{{ __('Applied {0}', [day(a.application_date)]) }}</span>
                 </span>
-                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="STATUS_TONE[a.status]">{{ __(a.status) }}</span>
+                <StatusBadge v-if="a.status" :value="a.status" />
               </li>
             </ul>
             <p v-else class="mt-3 text-sm text-ink-soft">

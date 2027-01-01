@@ -29,6 +29,35 @@ function chartColor(el) {
 	return getComputedStyle(el).getPropertyValue("--ov-blue").trim() || "#2D4E9C";
 }
 
+// What the page around the Overview does for it: open a list, a record or a module, call the server, show a
+// message. These are the desk's. The Member Portal draws the same Overview and gives mount() its own
+// (frontend/src/homeShell.js).
+const DESK = {
+	icon: (name, size) => frappe.utils.icon(name, size),
+	xcall: (...args) => frappe.xcall(...args),
+	alert: (message, indicator) => frappe.show_alert?.({ message, indicator }),
+	money: (value, currency) => window.format_currency?.(value, currency, 0),
+	getChart: () => window.frappe?.Chart,
+	getFirstName: () => (frappe.session.user_fullname || frappe.boot?.user?.first_name || "").split(" ")[0],
+	openList(doctype, filters) {
+		if (filters && Object.keys(filters).length) {
+			// A list filter takes `value` for equality and `[operator, value]` otherwise. The filter bar
+			// knows a date range only as "Between"; spelled "between", the pair lands in one date box.
+			frappe.route_options = Object.fromEntries(
+				Object.entries(filters).map(([field, value]) => [
+					field,
+					Array.isArray(value) && value[0] === "between" ? ["Between", value[1]] : value,
+				]),
+			);
+		}
+		frappe.set_route("List", doctype);
+	},
+	openDoc: (doctype, name) => frappe.set_route("Form", doctype, name),
+	newDoc: (doctype) => frappe.new_doc(doctype),
+	openModule: (sidebar) => frappe.set_route(frappe.router.slug(sidebar)),
+};
+let shell = DESK;
+
 function formatNumber(value) {
 	if (value === null || value === undefined || value === "") return "0";
 	const n = Number(value);
@@ -37,27 +66,15 @@ function formatNumber(value) {
 }
 
 function icon(name, size = "sm") {
-	return frappe.utils.icon(name || "square", size);
+	return shell.icon(name || "square", size);
 }
 
 function openList(doctype, filters) {
-	if (!doctype) return;
-	if (filters && Object.keys(filters).length) {
-		// A list filter takes `value` for equality and `[operator, value]` otherwise. The filter bar
-		// knows a date range only as "Between"; spelled "between", the pair lands in one date box.
-		frappe.route_options = Object.fromEntries(
-			Object.entries(filters).map(([field, value]) => [
-				field,
-				Array.isArray(value) && value[0] === "between" ? ["Between", value[1]] : value,
-			]),
-		);
-	}
-	frappe.set_route("List", doctype);
+	if (doctype) shell.openList(doctype, filters);
 }
 
-function firstName() {
-	const full = frappe.session.user_fullname || frappe.boot?.user?.first_name || "";
-	return full.split(" ")[0] || "";
+function openDoc(doctype, name) {
+	if (doctype && name) shell.openDoc(doctype, name);
 }
 
 function greeting(date) {
@@ -68,8 +85,7 @@ function greeting(date) {
 }
 
 function money(value, currency) {
-	if (currency && window.format_currency) return format_currency(value, currency, 0);
-	return formatNumber(Math.round(value || 0));
+	return (currency && shell.money(value, currency)) || formatNumber(Math.round(value || 0));
 }
 
 const SupportLevel = {
@@ -195,7 +211,7 @@ const Calendar = {
 			} else {
 				loading.value = true;
 				try {
-					const data = await frappe.xcall(CALENDAR_API, { days: daysAhead }, "GET");
+					const data = await shell.xcall(CALENDAR_API, { days: daysAhead }, "GET");
 					cache.set(daysAhead, data);
 					if (range.value === daysAhead) items.value = data;
 				} catch (err) {
@@ -211,7 +227,7 @@ const Calendar = {
 			const key = `${item.doctype}:${item.name}:${item.kind}`;
 			busy.value = key;
 			try {
-				const res = await frappe.xcall(PLAN_API, {
+				const res = await shell.xcall(PLAN_API, {
 					doctype: item.doctype,
 					name: item.name,
 					kind: item.kind,
@@ -223,9 +239,9 @@ const Calendar = {
 						if (other.doctype === item.doctype && other.name === item.name && other.kind === item.kind)
 							other.planned = true;
 				item.planned = true;
-				frappe.show_alert?.({ message: __(res.label), indicator: "green" });
+				shell.alert(__(res.label), "green");
 			} catch (err) {
-				frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+				shell.alert(err.message || String(err), "red");
 			} finally {
 				busy.value = "";
 			}
@@ -270,7 +286,7 @@ const Calendar = {
 										{
 											type: "button",
 											class: "ov-cal__open",
-											onClick: () => frappe.set_route("Form", item.doctype, item.name),
+											onClick: () => openDoc(item.doctype, item.name),
 										},
 										[
 											h("span", { class: "ov-cal__title" }, item.title),
@@ -385,14 +401,14 @@ const PrayerWall = {
 		async function markAnswered(item) {
 			busy.value = item.name;
 			try {
-				const res = await frappe.xcall(ANSWER_API, { name: item.name });
+				const res = await shell.xcall(ANSWER_API, { name: item.name });
 				active.value = active.value.filter((i) => i.name !== item.name);
 				answered.value = [{ ...item, date_answered: res.date_answered }, ...answered.value];
 				counts.active = Math.max(counts.active - 1, 0);
 				counts.answered += 1;
-				frappe.show_alert?.({ message: __("Marked answered. Praise God!"), indicator: "green" });
+				shell.alert(__("Marked answered. Praise God!"), "green");
 			} catch (err) {
-				frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+				shell.alert(err.message || String(err), "red");
 			} finally {
 				busy.value = "";
 			}
@@ -408,7 +424,7 @@ const PrayerWall = {
 						type: "button",
 						class: "ov-prayer__open",
 						title: item.text || item.title,
-						onClick: () => frappe.set_route("Form", "Mit Prayer Request", item.name),
+						onClick: () => openDoc("Mit Prayer Request", item.name),
 					},
 					[
 						h("span", { class: "ov-prayer__title" }, item.title),
@@ -423,7 +439,7 @@ const PrayerWall = {
 					isAnswered ? h("span", { innerHTML: icon("check", "sm") }) : null,
 					inPrayer(item.days, isAnswered),
 				]),
-				isAnswered
+				isAnswered || props.prayers.read_only
 					? null
 					: h(
 							"button",
@@ -477,15 +493,17 @@ const PrayerWall = {
 								: __("No active prayer requests."),
 					  ),
 				h("p", { class: "ov-prayers__links" }, [
-					h(
-						"button",
-						{
-							type: "button",
-							class: "ov-link",
-							onClick: () => frappe.new_doc("Mit Prayer Request"),
-						},
-						__("Add a request"),
-					),
+					props.prayers.read_only
+						? null
+						: h(
+								"button",
+								{
+									type: "button",
+									class: "ov-link",
+									onClick: () => shell.newDoc("Mit Prayer Request"),
+								},
+								__("Add a request"),
+						  ),
 					total > items.length
 						? h(
 								"button",
@@ -513,7 +531,7 @@ const Dispatch = {
 			day: "numeric",
 			month: "long",
 		});
-		const name = firstName();
+		const name = shell.getFirstName();
 		return () =>
 			h("header", { class: "ov-dispatch" }, [
 				h("div", { class: "ov-dispatch__paper" }, [
@@ -623,7 +641,7 @@ const WaitingModule = {
 							{ key: "home", class: "ov-group__home" },
 							h(
 								"button",
-								{ type: "button", class: "ov-link", onClick: () => frappe.set_route(group.page) },
+								{ type: "button", class: "ov-link", onClick: () => shell.openModule(group.sidebar) },
 								__("Open {0}", [group.module]),
 							),
 						),
@@ -681,8 +699,9 @@ const TrendPanel = {
 			if (!host.value) return;
 			host.value.innerHTML = "";
 			const t = trend.value;
-			if (!t || empty.value || !window.frappe?.Chart) return;
-			new frappe.Chart(host.value, {
+			const Chart = shell.getChart();
+			if (!t || empty.value || !Chart) return;
+			new Chart(host.value, {
 				data: { labels: t.labels, datasets: [{ name: "", values: t.values }] },
 				type: t.type === "line" ? "line" : "bar",
 				height: 260,
@@ -704,7 +723,7 @@ const TrendPanel = {
 			}
 			loading.value = true;
 			try {
-				const data = await frappe.xcall(TREND_API, { subject: subject.value, view: view.value }, "GET");
+				const data = await shell.xcall(TREND_API, { subject: subject.value, view: view.value }, "GET");
 				cache.set(key, data);
 				// Only show it if the reader has not moved on while it loaded.
 				if (key === `${subject.value}:${view.value}`) trend.value = data;
@@ -782,7 +801,7 @@ const TrendPanel = {
 	},
 };
 
-const App = {
+const makeApp = (options) => ({
 	setup() {
 		const state = reactive({
 			verse: "",
@@ -799,10 +818,11 @@ const App = {
 			error: "",
 		});
 
+		let loaded = false;
 		async function load() {
 			state.error = "";
 			try {
-				const data = await frappe.xcall(API, {}, "GET");
+				const data = await shell.xcall(options.method || API, options.args || {}, "GET");
 				Object.assign(state, {
 					verse: data.verse || "",
 					support: data.support || null,
@@ -815,7 +835,10 @@ const App = {
 					trends: data.trends || [],
 					web_app: data.web_app || {},
 				});
+				loaded = true;
 			} catch (err) {
+				// A page that reads again keeps what it shows, and says itself that the read failed.
+				if (options.keepOnError && loaded) throw err;
 				state.error = err.message || String(err);
 			} finally {
 				state.loading = false;
@@ -823,7 +846,7 @@ const App = {
 		}
 
 		onMounted(load);
-		App.__reload = load;
+		options.reload = load;
 
 		const waiting = computed(() =>
 			state.attention.reduce((sum, item) => sum + (Number(item.count) || 0), 0),
@@ -841,6 +864,7 @@ const App = {
 					const tile = state.shortcuts.find((s) => s.sidebar === item.sidebar);
 					modules.set(item.page, {
 						page: item.page,
+						sidebar: item.sidebar,
 						module: item.module,
 						icon: tile?.icon || "circle-alert",
 						rows: [],
@@ -972,7 +996,7 @@ const App = {
 											{
 												type: "button",
 												class: "ov-module",
-												onClick: () => frappe.set_route(frappe.router.slug(s.sidebar)),
+												onClick: () => shell.openModule(s.sidebar),
 											},
 											[
 												h("span", { class: "ov-module__icon", innerHTML: icon(s.icon, "sm") }),
@@ -987,11 +1011,19 @@ const App = {
 			]);
 		};
 	},
-};
+});
 
-export function mount(target) {
+/**
+ * Mount the Overview into *target*. On the desk it needs no options.
+ *
+ * options.method, options.args  where the dashboard comes from, when not from the desk page
+ * options.shell                 what the page around it does for it, when that page is not the desk (see DESK)
+ * options.keepOnError           let reload() fail, and keep what the page shows, when a later read fails
+ */
+export function mount(target, options = {}) {
 	const el = typeof target === "string" ? document.querySelector(target) : target;
-	const app = createApp(App);
+	shell = options.shell || DESK;
+	const app = createApp(makeApp(options));
 	const instance = app.mount(el);
-	return { app, instance, reload: () => App.__reload?.() };
+	return { app, instance, reload: () => options.reload?.() };
 }

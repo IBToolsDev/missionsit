@@ -3,7 +3,7 @@
 <script setup>
 // Two layouts, one per screen size. On a phone, an app: a header bar, the page, and a tab bar
 // at the bottom with a More sheet for everything else. From a tablet up, a website: the top
-// bar, the page, and the footer. The website and the Member Portal share both.
+// bar, the page, and the footer, which the Member Portal leaves out. Both share the two layouts.
 import { ref, watch } from 'vue'
 import { MobileShell } from 'frappe-ui'
 import SiteFooter from '@/components/SiteFooter.vue'
@@ -50,6 +50,6 @@ watch(() => route.fullPath, () => (moreOpen.value = false))
     <main id="main" class="min-h-[60vh]">
       <RouterView />
     </main>
-    <SiteFooter />
+    <SiteFooter v-if="!inPortal" />
   </template>
 </template>

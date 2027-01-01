@@ -7,6 +7,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { portalModules, site } from '@/data'
+import { findModule, OVERVIEW } from '@/portal'
 import { __ } from '@/translation'
 
 // The public website.
@@ -19,19 +20,15 @@ export const MARKETPLACE = { key: 'marketplace', label: __('Marketplace'), icon:
 export const GIVE = { key: 'give', label: __('Give'), icon: 'lucide-gift', route: '/give' }
 export const WEBSITE = [HOME, MISSIONARIES, TRIPS, PRAYER_WALL, DIRECTORY, MARKETPLACE, GIVE]
 
-// The Member Portal.
-export const MY_GIVING = { key: 'portal', label: __('My giving'), icon: 'lucide-heart-handshake', route: '/portal', exact: true }
-// Lit on the list of modules and on every module and record under it.
-export const YOUR_WORK = { key: 'work', label: __('Your work'), icon: 'lucide-layout-grid', route: '/portal/work', names: ['Work', 'Module', 'Record'] }
-
-// Desk icons this icon set lacks, drawn with the nearest one it has. The module icons come from
-// the desk's sidebars at runtime, so tailwind.config.js keeps them in its safelist.
-const MODULE_ICON = { 'hands-praying': 'heart' }
-export const moduleIcon = (m) => `lucide-${MODULE_ICON[m.icon] || m.icon || 'folder'}`
+// The Member Portal. The Overview is a module too, with a tab of its own.
+export const OVERVIEW_HOME = { key: 'overview', label: __('Overview'), icon: 'lucide-chart-column', route: `/portal/${OVERVIEW}` }
+export const MY_GIVING = { key: 'giving', label: __('My giving'), icon: 'lucide-heart-handshake', route: '/portal/giving' }
+// Lit on the list of modules and on every other module and record under it.
+export const YOUR_WORK = { key: 'work', label: __('Your work'), icon: 'lucide-layout-grid', route: '/portal/work', names: ['Work', 'Module', 'Record'], except: OVERVIEW }
 
 /** Whether *item* is the page on screen: its own route or a path under it. */
 export function isCurrent(item, route) {
-  if (item.names) return item.names.includes(route.name)
+  if (item.names) return item.names.includes(route.name) && route.params.module !== item.except
   if (!item.route) return false
   if (item.exact) return route.path === item.route
   return route.path === item.route || route.path.startsWith(`${item.route}/`)
@@ -49,6 +46,13 @@ const hasWork = computed(() => {
   return Boolean(site.data.user.is_desk_user)
 })
 
+/** The portal's own pages: the Overview for a member who has one, the list of modules, their giving. */
+const portalTabs = computed(() => [
+  ...(findModule(OVERVIEW) ? [OVERVIEW_HOME] : []),
+  ...(hasWork.value ? [YOUR_WORK] : []),
+  MY_GIVING,
+])
+
 /** The tabs and the More sheet for the page on screen. The website and the Member Portal each
  * have their own tabs; the More sheet holds everything else, the other side included. */
 export function useNavigation() {
@@ -56,12 +60,12 @@ export function useNavigation() {
   const inPortal = computed(() => isPortalRoute(route))
 
   const tabs = computed(() =>
-    inPortal.value ? [MY_GIVING, ...(hasWork.value ? [YOUR_WORK] : [])] : [HOME, MISSIONARIES, TRIPS, PRAYER_WALL, GIVE],
+    inPortal.value ? portalTabs.value : [HOME, MISSIONARIES, TRIPS, PRAYER_WALL, GIVE],
   )
 
   const sections = computed(() => {
     if (inPortal.value) return [{ label: __('Website'), items: WEBSITE }]
-    const portal = site.data?.user ? [MY_GIVING, ...(hasWork.value ? [YOUR_WORK] : [])] : []
+    const portal = site.data?.user ? portalTabs.value : []
     return [
       { label: __('Explore'), items: WEBSITE.filter((item) => !tabs.value.includes(item)) },
       { label: __('Member Portal'), items: portal },

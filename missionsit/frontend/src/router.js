@@ -5,6 +5,7 @@ import { nextTick } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import { shellScrollContainer } from 'frappe-ui'
 import { __ } from '@/translation'
+import { OVERVIEW } from '@/portal'
 
 // meta.title names the page (in the tab's title, and in the phone's header once the page's own
 // heading has scrolled away). meta.back is where the phone's back button goes when there is no
@@ -28,7 +29,8 @@ const routes = [
     path: '/portal',
     component: () => import('./layouts/PortalLayout.vue'),
     children: [
-      { path: '', name: 'Portal', component: () => import('./pages/PortalHome.vue'), meta: { title: __('My giving') } },
+      { path: '', name: 'Portal', component: () => import('./pages/PortalStart.vue'), meta: { title: __('Member Portal') } },
+      { path: 'giving', name: 'Giving', component: () => import('./pages/PortalHome.vue'), meta: { title: __('My giving') } },
       { path: 'work', name: 'Work', component: () => import('./pages/PortalWork.vue'), meta: { title: __('Your work') } },
       {
         path: ':module',
@@ -37,7 +39,15 @@ const routes = [
         props: true,
         // Trips was a portal page once; a link to one trip there still opens it on the website.
         beforeEnter: (to) => (to.params.module === 'trips' && to.hash ? { path: '/trips', hash: to.hash } : true),
-        meta: { back: '/portal/work' },
+        // From a list up to its module's Home, and from there to the modules. The Overview is a tab.
+        meta: { back: (route) => (route.query.type ? `/portal/${route.params.module}` : route.params.module === OVERVIEW ? null : '/portal/work') },
+      },
+      {
+        path: ':module/:doctype/new',
+        name: 'NewRecord',
+        component: () => import('./pages/RecordPage.vue'),
+        props: true,
+        meta: { back: (route) => ({ path: `/portal/${route.params.module}`, query: { type: route.params.doctype } }) },
       },
       {
         path: ':module/:doctype/:name',
