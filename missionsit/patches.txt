@@ -17,6 +17,7 @@ missionsit.patches.move_trip_expenses_to_stewardship
 missionsit.patches.move_portal_to_configs
 missionsit.patches.move_helps_to_configs
 missionsit.patches.move_settings_into_configs_settings
+missionsit.patches.name_contacts_menu_apart
 
 
 # Patches added in this section will be executed after doctypes are migrated

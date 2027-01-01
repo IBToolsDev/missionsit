@@ -25,7 +25,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "users",
-   "link_to": "Contacts",
+   "link_to": "Ministry Contacts",
    "link_type": "Sidebar",
    "title": "Contacts"
   },
@@ -126,7 +126,7 @@
    "title": "Configs"
   }
  ],
- "modified": "2026-12-19 14:36:56.286303",
+ "modified": "2027-01-01 15:05:42.000000",
  "modified_by": "Administrator",
  "name": "missionsit",
  "owner": "Administrator",
