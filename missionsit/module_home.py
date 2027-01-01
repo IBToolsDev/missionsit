@@ -22,7 +22,9 @@ open in the desk. A doctype that is missing or fails to read gives nothing rathe
 blanking the page.
 """
 
+import re
 from collections import Counter
+from html import unescape
 
 import frappe
 from frappe import _
@@ -171,9 +173,16 @@ def left_out_text(count: int) -> str:
 	)
 
 
+def plain_text(content: str | None) -> str:
+	"""The text of an editor field, for a page that prints it as text: a paragraph, a heading or a list item
+	ends in a line break, and &amp; is an & again."""
+	content = re.sub(r"</(p|div|li|h\d|blockquote)>|<br\s*/?>", "\n", content or "", flags=re.IGNORECASE)
+	return re.sub(r"\n\s*\n+", "\n\n", unescape(frappe.utils.strip_html(content))).strip()
+
+
 def excerpt(text: str | None, limit: int = 140) -> str:
 	"""Plain text from *text*, cut at a word near *limit* characters."""
-	plain = " ".join(frappe.utils.strip_html(text or "").split())
+	plain = " ".join(plain_text(text).split())
 	if len(plain) <= limit:
 		return plain
 	return plain[:limit].rsplit(" ", 1)[0] + "…"

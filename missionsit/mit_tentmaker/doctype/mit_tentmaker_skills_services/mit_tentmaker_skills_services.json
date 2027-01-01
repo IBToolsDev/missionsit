@@ -69,7 +69,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 18:47:00.000000",
+ "modified": "2026-12-31 12:52:13.075414",
  "modified_by": "Administrator",
  "module": "Mit Tentmaker",
  "name": "Mit Tentmaker Skills Services",
@@ -114,6 +114,7 @@
   }
  ],
  "search_fields": "skill_name,tentmaker",
+ "show_title_field_in_link": 1,
  "sort_field": "skill_name",
  "sort_order": "ASC",
  "title_field": "skill_name",

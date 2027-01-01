@@ -158,7 +158,7 @@
    "link_fieldname": "event"
   }
  ],
- "modified": "2026-12-19 09:45:31.100023",
+ "modified": "2026-12-31 12:19:21.307388",
  "modified_by": "Administrator",
  "module": "Mit Marketplace",
  "name": "Mit Marketplace Event",
@@ -266,6 +266,7 @@
   }
  ],
  "search_fields": "event_name,event_type,status",
+ "show_title_field_in_link": 1,
  "sort_field": "start_date",
  "sort_order": "DESC",
  "states": [],

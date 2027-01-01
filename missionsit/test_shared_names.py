@@ -137,6 +137,58 @@ class TestSharedNames(IntegrationTestCase):
 		self.assertEqual(found["donations"][0].fund, NAME)
 		self.assertEqual(found["applications"][0].trip_name, NAME)
 
+	def test_a_gift_is_found_by_its_giver(self):
+		gifts = [
+			make(
+				{
+					"doctype": "Mit Stewardship Donation",
+					"supporter": make(
+						{"doctype": "Mit Contacts Supporter", "full_name": name, "missionary": self.a}
+					).name,
+					"missionary": self.a,
+					"amount": 20,
+					"donation_date": frappe.utils.today(),
+				}
+			).name
+			for name in ("Searchable Phoebe", "Searchable Rufus")
+		]
+
+		def find(search: str) -> list[str]:
+			return [
+				row["name"] for row in portal.get_records("Mit Stewardship Donation", search=search)["rows"]
+			]
+
+		self.assertEqual(find("searchable phoebe"), gifts[:1])
+		self.assertEqual(find(gifts[1]), gifts[1:])
+		self.assertEqual(find("Nobody by this name"), [])
+
+	def test_links_to_named_records_show_the_name(self):
+		for doctype in (
+			"Mit Trips Participant",
+			"Mit Prayer Request",
+			"Mit Marketplace Event",
+			"Mit Marketplace Good",
+			"Mit Marketplace Listing",
+			"Mit Marketplace Need",
+			"Mit Marketplace Provider",
+			"Mit Marketplace Request",
+			"Mit Tentmaker Job",
+			"Mit Tentmaker Skills Services",
+			"Mit Tentmaker Company",
+			"Mit Tentmaker Contract",
+			"Mit Tentmaker Resume",
+			"Mit Deputation Schedule",
+			"Mit Deputation Route Plan",
+			"Mit Deputation Presentation",
+			"Mit Deputation Material",
+			"Mit Outreach Activity",
+			"Mit Furlough Shipment",
+			"Mit Missionary Household",
+		):
+			with self.subTest(doctype=doctype):
+				meta = frappe.get_meta(doctype)
+				self.assertTrue(meta.show_title_field_in_link and meta.has_field(meta.title_field))
+
 	def test_a_member_sees_no_name_of_a_record_they_cannot_read(self):
 		need = make(
 			{

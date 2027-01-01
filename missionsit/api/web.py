@@ -23,7 +23,7 @@ from missionsit.countries import find_country, get_countries
 from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_trips.doctype.mit_trips.mit_trips import is_public, takes_applications
 from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
-from missionsit.module_home import titles
+from missionsit.module_home import plain_text, titles
 
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
@@ -582,7 +582,7 @@ def _wall_requests(missionary: str | None = None) -> list[dict]:
 		{
 			"name": r.name,
 			"title": r.request_title,
-			"text": frappe.utils.strip_html(r.request_text or "").strip(),
+			"text": plain_text(r.request_text),
 			"category": r.category,
 			"answered": r.status == "Answered",
 			"date_requested": str(frappe.utils.getdate(r.date_requested or r.creation)),
@@ -629,7 +629,7 @@ def _shown_praise() -> list[dict]:
 		{
 			"name": r.name,
 			"title": r.praise_title,
-			"story": frappe.utils.strip_html(r.story or "").strip(),
+			"story": plain_text(r.story),
 			"date": str(r.praise_date),
 			"category": r.category,
 			"missionary": r.missionary,

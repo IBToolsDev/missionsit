@@ -147,7 +147,7 @@ def get_prayers() -> dict:
 			"title": row.request_title or row.name,
 			"missionary": names.get(row.missionary, row.missionary),
 			"category": row.category,
-			"text": _excerpt(row.request_text),
+			"text": mh.excerpt(row.request_text, 180),
 			"days": max((until - asked).days, 0),
 			"date_answered": str(row.date_answered) if row.date_answered else None,
 		}
@@ -170,14 +170,6 @@ def mark_prayer_answered(name: str) -> dict:
 		doc.date_answered = frappe.utils.today()
 		doc.save()
 	return {"name": doc.name, "date_answered": str(doc.date_answered)}
-
-
-def _excerpt(text: str | None, limit: int = 180) -> str:
-	"""Plain text from *text*, cut at a word near *limit* characters."""
-	plain = " ".join(frappe.utils.strip_html(text or "").split())
-	if len(plain) <= limit:
-		return plain
-	return plain[:limit].rsplit(" ", 1)[0] + "…"
 
 
 def get_shortcuts() -> list[dict]:
