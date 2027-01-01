@@ -123,7 +123,9 @@ def get_attention() -> list:
 			{"status": "Active", "has_location": 0},
 			"map-pin-off",
 		),
-		mh.attention(_("Churches with an unknown status"), CHURCH, {"status": "Unknown"}, "circle-help"),
+		mh.attention(
+			_("Churches with an unknown status"), CHURCH, {"status": "Unknown"}, "circle-question-mark"
+		),
 	]
 
 

@@ -8,7 +8,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from missionsit import module_home as mh
-from missionsit.api import portal, web
+from missionsit.api import portal, portal_forms, web
 
 FUND = "Mit Stewardship Fund"
 PAGE = "Mit Stewardship Donation Page"
@@ -119,12 +119,9 @@ class TestSharedNames(IntegrationTestCase):
 		rows = mh.with_names([frappe._dict(fund=fund.name, trip=trip.name)], "fund", "trip")
 		self.assertEqual(rows, [{"fund": NAME, "trip": NAME}])
 
-		fields = {
-			field["fieldname"]: field.get("value")
-			for section in portal.get_record("Mit Stewardship Donation", gift.name)["sections"]
-			for field in section["fields"]
-		}
-		self.assertEqual((fields["fund"], fields["missionary"]), (NAME, "Shared Apollos"))
+		titles = portal_forms.get_form("Mit Stewardship Donation", gift.name)["titles"]
+		self.assertEqual(titles["Mit Stewardship Fund"], {fund.name: NAME})
+		self.assertEqual(titles["Mit Directory Missionaries"], {self.a: "Shared Apollos"})
 		listed = portal.get_records("Mit Trips Application", search="Shared Giver")["rows"][0]
 		self.assertNotIn(trip.name, [value for field, value in listed.items() if field != "name"])
 
@@ -210,12 +207,9 @@ class TestSharedNames(IntegrationTestCase):
 		self.addCleanup(frappe.set_user, "Administrator")
 		for reader, shown in ((user, self.a), ("Administrator", "Shared Apollos")):
 			frappe.set_user(reader)
-			fields = {
-				field["fieldname"]: field.get("value")
-				for section in portal.get_record("Mit Marketplace Need", need.name)["sections"]
-				for field in section["fields"]
-			}
-			self.assertEqual(fields["missionary"], shown, reader)
+			titles = portal_forms.get_form("Mit Marketplace Need", need.name)["titles"]
+			name = titles.get("Mit Directory Missionaries", {}).get(self.a, self.a)
+			self.assertEqual(name, shown, reader)
 
 	def test_the_public_trip_board_names_the_trip(self):
 		trip = self.make_named(

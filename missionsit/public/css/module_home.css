@@ -33,6 +33,9 @@
 	max-width: 1120px;
 	margin: 0 auto;
 	padding: 8px 4px 56px;
+	/* The columns fold by the room the Home has, not the window's: both the desk and the Member Portal put a
+	 * sidebar beside it. */
+	container: mit-home / inline-size;
 }
 
 /* Stamp inks: one per module, each dark enough for white on it, with a lighter print for dark mode. */
@@ -1235,14 +1238,14 @@
 	}
 }
 
-@media (max-width: 860px) {
+@container mit-home (max-width: 760px) {
 	.mh-columns {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 36px;
 	}
 }
 
-@media (max-width: 640px) {
+@container mit-home (max-width: 620px) {
 	.mh {
 		gap: 30px;
 	}

@@ -27,6 +27,8 @@ export function percent(part, whole) {
   return Math.max(0, Math.min(100, Math.round((Number(part || 0) / Number(whole)) * 100)))
 }
 
+const deskSlug = (doctype) => doctype.toLowerCase().replaceAll(' ', '-')
+
 // Where the existing server-rendered pages live; the web app links out to them.
 export const links = {
   give: (slug) => `/donate/${encodeURIComponent(slug)}`,
@@ -34,6 +36,13 @@ export const links = {
   signIn: (to = '/missions/portal') => `/login?redirect-to=${encodeURIComponent(to)}`,
   account: '/me',
   desk: '/desk',
+  // A record's form in the desk, or a new one's; without a name, the form of a settings page.
+  deskForm: (doctype, name) => `/desk/${deskSlug(doctype)}${name ? `/${encodeURIComponent(name)}` : ''}`,
+  // A desk list with *filters*, each a value or [operator, value].
+  deskList: (doctype, filters = {}) => {
+    const query = Object.entries(filters || {}).map(([field, value]) => [field, Array.isArray(value) ? JSON.stringify(value) : value])
+    return `/desk/${deskSlug(doctype)}?${new URLSearchParams(query)}`
+  },
 }
 
 // How long ago a date was, in words: "today", "3 days ago", "2 weeks ago". Past two months it
