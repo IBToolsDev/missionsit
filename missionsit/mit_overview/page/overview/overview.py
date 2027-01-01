@@ -10,6 +10,7 @@ module links.
 
 import frappe
 from frappe.desk.doctype.number_card.number_card import get_result as get_card_result
+from frappe.utils import flt
 
 from missionsit import module_home as mh
 from missionsit.mit_configs.settings import ModuleSettings
@@ -524,19 +525,29 @@ def get_web_app() -> dict:
 
 def card_payload(name: str) -> dict:
 	"""*name*'s label, value and document type, and the filters that open the records it counted, for a card
-	in the island."""
+	in the island. A sum of money counts the currency that most of the records are in, and its note says how
+	many it leaves out."""
 	doc = frappe.get_doc("Number Card", name)
-	value = get_card_result(doc, doc.filters_json or [])
+	filters = {
+		field: value if operator == "=" else [operator, value]
+		for _doctype, field, operator, value, *_ in frappe.parse_json(doc.filters_json or "[]")
+	}
+	currency, note = None, ""
+	if doc.function == "Sum" and frappe.get_meta(doc.document_type).has_field("currency"):
+		amount = doc.aggregate_function_based_on
+		found, currency, left_out = in_currency(mh.rows(doc.document_type, filters, [amount, "currency"]))
+		value, note = flt(sum(flt(row.get(amount)) for row in found), 2), left_out_text(left_out)
+	else:
+		value = get_card_result(doc, doc.filters_json or [])
 	return {
 		"name": doc.name,
 		"label": doc.label or doc.name,
 		"value": value,
 		"function": doc.function,
 		"document_type": doc.document_type,
-		"filters": {
-			field: value if operator == "=" else [operator, value]
-			for _doctype, field, operator, value, *_ in frappe.parse_json(doc.filters_json or "[]")
-		},
+		"filters": filters,
+		"currency": currency,
+		"note": note,
 	}
 
 

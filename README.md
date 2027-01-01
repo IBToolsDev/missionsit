@@ -182,7 +182,7 @@
 - Providers kept once (church, agency, business or person) and linked from their listings, goods, events, volunteers and vouchers
 - Requests: a missionary asks to use a listing, claim a good or join an event; the person who posted it, a missionary too, reads the requests, and only they or an admin approve, decline or reply. An event counts its places left, and an approval that goes over them gives a warning. A good goes to as many requests as its quantity says
 - Reviews read by every member, which give each listing its average rating; flags for listings that are closed, wrong or unsafe
-- Needs a missionary posts for churches and supporters to answer; an accepted response marks the need met, and the need opens again if that response is withdrawn
+- Needs a missionary posts for churches and supporters to answer; only that missionary or an admin accepts or declines a response. An accepted one marks the need met, and the need opens again if that response is withdrawn
 - Donated goods, free events, volunteers and vouchers for missionaries, classifieds between missionaries, wish lists for supporters, and saved searches (alerts) that open the matching listings
 
 ### Stewardship

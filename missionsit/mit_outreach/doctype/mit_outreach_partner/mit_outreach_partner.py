@@ -25,6 +25,7 @@ class MitOutreachPartner(OutreachRecord):
 	"""A church, missionary, organization or supporter who works on an outreach project."""
 
 	parent_link = "project"
+	date_range = ("start_date", "end_date")
 
 	def before_validate(self):
 		super().before_validate()

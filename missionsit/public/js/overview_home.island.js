@@ -635,7 +635,7 @@ const WaitingModule = {
 };
 
 const LedgerLine = {
-	props: { label: String, value: [Number, String], onOpen: Function },
+	props: { label: String, value: [Number, String], currency: String, note: String, onOpen: Function },
 	setup(props) {
 		return () =>
 			h(
@@ -644,8 +644,13 @@ const LedgerLine = {
 				h("button", { type: "button", class: "ov-ledger__button", onClick: props.onOpen }, [
 					h("span", { class: "ov-ledger__label" }, props.label),
 					h("span", { class: "ov-ledger__leader", "aria-hidden": "true" }),
-					h("span", { class: "ov-ledger__value" }, formatNumber(props.value)),
+					h(
+						"span",
+						{ class: "ov-ledger__value" },
+						props.currency ? money(props.value, props.currency) : formatNumber(props.value),
+					),
 				]),
+				props.note ? h("p", { class: "ov-support__note" }, props.note) : null,
 			);
 	},
 };
@@ -922,6 +927,8 @@ const App = {
 										key: card.name,
 										label: card.label,
 										value: card.value,
+										currency: card.currency,
+										note: card.note,
 										onOpen: () => openList(card.document_type, card.filters),
 									}),
 								),

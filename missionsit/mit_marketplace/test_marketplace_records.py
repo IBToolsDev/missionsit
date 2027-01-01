@@ -123,6 +123,39 @@ class TestMarketplaceRecords(IntegrationTestCase):
 		response.save()
 		self.assertEqual(status(), "Closed")
 
+	def test_only_the_needs_missionary_or_an_admin_decides_on_an_offer(self):
+		asker, missionary = make_missionary("market-decides")
+		church = make_user("market-offers@example.com", "Church User")
+		admin = make_user("market-decider@example.com", "Organization Admin")
+		need = make({"doctype": "Mit Marketplace Need", "need_title": "A van", "missionary": missionary})
+		offer = {
+			"doctype": "Mit Marketplace Response",
+			"need": need.name,
+			"offered_by": "A church",
+			"offer": "Our van",
+		}
+
+		def change(user: str, name: str, status: str):
+			frappe.set_user(user)
+			frappe.get_doc(offer["doctype"], name).update({"status": status}).save()
+			frappe.set_user("Administrator")
+
+		frappe.set_user(church)
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_doc({**offer, "status": "Accepted"}).insert()
+		name = frappe.get_doc(offer).insert().name
+		for status in ("Accepted", "Declined"):
+			self.assertRaises(frappe.PermissionError, change, church, name, status)
+		frappe.set_user("Administrator")
+		self.assertEqual(frappe.db.get_value(need.doctype, need.name, "status"), "Open")
+
+		for decider in (asker, admin):
+			with self.subTest(decider=decider):
+				change(decider, name, "Accepted")
+				self.assertEqual(frappe.db.get_value(need.doctype, need.name, "status"), "Met")
+				change(church, name, "Withdrawn")
+				self.assertEqual(frappe.db.get_value(need.doctype, need.name, "status"), "Open")
+
 	def test_event_counts_its_places_left(self):
 		_, missionary = make_missionary("market-event")
 		event = make(
