@@ -24,3 +24,27 @@
 	margin: 6px 8px;
 	background: var(--border-color);
 }
+
+/* The dock (Frappe's column of module icons) holds fifteen modules, more than a laptop's window shows at
+ * Frappe's 34px each. On a short window its icons move closer together, down to 24px, so that all of them fit.
+ * Below that the column scrolls, as in Frappe, with a thin bar that shows there are more. */
+body.dock-pinned .dock .dock-items > .dock-item {
+	flex-shrink: 1;
+	min-height: 24px;
+}
+
+body.dock-pinned .dock .dock-items {
+	scrollbar-width: thin;
+	scrollbar-color: var(--outline-gray-3) transparent;
+}
+
+body.dock-pinned .dock .dock-items::-webkit-scrollbar {
+	display: block;
+	width: 6px;
+}
+
+@media (max-height: 800px) {
+	body.dock-pinned .dock .dock-items {
+		gap: 1px;
+	}
+}
