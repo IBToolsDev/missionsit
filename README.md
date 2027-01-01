@@ -4,16 +4,16 @@
 
 **A fully open-source missions management system, built on the [Frappe Framework](https://frappe.io/framework).**
 
-[![GitHub License](https://img.shields.io/github/license/BaptistMissionsOS/missionsit)](https://github.com/BaptistMissionsOS/missionsit?tab=readme-ov-file#-license-mit-0)
-![GitHub contributors](https://img.shields.io/github/contributors/BaptistMissionsOS/missionsit)
-![GitHub last commit](https://img.shields.io/github/last-commit/BaptistMissionsOS/missionsit)
+[![GitHub License](https://img.shields.io/github/license/IBToolsDev/missionsit)](https://github.com/IBToolsDev/missionsit?tab=readme-ov-file#-license-mit-0)
+![GitHub contributors](https://img.shields.io/github/contributors/IBToolsDev/missionsit)
+![GitHub last commit](https://img.shields.io/github/last-commit/IBToolsDev/missionsit)
 
-[Features](#-features) · [Install](#-installing-missionsit) · [Contributing](#-contributing) · [Get help](https://github.com/BaptistMissionsOS/missionsit/issues)
+[Features](#-features) · [Install](#-installing-missionsit) · [Contributing](#-contributing) · [Get help](https://github.com/IBToolsDev/missionsit/issues)
 
 </div>
 
 > [!NOTE]
-> **This project is looking for additional developers!** If you are interested in contributing, please [open an issue on GitHub](https://github.com/BaptistMissionsOS/missionsit/issues/new).
+> **This project is looking for additional developers!** If you are interested in contributing, please [open an issue on GitHub](https://github.com/IBToolsDev/missionsit/issues/new).
 
 ## ✨ Features
 
@@ -230,7 +230,7 @@ There are two ways to run MissionsIT. Pick the one that fits you:
 
 ```bash
 # Replace "church" with your bench name and missions.example.org with your domain.
-pilot -b church get-app https://github.com/BaptistMissionsOS/missionsit --install-dependencies
+pilot -b church get-app https://github.com/IBToolsDev/missionsit --install-dependencies
 pilot -b church new-site missions.example.org --apps missionsit
 pilot -b church setup production
 ```
@@ -241,7 +241,7 @@ pilot -b church setup production
 
 ```bash
 cd /path/to/bench
-bench get-app https://github.com/BaptistMissionsOS/missionsit
+bench get-app https://github.com/IBToolsDev/missionsit
 bench --site your-site.localhost install-app missionsit
 bench --site your-site.localhost migrate
 ```
@@ -328,7 +328,7 @@ Gifts are whole amounts, one at a time. The Payments app cannot ask for 3-D Secu
 
 ## 🆘 Support
 
-If you need help setting up the app or configuring it, [open an issue on GitHub](https://github.com/BaptistMissionsOS/missionsit/issues).
+If you need help setting up the app or configuring it, [open an issue on GitHub](https://github.com/IBToolsDev/missionsit/issues).
 
 ## 🤖 AI Policy
 
@@ -340,10 +340,11 @@ Contributions are very welcome! If you plan any large contributions, please open
 
 ### Before you open a pull request
 
-Run `pre-commit install` once after cloning, then before every commit:
+Before every commit, format and check the Python files that you changed, and only those. `uvx` comes with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-pre-commit run --files <changed files>
+uvx ruff@0.8.1 format <changed files>
+uvx ruff@0.8.1 check <changed files>
 ```
 
 Run the test suite on a test site (not a site with data you need):

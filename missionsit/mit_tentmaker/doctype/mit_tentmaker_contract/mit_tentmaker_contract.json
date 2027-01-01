@@ -142,7 +142,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-19 07:12:08.444036",
+ "modified": "2026-12-31 12:52:13.075414",
  "modified_by": "Administrator",
  "module": "Mit Tentmaker",
  "name": "Mit Tentmaker Contract",
@@ -187,6 +187,7 @@
   }
  ],
  "search_fields": "client_name,service,status",
+ "show_title_field_in_link": 1,
  "sort_field": "start_date",
  "sort_order": "DESC",
  "states": [],

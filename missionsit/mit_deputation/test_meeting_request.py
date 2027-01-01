@@ -1,7 +1,8 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests that a Meeting Request opens again when its booked visit is cancelled, so it can be booked again."""
+"""Tests that a Meeting Request opens again when its booked visit is cancelled, so it can be booked again, and
+that a visit's follow-up task names the church."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -11,7 +12,7 @@ from missionsit.mit_deputation.doctype.mit_deputation_meeting_request.mit_deputa
 	book_visit,
 )
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
-from missionsit.patches import reopen_requests_of_cancelled_visits
+from missionsit.patches import name_church_in_follow_up_tasks, reopen_requests_of_cancelled_visits
 
 REQUEST = "Mit Deputation Meeting Request"
 VISIT = "Mit Deputation Church Visit"
@@ -60,3 +61,17 @@ class TestMeetingRequest(IntegrationTestCase):
 		frappe.db.set_value(VISIT, visit, "status", "Cancelled")
 		reopen_requests_of_cancelled_visits.execute()
 		self.assertEqual(self.shown()[:2], ("Awaiting Reply", None))
+
+	def test_a_follow_up_task_names_the_church(self):
+		visit = frappe.get_doc(VISIT, book_visit(self.request))
+		visit.outcome = "Follow-up Needed"
+		visit.save()
+		task = "Mit Correspondence Ministry Task"
+		self.assertEqual(
+			frappe.db.get_value(task, visit.follow_up_task, "title"), "Follow up with Request Test Church"
+		)
+		frappe.db.set_value(task, visit.follow_up_task, "title", f"Follow up with {visit.church}")
+		name_church_in_follow_up_tasks.execute()
+		self.assertEqual(
+			frappe.db.get_value(task, visit.follow_up_task, "title"), "Follow up with Request Test Church"
+		)

@@ -10,7 +10,14 @@ from pathlib import Path
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.module_home import in_currency, left_out_text, main_currency, sum_in_currency
+from missionsit.module_home import (
+	excerpt,
+	in_currency,
+	left_out_text,
+	main_currency,
+	plain_text,
+	sum_in_currency,
+)
 
 STATS = 5
 MOST_BUTTONS = 3
@@ -60,6 +67,15 @@ class TestUndatedRecords(IntegrationTestCase):
 						continue
 					with self.subTest(home=module, row=row["label"]):
 						self.assertNotIn(value[0], ("<", "<="))
+
+
+class TestText(IntegrationTestCase):
+	def test_the_text_of_an_editor_field_keeps_its_paragraphs(self):
+		story = "<div class='ql-editor'><p>God &amp; the church.</p><p><br></p><p>He gave<br>more.</p></div>"
+		self.assertEqual(plain_text(story), "God & the church.\n\nHe gave\nmore.")
+		self.assertEqual(plain_text("<ul><li>One</li><li>Two</li></ul>"), "One\nTwo")
+		self.assertEqual(excerpt(story), "God & the church. He gave more.")
+		self.assertEqual(plain_text(None), "")
 
 
 class TestMoney(IntegrationTestCase):

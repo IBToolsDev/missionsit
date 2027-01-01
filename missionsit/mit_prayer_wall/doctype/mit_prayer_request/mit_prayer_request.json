@@ -190,7 +190,7 @@
    "link_fieldname": "prayer_request"
   }
  ],
- "modified": "2026-12-31 10:32:00.164061",
+ "modified": "2026-12-31 12:19:21.307388",
  "modified_by": "Administrator",
  "module": "Mit Prayer Wall",
  "name": "Mit Prayer Request",
@@ -235,6 +235,7 @@
   }
  ],
  "search_fields": "request_title,missionary,category",
+ "show_title_field_in_link": 1,
  "sort_field": "date_requested",
  "sort_order": "DESC",
  "title_field": "request_title",

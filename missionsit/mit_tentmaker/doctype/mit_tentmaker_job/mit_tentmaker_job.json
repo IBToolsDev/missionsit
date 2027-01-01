@@ -126,7 +126,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 18:47:00.000000",
+ "modified": "2026-12-31 12:52:13.075414",
  "modified_by": "Administrator",
  "module": "Mit Tentmaker",
  "name": "Mit Tentmaker Job",
@@ -171,6 +171,7 @@
   }
  ],
  "search_fields": "job_title,tentmaker,employer",
+ "show_title_field_in_link": 1,
  "sort_field": "job_title",
  "sort_order": "ASC",
  "title_field": "job_title",

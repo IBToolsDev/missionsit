@@ -105,7 +105,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 17:30:00.000000",
+ "modified": "2026-12-31 12:52:13.075414",
  "modified_by": "Administrator",
  "module": "Mit Missionary",
  "name": "Mit Missionary Household",
@@ -150,6 +150,7 @@
   }
  ],
  "search_fields": "member_name,relationship,missionary",
+ "show_title_field_in_link": 1,
  "sort_field": "member_name",
  "sort_order": "ASC",
  "states": [],

@@ -148,7 +148,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-18 19:46:50.442858",
+ "modified": "2026-12-31 12:52:13.075414",
  "modified_by": "Administrator",
  "module": "Mit Furlough",
  "name": "Mit Furlough Shipment",
@@ -193,6 +193,7 @@
   }
  ],
  "search_fields": "shipment_name,method,status",
+ "show_title_field_in_link": 1,
  "sort_field": "ship_date",
  "sort_order": "DESC",
  "title_field": "shipment_name",

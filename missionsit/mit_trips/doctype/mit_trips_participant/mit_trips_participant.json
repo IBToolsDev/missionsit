@@ -324,7 +324,7 @@
    "link_fieldname": "participant"
   }
  ],
- "modified": "2026-12-31 10:50:05.349675",
+ "modified": "2026-12-31 12:19:21.307388",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Participant",
@@ -387,7 +387,9 @@
   }
  ],
  "search_fields": "trip,full_name,supporter",
+ "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
+ "title_field": "full_name",
  "track_changes": 1
 }

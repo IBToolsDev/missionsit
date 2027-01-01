@@ -77,12 +77,9 @@ def get_records(doctype: str, search: str | None = None, start: int = 0) -> dict
 	if title:
 		fields.append(title)
 
-	filters = {}
-	if search:
-		filters[meta.title_field or "name"] = ["like", f"%{search.strip()}%"]
 	rows = frappe.get_list(
 		doctype,
-		filters=filters,
+		or_filters=_search_filters(meta, columns, search.strip()) if search else None,
 		fields=fields,
 		order_by="modified desc",
 		start=int(start),
@@ -99,6 +96,25 @@ def get_records(doctype: str, search: str | None = None, start: int = 0) -> dict
 		"rows": rows[:LIST_PAGE],
 		"more": len(rows) > LIST_PAGE,
 	}
+
+
+def _search_filters(meta, columns: list[dict], search: str) -> list[list]:
+	"""What finds *search* in a list: the title of a record, or the name that a link in one of *columns* shows,
+	such as the giver of a gift. Only the linked records that the member may read are searched."""
+	like = ["like", f"%{search}%"]
+	found = [[meta.title_field or "name", *like]]
+	for column in columns:
+		linked = frappe.get_meta(column["options"]) if column["fieldtype"] == "Link" else None
+		if not linked or not (linked.show_title_field_in_link and linked.title_field):
+			continue
+		if not frappe.has_permission(linked.name, "read"):
+			continue
+		names = frappe.get_list(
+			linked.name, filters={linked.title_field: like}, pluck="name", limit_page_length=0
+		)
+		if names:
+			found.append([column["fieldname"], "in", names])
+	return found
 
 
 @frappe.whitelist()
