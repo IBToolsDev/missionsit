@@ -4,7 +4,7 @@
 // Expense: a Trip Leader chooses the trip, and saving fills in its missionary (fill_trip_missionary in
 // mit_trips.py), because they cannot open the missionaries.
 
-const OTHER_ROLES = ["Missionary", "Organization Admin", "System Manager"];
+const OTHER_ROLES = ["Missionary", "Finance Manager", "System Manager"];
 
 frappe.ui.form.on("Mit Stewardship Expense", {
 	refresh(frm) {

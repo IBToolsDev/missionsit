@@ -128,6 +128,12 @@ class TestMemberPortal(IntegrationTestCase):
 				self.assertLessEqual(portal._doctypes_in({**home, "lists": None}), set(home["lists"]))
 		self.assertFalse(frappe.flags.only_readable_names)
 
+	def test_a_module_opens_only_with_lists_of_its_own(self):
+		frappe.set_user(make_user("finance", "Finance Manager"))
+		slugs = {m["slug"] for m in portal.get_modules()}
+		self.assertIn("stewardship", slugs)
+		self.assertNotIn("deputation", slugs)
+
 	def test_account_without_the_desk_sees_only_names_it_may_read(self):
 		hidden = make({"doctype": CHURCH, "church_name": "Hidden Chapel", "status": "Active"}).name
 		own = make({"doctype": CHURCH, "church_name": "Own Chapel", "status": "Active"}).name

@@ -356,6 +356,9 @@ class TestTrips(IntegrationTestCase):
 				"roles": [{"role": "Trip Leader"}],
 			}
 		).name
+		for led in (costly, nobodys):
+			led.append("leaders", {"user": leader})
+			led.save()
 		expense = {"doctype": "Mit Stewardship Expense", "missionary": missionary, "expense_date": today()}
 		on_trip = make({**expense, "trip": costly.name, "amount": 100})
 		own = make({**expense, "category": "Housing", "amount": 900})

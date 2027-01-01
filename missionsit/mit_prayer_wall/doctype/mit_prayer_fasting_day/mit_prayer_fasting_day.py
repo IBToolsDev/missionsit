@@ -4,7 +4,7 @@
 """Fasting Day: a day, or a few days, of fasting and prayer for one need, with who joins.
 
 The fast may go with one of the missionary's own prayer requests. It belongs to its missionary
-(missionsit.missionary_scope), and the supporters who join must be the missionary's own (see
+(missionsit.reach), and the supporters who join must be the missionary's own (see
 missionsit.mit_prayer_wall.people).
 """
 

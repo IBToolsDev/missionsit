@@ -93,11 +93,3 @@ class MitDeputationLog(Document):
 		last = frappe.db.get_value(REQUEST, self.meeting_request, "last_contacted")
 		if not last or getdate(last) < getdate(self.log_date):
 			frappe.db.set_value(REQUEST, self.meeting_request, "last_contacted", self.log_date)
-
-
-def get_permission_query_conditions(user: str) -> str:
-	return permissions.query_conditions(LOG, user)
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	return permissions.has_missionary_permission(doc, user, permission_type)

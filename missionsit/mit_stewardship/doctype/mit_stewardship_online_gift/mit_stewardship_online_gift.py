@@ -16,6 +16,7 @@ from frappe.utils import escape_html, fmt_money, today
 from frappe.utils.user import get_users_with_role
 
 from missionsit.mit_stewardship.online_giving import PAGE, get_charge
+from missionsit.reach import get_staff
 
 DONATION = "Mit Stewardship Donation"
 SUPPORTER = "Mit Contacts Supporter"
@@ -143,7 +144,8 @@ class MitStewardshipOnlineGift(Document):
 			return
 		self.update({"status": "Needs Review", "review_note": note})
 		self.save(ignore_permissions=True)
-		for user in {*get_users_with_role("System Manager"), *get_users_with_role("Organization Admin")}:
+		staff = get_staff(self.missionary, ("Finance Manager", "Organization Admin"))
+		for user in {*get_users_with_role("System Manager"), *staff}:
 			frappe.get_doc(
 				{
 					"doctype": "Notification Log",

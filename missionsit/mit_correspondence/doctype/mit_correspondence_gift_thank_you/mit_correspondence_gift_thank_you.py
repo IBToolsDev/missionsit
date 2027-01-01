@@ -8,7 +8,7 @@ schedule. A gift entered long after its date (Skip Gifts Older Than in the Corre
 import of old gifts is, and a gift from a supporter marked Do Not Contact get none. The first time it is
 marked Thanked it writes one Correspondence Log entry, and for a supporter's first gift it completes the
 "Thank them for their first gift" task, so the two do not ask twice. The thank-you belongs to the missionary of its gift
-(missionsit.missionary_scope). It follows a gift that is corrected, until it is Thanked: then it keeps who was
+(missionsit.reach). It follows a gift that is corrected, until it is Thanked: then it keeps who was
 thanked, and for how much.
 """
 
@@ -17,7 +17,6 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, date_diff, escape_html, getdate, now_datetime, today
 
-from missionsit.missionary_scope import missionary_for
 from missionsit.mit_configs.settings import ModuleSettings
 
 THANKS = "Mit Correspondence Gift Thank You"
@@ -56,9 +55,6 @@ class MitCorrespondenceGiftThankYou(Document):
 		self.due_date = self.due_date or add_days(gift.donation_date or today(), SETTINGS.thank_days)
 
 	def validate(self):
-		own = missionary_for(frappe.session.user)
-		if own is not None and not self.flags.ignore_permissions and self.missionary != own:
-			frappe.throw(_("Thank only the gifts to your own ministry."), frappe.PermissionError)
 		if self.status == "Thanked" and not self.thanked_on:
 			self.thanked_on, self.thanked_by_user = today(), frappe.session.user
 		if self.status != "Thanked":

@@ -81,11 +81,3 @@ def get_past_answers(missionary: str, exclude: str | None = None) -> dict[str, s
 		order_by="modified asc",
 	)
 	return {get_question_key(r.question): r.answer for r in rows if (r.answer or "").strip()}
-
-
-def get_permission_query_conditions(user: str) -> str:
-	return permissions.query_conditions(QUESTIONNAIRE, user)
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	return permissions.has_missionary_permission(doc, user, permission_type)

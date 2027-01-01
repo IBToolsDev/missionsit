@@ -76,9 +76,21 @@ def get_modules() -> list[dict]:
 			for d in sidebar["doctypes"]
 			if frappe.has_permission(d["doctype"], "read")
 		]
-		if doctypes:
+		if doctypes and _has_work(sidebar, doctypes):
 			modules.append({**sidebar, "doctypes": doctypes})
 	return modules
+
+
+def _has_work(sidebar: dict, readable: list[dict]) -> bool:
+	"""Whether *readable* has a DocType of the sidebar's own module. A menu also links to DocTypes of other
+	modules, such as the churches in Deputation, and those alone would open an empty Home. The Overview has none
+	of its own."""
+	own = {
+		d["doctype"]
+		for d in sidebar["doctypes"]
+		if frappe.get_meta(d["doctype"]).module == sidebar["module"]
+	}
+	return not own or any(d["doctype"] in own for d in readable)
 
 
 @frappe.whitelist(methods=["GET"])

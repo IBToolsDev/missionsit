@@ -11,6 +11,8 @@ from missionsit.countries import get_standard_name
 # Tier 1 countries: a public church listing can put the church in danger. A church in one of them
 # is always Private, however it was added. Names are spelled as in Frappe's Country list; a Country
 # record with another spelling counts too (see is_restricted).
+# Who looks after the churches that every organization shares.
+DIRECTORY_ROLES = {"System Manager", "Organization Admin", "Directory Manager"}
 RESTRICTED_COUNTRIES = frozenset(
 	(
 		"Afghanistan",
@@ -160,6 +162,13 @@ def own_church_names(user):
 	return names
 
 
+def runs_directory(user: str | None = None) -> bool:
+	"""Whether *user* looks after the churches that everybody shares: reviews what people send in, and opens
+	every profile."""
+	user = user or frappe.session.user
+	return user == "Administrator" or not DIRECTORY_ROLES.isdisjoint(frappe.get_roles(user))
+
+
 def has_full_directory_access(user):
 	"""Full church profiles are for admins and for missionaries
 	whose Directory Access Request an admin has approved. The
@@ -167,7 +176,7 @@ def has_full_directory_access(user):
 	is not open by default: a missionary asks, and an admin
 	grants it."""
 	roles = frappe.get_roles(user)
-	if "System Manager" in roles or "Organization Admin" in roles:
+	if runs_directory(user):
 		return True
 	if "Missionary" not in roles:
 		return False

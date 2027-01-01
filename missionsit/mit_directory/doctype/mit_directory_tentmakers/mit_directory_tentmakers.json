@@ -256,7 +256,7 @@
    "link_fieldname": "tentmaker"
   }
  ],
- "modified": "2026-12-19 08:27:08.478054",
+ "modified": "2027-01-01 16:00:07.000000",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Tentmakers",
@@ -294,6 +294,18 @@
    "read": 1,
    "report": 1,
    "role": "Organization Admin"
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Directory Manager",
+   "share": 0,
+   "write": 0
   }
  ],
  "search_fields": "tentmaker_name,trade,field_country",

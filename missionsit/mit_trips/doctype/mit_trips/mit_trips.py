@@ -33,12 +33,12 @@ from missionsit.mit_trips import emergency
 from missionsit.mit_trips.doctype.mit_trips_packing_list.mit_trips_packing_list import get_packing_items
 from missionsit.mit_trips.doctype.mit_trips_update.mit_trips_update import check_on_trip
 from missionsit.module_home import left_out_text, sum_in_currency
+from missionsit.reach import get_organizations, get_roles_for, is_unlimited
 from missionsit.shared_names import check_name_once
 
 PARTICIPANT = "Mit Trips Participant"
 EXPENSE = "Mit Stewardship Expense"
 ON_TEAM = ("Accepted", "Confirmed", "Completed")
-UNLIMITED_ROLES = {"System Manager", "Organization Admin"}
 
 
 class MitTrips(Document):
@@ -49,6 +49,8 @@ class MitTrips(Document):
 
 	def validate(self):
 		check_name_once(self)
+		if self.is_new():
+			self.add_its_leader()
 		if self.start_date and self.end_date and self.end_date < self.start_date:
 			frappe.throw(frappe._("End date must be on or after the start date."))
 		self.check_visibility()
@@ -62,6 +64,16 @@ class MitTrips(Document):
 		)
 		emergency.check_emergency_plan(self)
 		self.spent = self.get_spent()[0]
+
+	def add_its_leader(self) -> None:
+		"""A Trip Leader leads the trip that they add, for the organization they serve."""
+		user = frappe.session.user
+		if user == "Administrator" or "Trip Leader" not in frappe.get_roles(user):
+			return
+		if not self.get("leaders"):
+			self.append("leaders", {"user": user})
+		if not self.organization and len(organizations := get_organizations(user)) == 1:
+			self.organization = organizations[0]
 
 	def check_visibility(self) -> None:
 		"""Refuse a Public trip without a country, or one that goes to a restricted country."""
@@ -221,35 +233,16 @@ def refresh_trip_spent(doc, method=None) -> None:
 
 
 # --- Trip Leaders and trip money ---------------------------------------------------------------------
-# A Trip Leader records and reads the expenses of trips, in Stewardship, but not a missionary's own expenses
-# (housing, family, office), which name no trip. Admins are not limited here.
-
-
-def is_trip_leader_only(user: str | None = None) -> bool:
-	"""Whether *user* is a Trip Leader and not an admin, so reaches only expenses that name a trip."""
-	roles = set(frappe.get_roles(user or frappe.session.user))
-	return "Trip Leader" in roles and not roles & UNLIMITED_ROLES
-
-
-def trip_expense_conditions(user: str | None = None, doctype: str | None = None) -> str:
-	"""permission_query_conditions: for a Trip Leader, the expenses that name a trip, and their own."""
-	user = user or frappe.session.user
-	if not is_trip_leader_only(user):
-		return ""
-	return f"(ifnull(`tab{EXPENSE}`.`trip`, '') != '' or `tab{EXPENSE}`.`owner` = {frappe.db.escape(user)})"
-
-
-def has_trip_expense_permission(doc, ptype=None, user=None) -> bool:
-	"""has_permission: a Trip Leader reaches an expense that names a trip, or one they recorded."""
-	user = user or frappe.session.user
-	if not is_trip_leader_only(user):
-		return True
-	return bool(doc.get("trip")) or doc.get("owner") == user or ptype == "create" or doc.is_new()
+# A Trip Leader records and reads the expenses of the trips they lead, in Stewardship, but not a missionary's
+# own expenses (housing, family, office), which name no trip (missionsit.reach).
 
 
 def is_leader_of_trips_only() -> bool:
-	"""Whether the user is a Trip Leader who is neither an admin nor a Missionary."""
-	return is_trip_leader_only() and "Missionary" not in frappe.get_roles()
+	"""Whether the user records expenses as a Trip Leader and in no other role."""
+	user = frappe.session.user
+	return not is_unlimited(user) and {row.role for row in get_roles_for(user, EXPENSE, "create")} == {
+		"Trip Leader"
+	}
 
 
 def fill_trip_missionary(doc, method=None) -> None:

@@ -4,7 +4,7 @@
 """Prayer Meeting: a time to pray together, in a place or on a video call, once or on a schedule, with
 who came.
 
-The meeting belongs to its missionary (missionsit.missionary_scope), and its team and the supporters who
+The meeting belongs to its missionary (missionsit.reach), and its team and the supporters who
 came must be the missionary's own (see missionsit.mit_prayer_wall.people).
 """
 

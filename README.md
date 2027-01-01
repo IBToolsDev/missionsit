@@ -17,6 +17,30 @@
 
 ## ✨ Features
 
+### Roles and who sees what
+Only a System Manager sees every organization. Everyone else sees their own records, the trips they lead, or the records of the organizations they serve.
+
+| Role | Works with | Whose records |
+| --- | --- | --- |
+| System Manager | Everything | Everyone's |
+| Organization Admin | Missionaries, tentmakers, deputation, trips, teams, prayer requests, directory, Marketplace and module settings. Reads contacts, correspondence, furlough, outreach and expenses. Does not see supporters, donations, pledges, letters, emergency plans, health records or a team's passports | Their organizations |
+| Finance Manager | All of Stewardship and its settings. Reads supporters, trips and campaigns | Their organizations |
+| Directory Manager | Churches, submissions, verifications, access requests, teams and every directory list | Every church and list; the teams and requests of their organizations |
+| Marketplace Manager | All of the Marketplace and its settings | Every post; the requests, loans and vouchers of their organizations |
+| Web Manager | Web App, Prayer Wall, FAQ and Help Requests, with their settings | Site pages, menus and visitors' messages; the stories and prayer requests of their organizations |
+| Member Care | Health profiles and check-ins. Reads missionaries and care providers | Their organizations |
+| Trip Leader | Trips and everything in them, and trip expenses | Trips that name them under Leaders |
+| Missionary | Every module | Their own |
+| Tentmaker | Tentmaker, Marketplace and prayer requests. Reads the directory lists | Their own |
+| Church User, Agency User | Marketplace, and their own church profiles | Their own |
+
+- To give someone an organization, open the Organization and add them under **Staff**, or make them its **Admin User**. Staff of no organization see nobody's records
+- To give someone a trip, add them under **Leaders** on the trip. A Trip Leader leads the trips they add
+- A role counts only for what it gives: a Missionary who is also an Organization Admin reads their own supporters and no others. The one exception is a field level: whoever may see passports on their own trips, as a Missionary or a Trip Leader, sees them on every trip they can open
+- A role that a site adds itself works like staff: its people see the records of the organizations that name them
+- Everyone who works in the app can ask a Help Request
+- The sample data has a login for each role, with the email as the password: org-admin, finance, directory, marketplace, web, onesiphorus (Member Care), trip-leader, paul and silas (Missionary), aquila (Tentmaker), church and agency, all at example.com. other-admin and apollos belong to a second organization. Load it only on a test site
+
 ### Supporters & giving
 - One missionary manages supporters from first contact through active partnership, moving them through a partnership funnel (Contact, Appointment, Presentation, Partner, Lapsed) that each sending organization can customize
 - Pledges track each supporter's commitment and frequency, and the pledge progress chart compares pledged amounts against gifts received
@@ -38,12 +62,12 @@
 - Member care check-ins: how a missionary is doing in spirit, family, health and ministry load, with concerns, follow up and the next check-in date. The home and the Overview show check-ins that are overdue, and put first any where someone is in crisis
 - Deployments to the field, the missionary's household, their languages, their training, and an emergency plan with contacts, evacuation plan and insurance
 - The menu has three groups of five lists: Family and Health, Home and Belongings, and Ministry and Growth
-- A missionary sees only their own entries; the emergency plan is hidden from organization admins. Member care check-ins and health profiles are private: a missionary sees only the ones they wrote, the Member Care role sees them all, and organization admins see none
+- A missionary sees only their own entries; the emergency plan is hidden from organization admins. Member care check-ins and health profiles are private: a missionary sees only the ones they wrote, the Member Care role sees those of its own organizations, and organization admins see none
 
 ### Directory
 - Churches, with submissions, verifications and access requests
 - A church in a country where a public listing is dangerous is always Private, however the country is spelled. A list row with a country that is not known is held for a person to check, and a church sent from the web app needs a country before it can be approved
-- The public map shows only a church's name and pin. Admins and approved missionaries read every church in full. Everyone else reads only the churches they belong to: a missionary's sending church and church plants, a tentmaker's sending church, and the churches or organization that User Permissions name for an account
+- The public map shows only a church's name and pin. Organization Admins, Directory Managers and approved missionaries read every church in full. Everyone else reads only the churches they belong to: a missionary's sending church and church plants, a tentmaker's sending church, and the churches or organization that User Permissions name for an account
 - A person can name as their own only a church they can already read, so an admin sets the sending church of a new tentmaker or missionary
 - A verification is open to those who read its church, and to the person who recorded it. The church shows its newest one by date
 - Accommodations: every place a church offers visiting missionaries, such as a prophet's chamber or an RV space, in one report
@@ -149,20 +173,20 @@
 - Prayer points are short lines a supporter can pray as they stand, each with a category and an optional Scripture and request
 - Prayer meetings meet once, weekly or monthly, in a place or on a video call, with who came. Fasting days set a fast for one need, with who joins. The supporters named must be the missionary's own
 - People Groups, Countries and Prayer Days are shared like the Directory's lists: every missionary reads them and adds to them, and each changes only what they added. A country's profile says how open it is to missionaries and lists the missionaries whose field it is. A prayer day can come back each year
-- Persecuted Church records are kept private: only their missionary and the admins read them, and they name a believer by a first name or an alias and a region, never by a full name or a town
+- Persecuted Church records are kept private: only their missionary and the staff of their organization read them, and they name a believer by a first name or an alias and a region, never by a full name or a town
 - The Prayer Wall home also shows the prayer meetings, fasts and prayer days in the next 30 days, and how many entries each list of The Nations holds
 
 ### Missionary life
 - Furlough tracking: start and end dates, home base, additional monthly support target, and goals for the time home
 - Furlough lists for the time home, each tied to one furlough: checklists for each stage, travel home and back, housing, loaned vehicles, insurance, medical visits, schooling for the children, supporter visits, debriefs, reviews with the sending church or board, rest, shipments back to the field, and a next term plan written in the letter editor
-- A Missionary sees only their own furloughs and the records of them; admins see every missionary's
+- A Missionary sees only their own furloughs and the records of them; staff see those of the organizations they serve
 - The menu has three groups of five lists: Plan, Living at Home, and Care and Connection
 - Field supplies: each thing to buy, or each gift received, while home to take back to the field, with its cost or giver, when it is needed, the shipment it goes in, and whether the giver was thanked
 - The Furlough home shows which parts of the next furlough are in place (somewhere to stay, travel, a car, insurance, checkups, rest, a debrief and the next term plan), what is still to buy for the field and what it comes to, and counts supplies needed within two weeks and gifts not thanked
 - Tentmaker jobs: part-time or full-time work a tentmaker takes abroad, with employer, country, hours, and whether the job provides a visa
 - Skills and services that tentmakers offer
 - Tentmaker lists for the work behind the visa: job applications, work permits (with a renewal date), credentials, contracts, companies, income, tax filings in each country, security plans, and resumes and reports written in the letter editor
-- A Tentmaker sees only their own jobs and skills; admins see every tentmaker's
+- A Tentmaker sees only their own jobs and skills; staff see those of the organizations they serve
 - The menu has three groups of five lists: The Work, Getting Hired, and Staying on the Field
 - Time log: one week of a tentmaker's hours at the job, in ministry, in language study and in other work, saved under its Monday, with the total and the share given to ministry. It shows the job is real work, as the permit and the security plan rely on
 - The Tentmaker home shows where the hours of the last four weeks went, the security plans with any review due and the latest reports, and counts the tentmakers with an active job and no time logged last week
@@ -175,7 +199,7 @@
 - The Outreach home also shows how many people went from a decision to baptism and discipleship in the last 12 months, the campaigns and training ahead, and the national leaders by stage
 - Discipleship lesson by lesson from a lesson library, national leaders in training, and training sessions that count the leaders who came
 - The menu has three groups of five lists: Plan, Reach, and Disciple and Train
-- A Missionary sees only their own outreach records, and links only their own projects, groups and campaigns; admins see every missionary's
+- A Missionary sees only their own outreach records, and links only their own projects, groups and campaigns; staff see those of the organizations they serve
 
 ### Marketplace
 - Listings posted by churches, organizations and missionaries: ministry opportunities, resources and short-term housing, with map location and host church
@@ -198,7 +222,7 @@
 - The Stewardship home shows gifts by fund, spending by category, the budget of the open period, the money in each account and the latest accounts checked
 - The menu has three groups of five lists: Giving, Funds and Accounts, and Spending and Reports
 - Agency statements: the agency's monthly statement, with what is left for ministry and the difference from the gifts recorded here
-- A Missionary sees only their own accounts, budgets, ledger, expenses and statements; admins see every missionary's
+- A Missionary sees only their own accounts, budgets, ledger, expenses and statements; staff see those of the organizations they serve
 
 ### Automatic actions
 - A donation creates a thank-you task and credits any linked pledge

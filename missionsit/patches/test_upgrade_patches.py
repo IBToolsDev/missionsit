@@ -10,7 +10,11 @@ from frappe.utils import today
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 from missionsit.mit_stewardship.test_stewardship_records import make_account, make_supporter
-from missionsit.patches import separate_listing_review_notes, work_out_totals_again
+from missionsit.patches import (
+	name_staff_and_trip_leaders,
+	separate_listing_review_notes,
+	work_out_totals_again,
+)
 from missionsit.test_module_homes import use_currency
 
 DONATION = "Mit Stewardship Donation"
@@ -72,8 +76,25 @@ class TestUpgradePatches(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value(LISTING, listings[0], "notes"), "Email given: someone@")
 		self.assertEqual(
 			set(frappe.get_all("Custom DocPerm", {"parent": LISTING, "permlevel": 1}, pluck="role")),
-			{"System Manager", "Organization Admin"},
+			{"System Manager", "Organization Admin", "Marketplace Manager"},
 		)
+
+	def test_a_trip_leader_leads_the_trips_they_added(self):
+		user = make(
+			{
+				"doctype": "User",
+				"email": "upgrade-leader@example.com",
+				"first_name": "Upgrade",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Trip Leader"}],
+			}
+		).name
+		theirs, other = self.make_trip(), make({"doctype": "Mit Trips", "trip_name": "Upgrade Other"}).name
+		frappe.db.set_value("Mit Trips", theirs, "owner", user)
+		for _run in range(2):
+			name_staff_and_trip_leaders.execute()
+		rows = frappe.get_all("Mit Trips Leader", {"parent": ["in", [theirs, other]]}, ["parent", "user"])
+		self.assertEqual([(row.parent, row.user) for row in rows], [(theirs, user)])
 
 	def test_old_totals_are_worked_out_again(self):
 		account = make_account(self.missionary, "Upgrade Bank", 500)

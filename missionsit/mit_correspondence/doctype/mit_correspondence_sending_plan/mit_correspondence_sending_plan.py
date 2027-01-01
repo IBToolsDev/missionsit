@@ -6,7 +6,7 @@
 The plan finds when the last one went out from the missionary's own pieces marked sent: the latest prayer letter,
 newsletter, email campaign, ready bulletin insert, postal mailing, text message or greeting card. The next one
 is due one period after that, or on the First Due date when none has gone out. A daily job keeps both dates
-current. The plan belongs to its missionary (missionsit.missionary_scope).
+current. The plan belongs to its missionary (missionsit.reach).
 """
 
 import frappe

@@ -52,11 +52,3 @@ def refresh_counts(materials) -> None:
 		frappe.db.set_value(
 			MATERIAL, name, {"handed_out": out, "on_hand": cint(received) - out}, update_modified=False
 		)
-
-
-def get_permission_query_conditions(user: str) -> str:
-	return permissions.query_conditions(MATERIAL, user)
-
-
-def has_permission(doc, user: str, permission_type: str = "read") -> bool:
-	return permissions.has_missionary_permission(doc, user, permission_type)

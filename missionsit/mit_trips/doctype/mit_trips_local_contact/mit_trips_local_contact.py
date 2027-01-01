@@ -5,7 +5,7 @@
 a driver or a doctor, with their phone and what they help with.
 
 Those marked On the Emergency Card print with their phone on the trip's Emergency Card (see
-missionsit.mit_trips.emergency). The contact belongs to its trip's missionary (missionsit.missionary_scope).
+missionsit.mit_trips.emergency). The contact belongs to its trip's missionary (missionsit.reach).
 """
 
 import frappe

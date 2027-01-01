@@ -61,7 +61,7 @@ class TestFurloughRecords(IntegrationTestCase):
 			self.assertIn(my_house.name, seen)
 			self.assertNotIn(their_house.name, seen)
 			with self.assertRaises(frappe.PermissionError):
-				make({"doctype": HOUSING, "furlough": theirs, "place_name": "Planted"})
+				frappe.get_doc({"doctype": HOUSING, "furlough": theirs, "place_name": "Planted"}).insert()
 		finally:
 			frappe.set_user("Administrator")
 

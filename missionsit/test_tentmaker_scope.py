@@ -30,6 +30,19 @@ def make_user(email: str, role: str) -> str:
 	).name
 
 
+def serve(user: str, missionary: str) -> str:
+	"""Put *user* on the staff of an organization, and *missionary* in it. Returns the organization."""
+	organization = make(
+		{
+			"doctype": "Mit Directory Organizations",
+			"organization_name": f"Agency of {user}",
+			"staff": [{"user": user}],
+		}
+	).name
+	frappe.db.set_value("Mit Directory Missionaries", missionary, "organization", organization)
+	return organization
+
+
 class TestTentmakerScope(IntegrationTestCase):
 	@classmethod
 	def setUpClass(cls):

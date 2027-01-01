@@ -7,7 +7,7 @@ each week, or one day each month.
 The Prayer Wall home lists who prays today. Once a day the scheduler emails each person whose day it is,
 with the missionary's active requests that are shown on the wall or shared with the person's team, and today's
 focus from the missionary's prayer calendar. The commitment belongs to its missionary
-(missionsit.missionary_scope).
+(missionsit.reach).
 """
 
 import calendar

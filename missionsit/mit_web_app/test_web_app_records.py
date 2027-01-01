@@ -466,7 +466,8 @@ class TestWebAppRecords(IntegrationTestCase):
 			)
 		)
 
-		for reader, listed, opened in ((member, [], []), (user, [own], [own])):
+		self.assertFalse(frappe.has_permission(P + "Missionary Profile Page", "read", user=member))
+		for reader, listed, opened in ((user, [own], [own]),):
 			with self.subTest(reader=reader):
 				frappe.set_user(reader)
 				pages = [own, hidden, published]

@@ -3,7 +3,7 @@
 
 """Contact Message: a message sent in from the web app's contact form.
 
-A message to one missionary is theirs to answer (missionsit.missionary_scope). A message to the mission
+A message to one missionary is theirs to answer (missionsit.reach). A message to the mission
 names no missionary, so only admins see it. A message from a blocked sender is marked as spam and closed
 when it arrives.
 """

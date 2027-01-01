@@ -8,7 +8,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
-from missionsit.test_tentmaker_scope import make_user
+from missionsit.test_tentmaker_scope import make_user, serve
 
 LISTING = "Mit Marketplace Listing"
 REQUEST = "Mit Marketplace Request"
@@ -126,7 +126,8 @@ class TestMarketplaceRecords(IntegrationTestCase):
 	def test_only_the_needs_missionary_or_an_admin_decides_on_an_offer(self):
 		asker, missionary = make_missionary("market-decides")
 		church = make_user("market-offers@example.com", "Church User")
-		admin = make_user("market-decider@example.com", "Organization Admin")
+		admin = make_user("market-decider@example.com", "Marketplace Manager")
+		serve(admin, missionary)
 		need = make({"doctype": "Mit Marketplace Need", "need_title": "A van", "missionary": missionary})
 		offer = {
 			"doctype": "Mit Marketplace Response",
@@ -255,6 +256,7 @@ class TestMarketplaceRecords(IntegrationTestCase):
 		giver, _ = make_missionary("market-giver")
 		church = make_user("market-church@example.com", "Church User")
 		admin = make_user("market-admin@example.com", "Organization Admin")
+		serve(admin, missionary)
 
 		def ask(owner: str, **values):
 			good = make({"doctype": GOOD, "item_name": f"Lamp of {owner}"})

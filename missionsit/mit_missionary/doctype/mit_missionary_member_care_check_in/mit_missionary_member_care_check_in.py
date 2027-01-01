@@ -2,7 +2,8 @@
 # and is licensed under MIT No Attribution (MIT-0).
 
 """Member care check-in records in the Missionary module. They are private: a Missionary reads only the
-check-ins they wrote, the Member Care role reads them all, and an Organization Admin reads none."""
+check-ins they wrote, the Member Care role reads those of the organizations it serves, and an Organization Admin
+reads none."""
 
 import frappe
 from frappe import _
