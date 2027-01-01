@@ -43,7 +43,7 @@ PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
 # shows here and in the Overview menu without a second copy.
 ATTENTION_SOURCES = (
 	("Missionary", "missionsit.mit_missionary.page.missionary.missionary"),
-	("Contacts", "missionsit.mit_contacts.page.contacts.contacts"),
+	("Ministry Contacts", "missionsit.mit_contacts.page.ministry_contacts.ministry_contacts"),
 	("Directory", "missionsit.mit_directory.page.directory.directory"),
 	("Prayer Wall", "missionsit.mit_prayer_wall.page.prayer_wall.prayer_wall"),
 	("Correspondence", "missionsit.mit_correspondence.page.correspondence.correspondence"),

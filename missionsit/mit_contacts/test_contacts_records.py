@@ -10,7 +10,7 @@ from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate, today
 
 from missionsit.mit_contacts.all_contacts import ALL
-from missionsit.mit_contacts.page.contacts import contacts as home
+from missionsit.mit_contacts.page.ministry_contacts import ministry_contacts as home
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 
 PEOPLE = (
@@ -119,7 +119,7 @@ class TestContactsRecords(IntegrationTestCase):
 			self.assertEqual(counts.get(doctype), 1, doctype)
 
 	def test_menu_keeps_all_contacts_apart_and_three_groups(self):
-		items = frappe.get_doc("Sidebar", "Contacts").items
+		items = frappe.get_doc("Sidebar", "Ministry Contacts").items
 		self.assertEqual([item.type for item in items[:4]], ["Link", "Spacer", "Link", "Spacer"])
 		self.assertEqual(items[2].link_to, ALL)
 		self.assertEqual(
