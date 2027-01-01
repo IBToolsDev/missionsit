@@ -3943,7 +3943,7 @@ The churches could not be sent. Try again.,No se pudieron enviar las iglesias. I
 The Conference,La conferencia
 The conference cannot end before it starts.,La conferencia no puede terminar antes de empezar.
 The Configs home could not load: {0},No se pudo cargar el inicio de Configuración: {0}
-The Contacts home could not load: {0},No se pudo cargar el inicio de Contactos: {0}
+The Ministry Contacts home could not load: {0},No se pudo cargar el inicio de Contactos del ministerio: {0}
 The Correspondence home could not load: {0},No se pudo cargar el inicio de Correspondencia: {0}
 The Deputation home could not load: {0},No se pudo cargar el inicio de Diputación: {0}
 The editor could not load: {0},No se pudo cargar el editor: {0}
@@ -4935,3 +4935,4 @@ Delete Column,Eliminar columna
 Delete Table,Eliminar tabla
 Type something...,Escriba algo...
 Table,Tabla
+Ministry Contacts,Contactos del ministerio

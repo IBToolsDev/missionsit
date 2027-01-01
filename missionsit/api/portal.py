@@ -85,15 +85,15 @@ def get_modules() -> list[dict]:
 def get_home(module: str) -> dict:
 	"""The Home of *module*, by its slug: the desk page's own payload, and under `lists` the DocTypes in it that
 	open in the portal. An account without the desk gets it without the changes that only the desk's Home makes."""
-	name = next((m["name"] for m in get_modules() if m["slug"] == module), None)
-	if not name:
+	found = next((m for m in get_modules() if m["slug"] == module), None)
+	if not found:
 		frappe.throw(_("This part of the portal is not open to you"), frappe.PermissionError)
-	page = frappe.scrub(name)
-	method = "get_dashboard" if name == "Overview" else "get_home"
+	folder, page = frappe.scrub(found["module"]), frappe.scrub(found["name"])
+	method = "get_dashboard" if found["name"] == "Overview" else "get_home"
 	has_desk = is_system_user()
 	frappe.flags.only_readable_names = not has_desk
 	try:
-		home = frappe.get_attr(f"missionsit.mit_{page}.page.{page}.{page}.{method}")()
+		home = frappe.get_attr(f"missionsit.{folder}.page.{page}.{page}.{method}")()
 	finally:
 		frappe.flags.only_readable_names = False
 
@@ -348,6 +348,7 @@ def _app_sidebars() -> list[dict]:
 			sidebars.append(
 				{
 					"name": doc["name"],
+					"module": doc["module"],
 					"title": _(doc.get("title") or doc["name"]),
 					"slug": frappe.scrub(doc["name"]).replace("_", "-"),
 					"icon": doc.get("header_icon"),

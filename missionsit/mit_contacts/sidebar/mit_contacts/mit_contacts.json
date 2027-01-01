@@ -20,7 +20,7 @@
    "open_in_new_tab": 1,
    "show_arrow": 0,
    "type": "Link",
-   "link_to": "contacts"
+   "link_to": "ministry-contacts"
   },
   {
    "added": 0,
@@ -347,11 +347,11 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-20 16:42:00.000000",
+ "modified": "2027-01-01 15:05:42.000000",
  "modified_by": "Administrator",
  "module": "Mit Contacts",
- "name": "Contacts",
+ "name": "Ministry Contacts",
  "owner": "Administrator",
  "standard": 1,
- "title": "Contacts"
+ "title": "Ministry Contacts"
 }

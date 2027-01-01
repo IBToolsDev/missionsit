@@ -34,7 +34,7 @@ SECTION_ROWS = 8
 REFERENCE_DAYS = 7
 GUEST_DAYS = 14
 PLAN_API = "missionsit.mit_overview.page.overview.overview.plan_action"
-THANKED_API = "missionsit.mit_contacts.page.contacts.contacts.mark_gift_thanked"
+THANKED_API = "missionsit.mit_contacts.page.ministry_contacts.ministry_contacts.mark_gift_thanked"
 
 SETTINGS = ModuleSettings("Mit Configs Contacts Settings")
 
@@ -59,10 +59,10 @@ def get_home() -> dict:
 		headline = _("No supporters yet. Add the first person who said they would pray or give.")
 
 	return mh.home(
-		module="contacts",
-		title=_("Contacts"),
+		module="ministry-contacts",
+		title=_("Ministry Contacts"),
 		icon="users",
-		sidebar="Contacts",
+		sidebar="Ministry Contacts",
 		lede=_(
 			"The people around the work: supporters and partners, those you serve with, and your own household and guests."
 		),
