@@ -101,10 +101,18 @@ def get_dashboard() -> dict:
 		"prayers": get_prayers(),
 		"shortcuts": get_shortcuts(),
 		"attention": get_attention(),
-		"cards": [card_payload(name) for name in CARDS if frappe.db.exists("Number Card", name)],
+		"cards": get_cards(),
 		"trends": TRENDS_MENU,
 		"web_app": get_web_app(),
 	}
+
+
+def get_cards() -> list[dict]:
+	"""The number cards that count records the reader may read."""
+	documents = dict(
+		frappe.get_all("Number Card", {"name": ["in", CARDS]}, ["name", "document_type"], as_list=True)
+	)
+	return [card_payload(name) for name in CARDS if name in documents and mh.can_read(documents[name])]
 
 
 PRAYERS_SHOWN = 3
@@ -136,7 +144,7 @@ def get_prayers() -> dict:
 		fields,
 		order_by="date_answered desc, creation desc",
 	)
-	names = _titles(
+	names = mh.titles(
 		"Mit Directory Missionaries", "missionary_name", [r.missionary for r in active + answered]
 	)
 
@@ -237,10 +245,8 @@ def get_support() -> dict | None:
 	A pledge and a recurring gift for the same commitment would both count. They are separate
 	records with no link between them, so there is nothing to match them on.
 	"""
-	missionaries = frappe.get_list(
-		"Mit Directory Missionaries",
-		fields=["name", "missionary_name", "full_support_target", "currency"],
-		limit_page_length=0,
+	missionaries = mh.rows(
+		"Mit Directory Missionaries", fields=["name", "missionary_name", "full_support_target", "currency"]
 	)
 	targeted = [m for m in missionaries if m.full_support_target]
 	if not targeted:
@@ -253,11 +259,8 @@ def get_support() -> dict | None:
 	left_out = [skipped]
 
 	def monthly(doctype: str, status: str) -> float:
-		rows = frappe.get_list(
-			doctype,
-			filters={"missionary": ["in", names], "status": status},
-			fields=["amount", "frequency", "currency"],
-			limit_page_length=0,
+		rows = mh.rows(
+			doctype, {"missionary": ["in", names], "status": status}, ["amount", "frequency", "currency"]
 		)
 		rows, _currency, count = in_currency([r for r in rows if PER_MONTH.get(r.frequency)], currency)
 		left_out.append(count)
@@ -341,7 +344,7 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 		{"status": "Planned", "visit_date": window},
 		["name", "visit_date", "church", "follow_up_task"],
 	)
-	churches = _titles("Mit Directory Church", "church_name", [v.church for v in visits])
+	churches = mh.titles("Mit Directory Church", "church_name", [v.church for v in visits])
 	for v in visits:
 		add(
 			v.visit_date,
@@ -390,7 +393,7 @@ def get_coming_up(days: int = COMING_UP_DAYS, limit: int = 12) -> list[dict]:
 	furloughs = _list(
 		"Mit Furlough", {"status": "Planned", "start_date": window}, ["name", "start_date", "missionary"]
 	)
-	names = _titles("Mit Directory Missionaries", "missionary_name", [f.missionary for f in furloughs])
+	names = mh.titles("Mit Directory Missionaries", "missionary_name", [f.missionary for f in furloughs])
 	for f in furloughs:
 		add(
 			f.start_date, "Furlough starts", names.get(f.missionary, f.missionary), f.doctype, f.name, "house"
@@ -517,9 +520,9 @@ def plan_action(doctype: str, name: str, kind: str, date: str) -> dict:
 def get_web_app() -> dict:
 	"""Rough state of the public front: donation pages, campaigns and missionary profiles."""
 	return {
-		"donation_pages": _safe_count("Mit Stewardship Donation Page"),
-		"campaigns": _safe_count("Mit Web App Campaign"),
-		"missionary_profiles": _safe_count("Mit Web App Missionary Profile Page"),
+		"donation_pages": mh.count("Mit Stewardship Donation Page"),
+		"campaigns": mh.count("Mit Web App Campaign"),
+		"missionary_profiles": mh.count("Mit Web App Missionary Profile Page"),
 	}
 
 
@@ -827,15 +830,6 @@ def _count_by_month(doctype: str, date_field: str) -> dict:
 	return _trend(_month_labels(months), _by_month(rows, date_field, months))
 
 
-def _count(doctype: str, filters: dict, title: str) -> int:
-	"""How many *doctype* records match *filters* that the reader may see."""
-	try:
-		return len(frappe.get_list(doctype, filters=filters, pluck="name", limit_page_length=0))
-	except Exception:
-		frappe.log_error(title=title)
-		return 0
-
-
 def _list(
 	doctype: str,
 	filters: dict,
@@ -845,7 +839,7 @@ def _list(
 ) -> list:
 	"""The matching records the reader may see, each tagged with its doctype. Empty when the
 	doctype is missing or the read fails, so one broken source does not blank the page."""
-	if not frappe.db.exists("DocType", doctype):
+	if not mh.can_read(doctype):
 		return []
 	try:
 		extra = {"order_by": order_by} if order_by else {}
@@ -858,15 +852,6 @@ def _list(
 	for row in rows:
 		row.doctype = doctype
 	return rows
-
-
-def _titles(doctype: str, field: str, names: list[str]) -> dict[str, str]:
-	"""*field* for each of *names*, read in one query."""
-	names = [n for n in set(names) if n]
-	if not names:
-		return {}
-	rows = frappe.get_all(doctype, filters={"name": ["in", names]}, fields=["name", field])
-	return {r.name: r.get(field) for r in rows if r.get(field)}
 
 
 def _next_occurrence(date, today):
@@ -883,9 +868,3 @@ def _next_occurrence(date, today):
 		if candidate >= today:
 			return candidate
 	return None
-
-
-def _safe_count(doctype: str) -> int:
-	if not frappe.db.exists("DocType", doctype):
-		return 0
-	return _count(doctype, {}, title=f"Overview web app {doctype}")

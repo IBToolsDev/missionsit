@@ -76,18 +76,30 @@ def count(doctype: str, filters: dict | None = None) -> int:
 	if not can_read(doctype):
 		return 0
 	try:
-		return len(frappe.get_list(doctype, filters=filters or {}, pluck="name", limit_page_length=0))
+		found = frappe.get_list(
+			doctype,
+			filters=filters or {},
+			fields=[{"COUNT": "*", "as": "total"}],
+			order_by=None,
+			limit_page_length=0,
+		)
+		return found[0].total if found else 0
 	except Exception:
 		frappe.log_error(title=f"Module home count {doctype}")
 		return 0
 
 
 def titles(doctype: str, field: str, names) -> dict[str, str]:
-	"""*field* for each of *names*, read in one query, for showing a link as a readable name."""
+	"""*field* for each of *names*, read in one query, for showing a link as a readable name. Where a page
+	asks for it (`frappe.flags.only_readable_names`), only of the records the reader may read."""
 	names = [n for n in set(names) if n]
 	if not names or not frappe.db.exists("DocType", doctype):
 		return {}
-	found = frappe.get_all(doctype, filters={"name": ["in", names]}, fields=["name", field])
+	filters, fields = {"name": ["in", names]}, ["name", field]
+	if frappe.flags.only_readable_names:
+		found = rows(doctype, filters, fields)
+	else:
+		found = frappe.get_all(doctype, filters=filters, fields=fields)
 	return {r.name: r.get(field) for r in found if r.get(field)}
 
 

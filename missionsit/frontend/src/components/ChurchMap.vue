@@ -31,7 +31,8 @@ const props = defineProps({
   // they stay in their clusters until one is clicked.
   keepView: { type: Boolean, default: false },
 })
-const emit = defineEmits(['select'])
+// `pick` gives the place where the map itself was clicked.
+const emit = defineEmits(['select', 'pick'])
 
 const el = ref(null)
 let map = null
@@ -299,6 +300,7 @@ onMounted(() => {
     doubleClickZoom: props.interactive,
     attributionControl: true,
   })
+  map.on('click', (event) => emit('pick', { lat: event.latlng.lat, lng: event.latlng.lng }))
   setBase(site.data?.map_style)
   fitWorldWidth()
   draw()

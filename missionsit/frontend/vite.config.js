@@ -26,6 +26,12 @@ export default defineConfig({
     chunkSizeWarningLimit: 1100,
   },
   resolve: {
-    alias: { '@': path.resolve(__dirname, 'src') },
+    alias: {
+      '@': path.resolve(__dirname, 'src'),
+      // The desk's Homes import the copy of Vue in public/vendor; here they share the web app's.
+      '/assets/missionsit/vendor/vue-3.5.46/vue.js': 'vue',
+      // And their styles the vendored font, which the web app has from its own package.
+      '/assets/missionsit/vendor/bricolage-grotesque-5.3.0/font.css': path.resolve(__dirname, 'node_modules/@fontsource-variable/bricolage-grotesque/index.css'),
+    },
   },
 })

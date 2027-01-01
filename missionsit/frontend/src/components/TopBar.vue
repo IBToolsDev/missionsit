@@ -5,7 +5,7 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AccountMenu from './AccountMenu.vue'
 import { site } from '@/data'
-import { HOME, WEBSITE } from '@/layouts/navigation'
+import { HOME, isPortalRoute, WEBSITE } from '@/layouts/navigation'
 import { links } from '@/utils'
 
 // The site's title is the way home, so the menu starts with Missionaries. On a phone the
@@ -18,7 +18,7 @@ watch(() => route.fullPath, () => (open.value = false))
 
 <template>
   <header class="sticky top-0 z-20 border-b border-ink/10 bg-white/95 backdrop-blur">
-    <div class="page flex h-16 items-center gap-4 md:gap-6">
+    <div class="page flex h-16 items-center gap-4 md:gap-6" :class="isPortalRoute(route) && 'portal-page'">
       <RouterLink to="/" class="flex min-w-0 items-center gap-2.5" :aria-label="__('Home')">
         <span class="grid size-8 shrink-0 place-items-center rounded-full bg-airmail text-white" aria-hidden="true">
           <span class="lucide-globe size-[18px]" />

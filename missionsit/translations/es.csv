@@ -4861,3 +4861,77 @@ Payment Reminded For,Recordatorio enviado para el pago del
 The due date of the last payment they were reminded of.,La fecha de vencimiento del último pago que se les recordó.
 This is {0} more than the places left for the event.,Son {0} más que los lugares que quedan para el evento.
 Only the missionary who posted the need or an admin can accept or decline an offer.,Solo el misionero que publicó la necesidad o un administrador puede aceptar o rechazar una oferta.
+These filters cannot be read.,No se pueden leer estos filtros.
+This list cannot be filtered by {0}.,Esta lista no se puede filtrar por {0}.
+set,con valor
+not set,sin valor
+{0} chosen,{0} elegidos
+up to {0},hasta {0}
+not {0},no {0}
+more than {0},más de {0}
+{0} or more,{0} o más
+less than {0},menos de {0}
+{0} or less,{0} o menos
+after {0},después de {0}
+before {0},antes de {0}
+"The parts of our work your account can open. Each opens on its own Home, with what needs you first.","Las partes de nuestra obra que su cuenta puede abrir. Cada una abre en su propio Inicio, con lo que le necesita primero."
+Where this is,Dónde está esto
+1 record,1 registro
+{0} records,{0} registros
+Filters,Filtros
+Show all,Mostrar todo
+Nothing matches these filters.,Nada coincide con estos filtros.
+{0} of {1} shown,{0} de {1} mostrados
+Change,Cambiar
+Choose a file,Elegir un archivo
+Choose a picture,Elegir una imagen
+Remove,Quitar
+Cancel,Cancelar
+OK,Aceptar
+Clear,Borrar
+This is required.,Este dato es obligatorio.
+Choose the kind of record first,Elija primero el tipo de registro
+Add…,Añadir…
+Add a new one in another tab,Añadir uno nuevo en otra pestaña
+Your browser did not give where you are. Tap the map instead.,Su navegador no indicó dónde está. Toque el mapa.
+Tap the map to set the place.,Toque el mapa para marcar el lugar.
+Use where I am now,Usar donde estoy ahora
+Delete the file {0}?,¿Eliminar el archivo {0}?
+Delete,Eliminar
+Delete {0},Eliminar {0}
+No files yet.,Todavía no hay archivos.
+Add files,Añadir archivos
+Write a comment,Escribir un comentario
+Add comment,Añadir comentario
+Edit the text,Editar el texto
+No.,N.º
+None yet.,Ninguno todavía.
+Add a row,Añadir una fila
+Remove {0},Quitar {0}
+The file could not be sent.,No se pudo enviar el archivo.
+The file is too large.,El archivo es demasiado grande.
+Fill in: {0},Complete: {0}
+Saved,Guardado
+Leave without saving? What you changed here will be lost.,¿Salir sin guardar? Se perderá lo que cambió aquí.
+Leave,Salir
+Undo everything you changed since the last save?,¿Deshacer todo lo que cambió desde la última vez que guardó?
+Undo changes,Deshacer los cambios
+Delete {0}? This cannot be undone.,¿Eliminar {0}? Esto no se puede deshacer.
+Deleted,Eliminado
+Add to {0},Añadir a {0}
+Something is missing,Falta algo
+Not saved yet,Sin guardar todavía
+Saving…,Guardando…
+You cannot add to {0}.,No puede añadir a {0}.
+These values cannot be read.,No se pueden leer estos valores.
+Copied,Copiado
+Insert Table,Insertar tabla
+Insert Row Above,Insertar fila arriba
+Insert Row Below,Insertar fila abajo
+Insert Column Right,Insertar columna a la derecha
+Insert Column Left,Insertar columna a la izquierda
+Delete Row,Eliminar fila
+Delete Column,Eliminar columna
+Delete Table,Eliminar tabla
+Type something...,Escriba algo...
+Table,Tabla

@@ -9,7 +9,7 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.api import portal, web
+from missionsit.api import portal, portal_forms, web
 from missionsit.mit_deputation.test_deputation_log import make_missionary
 from missionsit.test_tentmaker_scope import make_user
 from missionsit.www import apply
@@ -100,8 +100,9 @@ class TestWeb(IntegrationTestCase):
 		private = ("submitter_name", "submitter_email", "review_notes")
 		for user, is_admin in readers.items():
 			frappe.set_user(user)
-			record = portal.get_record(LISTING, listing.name)
-			shown = {field["fieldname"] for section in record["sections"] for field in section["fields"]}
+			form = portal_forms.get_form(LISTING, listing.name)
+			shown = {field["fieldname"] for field in form["fields"]}
+			self.assertEqual(shown.isdisjoint(private), form["doc"].keys().isdisjoint(private), user)
 			self.assertIn("phone", shown, user)
 			self.assertEqual(shown.issuperset(private), is_admin, user)
 			self.assertEqual(not shown.isdisjoint(private), is_admin, user)

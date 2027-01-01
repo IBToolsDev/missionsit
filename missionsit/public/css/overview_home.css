@@ -30,6 +30,9 @@
 	max-width: 1120px;
 	margin: 0 auto;
 	padding: 8px 4px 56px;
+	/* The columns fold by the room the Home has, not the window's: both the desk and the Member Portal put a
+	 * sidebar beside it. */
+	container: mit-home / inline-size;
 }
 
 [data-theme="dark"] .mit-overview-home,
@@ -895,14 +898,14 @@
 	}
 }
 
-@media (max-width: 860px) {
+@container mit-home (max-width: 760px) {
 	.ov-columns {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 32px;
 	}
 }
 
-@media (max-width: 560px) {
+@container mit-home (max-width: 540px) {
 	.ov {
 		gap: 32px;
 	}

@@ -1,5 +1,8 @@
 @import 'frappe-ui/style.css';
 @import '../../public/css/drawings.css';
+/* The desk's own Homes, which the Member Portal draws too. */
+@import '../../public/css/module_home.css';
+@import '../../public/css/overview_home.css';
 
 @layer base {
   html {
@@ -91,6 +94,82 @@
   }
 }
 
+/* The Member Portal is a place to work, so it takes more of the window than the website does. */
+.page.portal-page {
+  max-width: 88rem;
+}
+
+/* The desk's Homes, on the web app's page. */
+.portal-home {
+  max-width: none;
+  padding: 0 0 2.5rem;
+  --mh-display: 'Bricolage Grotesque Variable', Inter, system-ui, sans-serif;
+  --ov-display: 'Bricolage Grotesque Variable', Inter, system-ui, sans-serif;
+}
+
+/* The desk styles this drop-down and button with its own form classes. */
+.portal-home .ov-select,
+.portal-home .btn {
+  @apply rounded-full border border-ink/15 bg-white px-4 py-1.5 text-sm;
+}
+
+.portal-home .ov-select {
+  @apply pr-9;
+}
+
+/* A module's ink outside its Home: on its stamp, its menu line and its card. Each module sets --mh-ink in
+   module_home.css; the Overview keeps airmail blue. */
+.module-ink {
+  --mh-accent: var(--mh-ink, theme('colors.airmail.DEFAULT'));
+  --mh-surface: #fff;
+}
+
+.mh-stamp--small {
+  --perf: 5px;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+}
+
+.mh-stamp--small .mh-stamp__face {
+  border: 0;
+}
+
+.mh-stamp--small .mh-stamp__face svg {
+  width: 15px;
+  height: 15px;
+}
+
+.module-ink .module-open {
+  background: color-mix(in srgb, var(--mh-accent) 10%, white);
+  color: var(--mh-accent);
+}
+
+.module-card:hover {
+  border-color: var(--mh-accent);
+}
+
+/* The desk's icons, which the desk draws with its own .icon styles. */
+.desk-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.desk-icon--xs {
+  width: 12px;
+  height: 12px;
+}
+
+.desk-icon--md {
+  width: 20px;
+  height: 20px;
+}
+
 /* The hands on "I prayed" pop up once when someone taps it. */
 .pop {
   animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
@@ -115,4 +194,202 @@
 /* The phone's tab bar: the chosen tab's label in airmail blue, like its icon. */
 [data-slot='mobile-nav-item'][data-state='active'] > span:last-child {
   color: theme('colors.airmail.DEFAULT');
+}
+
+/* A text box that grows with what is written in it, where the browser can. */
+.grow-with-text {
+  field-sizing: content;
+  min-height: 5rem;
+}
+
+.pick-place .leaflet-container {
+  cursor: crosshair;
+}
+
+.form-dialog::backdrop {
+  background: rgb(20 33 61 / 45%);
+}
+
+/* What the desk's form scripts draw in a form, with the desk's own class names. */
+.desk-html {
+  --border-color: theme('colors.ink.DEFAULT / 10%');
+  --text-muted: theme('colors.ink.soft');
+  @apply text-[15px] leading-relaxed;
+}
+
+.desk-html a:not(.btn) {
+  @apply font-medium text-airmail underline;
+}
+
+.desk-html h5 {
+  @apply text-[15px] font-semibold;
+}
+
+.desk-html .small {
+  @apply text-sm;
+}
+
+.desk-html .text-muted {
+  @apply text-ink-soft;
+}
+
+.desk-html .btn {
+  @apply inline-flex items-center rounded-full border border-ink/15 bg-white px-3.5 py-1.5 text-sm font-medium text-ink hover:border-airmail;
+}
+
+.desk-html .btn-primary {
+  @apply border-airmail bg-airmail text-white hover:bg-airmail-dark;
+}
+
+.desk-html .indicator-pill {
+  @apply inline-block rounded-full bg-mist px-2.5 py-0.5 text-xs font-medium text-ink-soft;
+}
+
+.desk-html .indicator-pill.green {
+  @apply bg-sage-tint text-sage;
+}
+
+.desk-html .indicator-pill.orange {
+  @apply bg-harvest-tint text-[#7A5A12];
+}
+
+.desk-html .indicator-pill.blue {
+  @apply bg-airmail-tint text-airmail;
+}
+
+/* Formatted text: the editor (Quill), and the text as it reads. */
+.rich-text .ql-toolbar.ql-snow {
+  @apply border-0 border-b border-ink/10;
+  font-family: inherit;
+}
+
+.rich-text .ql-container.ql-snow {
+  @apply border-0 text-[15px];
+  font-family: inherit;
+}
+
+.rich-text .ql-editor {
+  min-height: 8rem;
+}
+
+.ql-snow .ql-picker.ql-table {
+  width: 4.5rem;
+}
+
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value]:not([data-value=''])::before,
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value]::before {
+  content: attr(data-value);
+}
+
+.prose-ink .ql-editor {
+  height: auto;
+  padding: 0;
+  overflow: visible;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.prose-ink ul:not(:has(> li[data-list])) {
+  @apply list-disc pl-5;
+}
+
+.prose-ink ol:not(:has(> li[data-list])) {
+  @apply list-decimal pl-5;
+}
+
+.prose-ink :is(h1, h2, h3, h4) {
+  @apply mb-1 mt-3 font-semibold text-ink;
+}
+
+.prose-ink blockquote {
+  @apply border-l-4 border-ink/15 pl-3;
+}
+
+/* The desk's letter editor: the desk's variables and Bootstrap classes that it is drawn with. */
+.letter-form,
+.form-dialog {
+  --border-color: theme('colors.ink.DEFAULT / 15%');
+  --border-radius: 8px;
+  --border-radius-lg: 12px;
+  --text-color: theme('colors.ink.DEFAULT');
+  --heading-color: theme('colors.ink.DEFAULT');
+  --text-muted: theme('colors.ink.soft');
+  --text-sm: 13px;
+  --text-xs: 12px;
+  --card-bg: #fff;
+  --bg-color: #fff;
+  --subtle-fg: theme('colors.mist');
+  --subtle-accent: theme('colors.airmail.tint');
+  --navbar-height: 4rem;
+}
+
+:is(.letter-form, .form-dialog) .btn {
+  @apply inline-flex items-center justify-center gap-1 rounded-full border border-ink/15 bg-white px-3 py-1 text-sm font-medium text-ink hover:border-airmail disabled:opacity-40;
+}
+
+:is(.letter-form, .form-dialog) .btn-primary {
+  @apply border-airmail bg-airmail text-white hover:bg-airmail-dark;
+}
+
+.letter-form .btn-danger,
+.letter-form .btn-link.text-danger {
+  @apply border-transparent bg-transparent text-[#B3261E] hover:bg-[#FBEAEA];
+}
+
+.letter-form .btn-link.text-muted {
+  @apply border-transparent bg-transparent text-ink-soft;
+}
+
+.letter-form .btn-group {
+  @apply relative inline-flex;
+}
+
+.letter-form .btn-group > .btn:not(:only-child):not(.dropdown-toggle) {
+  @apply -ml-px rounded-none first:ml-0 first:rounded-l-full last:rounded-r-full;
+}
+
+.letter-form .form-control {
+  @apply w-full rounded-4 border border-ink/15 bg-white px-3 py-1.5 text-sm text-ink focus:border-airmail focus:outline-none focus:ring-2 focus:ring-airmail/20;
+}
+
+.letter-form .caret {
+  @apply ml-1 inline-block border-x-4 border-t-4 border-x-transparent;
+}
+
+.letter-form .dropdown-menu {
+  @apply absolute right-0 top-full z-20 mt-1 hidden min-w-44 rounded-4 border border-ink/15 bg-white py-1 shadow-lg;
+}
+
+.letter-form .dropdown-menu.show {
+  @apply block;
+}
+
+.letter-form .dropdown-item {
+  @apply block px-3 py-2 text-sm text-ink hover:bg-mist;
+}
+
+.letter-form .dropdown-item.disabled {
+  @apply cursor-not-allowed text-ink-soft opacity-60;
+}
+
+/* On a phone the three parts of its bar go under one another. */
+@media (max-width: 640px) {
+  .letter-form .mle-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .letter-form :is(.mle-top-left, .mle-top-middle, .mle-top-right) {
+    justify-self: start;
+  }
+}
+
+/* While someone writes a letter and asks for more room. */
+@media (min-width: 1024px) {
+  .letter-wide .portal-menu {
+    display: none;
+  }
+
+  .letter-wide .portal-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

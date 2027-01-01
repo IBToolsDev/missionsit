@@ -22,10 +22,36 @@ import {
 	watch,
 } from "/assets/missionsit/vendor/vue-3.5.46/vue.js";
 
+// --- The page around the Home ---------------------------------------------------------------
+
+// What the page around a Home does for it: open a list, a record or a form, call the server, show a
+// message. These are the desk's. The Member Portal draws the same Homes and gives mount() its own
+// (frontend/src/homeShell.js).
+const DESK = {
+	icon: (name, size) => frappe.utils.icon(name, size),
+	xcall: (...args) => frappe.xcall(...args),
+	alert: (message, indicator) => frappe.show_alert?.({ message, indicator }),
+	money: (value, currency) => window.format_currency?.(value, currency, 0),
+	getChart: () => window.frappe?.Chart,
+	copy: (text) => frappe.utils.copy_to_clipboard?.(text),
+	openList(doctype, filters) {
+		if (filters && Object.keys(filters).length) {
+			frappe.route_options = Object.fromEntries(
+				Object.entries(filters).map(([field, value]) => [field, listFilter(value)]),
+			);
+		}
+		frappe.set_route("List", doctype);
+	},
+	openDoc: (doctype, name) => frappe.set_route("Form", doctype, name),
+	openSingle: (doctype) => frappe.set_route("Form", doctype),
+	newDoc: (doctype) => frappe.new_doc(doctype),
+};
+let shell = DESK;
+
 // --- Helpers ------------------------------------------------------------------------------
 
 function icon(name, size = "sm") {
-	return frappe.utils.icon(name || "square", size);
+	return shell.icon(name || "square", size);
 }
 
 function number(value) {
@@ -36,8 +62,7 @@ function number(value) {
 }
 
 function money(value, currency) {
-	if (currency && window.format_currency) return format_currency(value || 0, currency, 0);
-	return number(Math.round(value || 0));
+	return (currency && shell.money(value || 0, currency)) || number(Math.round(value || 0));
 }
 
 function figure(value, opts = {}) {
@@ -51,21 +76,15 @@ function listFilter(value) {
 }
 
 function openList(doctype, filters) {
-	if (!doctype) return;
-	if (filters && Object.keys(filters).length) {
-		frappe.route_options = Object.fromEntries(
-			Object.entries(filters).map(([field, value]) => [field, listFilter(value)]),
-		);
-	}
-	frappe.set_route("List", doctype);
+	if (doctype) shell.openList(doctype, filters);
 }
 
 function openDoc(doctype, name) {
-	if (doctype && name) frappe.set_route("Form", doctype, name);
+	if (doctype && name) shell.openDoc(doctype, name);
 }
 
 function openLink(link) {
-	if (link.single) frappe.set_route("Form", link.doctype);
+	if (link.single) shell.openSingle(link.doctype);
 	else openList(link.doctype);
 }
 
@@ -96,7 +115,7 @@ function heading(id, text, extra = null) {
 }
 
 function seeAll(link) {
-	if (!link) return null;
+	if (!link?.doctype) return null;
 	return h(
 		"button",
 		{ type: "button", class: "mh-link", onClick: () => openList(link.doctype, link.filters) },
@@ -123,11 +142,11 @@ async function runAction(row) {
 	const key = actionKey(row);
 	busy[key] = true;
 	try {
-		await frappe.xcall(row.action.method, row.action.args || {});
+		await shell.xcall(row.action.method, row.action.args || {});
 		done[key] = true;
-		frappe.show_alert?.({ message: __(row.action.done), indicator: "green" });
+		shell.alert(__(row.action.done), "green");
 	} catch (err) {
-		frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+		shell.alert(err.message || String(err), "red");
 	} finally {
 		busy[key] = false;
 	}
@@ -146,9 +165,9 @@ function actionButton(row) {
 }
 
 function copy(text) {
-	const done = () => frappe.show_alert?.({ message: __("Link copied"), indicator: "green" });
+	const done = () => shell.alert(__("Link copied"), "green");
 	if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done);
-	else frappe.utils.copy_to_clipboard?.(text);
+	else shell.copy(text);
 }
 
 // --- Header -------------------------------------------------------------------------------
@@ -194,7 +213,7 @@ const Header = {
 													key: a.label,
 													type: "button",
 													class: ["mh-button", a.primary && "mh-button--primary"],
-													onClick: () => frappe.new_doc(a.doctype),
+													onClick: () => shell.newDoc(a.doctype),
 												},
 												[h("span", { innerHTML: icon(a.icon) }), a.label],
 										  ),
@@ -426,11 +445,12 @@ const ChartSection = {
 		const host = ref(null);
 		const empty = computed(() => !props.s.values?.some((v) => v));
 		function draw() {
-			if (!host.value || empty.value || !window.frappe?.Chart) return;
+			const Chart = shell.getChart();
+			if (!host.value || empty.value || !Chart) return;
 			host.value.innerHTML = "";
 			const color = getComputedStyle(host.value).getPropertyValue("--mh-accent").trim() || "#2d4e9c";
 			const s = props.s;
-			new frappe.Chart(host.value, {
+			new Chart(host.value, {
 				data: { labels: s.labels, datasets: [{ name: "", values: s.values }] },
 				type: s.type === "line" ? "line" : "bar",
 				height: 220,
@@ -523,7 +543,7 @@ function ChecklistSection(s) {
 								{
 									type: "button",
 									class: "mh-pill",
-									onClick: () => (r.single ? frappe.set_route("Form", r.doctype) : r.done ? openList(r.doctype, r.filters) : frappe.new_doc(r.doctype)),
+									onClick: () => (r.single ? shell.openSingle(r.doctype) : r.done ? openList(r.doctype, r.filters) : shell.newDoc(r.doctype)),
 								},
 								r.done ? __("Open") : r.single ? __("Set up") : __("Add"),
 						  )
@@ -597,7 +617,9 @@ const FaqSection = {
 									]),
 									h("div", { class: "mh-faq__answer" }, [
 										h("div", { innerHTML: r.answer || "" }),
-										h("button", { type: "button", class: "mh-link", onClick: () => openDoc(r.doctype, r.name) }, __("Edit this answer")),
+										r.doctype
+											? h("button", { type: "button", class: "mh-link", onClick: () => openDoc(r.doctype, r.name) }, __("Edit this answer"))
+											: null,
 									]),
 								]),
 							),
@@ -648,14 +670,14 @@ async function flip(s, r) {
 	const key = `switch:${r.field}`;
 	busy[key] = true;
 	try {
-		const res = await frappe.xcall(s.method, { field: r.field, on: r.on ? 0 : 1 });
+		const res = await shell.xcall(s.method, { field: r.field, on: r.on ? 0 : 1 });
 		r.on = res.on;
-		frappe.show_alert?.({
-			message: res.on ? __("{0} turned on", [r.label]) : __("{0} turned off", [r.label]),
-			indicator: res.on ? "green" : "orange",
-		});
+		shell.alert(
+			res.on ? __("{0} turned on", [r.label]) : __("{0} turned off", [r.label]),
+			res.on ? "green" : "orange",
+		);
 	} catch (err) {
-		frappe.show_alert?.({ message: err.message || String(err), indicator: "red" });
+		shell.alert(err.message || String(err), "red");
 	} finally {
 		busy[key] = false;
 	}
@@ -711,7 +733,7 @@ function Links(items) {
 									class: "mh-tile__new",
 									title: __("New {0}", [l.label]),
 									"aria-label": __("New {0}", [l.label]),
-									onClick: () => frappe.new_doc(l.doctype),
+									onClick: () => shell.newDoc(l.doctype),
 								},
 								h("span", { innerHTML: icon("plus") }),
 						  )
@@ -732,9 +754,14 @@ function makeApp(options) {
 			async function load() {
 				state.error = "";
 				try {
-					state.data = await frappe.xcall(options.method, {}, "GET");
+					state.data = await shell.xcall(options.method, options.args || {}, "GET");
 				} catch (err) {
 					state.error = err.message || String(err);
+					// A page that reads again keeps what it shows, and says itself that the read failed.
+					if (options.keepOnError && state.data) {
+						state.error = "";
+						throw err;
+					}
 				} finally {
 					state.loading = false;
 				}
@@ -800,11 +827,20 @@ function ensureStyles(version) {
  * options.module   the page name, which picks the module's accent colour
  * options.title    the module's name, for the loading line
  * options.version  cache-buster for the stylesheet
+ * options.args     what to send with the method, if anything
+ * options.shell    what the page around the Home does for it, when that page is not the desk (see DESK);
+ *                  such a page brings the stylesheet itself
+ * options.keepOnError  let reload() fail, and keep what the page shows, when a later read fails
  */
 export function mount(target, options) {
 	const el = typeof target === "string" ? document.querySelector(target) : target;
 	el.classList.add("mit-module-home", `mit-module-home--${options.module}`);
+	shell = options.shell || DESK;
 	const app = createApp(makeApp(options));
+	if (options.shell) {
+		app.mount(el);
+		return { app, ready: Promise.resolve(), reload: () => options.reload?.() };
+	}
 	const ready = ensureStyles(options.version || Date.now()).then(() => app.mount(el));
 	return { app, ready, reload: () => options.reload?.() };
 }

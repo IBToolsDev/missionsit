@@ -146,18 +146,23 @@ def _qr_svg(text: str) -> str:
 
 @frappe.whitelist(methods=["POST"])
 def preview(doctype: str, doc: str | dict, mode: str = "email") -> str:
-	"""The letter as the editor has it now, unsaved, in one output. Reads only."""
+	"""The letter as the editor has it now, unsaved, in one output; as saved for who may only read it. Reads only."""
 	data = frappe.parse_json(doc) or {}
 	name = data.get("name")
+	mode = mode if mode in renderer.MODES else "email"
 	if name and not data.get("__islocal") and frappe.db.exists(doctype, name):
-		_check(doctype, frappe.get_doc(doctype, name), "write")
+		saved = frappe.get_doc(doctype, name)
+		if not saved.has_permission("write"):
+			_check(doctype, saved, "read")
+			return renderer.render(saved, mode)
+		_check(doctype, saved, "write")
 	else:
 		_check(doctype, None, "create")
 	_check_missionary(data.get("missionary"))
 	data["doctype"] = doctype
 	letter = frappe.get_doc(data)
 	letter.name = name if name and not data.get("__islocal") else None
-	return renderer.render(letter, mode if mode in renderer.MODES else "email")
+	return renderer.render(letter, mode)
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
