@@ -6,7 +6,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import renderer
 from missionsit.mit_deputation.test_deputation_log import make, make_missionary
 
 PRESENTATION = "Mit Deputation Presentation"

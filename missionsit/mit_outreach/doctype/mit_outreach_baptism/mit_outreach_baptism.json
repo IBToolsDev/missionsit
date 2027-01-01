@@ -1,0 +1,159 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 11:36:58.170996",
+ "description": "a believer baptized, with the church and the decision that came before it.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "decision",
+  "person_name",
+  "baptism_date",
+  "column_break_9",
+  "church",
+  "baptized_by",
+  "place",
+  "group",
+  "section_break_10",
+  "testimony",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "BAP-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "BAP-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "description": "Fills in the person, when chosen first.",
+   "fieldname": "decision",
+   "fieldtype": "Link",
+   "label": "Decision",
+   "options": "Mit Outreach Decision"
+  },
+  {
+   "fieldname": "person_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Person",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "baptism_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Church",
+   "options": "Mit Directory Church"
+  },
+  {
+   "fieldname": "baptized_by",
+   "fieldtype": "Data",
+   "label": "Baptized By"
+  },
+  {
+   "description": "For example: the river below the village.",
+   "fieldname": "place",
+   "fieldtype": "Data",
+   "label": "Place"
+  },
+  {
+   "fieldname": "group",
+   "fieldtype": "Link",
+   "label": "Group",
+   "options": "Mit Outreach Group"
+  },
+  {
+   "fieldname": "section_break_10",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "testimony",
+   "fieldtype": "Small Text",
+   "label": "Testimony"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 11:36:58.170996",
+ "modified_by": "Administrator",
+ "module": "Mit Outreach",
+ "name": "Mit Outreach Baptism",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "person_name,church",
+ "show_title_field_in_link": 1,
+ "sort_field": "baptism_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "person_name",
+ "track_changes": 1
+}

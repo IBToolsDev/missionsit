@@ -4,6 +4,7 @@
 import { nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import DeparturesBoard from '@/components/DeparturesBoard.vue'
+import Drawing from '@/components/Drawing.vue'
 import PageState from '@/components/PageState.vue'
 import { pageResource, site } from '@/data'
 import { day, links } from '@/utils'
@@ -24,7 +25,7 @@ watch(
 </script>
 
 <template>
-  <div>
+  <div class="page pt-12">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
       <div>
         <h1 class="heading t-h1">{{ __('Short-term trips') }}</h1>
@@ -51,7 +52,7 @@ watch(
             <p class="text-sm text-ink-soft">{{ __('to {0}', [day(t.end_date)]) }}</p>
           </div>
           <div class="min-w-0">
-            <h2 class="heading t-h2">{{ t.name }}</h2>
+            <h2 class="heading t-h2">{{ t.trip_name }}</h2>
             <p class="mt-1 text-ink-soft">
               {{ t.missionary_name ? __('{0}, led with {1}', [t.destination, t.missionary_name]) : t.destination }}
             </p>
@@ -71,7 +72,10 @@ watch(
           </div>
         </li>
       </ul>
-      <p v-if="!data.length" class="mt-10 text-ink-soft">{{ __('No trips are scheduled yet.') }}</p>
+      <div v-if="!data.length" class="text-center">
+        <Drawing name="ticket" />
+        <p class="mt-5 text-ink-soft">{{ __('No trips are scheduled yet.') }}</p>
+      </div>
     </PageState>
   </div>
 </template>

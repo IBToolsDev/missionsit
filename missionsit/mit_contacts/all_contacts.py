@@ -24,9 +24,13 @@ CONTACT_DOCTYPES = {
 	"Mit Contacts Business": ("contact_name", ("phone",)),
 	"Mit Contacts Family": ("contact_name", ("phone",)),
 	"Mit Contacts Friends": ("contact_name", ("phone",)),
+	"Mit Contacts Guest": ("contact_name", ("phone",)),
+	"Mit Contacts Home Team": ("contact_name", ("phone",)),
+	"Mit Contacts Household Staff": ("contact_name", ("phone",)),
 	"Mit Contacts Missionaries": ("contact_name", ("phone",)),
 	"Mit Contacts Outreach": ("contact_name", ("phone",)),
 	"Mit Contacts Partners": ("contact_name", ("phone",)),
+	"Mit Contacts Reference": ("contact_name", ("phone",)),
 	"Mit Contacts Supporter": ("full_name", ("phone", "mobile_no")),
 	"Mit Contacts Tentmakers": ("contact_name", ("phone",)),
 }

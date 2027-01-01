@@ -21,6 +21,7 @@ from missionsit.mit_directory.api import get_missionary_map
 from missionsit.mit_directory.doctype.mit_directory_church.mit_directory_church import (
 	has_full_directory_access,
 )
+from missionsit.mit_directory.resources import get_resource_pins
 
 CHURCH = "Mit Directory Church"
 VISIT = "Mit Deputation Church Visit"
@@ -32,8 +33,17 @@ ADMIN_ROLES = {"System Manager", "Organization Admin"}
 SEEKING_STATUSES = {"Deputation"}
 SEEKING_SUPPORT_MODELS = {"Deputation", "Blended"}
 
-VIEWS = {"All": "all", "Verified": "verified", "Unverified": "unverified", "Active": "active"}
-VISIT_FILTERS = {"All", "Not Visited", "Planned", "Visited"}
+# Each drop-down on the map is a layer of its own, and None leaves it off. Show pins churches,
+# My Visits the reader's visits, Accommodation the churches that offer one, and Resources the places
+# of one resource list.
+NONE = "None"
+VIEWS = {"All", "Verified", "Unverified", "Active"}
+VISITS = {
+	"All": {"planned", "visited"},
+	"Not Visited": {"none"},
+	"Planned": {"planned"},
+	"Visited": {"visited"},
+}
 ACCOMMODATIONS = {"Prophet's Chamber", "RV Space", "Room", "Member Home", "Other"}
 
 
@@ -43,8 +53,9 @@ class MitDeputationChurchMap(Document):
 	def validate(self):
 		# The filters are each reader's own choice of what to show; a Single would share them.
 		self.view = "All"
-		self.accommodation = None
-		self.visits = "All"
+		self.accommodation = NONE
+		self.resources = NONE
+		self.visits = NONE
 
 
 def is_seeking_support(user: str) -> bool:
@@ -73,10 +84,17 @@ def map_access(user: str | None = None) -> str:
 
 
 @frappe.whitelist(methods=["GET"])
-def get_church_map(view: str = "All", accommodation: str | None = None, visits: str = "All") -> dict:
-	"""Church pins for the deputation map, with the reader's own visits to each church.
+def get_church_map(
+	view: str = "All", accommodation: str = NONE, visits: str = NONE, resources: str = NONE
+) -> dict:
+	"""The deputation map's layers: one list of pins for each drop-down that is not None.
 
-	Returns {"access": "ok", "churches": [...]} for those the map is for. Otherwise only
+	"show" is the churches *view* names, "visits" the churches the reader has visited or planned to
+	as *visits* names, and "accommodation" the churches that offer *accommodation*. Each church pin
+	carries the reader's latest visit. "resources" is the places of the *resources* list (Camping RV,
+	Spring Water or Food Pantries), each with its own location, as they are not at a church.
+
+	Returns {"access": "ok", "layers": {...}} for those the map is for. Otherwise only
 	{"access": ...} and no pins, so the page can say why (or show nothing at all).
 	"""
 	access = map_access()
@@ -91,31 +109,37 @@ def get_church_map(view: str = "All", accommodation: str | None = None, visits: 
 			else None,
 		}
 
-	churches = get_missionary_map(VIEWS.get(view, "all"))["churches"]
-	if accommodation in ACCOMMODATIONS:
-		churches = [c for c in churches if accommodation in (c.get("accommodations") or [])]
-
-	latest = _my_visits()
-	for church in churches:
-		visit = latest.get(church.get("id"))
-		church["visit"] = visit
-		church["visit_state"] = _visit_state(visit)
-		church["last_verified"] = str(church["last_verified"]) if church.get("last_verified") else None
-
-	if visits in VISIT_FILTERS and visits != "All":
-		wanted = {"Not Visited": "none", "Planned": "planned", "Visited": "visited"}[visits]
-		churches = [c for c in churches if c["visit_state"] == wanted]
+	churches = []
+	if view in VIEWS or visits in VISITS or accommodation in ACCOMMODATIONS:
+		churches = get_missionary_map("all")["churches"]
+		latest = _my_visits()
+		for church in churches:
+			visit = latest.get(church.get("id"))
+			church["visit"] = visit
+			church["visit_state"] = _visit_state(visit)
+			church["last_verified"] = str(church["last_verified"]) if church.get("last_verified") else None
 
 	return {
 		"access": access,
-		"churches": churches,
 		"profile_doctype": CHURCH,
-		"counts": {
-			"churches": len(churches),
-			"visited": sum(1 for c in churches if c["visit_state"] == "visited"),
-			"planned": sum(1 for c in churches if c["visit_state"] == "planned"),
+		"layers": {
+			"show": [c for c in churches if _in_view(c, view)],
+			"visits": [c for c in churches if c["visit_state"] in VISITS.get(visits, ())],
+			"accommodation": [c for c in churches if accommodation in (c.get("accommodations") or [])],
+			"resources": get_resource_pins(resources),
 		},
 	}
+
+
+def _in_view(church: dict, view: str) -> bool:
+	"""Whether *church* belongs on the Show layer for *view*."""
+	if view == "All":
+		return True
+	if view == "Verified":
+		return bool(church.get("last_verified"))
+	if view == "Unverified":
+		return not church.get("last_verified")
+	return view == "Active" and church.get("status") == "Active"
 
 
 def _my_visits() -> dict:

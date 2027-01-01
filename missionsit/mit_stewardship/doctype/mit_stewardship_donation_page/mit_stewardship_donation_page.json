@@ -1,11 +1,12 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:title",
+ "autoname": "naming_series:",
  "creation": "2026-11-12 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "naming_series",
   "title",
   "missionary",
   "slug",
@@ -22,11 +23,18 @@
  ],
  "fields": [
   {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "GPAGE-.#####"
+  },
+  {
    "fieldname": "title",
    "fieldtype": "Data",
    "label": "Title",
    "reqd": 1,
-   "unique": 1,
    "in_list_view": 1,
    "search_index": 1
   },
@@ -104,6 +112,11 @@
  "links": [
   {
    "group": "Giving",
+   "link_doctype": "Mit Stewardship Online Gift",
+   "link_fieldname": "donation_page"
+  },
+  {
+   "group": "Giving",
    "link_doctype": "Mit Stewardship Donation",
    "link_fieldname": "donation_page"
   },
@@ -113,11 +126,11 @@
    "link_fieldname": "donation_page"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-31 08:00:24.807388",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Donation Page",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
@@ -149,5 +162,6 @@
  "sort_field": "title",
  "sort_order": "ASC",
  "title_field": "title",
- "track_changes": 1
+ "track_changes": 1,
+ "show_title_field_in_link": 1
 }

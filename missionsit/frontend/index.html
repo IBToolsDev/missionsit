@@ -7,7 +7,10 @@
     <meta name="description" content="{{ _('Meet the missionaries we send, pray with them, find a church, offer free resources, and give to the work.') }}" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- The opening screen, until the app has loaded. -->
+      <div class="is-loading is-late fixed inset-0 grid place-items-center">{% include "missionsit/public/drawings/globe.svg" %}</div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -120,21 +120,13 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "life-buoy",
-   "link_to": "Helps",
-   "link_type": "Sidebar",
-   "title": "Helps"
-  },
-  {
-   "added": 0,
-   "hidden": 0,
    "icon": "settings",
    "link_to": "Configs",
    "link_type": "Sidebar",
    "title": "Configs"
   }
  ],
- "modified": "2026-12-14 17:30:00.000000",
+ "modified": "2026-12-19 14:36:56.286303",
  "modified_by": "Administrator",
  "name": "missionsit",
  "owner": "Administrator",

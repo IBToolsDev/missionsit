@@ -1,0 +1,192 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-18 19:46:50.442858",
+ "description": "A review of the last term with the people who send.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "furlough",
+  "missionary",
+  "review_with",
+  "church",
+  "column_break_20",
+  "status",
+  "review_date",
+  "reviewers",
+  "tab_review",
+  "term_summary",
+  "section_break_20",
+  "concerns",
+  "column_break_21",
+  "recommendations",
+  "is_approved_to_return",
+  "tab_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "REV-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "REV-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "furlough",
+   "fieldtype": "Link",
+   "label": "Furlough",
+   "options": "Mit Furlough",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "fetch_from": "furlough.missionary",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "review_with",
+   "fieldtype": "Select",
+   "label": "With",
+   "options": "Sending Church\nMission Board\nAgency\nPastor\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "label": "Church",
+   "options": "Mit Directory Church"
+  },
+  {
+   "fieldname": "column_break_20",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Requested\nScheduled\nDone\nCancelled",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Requested"
+  },
+  {
+   "fieldname": "review_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reviewers",
+   "fieldtype": "Small Text",
+   "label": "Reviewers"
+  },
+  {
+   "fieldname": "tab_review",
+   "fieldtype": "Tab Break",
+   "label": "Review"
+  },
+  {
+   "fieldname": "term_summary",
+   "fieldtype": "Text Editor",
+   "label": "The Last Term",
+   "description": "What God did, what was hard, and what is next."
+  },
+  {
+   "fieldname": "section_break_20",
+   "fieldtype": "Section Break",
+   "label": "Outcome"
+  },
+  {
+   "fieldname": "concerns",
+   "fieldtype": "Small Text",
+   "label": "Concerns Raised"
+  },
+  {
+   "fieldname": "column_break_21",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "recommendations",
+   "fieldtype": "Small Text",
+   "label": "Recommendations"
+  },
+  {
+   "fieldname": "is_approved_to_return",
+   "fieldtype": "Check",
+   "label": "Approved to Return"
+  },
+  {
+   "fieldname": "tab_notes",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 19:46:50.442858",
+ "modified_by": "Administrator",
+ "module": "Mit Furlough",
+ "name": "Mit Furlough Review",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "review_with,status",
+ "sort_field": "review_date",
+ "sort_order": "DESC",
+ "title_field": "review_with",
+ "track_changes": 1,
+ "states": []
+}

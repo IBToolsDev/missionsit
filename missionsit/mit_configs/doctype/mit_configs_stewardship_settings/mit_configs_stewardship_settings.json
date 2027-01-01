@@ -1,0 +1,128 @@
+{
+ "actions": [],
+ "creation": "2026-12-20 09:49:00.457822",
+ "description": "what the Stewardship home warns about, whether recurring gifts move on by themselves, and how gift pages say to give.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "receipt_window_days",
+  "column_break_1",
+  "renew_days",
+  "check_account_days",
+  "section_break_2",
+  "advance_recurring",
+  "section_break_3",
+  "take_gifts_online",
+  "payment_gateway",
+  "ways_to_give"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Home"
+  },
+  {
+   "default": "90",
+   "description": "A gift of the last this many days with no receipt sent shows as waiting. The Overview uses this too.",
+   "fieldname": "receipt_window_days",
+   "fieldtype": "Int",
+   "label": "Receipts Due For (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "description": "The home lists the recurring gifts due this far ahead.",
+   "fieldname": "renew_days",
+   "fieldtype": "Int",
+   "label": "Recurring Gifts Ahead (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "default": "35",
+   "description": "The home counts the active accounts with no reconciliation in this many days. Agency accounts are left out, because Agency Statements check them.",
+   "fieldname": "check_account_days",
+   "fieldtype": "Int",
+   "label": "Check Accounts Every (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Recurring Gifts"
+  },
+  {
+   "default": "1",
+   "description": "Each day, move every active recurring gift whose date has passed to its next date.",
+   "fieldname": "advance_recurring",
+   "fieldtype": "Check",
+   "label": "Move Recurring Gifts On Each Day"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break",
+   "label": "Gift Pages"
+  },
+  {
+   "default": "0",
+   "description": "Gift pages take gifts by card or PayPal. This needs the Payments app and a payment gateway.",
+   "fieldname": "take_gifts_online",
+   "fieldtype": "Check",
+   "label": "Take Gifts Online"
+  },
+  {
+   "depends_on": "take_gifts_online",
+   "description": "Stripe or PayPal, with your keys in Stripe Settings or PayPal Settings. Keep no gateway with test keys on a live site.",
+   "fieldname": "payment_gateway",
+   "fieldtype": "Link",
+   "label": "Payment Gateway",
+   "mandatory_depends_on": "take_gifts_online",
+   "options": "Payment Gateway"
+  },
+  {
+   "description": "Shown to visitors on every gift page: for example where to mail a check, or how to make a bank transfer.",
+   "fieldname": "ways_to_give",
+   "fieldtype": "Text Editor",
+   "label": "Ways to Give"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-30 09:29:34.586274",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Stewardship Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

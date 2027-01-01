@@ -12,15 +12,15 @@ import { __ } from '@/translation'
 // The public website.
 export const HOME = { key: 'home', label: __('Home'), icon: 'lucide-house', route: '/', exact: true }
 export const MISSIONARIES = { key: 'missionaries', label: __('Missionaries'), icon: 'lucide-users-round', route: '/missionaries' }
+export const TRIPS = { key: 'trips', label: __('Trips'), icon: 'lucide-plane', route: '/trips' }
 export const PRAYER_WALL = { key: 'prayer-wall', label: __('Prayer Wall'), tab: __('Prayer'), icon: 'lucide-hand-heart', route: '/prayer-wall' }
 export const DIRECTORY = { key: 'directory', label: __('Church Directory'), icon: 'lucide-church', route: '/directory' }
 export const MARKETPLACE = { key: 'marketplace', label: __('Marketplace'), icon: 'lucide-store', route: '/marketplace' }
 export const GIVE = { key: 'give', label: __('Give'), icon: 'lucide-gift', route: '/give' }
-export const WEBSITE = [HOME, MISSIONARIES, PRAYER_WALL, DIRECTORY, MARKETPLACE, GIVE]
+export const WEBSITE = [HOME, MISSIONARIES, TRIPS, PRAYER_WALL, DIRECTORY, MARKETPLACE, GIVE]
 
 // The Member Portal.
 export const MY_GIVING = { key: 'portal', label: __('My giving'), icon: 'lucide-heart-handshake', route: '/portal', exact: true }
-export const TRIPS = { key: 'trips', label: __('Trips'), icon: 'lucide-plane', route: '/portal/trips' }
 // Lit on the list of modules and on every module and record under it.
 export const YOUR_WORK = { key: 'work', label: __('Your work'), icon: 'lucide-layout-grid', route: '/portal/work', names: ['Work', 'Module', 'Record'] }
 
@@ -56,12 +56,12 @@ export function useNavigation() {
   const inPortal = computed(() => isPortalRoute(route))
 
   const tabs = computed(() =>
-    inPortal.value ? [MY_GIVING, TRIPS, ...(hasWork.value ? [YOUR_WORK] : [])] : [HOME, MISSIONARIES, PRAYER_WALL, GIVE],
+    inPortal.value ? [MY_GIVING, ...(hasWork.value ? [YOUR_WORK] : [])] : [HOME, MISSIONARIES, TRIPS, PRAYER_WALL, GIVE],
   )
 
   const sections = computed(() => {
     if (inPortal.value) return [{ label: __('Website'), items: WEBSITE }]
-    const portal = site.data?.user ? [MY_GIVING, TRIPS, ...(hasWork.value ? [YOUR_WORK] : [])] : []
+    const portal = site.data?.user ? [MY_GIVING, ...(hasWork.value ? [YOUR_WORK] : [])] : []
     return [
       { label: __('Explore'), items: WEBSITE.filter((item) => !tabs.value.includes(item)) },
       { label: __('Member Portal'), items: portal },

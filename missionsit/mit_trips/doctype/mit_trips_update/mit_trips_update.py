@@ -12,7 +12,7 @@ email, once (mit_trips_prayer_partner.py).
 import frappe
 from frappe.model.document import Document
 
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import renderer
 from missionsit.mit_trips.doctype.mit_trips_prayer_partner.mit_trips_prayer_partner import (
 	send_update_to_partners,
 )
@@ -36,7 +36,7 @@ class MitTripsUpdate(Document):
 def check_trip_in_reach(trip: str | None) -> None:
 	"""Refuse a trip the user cannot read. A link field checks only that the trip exists."""
 	if trip and not frappe.has_permission("Mit Trips", "read", doc=trip):
-		frappe.throw(frappe._("You cannot write about {0}.").format(trip), frappe.PermissionError)
+		frappe.throw(frappe._("You cannot write about this trip."), frappe.PermissionError)
 
 
 def check_on_trip(participants: list[str | None], trip: str | None) -> None:

@@ -20,7 +20,7 @@ const STATUS = {
 
 const rows = computed(() =>
   props.trips.map((trip, row) => {
-    const place = (trip.destination || trip.name || '').toUpperCase()
+    const place = (trip.destination || trip.trip_name || '').toUpperCase()
     const letters = place.slice(0, props.tiles).padEnd(props.tiles, ' ').split('')
     return { ...trip, row, letters, overflow: place.length > props.tiles, place }
   }),
@@ -37,9 +37,9 @@ const rows = computed(() =>
     <ol v-if="rows.length" class="divide-y divide-white/10">
       <li v-for="trip in rows" :key="trip.name">
         <RouterLink
-          :to="{ path: '/portal/trips', hash: `#${encodeURIComponent(trip.name)}` }"
+          :to="{ path: '/trips', hash: `#${encodeURIComponent(trip.name)}` }"
           class="grid grid-cols-[3.25rem_minmax(0,1fr)_4.25rem] items-center gap-3 py-3 sm:grid-cols-[4.5rem_minmax(0,1fr)_5rem]"
-          :aria-label="`${trip.name}, ${trip.place}, ${day(trip.start_date)}, ${STATUS[trip.status]?.label || __(trip.status)}`"
+          :aria-label="`${trip.trip_name}, ${trip.place}, ${day(trip.start_date)}, ${STATUS[trip.status]?.label || __(trip.status)}`"
         >
           <span class="text-sm font-semibold tabular-nums text-white/80">
             {{ day(trip.start_date, { month: 'short', day: 'numeric' }) }}
@@ -56,7 +56,7 @@ const rows = computed(() =>
               >{{ letter.trim() }}</span>
             </span>
             <span class="mt-1 block truncate text-xs text-white/55">
-              {{ trip.missionary_name ? __('{0}, with {1}', [trip.name, trip.missionary_name]) : trip.name }}
+              {{ trip.missionary_name ? __('{0}, with {1}', [trip.trip_name, trip.missionary_name]) : trip.trip_name }}
             </span>
           </span>
           <span class="text-right text-sm font-semibold" :class="STATUS[trip.status]?.class">

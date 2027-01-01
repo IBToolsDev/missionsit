@@ -1,0 +1,190 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 09:24:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-22 09:24:00",
+ "modified_by": "Administrator",
+ "module": "Mit Correspondence",
+ "owner": "Administrator",
+ "states": [],
+ "autoname": "naming_series:",
+ "field_order": [
+  "naming_series",
+  "plan_title",
+  "missionary",
+  "piece",
+  "occasion",
+  "mailing_list",
+  "column_break_1",
+  "frequency",
+  "start_on",
+  "is_active",
+  "section_break_1",
+  "last_sent_on",
+  "column_break_2",
+  "next_due_on",
+  "section_break_2",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "SPLAN-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "SPLAN-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "plan_title",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "label": "Plan"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary"
+  },
+  {
+   "fieldname": "piece",
+   "fieldtype": "Select",
+   "label": "What Goes Out",
+   "options": "Prayer Letter\nNewsletter\nEmail Campaign\nBulletin Insert\nPostal Mailing\nText Message\nGreeting Cards",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Prayer Letter"
+  },
+  {
+   "fieldname": "occasion",
+   "fieldtype": "Select",
+   "label": "Occasion",
+   "options": "Birthday\nAnniversary\nChristmas\nEaster\nSympathy\nGet Well\nNew Baby\nWelcome\nOther",
+   "depends_on": "eval:doc.piece=='Greeting Cards'",
+   "description": "Only cards for this occasion count.",
+   "default": "Christmas"
+  },
+  {
+   "fieldname": "mailing_list",
+   "fieldtype": "Link",
+   "options": "Mit Correspondence Mailing List",
+   "in_standard_filter": 1,
+   "label": "Mailing List"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "frequency",
+   "fieldtype": "Select",
+   "label": "How Often",
+   "options": "Weekly\nMonthly\nEvery Two Months\nQuarterly\nTwice a Year\nYearly",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Monthly"
+  },
+  {
+   "fieldname": "start_on",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "description": "When the first one is due, if none has gone out yet.",
+   "label": "First Due"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Progress"
+  },
+  {
+   "fieldname": "last_sent_on",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "description": "The date of the latest one marked sent. Updated each day.",
+   "label": "Last Sent"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "next_due_on",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "in_list_view": 1,
+   "label": "Next Due"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "name": "Mit Correspondence Sending Plan",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 0,
+   "write": 0,
+   "role": "Organization Admin"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "plan_title,piece",
+ "show_title_field_in_link": 1,
+ "sort_field": "next_due_on",
+ "sort_order": "ASC",
+ "title_field": "plan_title",
+ "track_changes": 1
+}

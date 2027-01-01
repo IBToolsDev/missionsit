@@ -9,10 +9,8 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.mit_configs.doctype.mit_configs_editor import (
-	mit_configs_editor as editor,
-)
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import api as editor
+from missionsit.mit_configs.editor import renderer
 
 LETTER = "Mit Correspondence Prayer Letter"
 CAMPAIGN = "Mit Correspondence Email Campaign"
@@ -110,6 +108,19 @@ class TestConfigsEditor(IntegrationTestCase):
 			renderer.apply_merge("{email} {first_name}", {"email": "x@y"}, allowed), "{email} {first_name}"
 		)
 
+	def test_every_reader_is_greeted(self):
+		names = renderer.get_reader_names
+		self.assertEqual(names("Ann", "Ann Lee")["first_name"], "Ann")
+		self.assertEqual(names(None, "  Ann   Lee "), {"first_name": "Ann", "full_name": "Ann Lee"})
+		self.assertEqual(names("Ann")["full_name"], "Ann")
+		self.assertEqual(names(None, "Grace Baptist Church")["first_name"], "Grace Baptist Church")
+		self.assertEqual(names(), {"first_name": "friend", "full_name": "friend"})
+		doc = letter()
+		doc.append("blocks", {"block_type": "Text", "content": "<p>Dear {first_name},</p>"})
+		for mode in ("web", "pdf", "print", "sms"):
+			self.assertIn("Dear friend,", renderer.render(doc, mode), mode)
+		self.assertIn("{first_name}", renderer.render(doc, "email"), "the sender fills in an email")
+
 	def test_unpublished_letter_has_no_web_link(self):
 		doc = letter()
 		doc.name = "Test Letter"
@@ -117,7 +128,7 @@ class TestConfigsEditor(IntegrationTestCase):
 		self.assertNotIn("/letter/", renderer.render(doc, "email"))
 
 	def test_palette_offers_active_blocks_in_order(self):
-		settings = frappe.get_single("Mit Configs Editor")
+		settings = frappe.get_single("Mit Configs Settings")
 		settings.palette = []
 		settings.append("palette", {"label": "Text", "block_type": "Text", "is_standard": 1, "is_active": 1})
 		settings.append(
@@ -137,7 +148,7 @@ class TestConfigsEditor(IntegrationTestCase):
 			self.assertEqual(give[0]["preset"], {"button_url": "/give"})
 
 	def test_blocks_tab_keeps_standard_rows_and_unique_names(self):
-		settings = frappe.get_single("Mit Configs Editor")
+		settings = frappe.get_single("Mit Configs Settings")
 		settings.palette = []
 		settings.append("palette", {"label": "Give", "block_type": "Button"})
 		settings.validate_blocks()
@@ -147,7 +158,7 @@ class TestConfigsEditor(IntegrationTestCase):
 		self.assertRaises(frappe.ValidationError, settings.validate_blocks)
 
 	def test_group_adds_its_blocks_together(self):
-		settings = frappe.get_single("Mit Configs Editor")
+		settings = frappe.get_single("Mit Configs Settings")
 		settings.palette = []
 		settings.append("palette", {"label": "Starter", "is_group": 1, "group_key": "g1", "is_active": 1})
 		settings.append(
@@ -166,7 +177,7 @@ class TestConfigsEditor(IntegrationTestCase):
 			self.assertEqual([b["block_type"] for b in only_headings[0]["blocks"]], ["Heading"])
 
 	def test_group_rows_are_cleaned(self):
-		settings = frappe.get_single("Mit Configs Editor")
+		settings = frappe.get_single("Mit Configs Settings")
 		settings.palette = []
 		settings.append("palette", {"label": "Starter", "is_group": 1, "block_type": "Text", "heading": "x"})
 		settings.append(

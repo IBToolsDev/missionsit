@@ -1,0 +1,244 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 14:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-22 14:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Marketplace",
+ "owner": "Administrator",
+ "states": [],
+ "autoname": "naming_series:",
+ "field_order": [
+  "naming_series",
+  "item_name",
+  "kind",
+  "provider",
+  "listing",
+  "column_break_1",
+  "status",
+  "missionary",
+  "request",
+  "section_break_1",
+  "out_on",
+  "due_on",
+  "column_break_2",
+  "returned_on",
+  "section_break_2",
+  "condition_out",
+  "column_break_3",
+  "condition_back",
+  "section_break_3",
+  "handover",
+  "column_break_4",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "LOAN-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "LOAN-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1,
+   "label": "Item"
+  },
+  {
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "options": "Vehicle\nEquipment\nFurniture\nBaby Gear\nCamping Gear\nTools\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "A car for a missionary's time home is kept in Furlough, under Vehicles."
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Link",
+   "options": "Mit Marketplace Provider",
+   "label": "Lent By"
+  },
+  {
+   "fieldname": "listing",
+   "fieldtype": "Link",
+   "options": "Mit Marketplace Listing",
+   "description": "The listing it was offered on, when there is one.",
+   "label": "From Listing"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planned\nOut\nReturned",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Planned"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Lent To"
+  },
+  {
+   "fieldname": "request",
+   "fieldtype": "Link",
+   "options": "Mit Marketplace Request",
+   "description": "The missionary's request that this loan answers, when there is one.",
+   "label": "For Request"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Dates"
+  },
+  {
+   "fieldname": "out_on",
+   "fieldtype": "Date",
+   "label": "Lent On"
+  },
+  {
+   "fieldname": "due_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Due Back"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "returned_on",
+   "fieldtype": "Date",
+   "description": "Set when the loan is marked Returned.",
+   "label": "Returned On"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Condition"
+  },
+  {
+   "fieldname": "condition_out",
+   "fieldtype": "Small Text",
+   "label": "When Lent"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "condition_back",
+   "fieldtype": "Small Text",
+   "label": "When Returned"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "handover",
+   "fieldtype": "Small Text",
+   "description": "Where and when to collect it and bring it back.",
+   "label": "Pickup and Return"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "name": "Mit Marketplace Loan",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Organization Admin",
+   "share": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Missionary",
+   "share": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Church User",
+   "share": 0,
+   "if_owner": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Agency User",
+   "share": 0,
+   "if_owner": 1
+  }
+ ],
+ "search_fields": "item_name,kind,status,missionary",
+ "show_title_field_in_link": 1,
+ "sort_field": "due_on",
+ "sort_order": "ASC",
+ "title_field": "item_name",
+ "track_changes": 1
+}

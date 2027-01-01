@@ -9,10 +9,8 @@ from unittest.mock import patch
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from missionsit.mit_configs.doctype.mit_configs_editor import (
-	mit_configs_editor as editor,
-)
-from missionsit.mit_configs.doctype.mit_configs_editor import paper, renderer
+from missionsit.mit_configs.editor import api as editor
+from missionsit.mit_configs.editor import paper, renderer
 from missionsit.mit_correspondence.page.correspondence.correspondence import get_home
 from missionsit.mit_correspondence.test_correspondence_records import make_missionary
 
@@ -120,6 +118,22 @@ class TestPrintPieces(IntegrationTestCase):
 		self.assertIn("first_name", campaign._merge_fields())
 		campaign.missionary = other
 		self.assertRaises(frappe.ValidationError, campaign.validate)
+
+	def test_a_sent_campaign_is_not_set_back_by_a_form_opened_earlier(self):
+		_user, missionary = make_missionary("campaign-sent")
+		campaign = frappe.get_doc(
+			{"doctype": CAMPAIGN, "title": "Sent once", "missionary": missionary, "content": "<p>Hello</p>"}
+		).insert()
+		form = frappe.get_doc(CAMPAIGN, campaign.name)
+		reader = frappe._dict(email="reader@example.com", first_name="Reader", full_name="Reader")
+		with (
+			patch.object(type(campaign), "_collect_recipient_rows", return_value=[reader]),
+			patch("frappe.sendmail"),
+		):
+			campaign.send_now()
+		self.assertRaises(frappe.TimestampMismatchError, form.save)
+		sent = frappe.db.get_value(CAMPAIGN, campaign.name, ["status", "recipients_count"])
+		self.assertEqual(sent, ("Sent", 1))
 
 	def test_missionary_reaches_only_their_own_pieces(self):
 		user_a, missionary_a = make_missionary("pieces-a")

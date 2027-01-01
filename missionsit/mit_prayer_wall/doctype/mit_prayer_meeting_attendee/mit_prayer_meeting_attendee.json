@@ -1,0 +1,53 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 06:55:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-22 06:55:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Prayer Wall",
+ "owner": "Administrator",
+ "states": [],
+ "editable_grid": 1,
+ "field_order": [
+  "attendee_name",
+  "supporter",
+  "user",
+  "attended"
+ ],
+ "fields": [
+  {
+   "fieldname": "attendee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "description": "Filled in from the supporter or user.",
+   "label": "Name"
+  },
+  {
+   "fieldname": "supporter",
+   "fieldtype": "Link",
+   "options": "Mit Contacts Supporter",
+   "in_list_view": 1,
+   "label": "Supporter"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "User"
+  },
+  {
+   "default": "1",
+   "fieldname": "attended",
+   "fieldtype": "Check",
+   "label": "Came",
+   "in_list_view": 1
+  }
+ ],
+ "istable": 1,
+ "name": "Mit Prayer Meeting Attendee",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "ASC"
+}

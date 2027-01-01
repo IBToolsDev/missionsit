@@ -1,0 +1,196 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-18 19:46:50.442858",
+ "description": "A checkup or treatment for the family while home.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "furlough",
+  "missionary",
+  "visit_type",
+  "person",
+  "column_break_8",
+  "status",
+  "appointment_date",
+  "section_break_8",
+  "provider_name",
+  "care_provider",
+  "column_break_9",
+  "cost",
+  "currency",
+  "is_covered",
+  "section_break_9",
+  "follow_up",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "default": "MED-.YYYY.-.#####",
+   "hidden": 1,
+   "options": "MED-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "furlough",
+   "fieldtype": "Link",
+   "label": "Furlough",
+   "options": "Mit Furlough",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "fetch_from": "furlough.missionary",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "visit_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Annual Physical\nDental\nEye\nTropical Screening\nVaccination\nSpecialist\nCounseling\nOther",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "person",
+   "fieldtype": "Data",
+   "label": "For",
+   "description": "Who in the family: you, your spouse or a child.",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "To Book\nBooked\nDone\nFollow Up Needed\nCancelled",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "To Book"
+  },
+  {
+   "fieldname": "appointment_date",
+   "fieldtype": "Date",
+   "label": "Appointment",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_break_8",
+   "fieldtype": "Section Break",
+   "label": "Who Sees Them"
+  },
+  {
+   "fieldname": "provider_name",
+   "fieldtype": "Data",
+   "label": "Doctor or Clinic"
+  },
+  {
+   "fieldname": "care_provider",
+   "fieldtype": "Link",
+   "label": "Member Care Provider",
+   "options": "Mit Directory Member Care Provider",
+   "description": "When the doctor is in the Member Care Providers list."
+  },
+  {
+   "fieldname": "column_break_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost",
+   "fieldtype": "Currency",
+   "label": "Cost",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "is_covered",
+   "fieldtype": "Check",
+   "label": "Covered by Insurance"
+  },
+  {
+   "fieldname": "section_break_9",
+   "fieldtype": "Section Break",
+   "label": "After the Visit"
+  },
+  {
+   "fieldname": "follow_up",
+   "fieldtype": "Small Text",
+   "label": "Follow Up"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-18 19:46:50.442858",
+ "modified_by": "Administrator",
+ "module": "Mit Furlough",
+ "name": "Mit Furlough Medical Visit",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "visit_type,person,status",
+ "sort_field": "appointment_date",
+ "sort_order": "DESC",
+ "title_field": "visit_type",
+ "track_changes": 1,
+ "states": []
+}

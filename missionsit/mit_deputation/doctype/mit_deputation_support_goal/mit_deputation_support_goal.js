@@ -7,6 +7,7 @@
 frappe.ui.form.on("Mit Deputation Support Goal", {
 	onload: setOwnMissionary,
 	refresh(frm) {
+		frm.set_intro(frm.doc.__onload?.left_out, "orange");
 		if (frm.is_new()) return;
 		frm.add_custom_button(__("Work out again"), () =>
 			frappe

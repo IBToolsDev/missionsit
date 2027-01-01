@@ -1,8 +1,9 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests for the shared directory lists that every missionary adds to: Training Institutions and Member
-Care Providers. Also the patch that links each typed Missionary Training institution."""
+"""Tests for the shared directory lists that every missionary adds to: Training Institutions, Member
+Care Providers, and the places of their own: the On the Road lists, Embassies, Christian Camps and
+Hospitals. Also the patch that links each typed Missionary Training institution."""
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -15,6 +16,14 @@ PROVIDER = "Mit Directory Member Care Provider"
 SHARED_LISTS = {
 	INSTITUTION: {"institution_name": "Shared Test School", "institution_type": "Seminary"},
 	PROVIDER: {"provider_name": "Shared Test Doctor", "provider_type": "Doctor"},
+	"Mit Directory Camping RV": {"place_name": "Shared Test Camp"},
+	"Mit Directory Spring Water": {"place_name": "Shared Test Spring"},
+	"Mit Directory Food Pantries": {"place_name": "Shared Test Pantry"},
+	"Mit Directory Embassies": {"place_name": "Shared Test Embassy"},
+	"Mit Directory Christian Camps": {"place_name": "Shared Test Camp Ground"},
+	"Mit Directory Hospitals": {"place_name": "Shared Test Hospital"},
+	"Mit Directory Laundromats": {"place_name": "Shared Test Laundry"},
+	"Mit Directory Rest Areas": {"place_name": "Shared Test Rest Area"},
 }
 
 

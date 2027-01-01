@@ -1,0 +1,191 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-20 13:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "check_in_date",
+  "check_in_type",
+  "column_break_1",
+  "care_provider",
+  "next_check_in_date",
+  "has_later_check_in",
+  "is_in_crisis",
+  "section_break_2",
+  "spiritual",
+  "family",
+  "column_break_3",
+  "health",
+  "ministry_load",
+  "section_break_4",
+  "concerns",
+  "follow_up"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "MCC-.YYYY.-.#####"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "check_in_date",
+   "fieldtype": "Date",
+   "label": "Check-in Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "check_in_type",
+   "fieldtype": "Select",
+   "label": "How",
+   "options": "Call\nVideo\nIn Person\nWritten",
+   "default": "Call"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "care_provider",
+   "fieldtype": "Link",
+   "label": "Member Care Contact",
+   "options": "Mit Directory Member Care Provider",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "next_check_in_date",
+   "fieldtype": "Date",
+   "label": "Next Check-in Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "has_later_check_in",
+   "fieldtype": "Check",
+   "label": "Has a Later Check-in",
+   "read_only": 1,
+   "description": "Ticked by itself when a later check-in is saved for the same missionary."
+  },
+  {
+   "fieldname": "is_in_crisis",
+   "fieldtype": "Check",
+   "label": "In Crisis",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "Ticked by itself when an area is In Crisis or the ministry load is Overwhelming."
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "How they are doing"
+  },
+  {
+   "fieldname": "spiritual",
+   "fieldtype": "Select",
+   "label": "Spiritual",
+   "options": "\nThriving\nSteady\nStruggling\nIn Crisis"
+  },
+  {
+   "fieldname": "family",
+   "fieldtype": "Select",
+   "label": "Family",
+   "options": "\nThriving\nSteady\nStruggling\nIn Crisis"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "health",
+   "fieldtype": "Select",
+   "label": "Health",
+   "options": "\nThriving\nSteady\nStruggling\nIn Crisis"
+  },
+  {
+   "fieldname": "ministry_load",
+   "fieldtype": "Select",
+   "label": "Ministry Load",
+   "options": "\nLight\nManageable\nHeavy\nOverwhelming"
+  },
+  {
+   "fieldname": "section_break_4",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "concerns",
+   "fieldtype": "Small Text",
+   "label": "Concerns"
+  },
+  {
+   "fieldname": "follow_up",
+   "fieldtype": "Small Text",
+   "label": "Follow Up",
+   "description": "What was agreed, and who does it."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-20 13:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Missionary",
+ "name": "Mit Missionary Member Care Check-in",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Member Care",
+   "share": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Missionary",
+   "share": 0,
+   "if_owner": 1
+  }
+ ],
+ "search_fields": "missionary,care_provider",
+ "sort_field": "check_in_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "check_in_date",
+ "track_changes": 1
+}

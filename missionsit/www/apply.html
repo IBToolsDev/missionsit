@@ -1,9 +1,14 @@
 {% extends "templates/web.html" %}
 
-{% block title %}{{ _("Apply: {0}").format(trip.trip_name) }}{% endblock %}
+{% block title %}{{ _("Apply: {0}").format(trip.trip_name) if trip else title }}{% endblock %}
 
 {% block page_content %}
+<link rel="stylesheet" href="/assets/missionsit/css/drawings.css">
 <div class="container py-5" style="max-width: 720px">
+	{% if not trip %}
+	<h1 class="mb-1">{{ _("Applications are closed") }}</h1>
+	<p>{{ _("This trip does not take applications now.") }}</p>
+	{% else %}
 	<h1 class="mb-1">{{ trip.trip_name }}</h1>
 	{% if trip.destination %}
 		<p class="text-muted">{{ trip.destination }}
@@ -17,42 +22,46 @@
 	{% endif %}
 
 	<form id="missionsit-apply-form" class="card p-4">
-		<div class="row g-3">
-			<div class="col-md-6">
-				<label for="applicant-name" class="form-label">{{ _("Full name") }}</label>
+		<div class="row">
+			<div class="col-md-6 form-group">
+				<label for="applicant-name">{{ _("Full name") }}</label>
 				<input type="text" id="applicant-name" class="form-control" required>
 			</div>
-			<div class="col-md-6">
-				<label for="applicant-email" class="form-label">{{ _("Email") }}</label>
+			<div class="col-md-6 form-group">
+				<label for="applicant-email">{{ _("Email") }}</label>
 				<input type="email" id="applicant-email" class="form-control" required>
 			</div>
-			<div class="col-md-6">
-				<label for="applicant-phone" class="form-label">{{ _("Phone") }}</label>
+			<div class="col-md-6 form-group">
+				<label for="applicant-phone">{{ _("Phone") }}</label>
 				<input type="tel" id="applicant-phone" class="form-control">
 			</div>
-			<div class="col-md-6">
-				<label for="applicant-dob" class="form-label">{{ _("Date of birth") }}</label>
+			<div class="col-md-6 form-group">
+				<label for="applicant-dob">{{ _("Date of birth") }}</label>
 				<input type="date" id="applicant-dob" class="form-control">
 			</div>
-			<div class="col-12">
-				<label for="applicant-motivation" class="form-label">{{ _("Why do you want to join this trip?") }}</label>
+			<div class="col-12 form-group">
+				<label for="applicant-motivation">{{ _("Why do you want to join this trip?") }}</label>
 				<textarea id="applicant-motivation" class="form-control" rows="4"></textarea>
 			</div>
-			<div class="col-12">
-				<label for="applicant-experience" class="form-label">{{ _("Prior missions or ministry experience") }}</label>
+			<div class="col-12 form-group">
+				<label for="applicant-experience">{{ _("Prior missions or ministry experience") }}</label>
 				<textarea id="applicant-experience" class="form-control" rows="3"></textarea>
 			</div>
-			<div class="col-12">
-				<label for="applicant-emergency" class="form-label">{{ _("Emergency contact (name and phone)") }}</label>
+			<div class="col-12 form-group">
+				<label for="applicant-emergency">{{ _("Emergency contact (name and phone)") }}</label>
 				<input type="text" id="applicant-emergency" class="form-control">
 			</div>
 		</div>
-		<button type="submit" class="btn btn-primary w-100 mt-4">{{ _("Submit application") }}</button>
+		<button type="submit" class="btn btn-primary w-100 mt-2">{{ _("Submit application") }}</button>
 		<p id="apply-error" class="text-danger mt-3" style="display:none"></p>
-		<p id="apply-success" class="text-success mt-3" style="display:none">{{ _("Thank you. We will reach out soon.") }}</p>
+		<div id="apply-success" class="mt-3" style="display:none">
+			<p class="done-line text-success mb-0">{% include "missionsit/public/drawings/done.svg" %}{{ (frappe.db.get_single_value("Mit Configs Web App Settings", "success_message") or _("Thank you. We will reach out soon.")) | e }}</p>
+		</div>
 	</form>
+	{% endif %}
 </div>
 
+{% if trip %}
 <script>
 (function () {
 	var form = document.getElementById("missionsit-apply-form");
@@ -77,13 +86,14 @@
 				method: "POST",
 				headers: {
 					"Content-Type": "application/x-www-form-urlencoded",
-					"X-Frappe-CSRF-Token": window.csrf_token || "",
+					"X-Frappe-CSRF-Token": frappe.csrf_token || "",
 				},
 				body: new URLSearchParams(payload).toString(),
 			});
 			var data = await response.json();
-			if (data.message && data.message.name) {
+			if (data.message) {
 				ok.style.display = "block";
+				ok.scrollIntoView({ block: "nearest" });
 				form.reset();
 			} else {
 				err.textContent = (data._server_messages ? JSON.parse(data._server_messages).map(function (m) { return JSON.parse(m).message; }).join(" ") : "{{ _('Could not submit application.') }}");
@@ -96,4 +106,5 @@
 	});
 })();
 </script>
+{% endif %}
 {% endblock %}

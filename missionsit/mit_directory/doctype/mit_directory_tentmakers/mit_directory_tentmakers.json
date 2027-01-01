@@ -30,7 +30,8 @@
   "column_break_contact",
   "phone",
   "notes_tab",
-  "notes"
+  "notes",
+  "tab_connections"
  ],
  "fields": [
   {
@@ -185,6 +186,12 @@
    "fieldname": "notes",
    "fieldtype": "Text Editor",
    "label": "Notes"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
   }
  ],
  "links": [
@@ -195,11 +202,61 @@
   },
   {
    "group": "Work",
+   "link_doctype": "Mit Tentmaker Job Application",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Tentmaker Resume",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Tentmaker Contract",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Tentmaker Company",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Papers",
+   "link_doctype": "Mit Tentmaker Work Permit",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Papers",
+   "link_doctype": "Mit Tentmaker Credential",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Papers",
    "link_doctype": "Mit Tentmaker Skills Services",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Money",
+   "link_doctype": "Mit Tentmaker Income",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Money",
+   "link_doctype": "Mit Tentmaker Tax Filing",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Ministry",
+   "link_doctype": "Mit Tentmaker Report",
+   "link_fieldname": "tentmaker"
+  },
+  {
+   "group": "Ministry",
+   "link_doctype": "Mit Tentmaker Security Plan",
    "link_fieldname": "tentmaker"
   }
  ],
- "modified": "2026-12-14 18:47:00.000000",
+ "modified": "2026-12-19 08:27:08.478054",
  "modified_by": "Administrator",
  "module": "Mit Directory",
  "name": "Mit Directory Tentmakers",

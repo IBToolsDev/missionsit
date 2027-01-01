@@ -8,6 +8,9 @@ pins (the road is always longer), and the plan adds them up. The form draws the 
 (get_route_map), with the churches near it that offer a visiting missionary somewhere to stay:
 a prophet's chamber, RV space, a room or a member's home. Those places come from the shared
 Church Directory, so they are shown only to those the deputation church map is for.
+
+A stop tells no more about its church than the directory does: a missionary who may not read the church
+gets its name and pin when it is on the public map, and nothing but its ID when it is not.
 """
 
 import math
@@ -20,9 +23,11 @@ from frappe.utils import flt
 from missionsit.mit_deputation import permissions
 from missionsit.mit_deputation.doctype.mit_deputation_church_map.mit_deputation_church_map import map_access
 from missionsit.mit_directory.api import _lat_lng
+from missionsit.mit_marketplace.doctype.mit_marketplace_need.mit_marketplace_need import check_date_order
 
 ROUTE = "Mit Deputation Route Plan"
 CHURCH = "Mit Directory Church"
+MISSIONARY = "Mit Directory Missionaries"
 VISIT = "Mit Deputation Church Visit"
 EARTH_MILES = 3958.8
 # How far from a stop a church can be and still be offered as a place to stay.
@@ -35,10 +40,13 @@ class MitDeputationRoutePlan(Document):
 
 	def validate(self):
 		permissions.set_own_missionary(self)
+		check_date_order(self, "start_date", "end_date")
 		self.work_out_distances()
 
 	def work_out_distances(self):
-		churches = _churches([stop.church for stop in self.stops])
+		# The plan keeps what it works out, so it goes by what its missionary may read, whoever saves it.
+		reader = frappe.db.get_value(MISSIONARY, self.missionary, "user") if self.missionary else None
+		churches = _churches([stop.church for stop in self.stops], reader)
 		total, previous = 0.0, None
 		for stop in self.stops:
 			church = churches.get(stop.church) or {}
@@ -59,8 +67,9 @@ def miles_between(a, b) -> float:
 	return 2 * EARTH_MILES * math.asin(math.sqrt(h))
 
 
-def _churches(names) -> dict:
-	"""Each church's name, place and map point, by church."""
+def _churches(names, user: str | None = None) -> dict:
+	"""What *user* (the session's when not given) may know of each church, by church: its name, place and
+	map point. A church they may not read has no place, and is left out unless the public map shows it."""
 	names = list({n for n in names if n})
 	if not names:
 		return {}
@@ -68,11 +77,23 @@ def _churches(names) -> dict:
 	for c in frappe.get_all(
 		CHURCH,
 		filters={"name": ["in", names]},
-		fields=["name", "church_name", "city", "state_province", "country", "location"],
+		fields=[
+			"name",
+			"church_name",
+			"city",
+			"state_province",
+			"country",
+			"location",
+			"status",
+			"visibility",
+		],
 	):
+		can_read = frappe.has_permission(CHURCH, "read", doc=c.name, user=user)
+		if not can_read and (c.status, c.visibility) != ("Active", "Public"):
+			continue
 		found[c.name] = {
 			"title": c.church_name,
-			"place": ", ".join(p for p in (c.city, c.state_province, c.country) if p),
+			"place": ", ".join(p for p in (c.city, c.state_province, c.country) if p) if can_read else None,
 			"point": _lat_lng(c.location),
 		}
 	return found

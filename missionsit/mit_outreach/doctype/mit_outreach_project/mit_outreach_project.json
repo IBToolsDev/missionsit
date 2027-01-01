@@ -20,7 +20,8 @@
   "target_date",
   "section_break_3",
   "description",
-  "notes"
+  "notes",
+  "tab_connections"
  ],
  "fields": [
   {
@@ -118,6 +119,12 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
   }
  ],
  "links": [
@@ -130,9 +137,44 @@
    "group": "People",
    "link_doctype": "Mit Outreach Partner",
    "link_fieldname": "project"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Outreach Milestone",
+   "link_fieldname": "project"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Outreach Campaign",
+   "link_fieldname": "project"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Outreach Group",
+   "link_fieldname": "project"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Outreach Target Area",
+   "link_fieldname": "project"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Outreach Training Session",
+   "link_fieldname": "project"
+  },
+  {
+   "group": "Work",
+   "link_doctype": "Mit Outreach Distribution",
+   "link_fieldname": "project"
+  },
+  {
+   "group": "People",
+   "link_doctype": "Mit Outreach Decision",
+   "link_fieldname": "project"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-19 11:34:27.687004",
  "modified_by": "Administrator",
  "module": "Mit Outreach",
  "name": "Mit Outreach Project",
@@ -156,7 +198,6 @@
    "delete": 1,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,
@@ -178,6 +219,7 @@
   }
  ],
  "search_fields": "project_name,missionary,project_type",
+ "show_title_field_in_link": 1,
  "sort_field": "project_name",
  "sort_order": "ASC",
  "title_field": "project_name",

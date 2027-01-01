@@ -34,21 +34,21 @@
   {
    "fieldname": "supporter",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Supporter",
    "options": "Mit Contacts Supporter",
    "reqd": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1,
    "search_index": 1
   },
   {
    "fieldname": "missionary",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Missionary",
    "options": "Mit Directory Missionaries",
-   "reqd": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1
+   "reqd": 1
   },
   {
    "fieldname": "donation_page",
@@ -69,9 +69,9 @@
   {
    "fieldname": "amount",
    "fieldtype": "Currency",
+   "in_list_view": 1,
    "label": "Amount",
-   "reqd": 1,
-   "in_list_view": 1
+   "reqd": 1
   },
   {
    "fieldname": "currency",
@@ -80,33 +80,34 @@
    "options": "Currency"
   },
   {
+   "default": "Monthly",
    "fieldname": "frequency",
    "fieldtype": "Select",
-   "label": "Frequency",
-   "options": "Monthly\nQuarterly\nAnnual",
-   "default": "Monthly",
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "label": "Frequency",
+   "options": "Monthly\nQuarterly\nAnnual"
   },
   {
+   "default": "Active",
    "fieldname": "status",
    "fieldtype": "Select",
-   "label": "Status",
-   "options": "Active\nPaused\nCancelled\nCompleted",
-   "default": "Active",
    "in_list_view": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Active\nPaused\nCancelled\nCompleted"
   },
   {
    "fieldname": "section_break_2",
    "fieldtype": "Section Break"
   },
   {
+   "default": "Today",
    "fieldname": "start_date",
    "fieldtype": "Date",
    "label": "Start Date",
-   "reqd": 1,
-   "default": "Today"
+   "reqd": 1
   },
   {
    "fieldname": "next_payment_date",
@@ -127,6 +128,7 @@
    "fieldname": "gateway_subscription_id",
    "fieldtype": "Data",
    "label": "Gateway Subscription ID",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -140,7 +142,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-12 00:00:00.000000",
+ "modified": "2026-12-30 10:22:59.728815",
  "modified_by": "Administrator",
  "module": "Mit Stewardship",
  "name": "Mit Stewardship Recurring Donation",

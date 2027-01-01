@@ -1,0 +1,151 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 14:07:01.178921",
+ "description": "a link in the web app's header or footer menu.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "label",
+  "location",
+  "position",
+  "column_break_2",
+  "is_active",
+  "section_break_2",
+  "link_to",
+  "page",
+  "section",
+  "url",
+  "column_break_3",
+  "open_in_new_tab"
+ ],
+ "fields": [
+  {
+   "default": "MNU-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "MNU-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Label",
+   "reqd": 1
+  },
+  {
+   "default": "Header",
+   "fieldname": "location",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Menu",
+   "options": "Header\nFooter"
+  },
+  {
+   "description": "Lower numbers come first.",
+   "fieldname": "position",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Position"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Active"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Goes To"
+  },
+  {
+   "default": "Page",
+   "fieldname": "link_to",
+   "fieldtype": "Select",
+   "label": "Goes To",
+   "options": "Page\nSite Section\nAddress",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.link_to==\"Page\"",
+   "fieldname": "page",
+   "fieldtype": "Link",
+   "label": "Page",
+   "options": "Mit Web App Page"
+  },
+  {
+   "depends_on": "eval:doc.link_to==\"Site Section\"",
+   "fieldname": "section",
+   "fieldtype": "Select",
+   "label": "Site Section",
+   "options": "Home\nMissionaries\nGive\nPrayer Wall\nChurch Directory\nMarketplace\nMember Portal"
+  },
+  {
+   "depends_on": "eval:doc.link_to==\"Address\"",
+   "fieldname": "url",
+   "fieldtype": "Data",
+   "label": "Address",
+   "options": "URL"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "open_in_new_tab",
+   "fieldtype": "Check",
+   "label": "Open in a New Tab"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 14:07:01.178921",
+ "modified_by": "Administrator",
+ "module": "Mit Web App",
+ "name": "Mit Web App Menu Link",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "label,location",
+ "show_title_field_in_link": 1,
+ "sort_field": "position",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "label",
+ "track_changes": 1
+}

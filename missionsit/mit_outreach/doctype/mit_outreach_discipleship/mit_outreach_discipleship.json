@@ -1,0 +1,197 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 11:36:58.170996",
+ "description": "one person discipling another, lesson by lesson.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "disciple_name",
+  "mentor",
+  "decision",
+  "national_leader",
+  "column_break_10",
+  "status",
+  "start_date",
+  "end_date",
+  "next_meeting_on",
+  "section_break_11",
+  "current_lesson",
+  "lessons_done",
+  "column_break_11",
+  "lessons_total",
+  "progress",
+  "section_break_12",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "DSC-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "DSC-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "disciple_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Disciple",
+   "reqd": 1
+  },
+  {
+   "description": "Who disciples them, when it is not the missionary.",
+   "fieldname": "mentor",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Mentor"
+  },
+  {
+   "fieldname": "decision",
+   "fieldtype": "Link",
+   "label": "Decision",
+   "options": "Mit Outreach Decision"
+  },
+  {
+   "fieldname": "national_leader",
+   "fieldtype": "Link",
+   "label": "Mentored By Leader",
+   "options": "Mit Outreach National Leader"
+  },
+  {
+   "fieldname": "column_break_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nPaused\nCompleted\nStopped"
+  },
+  {
+   "default": "Today",
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End Date"
+  },
+  {
+   "fieldname": "next_meeting_on",
+   "fieldtype": "Date",
+   "label": "Next Meeting"
+  },
+  {
+   "fieldname": "section_break_11",
+   "fieldtype": "Section Break",
+   "label": "Progress"
+  },
+  {
+   "fieldname": "current_lesson",
+   "fieldtype": "Link",
+   "label": "Current Lesson",
+   "options": "Mit Outreach Lesson"
+  },
+  {
+   "fieldname": "lessons_done",
+   "fieldtype": "Int",
+   "label": "Lessons Done"
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lessons_total",
+   "fieldtype": "Int",
+   "label": "Lessons in All"
+  },
+  {
+   "fieldname": "progress",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Progress",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_12",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-19 11:36:58.170996",
+ "modified_by": "Administrator",
+ "module": "Mit Outreach",
+ "name": "Mit Outreach Discipleship",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "disciple_name,mentor,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "start_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "disciple_name",
+ "track_changes": 1
+}

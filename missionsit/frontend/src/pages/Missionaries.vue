@@ -2,6 +2,7 @@
      and is licensed under MIT No Attribution (MIT-0). -->
 <script setup>
 import { computed, ref } from 'vue'
+import Drawing from '@/components/Drawing.vue'
 import MissionaryList from '@/components/MissionaryList.vue'
 import PageState from '@/components/PageState.vue'
 import { pageResource, site } from '@/data'
@@ -66,9 +67,7 @@ const PROFILES_IN_DESK = `${links.desk}/mit-web-app-missionary-profile-page`
       </template>
 
       <div v-else class="mt-10 grid gap-6 rounded-7 bg-mist p-6 sm:grid-cols-[auto_1fr] sm:p-8">
-        <span class="grid size-14 place-items-center rounded-full bg-white text-airmail" aria-hidden="true">
-          <span class="lucide-users size-7" />
-        </span>
+        <Drawing name="suitcase" class="-ml-4 w-24 sm:ml-0" />
         <div>
           <h2 class="heading t-h3">{{ __('Missionary profiles are on their way') }}</h2>
           <p class="mt-2 max-w-xl text-ink-soft">

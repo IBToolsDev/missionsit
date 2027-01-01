@@ -16,6 +16,8 @@ import frappe
 from frappe.utils import add_days, add_months, getdate, today
 from frappe.utils.password import update_password
 
+from missionsit.mit_stewardship.ledger import get_account, get_balance
+
 _ORG = {"organization_name": "Antioch Sending Society", "organization_type": "Mission Board"}
 
 _CHURCHES = [
@@ -49,10 +51,22 @@ _SUPPORTERS = [
 	("Mnason of Cyprus",     "Mnason",      "of Cyprus",   "Philip Evangelist",  "Presentation",   60),
 ]
 
+# Public trips show on the web app. Ephesus is in a restricted country, so its trip is Private.
 _TRIPS = [
-	{"trip_name": "Macedonia Call 2026",  "status": "Open",      "destination": "Thessalonica", "missionary": "Silas Antiochan",   "total_goal": 12000, "start": 60, "end": 74},
-	{"trip_name": "Ephesus Outreach",     "status": "Planning",  "destination": "Ephesus",      "missionary": "Timothy Judean",    "total_goal":  8500, "start": 90, "end": 97},
-	{"trip_name": "Cyprus Return Journey","status": "Completed", "destination": "Salamis",      "missionary": "Barnabas Levi",     "total_goal":  6000, "start": -40, "end": -30},
+	{"trip_name": "Macedonia Call 2026",   "status": "Open",      "destination": "Thessalonica", "country": "Greece",   "visibility": "Public",  "missionary": "Silas Antiochan",   "total_goal": 12000, "start": 60, "end": 74,
+		"description": "Come over into Macedonia, and help us. The team teaches the scriptures in homes, serves the churches at Philippi and Berea, and prays with the believers by the river."},
+	{"trip_name": "Rome Children's Week",  "status": "Open",      "destination": "Rome",         "country": "Italy",    "visibility": "Public",  "missionary": "Paul of Tarsus",    "total_goal":  9000, "start": 75, "end": 83,
+		"description": "Lead a week of Bible stories, songs and games for the children of the church that meets in the house of Priscilla and Aquila."},
+	{"trip_name": "Ephesus Outreach",      "status": "Planning",  "destination": "Ephesus",      "country": "Türkiye",  "visibility": "Private", "missionary": "Timothy Judean",    "total_goal":  8500, "start": 90, "end": 97,
+		"description": ""},
+	{"trip_name": "Melita Relief Team",    "status": "Full",      "destination": "Melita",       "country": "Malta",    "visibility": "Public",  "missionary": "Paul of Tarsus",    "total_goal":  7000, "start": 100, "end": 108,
+		"description": "Repair storm damage on the island, visit the sick, and thank the people who shewed us no little kindness."},
+	{"trip_name": "Crete Church Work",     "status": "Planning",  "destination": "Crete",        "country": "Greece",   "visibility": "Public",  "missionary": "Timothy Judean",    "total_goal":  8000, "start": 120, "end": 130,
+		"description": "Help set in order the things that are wanting: a roof for the meeting house, and training for new elders in every city."},
+	{"trip_name": "Ethiopia Scripture Trip", "status": "Open",    "destination": "Addis Ababa",  "country": "Ethiopia", "visibility": "Public",  "missionary": "Philip Evangelist", "total_goal": 11000, "start": 150, "end": 162,
+		"description": "Carry Bibles to churches along the desert road, and sit with readers who ask, how can I, except some man should guide me?"},
+	{"trip_name": "Cyprus Return Journey", "status": "Completed", "destination": "Salamis",      "country": "Cyprus",   "visibility": "Public",  "missionary": "Barnabas Levi",     "total_goal":  6000, "start": -40, "end": -30,
+		"description": "Go again and visit our brethren in every city where we have preached the word of the Lord, and see how they do."},
 ]
 
 _APPLICANTS = [
@@ -482,8 +496,10 @@ _EMAIL_CAMPAIGNS = [
 ]
 
 # (missionary, start offset, end offset)
+# (missionary, status, start day offset, end day offset, home base)
 _FURLOUGHS = [
-	("Paul of Tarsus", 52, 230),
+	("Paul of Tarsus", "Planned",     52, 230, "Antioch"),
+	("Barnabas Levi",  "On Furlough", -60, 120, "Jerusalem"),
 ]
 
 # (title, missionary, category, status, requested day offset, answered day offset or None, text)
@@ -618,8 +634,10 @@ _GIFT_PAGES = [
 ]
 
 _CAMPAIGNS = [
-	# (name, missionary, type, goal, end offset in days)
-	("A Bible for every new believer", "Philip Evangelist", "Special Project", 5000, 45),
+	# (name, missionary, type, goal, end offset in days, description)
+	("A Bible for every new believer", "Philip Evangelist", "Special Project", 5000, 45, "<p>A Bible in Amharic for each new believer in Meroe.</p>"),
+	("A meeting place in Corinth",     "Paul of Tarsus",    "Matching",        10000, 60, "<p>Rent and benches for a meeting place near the harbor.</p>"),
+	("Run for the Ephesus school",     "Timothy Judean",    "Peer-to-Peer",    2000, 50, "<p>Friends of the evening school run, walk and bake to pay for its books.</p>"),
 ]
 
 # Gifts given through the gift pages, so their progress bars move.
@@ -634,6 +652,7 @@ _PAGE_GIFTS = [
 	("send-silas",       "Stephanas of Achaia",   300,  -2, None),
 	("addis-classes",    "Cornelius Centurion",  1000, -10, "A Bible for every new believer"),
 	("addis-classes",    "Mnason of Cyprus",      400,  -6, "A Bible for every new believer"),
+	("paul-in-greece",   "Phoebe of Cenchrea",    600,  -3, "A meeting place in Corinth"),
 ]
 
 # Where the sample churches meet, so the Church Directory map has pins: (church, lat, lng)
@@ -794,6 +813,74 @@ _LISTINGS = [
 ]
 
 
+# Marketplace records: (doctype, the field that tells records apart, rows). Links name a sample missionary,
+# church, provider, listing, good, event or need by its title. A whole number in a date field is days from
+# today. A rating is stars out of 5.
+_MARKETPLACE_RECORDS = [
+	("Mit Marketplace Provider", "provider_name", [
+		{"provider_name": "Grace Baptist Church", "provider_type": "Church", "contact_name": "Church office", "email": "office@example.org", "phone": "555-0142", "country": "United States", "state_province": "Missouri", "city": "Springfield", "description": "A furlough house, a pantry and a dinner each spring for missionaries."},
+		{"provider_name": "The Harmon family", "provider_type": "Person", "contact_name": "Dan Harmon", "email": "harmons@example.org", "country": "United States", "state_province": "South Carolina", "city": "Greenville"},
+		{"provider_name": "Pine Hollow Camp", "provider_type": "Business", "contact_name": "Martha Lane", "email": "rest@example.org", "country": "United States", "state_province": "North Carolina", "city": "Asheville"},
+		{"provider_name": "Berean Press", "provider_type": "Business", "contact_name": "Orders desk", "email": "books@example.org", "country": "United States", "state_province": "Tennessee", "city": "Nashville"},
+	]),
+	("Mit Marketplace Good", "item_name", [
+		{"item_name": "Children's Bibles in Spanish", "category": "Books", "quantity": 20, "condition": "New", "status": "Available", "provider": "Berean Press", "country": "United States", "pickup": "Shipped anywhere"},
+		{"item_name": "Folding crib", "category": "Household", "quantity": 1, "condition": "Like New", "status": "Available", "provider": "The Harmon family", "country": "United States", "state_province": "South Carolina", "city": "Greenville", "pickup": "Collect from the Harmons' home"},
+	]),
+	("Mit Marketplace Event", "event_name", [
+		{"event_name": "Missionary appreciation dinner", "event_type": "Dinner", "provider": "Grace Baptist Church", "status": "Open", "start_date": 20, "place": "Fellowship hall", "country": "United States", "city": "Springfield", "capacity": 40},
+		{"event_name": "Couples' retreat at Pine Hollow", "event_type": "Retreat", "provider": "Pine Hollow Camp", "status": "Open", "start_date": 60, "end_date": 62, "place": "Pine Hollow Camp", "country": "United States", "city": "Asheville", "capacity": 10},
+	]),
+	("Mit Marketplace Volunteer", "volunteer_name", [
+		{"volunteer_name": "Dan Harmon", "skill": "Repairs", "provider": "The Harmon family", "area_served": "Greenville, South Carolina", "availability": "Saturdays", "email": "harmons@example.org"},
+		{"volunteer_name": "Ruth Ellis", "skill": "Childcare", "church": "First Baptist Church of Antioch", "area_served": "Antioch", "availability": "Weekday evenings"},
+	]),
+	("Mit Marketplace Need", "need_title", [
+		{"missionary": "Barnabas Levi",  "need_title": "A car in Jerusalem for the summer", "need_type": "Vehicle", "status": "Open", "from_date": 0, "to_date": 90, "country": "Israel", "city": "Jerusalem", "description": "For visiting churches while home."},
+		{"missionary": "Paul of Tarsus", "need_title": "Housing near Antioch for the furlough", "need_type": "Housing", "status": "Open", "from_date": 52, "to_date": 230, "country": "Syria", "city": "Antioch"},
+	]),
+	("Mit Marketplace Response", "offered_by", [
+		{"need": "Housing near Antioch for the furlough", "offered_by": "First Baptist Church of Antioch", "status": "Offered", "offer": "Our mission apartment is free from the spring."},
+		{"need": "A car in Jerusalem for the summer", "offered_by": "Mnason of Cyprus", "status": "Accepted", "offer": "My second car, for as long as you need it."},
+	]),
+	("Mit Marketplace Request", "message", [
+		{"missionary": "Paul of Tarsus",  "request_for": "Listing", "listing": "Furnished furlough house", "status": "Requested", "from_date": 52, "to_date": 140, "people": 1, "message": "For the first months of my furlough."},
+		{"missionary": "Silas Antiochan", "request_for": "Event", "event": "Missionary appreciation dinner", "status": "Approved", "people": 2, "message": "My wife and I would be glad to come."},
+		{"missionary": "Barnabas Levi",   "request_for": "Good", "good": "Children's Bibles in Spanish", "status": "Requested", "people": 1, "message": "Ten would serve the children's class."},
+	]),
+	("Mit Marketplace Review", "comments", [
+		{"missionary": "Silas Antiochan", "listing": "A week's rest at Pine Hollow", "rating": 5, "would_recommend": 1, "used_on": -200, "comments": "Quiet, warm and generous. We came home rested."},
+		{"missionary": "Paul of Tarsus",  "listing": "Free dental care for missionary families", "rating": 4, "would_recommend": 1, "used_on": -400, "comments": "Booked a month ahead, but kind and thorough."},
+	]),
+	("Mit Marketplace Flag", "details", [
+		{"listing": "Discipleship books for the field", "reason": "Wrong Details", "status": "Open", "details": "The phone number is out of date."},
+	]),
+	("Mit Marketplace Voucher", "code", [
+		{"kind": "Groceries", "value": 100, "currency": "USD", "provider": "Grace Baptist Church", "missionary": "Barnabas Levi", "given_on": -10, "expires_on": 80, "code": "GRACE-0100"},
+		{"kind": "Fuel", "value": 50, "currency": "USD", "provider": "The Harmon family", "expires_on": 120, "code": "FUEL-0050"},
+	]),
+	("Mit Marketplace Loan", "item_name", [
+		{"item_name": "Minivan for a deputation tour", "kind": "Vehicle",   "provider": "The Harmon family",    "listing": "A minivan to borrow on deputation", "missionary": "Silas Antiochan", "status": "Out",      "out_on": -20, "due_on": -3, "condition_out": "Full tank, 84,000 miles.", "handover": "Collect from and return to the Harmons' driveway."},
+		{"item_name": "Projector and screen",          "kind": "Equipment", "provider": "Grace Baptist Church", "missionary": "Barnabas Levi",   "status": "Out",      "out_on": -6,  "due_on": 24, "handover": "From the church office, weekdays 9 to 4."},
+		{"item_name": "Pack and play crib",            "kind": "Baby Gear", "provider": "The Harmon family",    "missionary": "Paul of Tarsus",  "status": "Returned", "out_on": -90, "due_on": -30, "returned_on": -32, "condition_back": "Clean and complete."},
+	]),
+	("Mit Marketplace Classified", "classified_title", [
+		{"missionary": "Paul of Tarsus",  "classified_title": "Washing machine, 220 V", "kind": "For Sale", "price": 150, "currency": "USD", "status": "Available", "country": "Greece", "city": "Corinth", "description": "Five years old and working well. Yours when I leave for furlough."},
+		{"missionary": "Silas Antiochan", "classified_title": "Greek grammar books", "kind": "Give Away", "status": "Available", "country": "Greece", "city": "Berea"},
+	]),
+	("Mit Marketplace Wish List", "wish_list_title", [
+		{"missionary": "Barnabas Levi", "wish_list_title": "For the Cyprus term", "status": "Active", "items": [
+			{"item": "Projector for Bible studies", "quantity": 1, "priority": "High"},
+			{"item": "Greek children's Bibles", "quantity": 30, "priority": "Medium", "is_given": 1, "given_by": "Gaius of Macedonia"},
+			{"item": "Water filter", "quantity": 2, "priority": "High"},
+		]},
+	]),
+	("Mit Marketplace Alert", "alert_name", [
+		{"missionary": "Paul of Tarsus",  "alert_name": "Furlough housing in Missouri", "listing_type": "Housing", "country": "United States", "state_province": "Missouri"},
+		{"missionary": "Silas Antiochan", "alert_name": "Retreats", "listing_type": "Retreat"},
+	]),
+]
+
 # A test login for one sample missionary, with the email as the password, to see the desk as a
 # Missionary sees it. Load the sample data only on a test site.
 # Missionary logins: Paul is on the field and Silas is on deputation. Silas's Directory Access Request
@@ -848,6 +935,70 @@ _TENTMAKER_SKILLS = [
 	("Priscilla of Corinth", "Teaching the scriptures", "Teaching", "Expert",   0),
 	("Priscilla of Corinth", "Greek",                   "Language", "Expert",   0),
 	("Paul of Tarsus",       "Tent making",             "Trade",    "Advanced", 0),
+]
+
+# Tentmaker records: (doctype, the field that tells a tentmaker's records apart, rows). A job, skill,
+# company, contract or resume is named by its title and looked up among that tentmaker's records. A whole
+# number in a date field is days from today.
+_TENTMAKER_RECORDS = [
+	("Mit Tentmaker Company", "company_name", [
+		{"tentmaker": "Aquila of Pontus", "company_name": "Aquila and Priscilla Tents", "legal_form": "Limited Company", "country": "Greece", "city": "Corinth", "status": "Trading", "registered_on": -900, "registration_number": "COR-1851", "gives_visa": 1, "ownership": 50, "employees": 4, "local_partners": "Priscilla, his wife", "what_it_does": "Makes tents, awnings and leather goods for the market.", "kingdom_purpose": "Work for Paul and new believers, and a shop where people stop to talk."},
+		{"tentmaker": "Aquila of Pontus", "company_name": "Ephesus market stall", "legal_form": "Sole Trader", "country": "Türkiye", "city": "Ephesus", "status": "Planning"},
+	]),
+	("Mit Tentmaker Resume", "resume_name", [
+		{"tentmaker": "Aquila of Pontus", "resume_name": "Market work in Ephesus", "status": "Current", "for_country": "Türkiye", "is_closed_country_safe": 1, "blocks": [
+			{"block_type": "Heading", "heading": "Aquila of Pontus, tent and awning maker"},
+			{"block_type": "Text", "content": "<p><b>Owner, Aquila and Priscilla Tents, Corinth.</b> Tents, awnings and leather goods for the market, with four workers.</p><p><b>Tentmaker, Rome.</b> Ten years at the trade before moving to Greece.</p>"},
+			{"block_type": "Text", "content": "<p>Skills: tent making, leatherwork, running a shop. Languages: Greek and Latin.</p>"},
+		]},
+		{"tentmaker": "Priscilla of Corinth", "resume_name": "Teaching weaving", "status": "Current", "for_country": "Greece", "blocks": [
+			{"block_type": "Heading", "heading": "Priscilla of Corinth, weaving teacher"},
+			{"block_type": "Text", "content": "<p>Master weaver's certificate, Weavers of Rome. Teacher at the Corinth Weavers' Guild.</p>"},
+		]},
+	]),
+	("Mit Tentmaker Job Application", "position", [
+		{"tentmaker": "Aquila of Pontus",     "position": "Stall holder", "employer": "Ephesus Market Board", "country": "Türkiye", "city": "Ephesus", "status": "Applied", "applied_on": -20, "answer_by_date": 10, "would_give_visa": 1, "resume": "Market work in Ephesus"},
+		{"tentmaker": "Priscilla of Corinth", "position": "Weaving teacher", "employer": "Corinth Weavers' Guild", "country": "Greece", "city": "Corinth", "status": "Accepted", "applied_on": -330, "answer_by_date": -310, "would_give_visa": 1, "job": "Weaving teacher at the guild"},
+	]),
+	("Mit Tentmaker Work Permit", "permit_number", [
+		{"tentmaker": "Aquila of Pontus",     "permit_type": "Business Visa", "country": "Greece", "permit_number": "GR-BV-2201", "status": "Active", "issued_on": -500, "expiry_date": 200, "company": "Aquila and Priscilla Tents"},
+		{"tentmaker": "Priscilla of Corinth", "permit_type": "Work Permit",   "country": "Greece", "permit_number": "GR-WP-7730", "status": "Active", "issued_on": -290, "expiry_date": 75, "renew_by_date": -5, "job": "Weaving teacher at the guild", "sponsor": "Corinth Weavers' Guild"},
+	]),
+	("Mit Tentmaker Credential", "credential_name", [
+		{"tentmaker": "Aquila of Pontus",     "credential_name": "Tentmakers' guild membership", "credential_type": "Membership", "issued_by": "Guild of Corinth", "status": "Active", "issued_on": -800, "expiry_date": 300, "country": "Greece", "is_recognised": 1, "skill": "Tent making"},
+		{"tentmaker": "Priscilla of Corinth", "credential_name": "Master weaver's certificate",  "credential_type": "Certificate", "issued_by": "Weavers of Rome", "status": "Active", "issued_on": -2000, "expiry_date": 80, "country": "Greece", "is_recognised": 1},
+	]),
+	("Mit Tentmaker Contract", "client_name", [
+		{"tentmaker": "Aquila of Pontus", "client_name": "Erastus, city treasurer", "service": "Awnings for the market", "skill": "Tent making", "company": "Aquila and Priscilla Tents", "status": "Active", "start_date": -60, "end_date": 30, "rate": 300, "rate_unit": "Project", "currency": "USD"},
+		{"tentmaker": "Aquila of Pontus", "client_name": "Synagogue of Corinth", "service": "Repair of the meeting tent", "skill": "Leatherwork", "status": "Completed", "start_date": -200, "end_date": -180, "rate": 15, "rate_unit": "Hour", "currency": "USD"},
+	]),
+	("Mit Tentmaker Income", "description", [
+		{"tentmaker": "Aquila of Pontus",     "description": "Awnings for the market, first half", "income_date": -30, "source_type": "Contract", "contract": "Erastus, city treasurer", "amount": 150, "currency": "USD"},
+		{"tentmaker": "Aquila of Pontus",     "description": "Tent sales, last month", "income_date": -20, "source_type": "Company", "company": "Aquila and Priscilla Tents", "amount": 1200, "currency": "USD"},
+		{"tentmaker": "Priscilla of Corinth", "description": "Guild salary, last month", "income_date": -18, "source_type": "Job", "job": "Weaving teacher at the guild", "amount": 800, "currency": "USD", "tax_withheld": 120},
+	]),
+	("Mit Tentmaker Tax Filing", "tax_year", [
+		{"tentmaker": "Aquila of Pontus", "country": "Greece", "tax_year": "2026", "status": "Gathering", "due_date": 25, "preparer": "Erastus of Corinth", "care_provider": "Erastus of Corinth"},
+		{"tentmaker": "Aquila of Pontus", "country": "Italy",  "tax_year": "2025", "status": "Filed", "due_date": -220, "filed_on": -230, "amount_owed": 0, "currency": "USD"},
+	]),
+	("Mit Tentmaker Security Plan", "plan_name", [
+		{"tentmaker": "Aquila of Pontus", "plan_name": "Corinth", "country": "Greece", "risk_level": "Low", "status": "Active", "reviewed_on": -100, "next_review_date": 265, "public_identity": "We make and sell tents and awnings.", "safe_channels": "Letters carried by friends", "emergency_contact": "Gaius", "check_in": "Weekly"},
+		{"tentmaker": "Aquila of Pontus", "plan_name": "Ephesus", "country": "Türkiye", "risk_level": "Medium", "status": "Draft", "public_identity": "We run a stall in the market.", "words_to_avoid": "Church, mission, convert", "check_in": "Daily"},
+	]),
+	# Weeks of hours, each found by its notes: Aquila logged the last three weeks, Priscilla not last week.
+	("Mit Tentmaker Time Log", "notes", [
+		{"tentmaker": "Aquila of Pontus",     "week_start_date": -7,  "job": "Tent and awning maker", "job_hours": 38, "ministry_hours": 12, "language_hours": 3, "other_hours": 2, "notes": "Awnings for the market; the church met twice in our house."},
+		{"tentmaker": "Aquila of Pontus",     "week_start_date": -14, "job": "Tent and awning maker", "job_hours": 42, "ministry_hours": 9,  "language_hours": 4, "notes": "A busy week at the shop; one new man came to the study."},
+		{"tentmaker": "Aquila of Pontus",     "week_start_date": -21, "job": "Tent and awning maker", "job_hours": 35, "ministry_hours": 14, "language_hours": 2, "other_hours": 4, "notes": "Wrote the autumn report."},
+		{"tentmaker": "Priscilla of Corinth", "week_start_date": -21, "job": "Weaving teacher at the guild", "job_hours": 30, "ministry_hours": 10, "language_hours": 5, "notes": "Guild classes, and the women's study on the first day."},
+	]),
+	("Mit Tentmaker Report", "report_name", [
+		{"tentmaker": "Aquila of Pontus", "report_name": "Autumn at the tent shop", "period": "Quarterly", "status": "Draft", "report_date": -3, "sent_to": "First Baptist Church of Antioch", "blocks": [
+			{"block_type": "Heading", "heading": "The shop and the church in our house"},
+			{"block_type": "Text", "content": "<p>Four now work in the shop. The church meets in our house each first day.</p>"},
+			{"block_type": "Prayer Requests", "items": "The stall in Ephesus\nStephanas and his household\nThe renewal of our visa"},
+		]},
+	]),
 ]
 
 _TENTMAKER_LOGIN = {"tentmaker": "Aquila of Pontus", "email": "aquila@example.com", "first_name": "Aquila", "last_name": "of Pontus"}
@@ -930,13 +1081,129 @@ _MISSIONARY_RECORDS = [
 		{"missionary": "Timothy Judean",    "goal_name": "Commit to faithful men",   "measure": "People Discipled", "target": 12},
 		{"missionary": "Philip Evangelist", "goal_name": "Preach Christ in Ethiopia", "measure": "Salvations",       "target": 10},
 	]),
+	# Oldest first: a later shot of the same vaccine marks the earlier one's booster done.
+	("Mit Missionary Vaccination", "given_on", [
+		{"missionary": "Paul of Tarsus",    "vaccine": "Yellow Fever", "given_on": -3000, "given_at": "Antioch clinic"},
+		{"missionary": "Paul of Tarsus",    "vaccine": "Tetanus",      "given_on": -3400, "booster_due_date": -50,  "given_at": "Antioch clinic"},
+		{"missionary": "Paul of Tarsus",    "vaccine": "Tetanus",      "given_on": -20,   "booster_due_date": 3630, "dose": "Booster", "given_at": "Luke the Physician, Philippi"},
+		{"missionary": "Paul of Tarsus",    "vaccine": "Typhoid",      "given_on": -1060, "booster_due_date": 35,   "given_at": "Antioch clinic"},
+		{"missionary": "Timothy Judean",    "vaccine": "Hepatitis A",  "given_on": -500,  "booster_due_date": 120,  "dose": "1 of 2"},
+		{"missionary": "Philip Evangelist", "vaccine": "Yellow Fever", "given_on": -365,  "given_at": "Caesarea clinic"},
+		{"missionary": "Philip Evangelist", "vaccine": "Rabies",       "given_on": -300,  "booster_due_date": 60,   "dose": "3 of 3"},
+		{"missionary": "Philip Evangelist", "household_member": "Hermione of Caesarea", "vaccine": "Polio", "given_on": -1500, "booster_due_date": 20},
+		{"missionary": "Philip Evangelist", "household_member": "Hermione of Caesarea", "vaccine": "Measles, Mumps and Rubella", "given_on": -2000},
+	]),
+	# Paul wrote his own profile, so his login sees it. The others were written by member care. Timothy's
+	# is past its yearly review, and Eunice has none, so the Missionary home has both to show.
+	("Mit Missionary Health Profile", "reviewed_on", [
+		{"missionary": "Paul of Tarsus",    "owner": "paul@example.com", "reviewed_on": -30,  "blood_type": "O+", "doctor": "Luke the Physician", "conditions": "Trouble with his eyes; writes with large letters.", "emergency_notes": "A thorn in the flesh. Has been stoned and shipwrecked; old injuries."},
+		{"missionary": "Timothy Judean",                                 "reviewed_on": -400, "blood_type": "A+", "conditions": "A weak stomach and often infirmities.", "medications": "A little wine for the stomach's sake."},
+		{"missionary": "Philip Evangelist",                              "reviewed_on": -100, "blood_type": "B+", "doctor": "Luke the Physician"},
+		{"missionary": "Philip Evangelist", "household_member": "Hermione of Caesarea", "reviewed_on": -101, "blood_type": "B+", "allergies": "Bee stings", "carries_epinephrine": 1},
+		{"missionary": "Philip Evangelist", "household_member": "Eutychis of Caesarea", "reviewed_on": -102, "blood_type": "O+", "conditions": "Asthma", "medications": "Inhaler as needed"},
+	]),
+	# Paul wrote his own check-ins, so his login sees them. The others were written by member care.
+	("Mit Missionary Member Care Check-in", "check_in_date", [
+		{"missionary": "Paul of Tarsus",    "owner": "paul@example.com", "check_in_date": -200, "next_check_in_date": -110, "check_in_type": "Video",     "care_provider": "Onesiphorus Care", "spiritual": "Thriving", "family": "Steady", "health": "Steady", "ministry_load": "Heavy"},
+		{"missionary": "Paul of Tarsus",    "owner": "paul@example.com", "check_in_date": -100, "next_check_in_date": -10,  "check_in_type": "Written",   "care_provider": "Onesiphorus Care", "spiritual": "Steady",   "family": "Steady", "health": "Struggling", "ministry_load": "Heavy", "concerns": "A thorn in the flesh that has not gone away."},
+		{"missionary": "Timothy Judean",                                 "check_in_date": -45,  "next_check_in_date": 45,   "check_in_type": "Call",      "care_provider": "Onesiphorus Care", "spiritual": "Thriving", "family": "Thriving", "health": "Struggling", "ministry_load": "Manageable", "follow_up": "Use a little wine for the stomach's sake."},
+		{"missionary": "Philip Evangelist",                              "check_in_date": -30,  "next_check_in_date": 14,   "check_in_type": "In Person", "care_provider": "Luke the Physician", "spiritual": "Steady", "family": "Struggling", "health": "Steady", "ministry_load": "Overwhelming", "concerns": "Four daughters and a desert road to cover alone.", "follow_up": "Find a second evangelist for the road to Gaza."},
+	]),
+	("Mit Missionary Household Bill", "bill_name", [
+		{"missionary": "Paul of Tarsus",    "bill_name": "Rent",        "bill_type": "Rent",        "residence": "Corinth", "payee": "Aquila ben Pontus", "amount": 300, "currency": "EUR", "frequency": "Monthly",   "next_due_date": 5,  "payment_method": "Cash"},
+		{"missionary": "Paul of Tarsus",    "bill_name": "Electricity", "bill_type": "Electricity", "residence": "Corinth", "payee": "Corinth Power",     "amount": 45,  "currency": "EUR", "frequency": "Monthly",   "next_due_date": 12, "payment_method": "Bank Transfer", "customer_number": "COR-88112"},
+		{"missionary": "Paul of Tarsus",    "bill_name": "Internet",    "bill_type": "Internet",    "residence": "Corinth", "payee": "Achaia Net",        "amount": 25,  "currency": "EUR", "frequency": "Monthly",   "next_due_date": 3,  "payment_method": "Card", "is_autopay": 1},
+		{"missionary": "Timothy Judean",    "bill_name": "Rent",        "bill_type": "Rent",        "residence": "Ephesus", "amount": 250, "currency": "EUR", "frequency": "Monthly",   "next_due_date": -2, "payment_method": "Bank Transfer"},
+		{"missionary": "Philip Evangelist", "bill_name": "Water",       "bill_type": "Water",       "residence": "Meroe",   "amount": 30,  "currency": "USD", "frequency": "Quarterly", "next_due_date": 20, "payment_method": "Mobile Money"},
+	]),
 ]
+
+# Links in _MISSIONARY_RECORDS named the way a person writes them, each looked up among that missionary's
+# records: the field, then how to find the record from the missionary and the name.
+_MISSIONARY_RECORD_LINKS = {
+	"household_member": lambda missionary, name: frappe.db.get_value("Mit Missionary Household", {"missionary": missionary, "member_name": name}),
+	"residence": lambda missionary, name: frappe.db.get_value("Mit Missionary Residence", {"missionary": missionary, "city": name}),
+	"care_provider": lambda missionary, name: frappe.db.get_value("Mit Directory Member Care Provider", {"provider_name": name}),
+	"doctor": lambda missionary, name: frappe.db.get_value("Mit Directory Member Care Provider", {"provider_name": name}),
+}
+
+# A sample Member Care login. It reads every member care check-in, but no other missionary records.
+_MEMBER_CARE_LOGIN = {"email": "onesiphorus@example.com", "first_name": "Onesiphorus", "last_name": "of Ephesus"}
 
 
 # Lists that need only their links looked up by name: (doctype, the field that tells a record apart, rows).
 # A whole number in a date field is days from today. Links name a sample missionary, supporter, church,
 # outreach project, prayer team or deputation schedule, as written elsewhere in this file.
 _LIST_RECORDS = [
+	("Mit Furlough Checklist", "checklist_name", [
+		{"furlough": "Paul of Tarsus", "checklist_name": "Before leaving Corinth", "stage": "Before Leaving the Field", "due_date": 45, "items": [
+			{"task": "Hand the Sunday preaching to Apollos", "is_done": 1},
+			{"task": "Pay the rent through the summer", "is_done": 1},
+			{"task": "Book the flights home"},
+			{"task": "Tell the supporters our dates"},
+		]},
+		{"furlough": "Barnabas Levi", "checklist_name": "Settling in at home", "stage": "While Home", "due_date": -5, "items": [
+			{"task": "Open a bank account at home", "is_done": 1},
+			{"task": "Get a phone number", "is_done": 1},
+			{"task": "Renew the driving licence"},
+		]},
+	]),
+	("Mit Furlough Travel", "from_place", [
+		{"furlough": "Barnabas Levi",  "direction": "To Home Country",   "status": "Travelled", "travel_date": -60, "from_place": "Salamis", "to_place": "Jerusalem", "carrier": "Cyprus Air", "travellers": 2, "cost": 900, "currency": "USD"},
+		{"furlough": "Barnabas Levi",  "direction": "Back to the Field", "status": "Planning",  "travel_date": 20,  "from_place": "Jerusalem", "to_place": "Paphos", "travellers": 2},
+		{"furlough": "Paul of Tarsus", "direction": "To Home Country",   "status": "Planning",  "travel_date": 52,  "from_place": "Corinth", "to_place": "Antioch", "travellers": 1, "baggage": "Two bags of 23 kg each."},
+	]),
+	("Mit Furlough Housing", "place_name", [
+		{"furlough": "Barnabas Levi",  "place_name": "The mission house at Jerusalem", "housing_type": "Mission House", "status": "Moved In", "church": "Jerusalem Baptist Church", "host_name": "Mary, mother of Mark", "move_in_date": -58, "move_out_date": 118, "is_furnished": 1, "bedrooms": 3},
+		{"furlough": "Paul of Tarsus", "place_name": "Apartment over the tent shop", "housing_type": "Host Family", "status": "Offered", "host_name": "Aquila ben Pontus", "move_in_date": 53, "move_out_date": 228, "monthly_cost": 300, "currency": "USD", "bedrooms": 1},
+	]),
+	("Mit Furlough Vehicle Loan", "vehicle", [
+		{"furlough": "Barnabas Levi",  "vehicle": "2018 Toyota Sienna", "source": "Church Loan", "status": "In Use", "church": "Jerusalem Baptist Church", "pickup_date": -57, "return_date": 118, "insured_by": "Lender", "mileage_out": 61200},
+		{"furlough": "Paul of Tarsus", "vehicle": "A car for the summer", "source": "Car Ministry", "status": "Requested", "pickup_date": 53},
+	]),
+	("Mit Furlough Insurance", "insurer", [
+		{"furlough": "Barnabas Levi", "insurer": "Good Samaritan Health", "insurance_type": "Health", "status": "Active", "policy_number": "GS-40211", "start_date": -60, "end_date": 120, "premium": 420, "currency": "USD", "premium_frequency": "Monthly", "covers": "Barnabas and Mark"},
+	]),
+	("Mit Furlough Medical Visit", "provider_name", [
+		{"furlough": "Barnabas Levi", "visit_type": "Annual Physical",    "person": "Barnabas", "status": "Follow Up Needed", "appointment_date": -30, "provider_name": "Luke the Physician", "care_provider": "Luke the Physician", "follow_up": "Blood test again in six weeks."},
+		{"furlough": "Barnabas Levi", "visit_type": "Tropical Screening", "person": "Mark",     "status": "Booked",           "appointment_date": 10,  "provider_name": "Jerusalem travel clinic"},
+	]),
+	("Mit Furlough Schooling", "child_name", [
+		{"furlough": "Barnabas Levi", "child_name": "Mark", "grade": "Grade 10", "status": "Enrolled", "school_name": "Jerusalem Christian Academy", "school_type": "Christian", "start_date": -50, "end_date": 115, "records_needed": "Report cards and shot records from the Salamis school."},
+	]),
+	("Mit Furlough Supporter Visit", "supporter", [
+		{"furlough": "Barnabas Levi", "supporter": "Gaius of Macedonia",    "visit_type": "Meal",   "status": "Done",    "visit_date": -20, "place": "Their home", "outcome": "They will give each month for the next term.", "is_thanked": 1},
+		{"furlough": "Barnabas Levi", "supporter": "Jason of Thessalonica", "visit_type": "Coffee", "status": "Planned", "visit_date": 6},
+	]),
+	("Mit Furlough Debrief", "led_by", [
+		{"furlough": "Barnabas Levi", "debrief_type": "Counselor",      "status": "Done",    "debrief_date": -40, "led_by": "Onesiphorus Care", "care_provider": "Onesiphorus Care", "went_well": "The church in Salamis now meets on its own.", "was_hard": "The parting with Paul.", "next_steps": "A second talk before going back.", "follow_up_date": 15},
+		{"furlough": "Barnabas Levi", "debrief_type": "Sending Church", "status": "Planned", "debrief_date": 12, "led_by": "The elders at Jerusalem"},
+	]),
+	("Mit Furlough Review", "reviewers", [
+		{"furlough": "Barnabas Levi", "review_with": "Sending Church", "church": "Jerusalem Baptist Church", "status": "Scheduled", "review_date": 14, "reviewers": "James and the elders", "term_summary": "<p>Churches planted in Salamis and Paphos. Mark joins the work next term.</p>"},
+	]),
+	("Mit Furlough Rest", "rest_name", [
+		{"furlough": "Barnabas Levi", "rest_name": "A week by the sea", "rest_type": "Family Holiday", "status": "Done",   "place": "Joppa", "gift_of": "Simon the tanner", "start_date": -45, "end_date": -38},
+		{"furlough": "Barnabas Levi", "rest_name": "Marriage retreat",  "rest_type": "Marriage Retreat", "status": "Booked", "place": "Bethany", "start_date": 30, "end_date": 32, "cost": 250, "currency": "USD"},
+	]),
+	("Mit Furlough Shipment", "shipment_name", [
+		{"furlough": "Barnabas Levi", "shipment_name": "Books and school supplies", "method": "Checked Bags", "status": "Buying", "contents": "Greek New Testaments, children's Bibles and school books for Mark.", "weight": 46},
+	]),
+	# What Barnabas takes back to Cyprus: two things still to buy (one needed soon), a gift not yet thanked, and
+	# books already packed in the checked bags.
+	("Mit Furlough Field Supply", "item_name", [
+		{"furlough": "Barnabas Levi", "item_name": "Laptop for the Bible school", "category": "Electronics", "source": "Buy", "status": "To Buy", "need_by": 10, "cost": 800, "currency": "USD"},
+		{"furlough": "Barnabas Levi", "item_name": "School shoes for Mark",        "category": "Clothing",    "source": "Buy", "status": "To Buy", "quantity": 2, "need_by": 100, "cost": 120, "currency": "USD"},
+		{"furlough": "Barnabas Levi", "item_name": "Water filter",                 "category": "Household",   "source": "Gift", "status": "Given", "supporter": "Gaius of Macedonia"},
+		{"furlough": "Barnabas Levi", "item_name": "Greek New Testaments",         "category": "Ministry",    "source": "Buy", "status": "Packed", "quantity": 40, "cost": 200, "currency": "USD", "shipment": "Books and school supplies"},
+	]),
+	("Mit Furlough Next Term Plan", "plan_name", [
+		{"furlough": "Barnabas Levi", "plan_name": "Cyprus, the next four years", "status": "Draft", "term_start_date": 125, "term_end_date": 1585, "support_needed": 4800, "currency": "USD", "blocks": [
+			{"block_type": "Heading", "heading": "Strengthening the churches of Cyprus"},
+			{"block_type": "Text", "content": "<p>We go back to train elders in Salamis and Paphos, and to start a church in Kition.</p>"},
+			{"block_type": "Prayer Requests", "items": "Elders for each church\nA house in Kition\nMark in his studies"},
+		]},
+	]),
 	("Mit Deputation Schedule", "schedule_name", [
 		{"missionary": "Silas Antiochan", "schedule_name": "Ohio churches, winter", "status": "Active", "region": "Ohio", "start_date": -10, "end_date": 60, "target_churches": 12, "notes": "Two churches a week, with Wednesdays kept for travel."},
 		{"missionary": "Barnabas Levi",   "schedule_name": "Home assignment visits", "status": "Planning", "region": "Cyprus and Syria", "start_date": 30, "end_date": 120, "target_churches": 8},
@@ -969,7 +1236,7 @@ _LIST_RECORDS = [
 		{"church": "Corinth Baptist Church", "verified_on": -20, "verified_by": "Administrator", "verification_method": "Visit", "outcome": "Confirmed Active", "notes": "Met Pastor Apollos after the morning service."},
 		{"church": "Berea Baptist Church",   "verified_on": -45, "verified_by": "Administrator", "verification_method": "Phone", "outcome": "Details Changed",  "notes": "The morning service is now at 11:00."},
 	]),
-	("Mit Helps Faq", "question", [
+	("Mit Configs Faq", "question", [
 		{"question": "How do I add my supporters?", "category": "Getting Started", "is_published": 1, "sort_order": 1, "answer": "<p>Open Contacts and choose New supporter. Their gifts, letters and prayer partners all link to them.</p>"},
 		{"question": "Where do I keep notes of my calls to churches?", "category": "Deputation", "is_published": 1, "sort_order": 2, "answer": "<p>Open Logs in Deputation and add a Contact log. A Travel log keeps your miles and costs.</p>"},
 		{"question": "Who can see my logs?", "category": "Account", "is_published": 1, "sort_order": 3, "answer": "<p>Only you and your admins. The directory's public notes are shared; your logs are not.</p>"},
@@ -994,22 +1261,427 @@ _LIST_RECORDS = [
 		{"missionary": "Paul of Tarsus", "update_title": "Corinth: a door opened", "update_date": -6, "status": "Sent",  "prayer_team": "Corinth prayer team", "body": "<p>Crispus, the chief ruler of the synagogue, believed with all his house. Pray for the new believers.</p>"},
 		{"missionary": "Paul of Tarsus", "update_title": "Pray for the new believers", "update_date": 0, "status": "Draft", "prayer_team": "Corinth prayer team", "body": "<p>A draft for next week.</p>"},
 	]),
+	("Mit Prayer Point", "point_title", [
+		{"missionary": "Paul of Tarsus",  "point_title": "An open door for the word", "category": "Field Work", "point_text": "That God would open a door for the word, to speak the mystery of Christ.", "scripture": "Colossians 4:3"},
+		{"missionary": "Paul of Tarsus",  "point_title": "Boldness to speak",         "category": "Personal",   "point_text": "That utterance may be given, to open my mouth boldly.", "scripture": "Ephesians 6:19"},
+		{"missionary": "Silas Antiochan", "point_title": "Bible studies in Berea",    "category": "Field Work", "point_text": "Wisdom for the three families who asked to study the Scriptures.", "prayer_request": "Open doors in Berea"},
+	]),
+	("Mit Prayer Meeting", "meeting_title", [
+		{"missionary": "Paul of Tarsus", "meeting_title": "Tuesday prayer at the house of Justus", "prayer_team": "Corinth prayer team", "starts_on": -6, "repeats": "Weekly", "status": "Planned", "place": "House of Justus", "agenda": "The new believers, and the visa renewal.",
+		 "attendees": [{"supporter": "Lydia of Thyatira", "attended": 1}, {"supporter": "Aquila ben Pontus", "attended": 1}]},
+		{"missionary": "Timothy Judean", "meeting_title": "Prayer call for the church at Ephesus", "starts_on": 10, "repeats": "Monthly", "status": "Planned", "video_link": "https://meet.example.com/ephesus", "agenda": "The elders, and the young believers."},
+	]),
+	("Mit Prayer Fasting Day", "fast_title", [
+		{"missionary": "Paul of Tarsus", "fast_title": "Fasting for the visa", "prayer_request": "Visa renewal before the new year", "fast_date": 3, "kind": "One Meal", "status": "Planned", "need": "That the residency office approves the renewal before January.", "scripture": "Ezra 8:23",
+		 "participants": [{"supporter": "Aquila ben Pontus", "confirmed": 1}, {"participant_name": "Priscilla", "confirmed": 0}]},
+	]),
+	("Mit Prayer Persecuted Church", "alias", [
+		{"missionary": "Paul of Tarsus",    "alias": "The church in Thessalonica", "kind": "Church",   "country": "Greece",  "region": "Macedonia", "situation": "Under Pressure", "since_date": -300, "how_to_pray": "<p>They received the word in much affliction. Pray they stand fast.</p>"},
+		{"missionary": "Philip Evangelist", "alias": "Brother K.",                 "kind": "Believer", "country": "Eritrea", "situation": "Imprisoned", "since_date": -400, "last_news": "Still held, and singing hymns with the others.", "last_news_on": -30},
+	]),
+	("Mit Prayer People Group", "people_name", [
+		{"people_name": "Somali",  "country": "Somalia",      "language": "Somali",  "religion": "Islam", "population": 16000000, "is_unreached": 1, "percent_evangelical": 0.1, "bible_status": "Full Bible", "how_to_pray": "<p>For believers to meet safely, and for the Scriptures to be heard on radio and phones.</p>"},
+		{"people_name": "Turkmen", "country": "Turkmenistan", "language": "Turkmen", "religion": "Islam", "population": 5000000,  "is_unreached": 1, "percent_evangelical": 0.1, "bible_status": "Unknown"},
+	]),
+	("Mit Prayer Country", "country", [
+		{"country": "Greece",   "restriction": "Open",   "main_religion": "Orthodox Christianity", "percent_evangelical": 0.4, "needs": "<p>For the churches Paul and Timothy serve, and for the new believers in Corinth.</p>"},
+		{"country": "Ethiopia", "restriction": "Open",   "main_religion": "Orthodox Christianity", "percent_evangelical": 20,  "needs": "<p>For the Bible institute in Meroe.</p>"},
+		{"country": "Somalia",  "restriction": "Closed", "main_religion": "Islam",                 "percent_evangelical": 0.1, "needs": "<p>For the few believers, who meet in secret.</p>"},
+	]),
+	("Mit Prayer Day", "day_title", [
+		{"day_title": "A day for Somalia",        "prayer_date": 12, "repeats_yearly": 1, "focus": "Country",      "country": "Somalia", "prayer_points": "Peace, and a church that meets without fear.", "scripture": "Psalm 67:3"},
+		{"day_title": "A day for the Somali people", "prayer_date": 40, "repeats_yearly": 1, "focus": "People Group", "people_group": "Somali", "prayer_points": "That the Scriptures they hear on the radio bear fruit."},
+	]),
+	# The occasion dates of birthdays come from the supporters (_OCCASIONS); each card is found by its message.
+	# Silas answered Corinth's questionnaire; Ephesus asks two of the same questions, so Fill from Past Answers
+	# has something to copy.
+	("Mit Deputation Questionnaire", "questionnaire_title", [
+		{"missionary": "Silas Antiochan", "church": "Corinth Baptist Church", "questionnaire_title": "Corinth doctrinal questionnaire", "status": "Approved", "received_on": -40, "due_on": -26, "sent_on": -28,
+		 "questions": [
+			{"topic": "Salvation", "question": "How is a person saved?", "answer": "By grace through faith in Christ alone, not of works (Ephesians 2:8-9)."},
+			{"topic": "The Bible", "question": "What do you believe about the Bible?", "answer": "It is the inspired, inerrant Word of God, our only rule of faith and practice (2 Timothy 3:16)."},
+			{"topic": "Missions", "question": "Who will you report to?", "answer": "To the sending church in Antioch, and to every supporting church by a monthly prayer letter."},
+		 ]},
+		{"missionary": "Silas Antiochan", "church": "Ephesus Baptist Church", "questionnaire_title": "Ephesus missions committee questions", "status": "Answering", "received_on": -6, "due_on": 4,
+		 "questions": [
+			{"topic": "Salvation", "question": "How is a person saved?"},
+			{"topic": "The Bible", "question": "What do you believe about the Bible?"},
+			{"topic": "Finances", "question": "How will support gifts be handled?"},
+		 ]},
+	]),
+	# Local contacts for the trips, found by name; the host and the translator print on the Macedonia Emergency Card.
+	("Mit Trips Local Contact", "full_name", [
+		{"trip": "Macedonia Call 2026", "full_name": "Pastor Jason Petrou", "contact_role": "Host",       "organization": "Thessalonica Baptist Church", "phone": "+30 2310 000 101", "has_whatsapp": 1, "languages": "Greek and English", "on_emergency_card": 1, "available": "Any time, day or night."},
+		{"trip": "Macedonia Call 2026", "full_name": "Maria Kosta",         "contact_role": "Translator", "phone": "+30 690 000 102", "has_whatsapp": 1, "languages": "Greek, English and Albanian", "on_emergency_card": 1, "available": "Every day from 8 to 6.", "cost": 60},
+		{"trip": "Macedonia Call 2026", "full_name": "Nikos the driver",    "contact_role": "Driver",     "phone": "+30 690 000 103", "languages": "Greek", "available": "Airport runs and Sundays.", "cost": 90},
+		{"trip": "Ephesus Outreach",    "full_name": "Dr. Alexander Demir", "contact_role": "Doctor",     "organization": "Ephesus Family Clinic", "phone": "+90 232 000 104", "languages": "Turkish and English", "on_emergency_card": 1},
+	]),
+	("Mit Correspondence Greeting Card", "message", [
+		{"missionary": "Paul of Tarsus",  "supporter": "Lydia of Thyatira",  "occasion": "Birthday", "send_as": "Card by Post", "status": "To Send", "message": "Happy birthday, Lydia. We thank God for you every time we pray."},
+		{"missionary": "Timothy Judean",  "supporter": "Phoebe of Cenchrea", "occasion": "Birthday", "send_as": "Email",        "status": "To Send", "message": "Happy birthday, Phoebe, from all of us in Ephesus."},
+		{"missionary": "Silas Antiochan", "supporter": "Crispus of Corinth", "occasion": "Get Well", "occasion_date": -4, "send_as": "Card by Post", "status": "Sent", "message": "We heard you were ill, and we are praying for you to be well soon."},
+	]),
+	("Mit Correspondence Text Message", "message_title", [
+		{"missionary": "Paul of Tarsus", "message_title": "Landed in Corinth", "mailing_list": "Christmas cards", "status": "Sent", "sent_on": -10, "message": "We landed safely in Corinth. Thank you for praying for the trip. Paul"},
+		{"missionary": "Paul of Tarsus", "message_title": "Pray for the visa office", "mailing_list": "Christmas cards", "status": "Scheduled", "send_on": 2, "message": "The visa office decides tomorrow. Please pray for favour. Paul"},
+	]),
+	("Mit Correspondence Testimonies", "testimony_title", [
+		{"missionary": "Paul of Tarsus", "testimony_title": "Lydia's household believed", "kind": "Testimony", "testimony_date": -200, "place": "Philippi", "can_share": "Public", "has_consent": 1,
+		 "testimony": "<p>By the river on the sabbath, a seller of purple heard the gospel. The Lord opened her heart, and her whole household was baptized.</p>",
+		 "uses": [{"used_on": -14, "piece": "Prayer Letter", "used_in": "Greetings from Greece"}]},
+		{"missionary": "Paul of Tarsus", "testimony_title": "The ruler of the synagogue", "kind": "Testimony", "testimony_date": -40, "place": "Corinth", "can_share": "Ask First",
+		 "testimony": "<p>Crispus, the ruler of the synagogue, believed on the Lord with all his house.</p>"},
+		{"missionary": "Timothy Judean", "testimony_title": "A boy who read the Gospel of John", "kind": "Answered Prayer", "testimony_date": -20, "can_share": "Supporters Only",
+		 "testimony": "<p>A boy found a Gospel of John on the bus, read it twice, and came to the Bible study to ask about it.</p>"},
+	]),
+	("Mit Correspondence Sending Plan", "plan_title", [
+		{"missionary": "Paul of Tarsus", "plan_title": "Monthly prayer letter",   "piece": "Prayer Letter",  "frequency": "Monthly",   "start_on": -60},
+		{"missionary": "Paul of Tarsus", "plan_title": "Christmas cards",         "piece": "Greeting Cards", "occasion": "Christmas", "frequency": "Yearly", "start_on": 3, "mailing_list": "Christmas cards"},
+		{"missionary": "Timothy Judean", "plan_title": "Quarterly newsletter",    "piece": "Newsletter",     "frequency": "Quarterly", "start_on": -10},
+	]),
+	# The Contacts lists that are not a kind of contact on their own. A giver and the members of a
+	# household are names in All Contacts.
+	("Mit Contacts Home Team", "contact_name", [
+		{"missionary": "Paul of Tarsus",  "contact_name": "Tychicus of Asia",  "role": "Stateside Representative", "responsibilities": "Carries his letters and tells the churches how he is doing.", "email": "tychicus@example.com"},
+		{"missionary": "Paul of Tarsus",  "contact_name": "Carpus of Troas",   "role": "Mail Forwarding",          "responsibilities": "Keeps the cloak, the books and the parchments until they are sent for."},
+		{"missionary": "Paul of Tarsus",  "contact_name": "Tertius the Scribe", "role": "Newsletter",               "responsibilities": "Writes out the letters as they are spoken."},
+		{"missionary": "Timothy Judean",  "contact_name": "Epaphras of Colossae", "role": "Prayer Coordinator",    "responsibilities": "Always labouring fervently in prayers for the church.", "holds_power_of_attorney": 1},
+	]),
+	("Mit Contacts Reference", "contact_name", [
+		{"missionary": "Silas Antiochan", "contact_name": "Elders at Jerusalem",              "relationship": "Sent him out with the letter to Antioch", "reference_for": "Agency Application", "status": "Requested", "requested_on": -20, "due_date": 5},
+		{"missionary": "Timothy Judean",  "contact_name": "Brethren at Lystra and Iconium", "relationship": "Well reported of by them",                "reference_for": "Church Candidacy",   "requested_on": -900, "received_on": -880},
+	]),
+	("Mit Contacts Gift in Kind", "gift", [
+		{"missionary": "Paul of Tarsus", "gift": "Care package from Philippi", "gift_type": "Care Package", "giver": "Church at Philippi", "received_on": -12, "estimated_value": 150, "currency": "EUR", "notes": "Sent by the hand of Epaphroditus: an odour of a sweet smell."},
+		{"missionary": "Paul of Tarsus", "gift": "Cloak kept at Troas",        "gift_type": "Clothing",     "giver_name": "Carpus of Troas", "received_on": -200, "is_thanked": 1, "thanked_on": -190},
+	]),
+	("Mit Contacts Household", "household_name", [
+		{"missionary": "Timothy Judean", "household_name": "The family at Lystra", "salutation": "Dear mother and grandmother", "country": "Türkiye", "mailing_address": "Lystra, Lycaonia", "members": ["Eunice Judean", "Lois Judean"]},
+		{"missionary": "Barnabas Levi",  "household_name": "The house of Mary",    "salutation": "Dear Mary and Mark",          "country": "Israel",  "mailing_address": "Jerusalem, near the gate", "members": ["Mary of Jerusalem", "John Mark"]},
+	]),
+	("Mit Contacts Household Staff", "contact_name", [
+		{"missionary": "Philip Evangelist", "contact_name": "Rhoda of Meroe",     "role": "House Helper", "status": "Active", "start_date": -300, "work_days": "Monday to Saturday, mornings", "pay": 120, "currency": "USD", "pay_frequency": "Monthly"},
+		{"missionary": "Paul of Tarsus",    "contact_name": "Quartus of Corinth", "role": "Guard",        "status": "Active", "start_date": -500, "work_days": "Nights", "pay": 80, "currency": "EUR", "pay_frequency": "Weekly"},
+		{"missionary": "Timothy Judean",    "contact_name": "Tryphena of Ephesus", "role": "Cook",        "status": "Former", "start_date": -400, "end_date": -30},
+	]),
+	("Mit Contacts Guest", "contact_name", [
+		{"missionary": "Paul of Tarsus",    "contact_name": "Titus of Crete",      "guest_type": "Pastor",     "status": "Expected", "arrival_date": 6,   "departure_date": 20,  "room": "Upper room", "travel_details": "Sails from Crete to Cenchrea. Meet him at the harbour."},
+		{"missionary": "Timothy Judean",    "contact_name": "Lois of Lystra",      "guest_type": "Family",     "status": "Left",     "arrival_date": -60, "departure_date": -45, "number_of_people": 2, "notes": "Came with his mother Eunice."},
+		{"missionary": "Philip Evangelist", "contact_name": "Paul and his company", "guest_type": "Missionary", "status": "Expected", "arrival_date": 40,  "departure_date": 50,  "number_of_people": 8, "room": "The whole house", "dietary_needs": "Agabus eats no meat."},
+	]),
+	# Resources on the road: places of their own, not at a church, that the church map can pin.
+	("Mit Directory Camping RV", "place_name", [
+		{"place_name": "Elim Springs RV Park", "place_type": "RV Park",     "city": "Amarillo",   "state_province": "TX", "country": "United States", "latitude": 35.2220, "longitude": -101.8313, "sites": 40, "max_length": 45, "cost_per_night": 35, "electric_hookup": 1, "water_hookup": 1, "sewer_hookup": 1, "dump_station": 1},
+		{"place_name": "Mamre Oaks Camp",      "place_type": "Public Land", "city": "Quartzsite", "state_province": "AZ", "country": "United States", "latitude": 33.6639, "longitude": -114.2299, "max_length": 40, "dump_station": 1, "notes": "Free camping for up to 14 days."},
+	]),
+	("Mit Directory Spring Water", "place_name", [
+		{"place_name": "Marah Spring",           "place_type": "Public Drinking Spring", "city": "Asheville",         "state_province": "NC", "country": "United States", "latitude": 35.5951, "longitude": -82.5515, "is_tested": 1, "tested_on": -30, "access": "Pull off on the right past the bridge. The pipe runs all year."},
+		{"place_name": "Beersheba Artesian Well", "place_type": "Public Drinking Spring", "city": "Saratoga Springs", "state_province": "NY", "country": "United States", "latitude": 43.0831, "longitude": -73.7846, "access_hours": "Dawn to dusk"},
+	]),
+	("Mit Directory Food Pantries", "place_name", [
+		{"place_name": "Bread of Life Food Pantry", "run_by": "Bread of Life Ministries", "city": "Springfield", "state_province": "MO", "country": "United States", "latitude": 37.2090, "longitude": -93.2923, "open_hours": "Tuesday and Thursday, 9 to 12", "eligibility": "Anyone in need"},
+		{"place_name": "Manna House Food Bank",     "run_by": "Manna House",              "city": "Knoxville",   "state_province": "TN", "country": "United States", "latitude": 35.9606, "longitude": -83.9207, "open_hours": "Saturday, 8 to 11", "eligibility": "Families in the county and travelers passing through", "requires_id": 1},
+	]),
+	("Mit Directory Embassies", "place_name", [
+		{"place_name": "United States Embassy Athens", "place_type": "Embassy", "country_represented": "United States", "city": "Athens", "country": "Greece", "latitude": 37.9757, "longitude": 23.7505, "services": "Passports, visas and help for citizens in an emergency", "appointment_required": 1},
+	]),
+	("Mit Directory Christian Camps", "place_name", [
+		{"place_name": "Mount Hermon Bible Camp", "place_type": "Bible Camp", "affiliation": "Independent Baptist", "city": "Asheville", "state_province": "NC", "country": "United States", "latitude": 35.6310, "longitude": -82.4710, "capacity": 220, "season": "Summer, and retreats all year", "hosts_missionaries": 1, "missionary_discount": 1},
+	]),
+	("Mit Directory Hospitals", "place_name", [
+		{"place_name": "Good Samaritan Mission Hospital", "place_type": "Mission Hospital", "city": "Meroe", "country": "Ethiopia", "has_emergency_room": 1, "languages": "Amharic, English", "missionary_discount": 1},
+	]),
+	("Mit Directory Laundromats", "place_name", [
+		{"place_name": "Siloam Wash and Fold", "city": "Amarillo", "state_province": "TX", "country": "United States", "latitude": 35.1990, "longitude": -101.8450, "open_hours": "Every day, 6 to 10", "washers": 30, "dryers": 24, "cost_per_load": 3, "accepts_cards": 1, "has_wifi": 1},
+	]),
+	("Mit Directory Rest Areas", "place_name", [
+		{"place_name": "Bethel Hill Rest Area", "place_type": "Rest Area", "highway": "I-40", "direction": "Eastbound", "city": "Conway", "state_province": "AR", "country": "United States", "latitude": 35.0887, "longitude": -92.4421, "restrooms": 1, "potable_water": 1, "overnight_parking": 1},
+	]),
 ]
 
-# This year's financial periods, a budget for each missionary line, and ledger entries: (category, amount)
+# The outreach of Paul in Corinth, Timothy in Ephesus, Silas in Berea and Philip in Meroe, in the order the records link to each other.
+_OUTREACH_RECORDS = [
+	("Mit Outreach Project", "project_name", [
+		{"missionary": "Timothy Judean", "project_name": "Ephesus evening school", "project_type": "School", "status": "Active", "church": "Ephesus Baptist Church", "country": "Türkiye", "city": "Ephesus", "start_date": -220, "target_date": 200, "description": "<p>Reading and Bible classes each evening in the school of Tyrannus.</p>", "notes": "The hall is ours from the fifth to the tenth hour."},
+		{"missionary": "Silas Antiochan", "project_name": "Berea youth camp", "project_type": "Camp", "status": "On Hold", "church": "Berea Baptist Church", "country": "Greece", "city": "Berea", "start_date": -120, "target_date": 150, "notes": "Waiting for a new camp site."},
+	]),
+	("Mit Outreach Partner", "role_in_project", [
+		{"project": "Ephesus evening school", "partner_type": "Organization", "status": "Active", "organization": "Antioch Sending Society", "role_in_project": "Pays the rent of the hall", "start_date": -220, "notes": "Renewed each year."},
+		{"project": "Ephesus evening school", "partner_type": "Missionary", "status": "Active", "partner_missionary": "Paul of Tarsus", "role_in_project": "Teaches the leaders' class", "start_date": -200},
+		{"project": "Berea youth camp", "partner_type": "Church", "status": "Ended", "church": "Berea Baptist Church", "role_in_project": "Lent the camp site", "start_date": -120, "end_date": -30, "notes": "The site was sold."},
+	]),
+	("Mit Outreach Activity", "activity_name", [
+		{"missionary": "Timothy Judean", "project": "Ephesus evening school", "church": "Ephesus Baptist Church", "activity_name": "Evening reading class", "activity_type": "Class", "frequency": "Weekly", "activity_date": -6, "location": "School of Tyrannus", "attendance": 22, "notes": "Four came for the first time."},
+		{"missionary": "Timothy Judean", "project": "Ephesus evening school", "church": "Ephesus Baptist Church", "activity_name": "Open day at the school", "activity_type": "Outreach", "frequency": "One-time", "activity_date": -75, "location": "School of Tyrannus", "attendance": 65},
+		{"missionary": "Timothy Judean", "church": "Ephesus Baptist Church", "activity_name": "Visits by the theater", "activity_type": "Visitation", "frequency": "Weekly", "activity_date": -130, "location": "The theater quarter", "attendance": 18},
+		{"missionary": "Silas Antiochan", "project": "Berea youth camp", "church": "Berea Baptist Church", "activity_name": "Camp work day", "activity_type": "Construction", "frequency": "One-time", "activity_date": -105, "location": "The old camp site", "attendance": 14},
+		{"missionary": "Paul of Tarsus", "project": "Corinth church plant", "church": "Corinth Baptist Church", "activity_name": "Harvest supper for the neighbors", "activity_type": "Outreach", "frequency": "Annual", "activity_date": -165, "location": "House of Justus", "attendance": 85},
+		{"missionary": "Paul of Tarsus", "project": "Corinth church plant", "church": "Corinth Baptist Church", "activity_name": "Baptism service at the spring", "activity_type": "Service", "frequency": "One-time", "activity_date": -200, "location": "The spring of Peirene", "attendance": 55},
+		{"missionary": "Philip Evangelist", "activity_name": "Reading Isaiah with travelers", "activity_type": "Bible Study", "frequency": "Weekly", "activity_date": -250, "location": "The road to Gaza", "attendance": 9},
+	]),
+	("Mit Outreach Target Area", "area_name", [
+		{"missionary": "Paul of Tarsus",    "area_name": "Cenchrea",      "area_type": "Town",         "country": "Greece",   "city": "Cenchrea", "status": "Group Started", "population": 4000, "language": "Greek",   "religion": "Pagan temples", "project": "Corinth church plant", "engaged_on": -300},
+		{"missionary": "Paul of Tarsus",    "area_name": "Lechaion port", "area_type": "Neighborhood", "country": "Greece",   "city": "Corinth",  "status": "Engaged",       "population": 2500, "language": "Greek",   "project": "Corinth church plant", "engaged_on": -90},
+		{"missionary": "Philip Evangelist", "area_name": "Meroe villages", "area_type": "People Group", "country": "Ethiopia", "city": "Meroe",   "status": "Unreached",     "population": 30000, "language": "Amharic"},
+		{"missionary": "Timothy Judean", "area_name": "Theater quarter", "area_type": "Neighborhood", "country": "Türkiye", "state_province": "Izmir", "city": "Ephesus", "status": "Church Planted", "population": 12000, "language": "Greek", "religion": "Worship of Diana", "project": "Ephesus evening school", "engaged_on": -210, "church": "Ephesus Baptist Church", "notes": "<p>The silversmiths are against us, but many come to the evening classes.</p>"},
+		{"missionary": "Silas Antiochan", "area_name": "Villages below Berea", "area_type": "Village", "country": "Greece", "state_province": "Macedonia", "city": "Berea", "status": "Engaged", "population": 1800, "language": "Greek", "engaged_on": -60},
+	]),
+	("Mit Outreach Lesson", "lesson_title", [
+		{"missionary": "Paul of Tarsus", "lesson_title": "Who is Jesus?",         "subject": "Evangelism",    "level": "Seeker",       "language": "Greek", "status": "Ready", "series": "First steps", "lesson_number": 1, "scripture": "John 1:1-18", "content": "<p>Read the passage together and ask: who does John say Jesus is?</p>"},
+		{"missionary": "Paul of Tarsus", "lesson_title": "Baptism and the church", "subject": "New Believers", "level": "New Believer", "language": "Greek", "status": "Ready", "series": "First steps", "lesson_number": 2, "scripture": "Romans 6:1-11"},
+		{"missionary": "Paul of Tarsus", "lesson_title": "The work of an elder",   "subject": "Leadership",    "level": "Leader",       "language": "Greek", "status": "Draft", "scripture": "1 Timothy 3:1-7"},
+		{"missionary": "Timothy Judean", "lesson_title": "How to pray", "subject": "Discipleship", "level": "Growing", "language": "Greek", "status": "Ready", "series": "First steps", "lesson_number": 3, "scripture": "Matthew 6:5-15", "link": "https://example.com/lessons/how-to-pray", "content": "<p>Read the Lord's Prayer, then pray it together one line at a time.</p>"},
+	]),
+	("Mit Outreach National Leader", "leader_name", [
+		{"missionary": "Paul of Tarsus", "leader_name": "Stephanas", "role": "Pastor",       "church": "Corinth Baptist Church", "status": "Leading", "training_started_on": -600, "notes": "<p>The firstfruits of Achaia; his household serves the saints.</p>"},
+		{"missionary": "Paul of Tarsus", "leader_name": "Phoebe",    "role": "Group Leader", "target_area": "Cenchrea", "status": "Serving", "training_started_on": -250},
+		{"missionary": "Timothy Judean", "leader_name": "Tychicus", "role": "Teacher", "church": "Ephesus Baptist Church", "target_area": "Theater quarter", "status": "Training Others", "phone": "+90 232 000 121", "email": "tychicus@example.com", "training_started_on": -500, "notes": "<p>A beloved brother and faithful minister.</p>"},
+		{"missionary": "Timothy Judean", "leader_name": "Trophimus", "role": "Evangelist", "church": "Ephesus Baptist Church", "status": "Learning", "phone": "+90 232 000 122", "email": "trophimus.leader@example.com", "training_started_on": -80},
+	]),
+	("Mit Outreach Group", "group_name", [
+		{"missionary": "Paul of Tarsus", "group_name": "Cenchrea house group", "group_type": "House Church", "project": "Corinth church plant", "target_area": "Cenchrea", "status": "Meeting", "meeting_day": "Sunday", "meeting_time": "17:00:00", "place": "Phoebe's house", "national_leader": "Phoebe", "lesson": "Baptism and the church", "started_on": -240, "members": [
+			{"member_name": "Phoebe",   "is_believer": 1, "is_baptized": 1, "joined_on": -240},
+			{"member_name": "Tertius",  "is_believer": 1, "is_baptized": 0, "joined_on": -120},
+			{"member_name": "Quartus",  "is_believer": 0, "is_baptized": 0, "joined_on": -30},
+		]},
+		{"missionary": "Paul of Tarsus", "group_name": "Dockworkers' Bible study", "group_type": "Men", "project": "Corinth church plant", "target_area": "Lechaion port", "status": "Starting", "meeting_day": "Wednesday", "place": "The fish market", "leader_name": "Gaius", "lesson": "Who is Jesus?", "started_on": -14, "members": [
+			{"member_name": "Gaius", "is_believer": 1, "is_baptized": 1, "joined_on": -14},
+		]},
+		{"missionary": "Timothy Judean", "group_name": "Women's prayer by the river", "group_type": "Women", "project": "Ephesus evening school", "target_area": "Theater quarter", "status": "Meeting", "meeting_day": "Friday", "meeting_time": "09:30:00", "place": "Eunice's house", "leader_name": "Eunice", "lesson": "How to pray", "started_on": -150, "notes": "<p>They bring their neighbors, and the group is ready to become two.</p>", "members": [
+			{"member_name": "Eunice", "phone": "+90 232 000 123", "is_believer": 1, "is_baptized": 1, "joined_on": -150},
+			{"member_name": "Priscilla", "is_believer": 1, "is_baptized": 1, "joined_on": -140},
+			{"member_name": "Damaris", "is_believer": 1, "is_baptized": 0, "joined_on": -45},
+		]},
+	]),
+	("Mit Outreach Campaign", "campaign_name", [
+		{"missionary": "Paul of Tarsus",    "campaign_name": "Harbor meetings",          "campaign_type": "Evangelistic Meetings", "project": "Corinth church plant", "target_area": "Lechaion port", "status": "Done",    "start_date": -45, "end_date": -40, "place": "Lechaion harbor square", "attendance": 180, "workers": 12},
+		{"missionary": "Paul of Tarsus",    "campaign_name": "Children's week in Cenchrea", "campaign_type": "Vacation Bible School", "project": "Corinth church plant", "target_area": "Cenchrea", "status": "Planned", "start_date": 40, "end_date": 44, "place": "Phoebe's courtyard"},
+		{"missionary": "Philip Evangelist", "campaign_name": "Film nights in Meroe",     "campaign_type": "Film Showing", "target_area": "Meroe villages", "status": "Planned", "start_date": 75, "end_date": 78},
+		{"missionary": "Timothy Judean", "campaign_name": "Clinic week in the theater quarter", "campaign_type": "Medical Outreach", "project": "Ephesus evening school", "target_area": "Theater quarter", "status": "Done", "start_date": -70, "end_date": -66, "place": "School of Tyrannus", "attendance": 140, "workers": 9, "description": "<p>Free checkups by Luke, with a Gospel for each family.</p>", "notes": "<p>Bring more reading glasses next time.</p>"},
+		{"missionary": "Timothy Judean", "campaign_name": "Street meetings at the harbor road", "campaign_type": "Street Evangelism", "target_area": "Theater quarter", "status": "Planned", "start_date": 12, "end_date": 14, "place": "Harbor road"},
+	]),
+	("Mit Outreach Decision", "person_name", [
+		{"missionary": "Paul of Tarsus", "person_name": "Erastus",  "decision_type": "Salvation",    "decision_date": -43, "status": "Discipled",    "follow_up_by": "Stephanas", "campaign": "Harbor meetings", "project": "Corinth church plant", "target_area": "Lechaion port"},
+		{"missionary": "Paul of Tarsus", "person_name": "Chloe",    "decision_type": "Salvation",    "decision_date": -42, "status": "Following Up", "follow_up_by": "Phoebe",    "campaign": "Harbor meetings", "project": "Corinth church plant"},
+		{"missionary": "Paul of Tarsus", "person_name": "Tertius",  "decision_type": "Salvation",    "decision_date": -110, "status": "Following Up", "group": "Cenchrea house group", "target_area": "Cenchrea"},
+		{"missionary": "Paul of Tarsus", "person_name": "Achaicus", "decision_type": "Rededication", "decision_date": -20, "status": "Not Yet", "project": "Corinth church plant"},
+		{"missionary": "Timothy Judean", "person_name": "Damaris", "decision_type": "Salvation", "decision_date": -68, "status": "Discipled", "phone": "+90 232 000 124", "follow_up_by": "Eunice", "campaign": "Clinic week in the theater quarter", "group": "Women's prayer by the river", "project": "Ephesus evening school", "target_area": "Theater quarter", "notes": "<p>Came for her son's checkup and stayed to hear the gospel.</p>"},
+		{"missionary": "Timothy Judean", "person_name": "Alexander", "decision_type": "Salvation", "decision_date": -67, "status": "Following Up", "phone": "+90 232 000 125", "follow_up_by": "Trophimus", "campaign": "Clinic week in the theater quarter", "project": "Ephesus evening school"},
+		{"missionary": "Timothy Judean", "person_name": "Epaenetus", "decision_type": "Call to Ministry", "decision_date": -6, "status": "Not Yet", "phone": "+90 232 000 126", "follow_up_by": "Tychicus", "activity": "Evening reading class", "project": "Ephesus evening school"},
+		{"missionary": "Timothy Judean", "person_name": "Demetrius", "decision_type": "Salvation", "decision_date": -74, "status": "Lost Contact", "follow_up_by": "Trophimus", "activity": "Open day at the school", "project": "Ephesus evening school"},
+	]),
+	("Mit Outreach Follow Up", ("person_name", "result"), [
+		{"decision": "Chloe",     "person_name": "Chloe",     "follow_up_date": -30, "method": "Visit",   "result": "Not Home", "next_follow_up_on": -13},
+		{"decision": "Chloe",     "person_name": "Chloe",     "follow_up_date": -12, "method": "Visit",   "result": "Wants a Bible Study", "next_follow_up_on": -2, "notes": "<p>Her household wants to read Mark together.</p>"},
+		{"decision": "Tertius",   "person_name": "Tertius",   "follow_up_date": -8,  "method": "Call",    "result": "Reached", "done_by": "Phoebe", "next_follow_up_on": 6},
+		{"decision": "Erastus",   "person_name": "Erastus",   "follow_up_date": -41, "method": "Meeting", "result": "Reached", "notes": "<p>He asked to be baptized.</p>"},
+		{"decision": "Damaris",   "person_name": "Damaris",   "follow_up_date": -66, "method": "Visit",   "result": "Wants a Bible Study"},
+		{"decision": "Alexander", "person_name": "Alexander", "follow_up_date": -20, "method": "Message", "result": "Reached", "next_follow_up_on": 2},
+		{"decision": "Demetrius", "person_name": "Demetrius", "follow_up_date": -60, "method": "Visit",   "result": "Asked Not to Return", "notes": "<p>His trade is making silver shrines.</p>"},
+	]),
+	("Mit Outreach Baptism", "person_name", [
+		{"missionary": "Paul of Tarsus", "decision": "Erastus", "person_name": "Erastus", "baptism_date": -20, "church": "Corinth Baptist Church", "baptized_by": "Stephanas", "place": "The spring of Peirene", "testimony": "The city treasurer, who heard the gospel at the harbor."},
+		{"missionary": "Timothy Judean", "decision": "Damaris", "person_name": "Damaris", "baptism_date": -25, "church": "Ephesus Baptist Church", "baptized_by": "Tychicus", "place": "The river Cayster", "group": "Women's prayer by the river", "testimony": "She heard the gospel at the clinic week.", "notes": "<p>Her whole household came to see it.</p>"},
+	]),
+	("Mit Outreach Discipleship", "disciple_name", [
+		{"missionary": "Paul of Tarsus", "disciple_name": "Erastus", "decision": "Erastus", "national_leader": "Stephanas", "mentor": "Stephanas", "status": "Active", "start_date": -40, "next_meeting_on": 3, "current_lesson": "Baptism and the church", "lessons_done": 4, "lessons_total": 10},
+		{"missionary": "Paul of Tarsus", "disciple_name": "Tertius", "decision": "Tertius", "national_leader": "Phoebe", "mentor": "Phoebe", "status": "Active", "start_date": -100, "next_meeting_on": 5, "current_lesson": "Who is Jesus?", "lessons_done": 7, "lessons_total": 10},
+		{"missionary": "Timothy Judean", "disciple_name": "Damaris", "decision": "Damaris", "mentor": "Eunice", "status": "Completed", "start_date": -64, "end_date": -8, "current_lesson": "How to pray", "lessons_done": 8, "lessons_total": 8, "notes": "<p>She now helps to lead the women's prayer.</p>"},
+		{"missionary": "Timothy Judean", "disciple_name": "Alexander", "decision": "Alexander", "national_leader": "Tychicus", "mentor": "Tychicus", "status": "Active", "start_date": -30, "next_meeting_on": -4, "current_lesson": "How to pray", "lessons_done": 3, "lessons_total": 8},
+	]),
+	("Mit Outreach Training Session", "session_title", [
+		{"missionary": "Paul of Tarsus", "session_title": "Leading a house church", "topic": "Teaching and caring for a group", "session_date": -10, "status": "Held", "place": "House of Justus", "lesson": "The work of an elder", "project": "Corinth church plant", "attendees": [
+			{"national_leader": "Stephanas", "attended": 1},
+			{"national_leader": "Phoebe",    "attended": 1},
+		]},
+		{"missionary": "Paul of Tarsus", "session_title": "Following up new believers", "session_date": 20, "status": "Planned", "place": "House of Justus", "project": "Corinth church plant", "attendees": [
+			{"national_leader": "Stephanas", "attended": 0},
+			{"national_leader": "Phoebe",    "attended": 0},
+		]},
+		{"missionary": "Timothy Judean", "session_title": "Teaching a reading class", "topic": "Reading and the Gospel of John", "session_date": 9, "status": "Planned", "place": "School of Tyrannus", "lesson": "How to pray", "project": "Ephesus evening school", "notes": "<p>Bring the new primers.</p>", "attendees": [
+			{"national_leader": "Tychicus", "attended": 0},
+			{"national_leader": "Trophimus", "attended": 0},
+		]},
+	]),
+	("Mit Outreach Distribution", "material", [
+		{"missionary": "Paul of Tarsus",    "material": "Gospel of Mark in Greek", "material_type": "Gospel Portion", "quantity": 300, "language": "Greek",   "distribution_date": -44, "place": "Lechaion harbor", "target_area": "Lechaion port", "campaign": "Harbor meetings", "project": "Corinth church plant"},
+		{"missionary": "Philip Evangelist", "material": "Isaiah scroll copies",    "material_type": "Book",           "quantity": 40,  "language": "Amharic", "distribution_date": -15, "place": "The road to Gaza"},
+		{"missionary": "Timothy Judean", "material": "Gospel of John in Greek", "material_type": "Gospel Portion", "quantity": 120, "language": "Greek", "distribution_date": -68, "place": "School of Tyrannus", "target_area": "Theater quarter", "campaign": "Clinic week in the theater quarter", "project": "Ephesus evening school", "notes": "<p>One for each family at the clinic.</p>"},
+	]),
+	("Mit Outreach Milestone", "milestone_title", [
+		{"project": "Corinth church plant",  "milestone_title": "First baptisms",           "status": "Done",    "target_date": -60, "done_on": -20},
+		{"project": "Corinth church plant",  "milestone_title": "Elders appointed",         "status": "Planned", "target_date": 180},
+		{"project": "Corinth church plant",  "milestone_title": "A building of our own",    "status": "Late",    "target_date": -30, "description": "The house of Justus is full each first day."},
+		{"project": "Meroe Bible institute", "milestone_title": "First evening class",      "status": "Planned", "target_date": 90},
+		{"project": "Ephesus evening school", "milestone_title": "Twenty adults reading", "status": "Done", "target_date": -20, "done_on": -15, "description": "Reading the Gospel of John on their own."},
+		{"project": "Ephesus evening school", "milestone_title": "A leader for each class", "status": "Planned", "target_date": 70},
+	]),
+]
+
+# The missionaries' own funds: (fund, missionary). The install makes the shared General Support fund.
+_FUNDS = [
+	("Field Fund",   "Paul of Tarsus"),
+	("Vehicle Fund", "Philip Evangelist"),
+]
+
+# This year's budget lines: (missionary, fund, category, amount, notes)
 _BUDGETS = [
-	("Paul of Tarsus",    "General Support", "Housing",  3600),
-	("Paul of Tarsus",    "Field Fund",      "Ministry", 2400),
-	("Silas Antiochan",   "General Support", "Travel",   4800),
-	("Philip Evangelist", "Vehicle Fund",    "Travel",   1500),
+	("Paul of Tarsus",    "General Support", "Housing",  3600, "Rent in Corinth, twelve months."),
+	("Paul of Tarsus",    "Field Fund",      "Ministry", 2400, None),
+	("Silas Antiochan",   "General Support", "Travel",   4800, None),
+	("Philip Evangelist", "Vehicle Fund",    "Travel",   1500, None),
+	("Paul of Tarsus",    "General Support", "Office",   500,  None),
+	("Paul of Tarsus",    "General Support", "Family",   900,  None),
+	("Timothy Judean",    "General Support", "Ministry", 600,  "Books for the evening school."),
 ]
 # (days ago, missionary, Income or Expense, fund, amount, description)
 _LEDGER = [
-	(20, "Paul of Tarsus",    "Income",  "General Support", 1250, "Gifts for the month"),
+	(20, "Paul of Tarsus",    "Income",  "General Support", 12,   "Bank interest"),
 	(18, "Paul of Tarsus",    "Expense", "General Support", 300,  "Rent in Corinth"),
-	(12, "Silas Antiochan",   "Income",  "General Support", 900,  "Gifts for the month"),
+	(12, "Silas Antiochan",   "Income",  "General Support", 35,   "Love offering at Berea"),
 	(10, "Silas Antiochan",   "Expense", "General Support", 210,  "Fuel and lodging on deputation"),
 	(5,  "Philip Evangelist", "Expense", "Vehicle Fund",    450,  "New tyres for the Land Cruiser"),
+]
+
+# Where the missionaries keep their money, Timothy's fund and gift page, gifts and expenses that name their
+# accounts, transfers, claims, statements for Paul's supporters, the agency's statements for Paul's last three
+# months, and accounts checked against their statements. A gift names its pledge or recurring gift by its giver.
+# Day offsets count from today; a statement's months count back from this one.
+_STEWARDSHIP_RECORDS = [
+	("Mit Stewardship Account", "account_name", [
+		{"missionary": "Paul of Tarsus",  "account_name": "Antioch Sending Society account", "account_type": "Agency", "institution": "Antioch Sending Society", "currency": "USD", "opening_balance": 1500, "opening_date": -200},
+		{"missionary": "Paul of Tarsus",  "account_name": "Bank of Corinth",                 "account_type": "Bank",   "institution": "Bank of Corinth", "last_four": "4410", "currency": "USD", "opening_balance": 300, "opening_date": -200},
+		{"missionary": "Paul of Tarsus",  "account_name": "Cash at home",                    "account_type": "Cash",   "currency": "USD"},
+		{"missionary": "Barnabas Levi",   "account_name": "Bank of Salamis",                 "account_type": "Bank",   "institution": "Bank of Salamis", "currency": "USD", "opening_balance": 800, "opening_date": -100},
+		{"missionary": "Timothy Judean", "account_name": "Bank of Ephesus", "account_type": "Bank", "institution": "Bank of Ephesus", "last_four": "0712", "currency": "USD", "opening_balance": 650, "opening_date": -200, "notes": "<p>Eunice can sign for it when Timothy travels.</p>"},
+	]),
+	("Mit Stewardship Fund", "fund_name", [
+		{"missionary": "Timothy Judean", "fund_name": "Evening School Fund", "description": "Books, lamps and rent for the evening school in Ephesus."},
+	]),
+	("Mit Stewardship Donation Page", "slug", [
+		{"missionary": "Timothy Judean", "title": "The evening school in Ephesus", "slug": "evening-school", "is_active": 1, "fund": "Evening School Fund", "goal_amount": 3000, "currency": "USD", "minimum_amount": 5, "allow_recurring": 1, "description": "<p>Help forty adults learn to read the Gospel of John.</p>", "thank_you_message": "<p>Thank you. A student will read because of your gift.</p>"},
+	]),
+	("Mit Stewardship Recurring Donation", "notes", [
+		{"missionary": "Timothy Judean", "supporter": "Phoebe of Cenchrea", "donation_page": "evening-school", "fund": "Evening School Fund", "amount": 25, "currency": "USD", "frequency": "Quarterly", "status": "Active", "start_date": -80, "next_payment_date": 11, "payment_method": "Bank Transfer", "notes": "For the books."},
+	]),
+	("Mit Stewardship Pledge", "notes", [
+		{"missionary": "Timothy Judean", "supporter": "Onesiphorus Ephesian", "fund": "Evening School Fund", "amount": 300, "currency": "USD", "frequency": "One-time", "status": "Ended", "start_date": -190, "end_date": -100, "notes": "A one-time promise for the lamps, given in full."},
+	]),
+	("Mit Stewardship Donation", "reference", [
+		{"missionary": "Paul of Tarsus", "supporter": "Aquila ben Pontus", "pledge": "Aquila ben Pontus", "fund": "General Support", "amount": 150, "currency": "USD", "donation_date": -4, "payment_method": "Bank Transfer", "deposited_to": "Bank of Corinth", "reference": "BOC-1204", "notes": "Sent to the bank here, not through the agency."},
+		{"missionary": "Timothy Judean", "supporter": "Phoebe of Cenchrea", "recurring_donation": "Phoebe of Cenchrea", "is_recurring": 1, "fund": "Evening School Fund", "amount": 25, "currency": "USD", "donation_date": -10, "payment_method": "Bank Transfer", "deposited_to": "Bank of Ephesus", "reference": "BOE-0310"},
+	]),
+	("Mit Stewardship Expense", "description", [
+		{"missionary": "Paul of Tarsus", "expense_date": -7, "category": "Housing", "amount": 300, "currency": "USD", "fund": "General Support", "paid_from": "Bank of Corinth", "description": "Rent for the house by the tentmakers' street"},
+		{"missionary": "Paul of Tarsus", "expense_date": -7, "category": "Office", "amount": 45, "currency": "USD", "fund": "General Support", "paid_from": "Bank of Corinth", "description": "Paper and ink"},
+		{"missionary": "Paul of Tarsus", "expense_date": -5, "category": "Family", "amount": 60, "currency": "USD", "fund": "General Support", "paid_from": "Cash at home", "description": "Food from the market"},
+		{"missionary": "Paul of Tarsus", "expense_date": -4, "category": "Ministry", "amount": 40, "currency": "USD", "fund": "Field Fund", "paid_from": "Cash at home", "description": "Bread and oil for the Sunday meal"},
+		{"missionary": "Barnabas Levi", "expense_date": -14, "category": "Insurance", "amount": 90, "currency": "USD", "fund": "General Support", "paid_from": "Bank of Salamis", "description": "Health insurance for the quarter"},
+		{"missionary": "Timothy Judean", "expense_date": -65, "category": "Office", "amount": 80, "currency": "USD", "fund": "Evening School Fund", "paid_from": "Bank of Ephesus", "description": "Lamps for the evening school"},
+		{"missionary": "Timothy Judean", "expense_date": -12, "category": "Ministry", "amount": 95, "currency": "USD", "fund": "Evening School Fund", "paid_from": "Bank of Ephesus", "description": "Primers for the reading class"},
+	]),
+	("Mit Stewardship Fund Transfer", "reason", [
+		{"missionary": "Paul of Tarsus", "transfer_date": -8, "reason": "Money for the month in Corinth", "amount": 400, "currency": "USD", "from_fund": "General Support", "to_fund": "Field Fund", "from_account": "Antioch Sending Society account", "to_account": "Bank of Corinth"},
+		{"missionary": "Paul of Tarsus", "transfer_date": -7, "reason": "Cash for the market", "amount": 150, "currency": "USD", "from_account": "Bank of Corinth", "to_account": "Cash at home", "notes": "Drawn at the bank by Aquila."},
+	]),
+	("Mit Stewardship Reimbursement", "claim_title", [
+		{"missionary": "Barnabas Levi",   "claim_title": "Cyprus journey costs", "paid_by": "Agency", "organization": "Antioch Sending Society", "status": "Paid", "sent_on": -30, "paid_on": -12, "currency": "USD", "deposited_to": "Bank of Salamis", "expenses": ["Travel", "Housing"]},
+		{"missionary": "Silas Antiochan", "claim_title": "Macedonia travel",      "paid_by": "Church", "church": "First Baptist Church of Antioch", "status": "Draft", "currency": "USD", "expenses": ["Travel"]},
+		{"missionary": "Timothy Judean", "claim_title": "Primers for the school", "paid_by": "Other", "payer_name": "Eunice of Lystra", "status": "Sent", "sent_on": -9, "currency": "USD", "notes": "<p>She offered to pay for the first class.</p>", "expenses": ["Ministry"]},
+	]),
+	("Mit Stewardship Giving Statement", "supporter", [
+		{"missionary": "Paul of Tarsus", "supporter": "Aquila ben Pontus", "from_date": -365, "to_date": 0, "status": "Draft", "message": "Thank you for your fellowship in the gospel this year."},
+		{"missionary": "Paul of Tarsus", "supporter": "Lydia of Thyatira", "from_date": -365, "to_date": 0, "status": "Sent",  "message": "Your gifts came at the right time. Thank you."},
+	]),
+	("Mit Stewardship Agency Statement", "from_date", [
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 1, "status": "Checked",    "support_received": 1700, "admin_fee": 170, "salary_paid": 1000, "currency": "USD"},
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 2, "status": "Questioned", "support_received": 600, "admin_fee": 60, "salary_paid": 300, "currency": "USD", "notes": "The gifts on this statement are not recorded here yet."},
+		{"missionary": "Paul of Tarsus", "organization": "Antioch Sending Society", "months_back": 3, "status": "Received", "support_received": 900, "admin_fee": 90, "salary_paid": 500, "other_deductions": 35, "currency": "USD"},
+	]),
+	# "off_by" is how far the statement is from the balance here on that day. Paul's agency account has none.
+	("Mit Stewardship Reconciliation", "account", [
+		{"missionary": "Paul of Tarsus", "account": "Bank of Corinth", "statement_date": -6,  "off_by": 45, "explanation": "The check to Achaia Net is not cashed yet."},
+		{"missionary": "Paul of Tarsus", "account": "Cash at home",    "statement_date": -2,  "off_by": 20, "notes": "<p>Counted twice. A gift may not be recorded yet.</p>"},
+		{"missionary": "Barnabas Levi",  "account": "Bank of Salamis", "statement_date": -10, "off_by": 0},
+	]),
+]
+
+# The web app's own pages, menu and banner, what visitors sent in, and what missionaries share there.
+# Loaded in this order, so the blocked domain is in place before its message arrives. A record
+# with a "missionary" key is looked up per missionary; "photos" are sample letter images.
+_WEB_APP_RECORDS = [
+	("Mit Web App Blocked Sender", "sender", [
+		{"sender": "@spam.example", "reason": "Sent offers through the contact form."},
+	]),
+	("Mit Web App Page", "route", [
+		{"page_title": "About us",         "route": "about",    "is_published": 1, "summary": "Who we are and the missionaries we send.", "cover_image": "road", "content": "<p>We are a fellowship of Baptist churches sending missionaries to plant churches where Christ is not yet named.</p>"},
+		{"page_title": "What we believe",  "route": "beliefs",  "is_published": 1, "summary": "The faith once delivered unto the saints.", "content": "<p>We believe the Bible is the inspired Word of God, and that salvation is by grace through faith in Christ alone.</p>"},
+		{"page_title": "Start a partnership", "route": "partner", "is_published": 0, "summary": "How a church can take on a missionary.", "content": "<p>A draft for the missions committee to finish.</p>"},
+	]),
+	("Mit Web App Menu Link", "label", [
+		{"label": "About us",         "location": "Header", "position": 1, "link_to": "Page",         "page": "about"},
+		{"label": "Give",             "location": "Header", "position": 2, "link_to": "Site Section", "section": "Give"},
+		{"label": "What we believe",  "location": "Footer", "position": 1, "link_to": "Page",         "page": "beliefs"},
+		{"label": "Church Directory", "location": "Footer", "position": 2, "link_to": "Site Section", "section": "Church Directory"},
+		{"label": "Missions conference", "location": "Footer", "position": 3, "link_to": "Address", "url": "https://berea.example.com/missions", "open_in_new_tab": 1},
+	]),
+	("Mit Web App Announcement", "message", [
+		{"message": "Missions conference at Berea this Sunday, 10 AM", "tone": "Notice", "starts_on": -2, "ends_on": 5, "link_label": "Find out more", "link_url": "https://berea.example.com/missions"},
+		{"message": "The Bible campaign passed half its goal. Thank you!", "tone": "Celebration", "starts_on": -12, "ends_on": -1},
+		{"message": "Run for the Ephesus school: choose who to cheer on", "tone": "Notice", "starts_on": -1, "ends_on": 20},
+	]),
+	("Mit Web App Contact Message", "email", [
+		{"sender_name": "Erastus of Corinth", "email": "erastus@example.com", "subject": "Taking on a missionary", "message": "Our church would like to support a missionary. Where do we start?"},
+		{"missionary": "Paul of Tarsus", "sender_name": "Gaius of Corinth", "email": "gaius@example.com", "subject": "A visit in the spring", "message": "Could you report to our church when you are home in the spring?", "status": "Replied", "replied_on": -1},
+		{"sender_name": "Best Deals", "email": "deals@spam.example", "subject": "Cheap followers", "message": "Buy followers for your church today."},
+		{"missionary": "Timothy Judean", "sender_name": "Phoebe of Cenchrea", "email": "phoebe@example.com", "phone": "+30 555 0170", "supporter": "Phoebe of Cenchrea", "subject": "Books for the school", "message": "May I send a box of primers with the team in the spring?", "notes": "Ask the team what the bags can hold."},
+	]),
+	("Mit Web App Subscription", "email", [
+		{"missionary": "Paul of Tarsus",  "full_name": "Tertius the Scribe", "email": "tertius@example.com", "status": "Confirmed"},
+		{"missionary": "Paul of Tarsus",  "full_name": "Erastus of Corinth", "email": "erastus@example.com"},
+		{"missionary": "Silas Antiochan", "full_name": "Sopater of Berea",   "email": "sopater@example.com", "status": "Confirmed"},
+		{"missionary": "Timothy Judean", "full_name": "Demas of Thessalonica", "email": "demas.reader@example.com", "status": "Unsubscribed", "unsubscribed_on": -5},
+	]),
+	("Mit Web App Story", "story_title", [
+		{"missionary": "Paul of Tarsus",    "story_title": "A household baptized in Corinth", "story_date": -9, "is_published": 1, "has_consent": 1, "project": "Corinth church plant", "cover_image": "harbour", "summary": "Crispus, the ruler of the synagogue, believed with all his house.", "story": "<p>Many of the Corinthians hearing believed, and were baptized.</p>"},
+		{"missionary": "Philip Evangelist", "story_title": "The first Bible class in Meroe",  "story_date": -4, "cover_image": "class", "summary": "Twelve men came on the first evening.", "story": "<p>Waiting for the men in the photo to agree before it is shared.</p>"},
+		{"missionary": "Timothy Judean", "story_title": "Damaris and her household", "story_date": -6, "is_published": 1, "has_consent": 1, "project": "Ephesus evening school", "decision": "Damaris", "baptism": "Damaris", "cover_image": "village", "summary": "She came for a checkup and stayed to hear the gospel.", "story": "<p>Her whole household came to the river to see her baptized.</p>"},
+	]),
+	("Mit Web App Gallery", "gallery_title", [
+		{"missionary": "Paul of Tarsus",  "gallery_title": "Corinth, this autumn", "gallery_date": -14, "is_published": 1, "description": "The city, the harbour and the market where Paul teaches.", "photos": [("harbour", "The harbour at Cenchreae"), ("market", "The market in Corinth"), ("hills", "The hills above the city")]},
+		{"missionary": "Silas Antiochan", "gallery_title": "On the road to Macedonia", "gallery_date": -20, "photos": [("road", "The road out of Antioch"), ("village", "A village where the team stayed")]},
+		{"missionary": "Timothy Judean", "gallery_title": "Evenings at the school", "gallery_date": -7, "is_published": 1, "campaign": "Run for the Ephesus school", "trip": "Ephesus Outreach", "description": "The reading class and the street outside.", "photos": [("class", "The reading class"), ("market", "The street by the school")]},
+	]),
+	("Mit Web App Campaign Update", "update_title", [
+		{"campaign": "A Bible for every new believer", "update_title": "The first 100 Bibles are printed", "posted_on": -1, "image": "class", "update": "<p>The printer in Addis Ababa finished the first 100 this week.</p>"},
+	]),
+	("Mit Web App Campaign Match", "matcher_name", [
+		{"campaign": "A meeting place in Corinth", "matcher_name": "A friend in Berea",   "cap": 1000, "match_ratio": 1, "starts_on": -30, "currency": "USD"},
+		{"campaign": "A meeting place in Corinth", "matcher_name": "The Antioch elders", "cap": 500,  "match_ratio": 1, "starts_on": -30, "currency": "USD"},
+		{"campaign": "A meeting place in Corinth", "matcher_name": "Lydia's household", "supporter": "Lydia of Thyatira", "cap": 300, "match_ratio": 0.5, "starts_on": -10, "currency": "USD", "notes": "She will send it to the bank when the match is met."},
+	]),
+	("Mit Web App Short Link", "slug", [
+		{"missionary": "Paul of Tarsus",  "slug": "paul",       "link_to": "Missionary Profile", "profile_page": "Paul of Tarsus"},
+		{"missionary": "Silas Antiochan", "slug": "give-silas", "link_to": "Gift Page",          "donation_page": "send-silas"},
+		{"slug": "about", "link_to": "Page", "page": "about"},
+		{"missionary": "Timothy Judean", "slug": "run", "link_to": "Campaign", "campaign": "Run for the Ephesus school"},
+		{"slug": "conference", "link_to": "Address", "url": "https://berea.example.com/missions"},
+	]),
+	("Mit Web App Endorsement", "endorser_name", [
+		{"missionary": "Paul of Tarsus",  "endorser_name": "Sopater",              "endorser_role": "Pastor",                 "church": "Berea Baptist Church", "status": "Approved", "given_on": -40, "quote": "Paul reasoned with us out of the scriptures, and our church has prayed for him every week since."},
+		{"missionary": "Silas Antiochan", "endorser_name": "Jason of Thessalonica", "endorser_role": "Missions committee chair", "given_on": -3, "quote": "Silas stood with us when the city was in an uproar. We commend him to every church."},
+		{"missionary": "Timothy Judean", "endorser_name": "John", "endorser_role": "Pastor", "church": "Ephesus Baptist Church", "status": "Approved", "given_on": -15, "photo": "hills", "quote": "Timothy cares for our people as his own family."},
+	]),
+	("Mit Web App Fundraiser", "fundraiser_name", [
+		{"campaign": "Run for the Ephesus school", "fundraiser_name": "The Tuesday reading class", "status": "Active", "started_on": -12, "goal_amount": 500, "currency": "USD", "photo": "class", "message": "<p>We learned to read here. Now we run so that others can.</p>"},
+		{"campaign": "Run for the Ephesus school", "fundraiser_name": "Phoebe and friends", "supporter": "Phoebe of Cenchrea", "status": "Active", "started_on": -9, "goal_amount": 300, "currency": "USD", "message": "<p>Five of us will walk from Cenchrea to Corinth.</p>"},
+		{"campaign": "Run for the Ephesus school", "fundraiser_name": "The harbor youth", "started_on": -1, "goal_amount": 250, "currency": "USD", "notes": "Call their leader before approving."},
+	]),
+	("Mit Stewardship Donation", "reference", [
+		{"missionary": "Timothy Judean", "supporter": "Phoebe of Cenchrea", "fundraiser": "Phoebe and friends", "fund": "Evening School Fund", "amount": 120, "currency": "USD", "donation_date": -6, "payment_method": "Bank Transfer", "deposited_to": "Bank of Ephesus", "reference": "RUN-0001"},
+		{"missionary": "Timothy Judean", "supporter": "Onesiphorus Ephesian", "fundraiser": "The Tuesday reading class", "fund": "Evening School Fund", "amount": 200, "currency": "USD", "donation_date": -4, "payment_method": "Cash", "deposited_to": "Bank of Ephesus", "reference": "RUN-0002"},
+		{"missionary": "Timothy Judean", "supporter": "Phoebe of Cenchrea", "fundraiser": "The Tuesday reading class", "fund": "Evening School Fund", "amount": 60, "currency": "USD", "donation_date": -2, "payment_method": "Bank Transfer", "deposited_to": "Bank of Ephesus", "reference": "RUN-0003"},
+	]),
 ]
 
 # What missionaries share about the sample churches: the original listing (Info & Sources), the updates
@@ -1032,6 +1704,15 @@ _CHURCH_SHARED = {
 		[],
 	),
 }
+
+
+# Questions to the office. asked_by names a login in _MISSIONARY_LOGINS, faq a question in the FAQ.
+_HELP_REQUESTS = [
+	{"asked_by": "paul@example.com", "question": "How do I share one gift between two funds?", "about": "Stewardship", "asked_on": -1, "details": "A supporter sent one check for General Support and for the Corinth work."},
+	{"asked_by": "silas@example.com", "question": "Can two churches share one visit?", "about": "Deputation", "asked_on": -2, "details": "Two churches in Berea want to meet together on the same evening."},
+	{"asked_by": "paul@example.com", "question": "Can I sell the tents I make through the app?", "about": "Tentmaker", "asked_on": -9, "status": "Answered", "answer": "<p>Not yet. For now, post them in the Marketplace and take the payment yourself.</p>", "answered_by": "Administrator", "answered_on": -8, "faq": "Can I sell my handcrafts through the app?"},
+	{"asked_by": "silas@example.com", "question": "How do I change my password?", "about": "Other", "asked_on": -20, "status": "Closed", "answer": "<p>Open My Settings from your picture, then choose Change Password.</p>", "answered_by": "Administrator", "answered_on": -20},
+]
 
 
 def load_sample_data() -> None:
@@ -1089,6 +1770,7 @@ def load_sample_data() -> None:
 	_ensure_prayer_commitments()
 	_ensure_prayer_calendars()
 	_ensure_listings()
+	_ensure_marketplace_records()
 	_ensure_accommodations()
 	_ensure_meeting_requests()
 	_ensure_contact_logs()
@@ -1103,10 +1785,15 @@ def load_sample_data() -> None:
 	_ensure_directory_lists()
 	_ensure_missionary_records()
 	_ensure_list_records()
+	_ensure_outreach_records()
+	_ensure_funds()
 	_ensure_stewardship_plans()
+	_ensure_stewardship_records()
+	_ensure_web_app_records()
 	_ensure_teams(org)
 	_ensure_tentmakers(org)
 	_ensure_missionary_logins()
+	_ensure_help_requests()
 	_ensure_church_shared()
 	frappe.db.commit()
 
@@ -1149,6 +1836,26 @@ def _supporter(full_name: str | None) -> str | None:
 	return full_name and frappe.db.get_value("Mit Contacts Supporter", {"full_name": full_name}, "name")
 
 
+def _trip(trip_name: str) -> str | None:
+	"""Resolve a sample trip's name to its record name."""
+	return frappe.db.get_value("Mit Trips", {"trip_name": trip_name})
+
+
+def _fund(fund_name: str | None) -> str | None:
+	"""Resolve a sample fund's name to its record name."""
+	return fund_name and frappe.db.get_value("Mit Stewardship Fund", {"fund_name": fund_name})
+
+
+def _letter(title: str) -> str | None:
+	"""Resolve a sample prayer letter's title to its record name."""
+	return frappe.db.get_value("Mit Correspondence Prayer Letter", {"title": title})
+
+
+def _web_campaign(campaign_name: str | None) -> str | None:
+	"""Resolve a sample web app campaign's name to its record name."""
+	return campaign_name and frappe.db.get_value("Mit Web App Campaign", {"campaign_name": campaign_name})
+
+
 def _ensure_supporters(org: str) -> None:
 	for full, first, last, missionary, stage, _amount in _SUPPORTERS:
 		if _supporter(full):
@@ -1180,7 +1887,7 @@ def _ensure_pledges() -> None:
 				"doctype": "Mit Stewardship Pledge",
 				"supporter": _supporter(full),
 				"missionary": _missionary(missionary),
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"frequency": "Monthly",
 				"status": "Giving",
@@ -1200,7 +1907,7 @@ def _ensure_recurring_donations() -> None:
 				"doctype": "Mit Stewardship Recurring Donation",
 				"supporter": _supporter(full),
 				"missionary": _missionary(row[3]),
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": row[5],
 				"frequency": "Monthly",
 				"status": "Active",
@@ -1224,7 +1931,7 @@ def _ensure_donations() -> None:
 					"doctype": "Mit Stewardship Donation",
 					"supporter": _supporter(full),
 					"missionary": _missionary(missionary),
-					"fund": "General Support",
+					"fund": _fund("General Support"),
 					"amount": amount,
 					"donation_date": add_days(today(), offset),
 					"payment_method": "Online" if i % 2 == 0 else "Check",
@@ -1235,7 +1942,8 @@ def _ensure_donations() -> None:
 
 def _ensure_trips() -> None:
 	for t in _TRIPS:
-		if frappe.db.exists("Mit Trips", t["trip_name"]):
+		if _trip(t["trip_name"]):
+			_fill_public_trip(t)
 			continue
 		frappe.get_doc(
 			{
@@ -1243,6 +1951,9 @@ def _ensure_trips() -> None:
 				"trip_name": t["trip_name"],
 				"status": t["status"],
 				"destination": t["destination"],
+				"destination_country": t["country"],
+				"visibility": t["visibility"],
+				"description": t["description"],
 				"missionary": _missionary(t["missionary"]),
 				"total_goal": t["total_goal"],
 				"start_date": add_days(today(), t["start"]),
@@ -1251,8 +1962,19 @@ def _ensure_trips() -> None:
 		).insert(ignore_permissions=True)
 
 
+def _fill_public_trip(t: dict) -> None:
+	"""Give a sample trip from before trips had a country its country, visibility and description."""
+	trip = frappe.get_doc("Mit Trips", _trip(t["trip_name"]))
+	if trip.destination_country:
+		return
+	trip.update({"destination_country": t["country"], "visibility": t["visibility"]})
+	trip.description = trip.description or t["description"]
+	trip.save(ignore_permissions=True)
+
+
 def _ensure_trip_applications() -> None:
-	for name, email, trip, status in _APPLICANTS:
+	for name, email, trip_name, status in _APPLICANTS:
+		trip = _trip(trip_name)
 		if frappe.db.exists("Mit Trips Application", {"applicant_name": name, "trip": trip}):
 			continue
 		frappe.get_doc(
@@ -1285,9 +2007,9 @@ def _ensure_trip_requirements() -> None:
 def _plan_trips() -> None:
 	"""Give each sample trip its map pin, requirements and itinerary, unless it has an itinerary already."""
 	for trip_name, ((lat, lng), required, stops) in _TRIP_PLANS.items():
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		trip = frappe.get_doc("Mit Trips", trip_name)
+		trip = frappe.get_doc("Mit Trips", _trip(trip_name))
 		if trip.get("itinerary"):
 			continue
 		trip.location = trip.location or _geojson(lat, lng)
@@ -1311,15 +2033,15 @@ def _plan_trips() -> None:
 def _ensure_trip_team() -> None:
 	"""The sample teams, each person with their trip's requirements at a different stage."""
 	for trip_name, name, status, goal, met in _TRIP_TEAM:
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		if frappe.db.exists("Mit Trips Participant", {"trip": trip_name, "full_name": name}):
+		if frappe.db.exists("Mit Trips Participant", {"trip": _trip(trip_name), "full_name": name}):
 			continue
-		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		start = frappe.db.get_value("Mit Trips", _trip(trip_name), "start_date")
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Participant",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"full_name": name,
 				"status": status,
 				"fundraising_goal": goal,
@@ -1338,9 +2060,9 @@ def _ensure_trip_team() -> None:
 def _budget_trips() -> None:
 	"""Give each sample trip its budget and payment schedule, unless it has a budget already."""
 	for trip_name, (size, lines, payments) in _TRIP_BUDGETS.items():
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		trip = frappe.get_doc("Mit Trips", trip_name)
+		trip = frappe.get_doc("Mit Trips", _trip(trip_name))
 		if trip.get("budget"):
 			continue
 		trip.team_size = size
@@ -1354,7 +2076,7 @@ def _budget_trips() -> None:
 
 def _ensure_trip_gifts() -> None:
 	for trip_name, member, giver, amount in _TRIP_GIFTS:
-		participant = frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": member})
+		participant = frappe.db.get_value("Mit Trips Participant", {"trip": _trip(trip_name), "full_name": member})
 		ref = f"trip-{participant}-{giver}"
 		if not participant or frappe.db.exists("Mit Stewardship Donation", {"reference": ref}):
 			continue
@@ -1362,12 +2084,12 @@ def _ensure_trip_gifts() -> None:
 			{
 				"doctype": "Mit Stewardship Donation",
 				"supporter": _supporter(giver),
-				"missionary": frappe.db.get_value("Mit Trips", trip_name, "missionary"),
-				"fund": "General Support",
+				"missionary": frappe.db.get_value("Mit Trips", _trip(trip_name), "missionary"),
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"donation_date": add_days(today(), -15),
 				"payment_method": "Online",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"trip_participant": participant,
 				"reference": ref,
 			}
@@ -1376,15 +2098,15 @@ def _ensure_trip_gifts() -> None:
 
 def _ensure_trip_spending() -> None:
 	for trip_name, category, amount, offset, what in _TRIP_SPENDING:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Stewardship Expense", {"trip": trip_name, "description": what}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Stewardship Expense", {"trip": _trip(trip_name), "description": what}
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Stewardship Expense",
-				"missionary": frappe.db.get_value("Mit Trips", trip_name, "missionary"),
-				"trip": trip_name,
+				"missionary": frappe.db.get_value("Mit Trips", _trip(trip_name), "missionary"),
+				"trip": _trip(trip_name),
 				"category": category,
 				"amount": amount,
 				"expense_date": add_days(today(), offset),
@@ -1410,17 +2132,17 @@ def _ensure_trip_travel() -> None:
 
 def _ensure_trip_updates() -> None:
 	for title, trip_name, writer, offset, status, publish, cover, intro, blocks in _TRIP_UPDATES:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Update", {"title": title, "trip": trip_name}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Update", {"title": title, "trip": _trip(trip_name)}
 		):
 			continue
 		doc = frappe.get_doc(
 			{
 				"doctype": "Mit Trips Update",
 				"title": title,
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"participant": writer
-				and frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": writer}),
+				and frappe.db.get_value("Mit Trips Participant", {"trip": _trip(trip_name), "full_name": writer}),
 				"update_date": add_days(today(), offset),
 				"status": status,
 				"publish_on_web": publish,
@@ -1435,16 +2157,16 @@ def _ensure_trip_updates() -> None:
 
 def _ensure_trip_reports() -> None:
 	for trip_name, (status, photo, figures, summary, testimonies, lessons) in _TRIP_REPORTS.items():
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Report", {"trip": trip_name}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Report", {"trip": _trip(trip_name)}
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Report",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"status": status,
-				"report_date": add_days(frappe.db.get_value("Mit Trips", trip_name, "end_date"), 3),
+				"report_date": add_days(frappe.db.get_value("Mit Trips", _trip(trip_name), "end_date"), 3),
 				"cover_photo": _LETTER_IMAGE.format(photo),
 				"figures": [{"measure": m, "value": v, "notes": n} for m, v, n in figures],
 				"summary": summary,
@@ -1458,14 +2180,14 @@ def _ensure_trip_meetings() -> None:
 	"""The sample team meetings; Team Training takes three, so no one has met it yet."""
 	frappe.db.set_value("Mit Trips Requirement", "Team Training", "meetings_needed", 3)
 	for trip_name, title, kind, offset, status, requirement, came in _TRIP_MEETINGS:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Meeting", {"trip": trip_name, "title": title}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Meeting", {"trip": _trip(trip_name), "title": title}
 		):
 			continue
 		doc = frappe.get_doc(
 			{
 				"doctype": "Mit Trips Meeting",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"title": title,
 				"meeting_type": kind,
 				"status": status,
@@ -1477,7 +2199,7 @@ def _ensure_trip_meetings() -> None:
 		)
 		for person in frappe.get_all(
 			"Mit Trips Participant",
-			filters={"trip": trip_name},
+			filters={"trip": _trip(trip_name)},
 			fields=["name", "full_name"],
 			order_by="full_name",
 		):
@@ -1487,17 +2209,17 @@ def _ensure_trip_meetings() -> None:
 
 def _ensure_trip_incidents() -> None:
 	for trip_name, member, kind, severity, status, day, where, what, done in _TRIP_INCIDENTS:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Incident", {"trip": trip_name, "description": what}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Incident", {"trip": _trip(trip_name), "description": what}
 		):
 			continue
-		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		start = frappe.db.get_value("Mit Trips", _trip(trip_name), "start_date")
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Incident",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"participant": member
-				and frappe.db.get_value("Mit Trips Participant", {"trip": trip_name, "full_name": member}),
+				and frappe.db.get_value("Mit Trips Participant", {"trip": _trip(trip_name), "full_name": member}),
 				"incident_type": kind,
 				"severity": severity,
 				"status": status,
@@ -1524,15 +2246,15 @@ def _ensure_trip_logistics() -> None:
 			}
 		).insert(ignore_permissions=True)
 	for trip_name, (host, carriers, duties, rooms) in _TRIP_LOGISTICS.items():
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		trip = frappe.get_doc("Mit Trips", trip_name)
+		trip = frappe.get_doc("Mit Trips", _trip(trip_name))
 		if trip.get("duties"):
 			continue
 		team = dict(
 			frappe.get_all(
 				"Mit Trips Participant",
-				filters={"trip": trip_name},
+				filters={"trip": _trip(trip_name)},
 				fields=["full_name", "name"],
 				as_list=True,
 			)
@@ -1578,12 +2300,12 @@ def _ensure_trip_feedback() -> None:
 
 
 def _team_member(trip_name: str | None, full_name: str) -> str | None:
-	filters = {"full_name": full_name, **({"trip": trip_name} if trip_name else {})}
+	filters = {"full_name": full_name, **({"trip": _trip(trip_name)} if trip_name else {})}
 	return frappe.db.get_value("Mit Trips Participant", filters)
 
 
 def _trip_time(trip_name: str, when: tuple) -> str | None:
-	start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+	start = frappe.db.get_value("Mit Trips", _trip(trip_name), "start_date")
 	return f"{add_days(start, when[0])} {when[1]}:00" if start else None
 
 
@@ -1620,9 +2342,9 @@ def _ensure_trip_prayer_partners() -> None:
 def _ensure_trip_emergency_plans() -> None:
 	"""Fill the emergency plan on the sample trips that have none yet."""
 	for trip_name, (values, tree) in _TRIP_EMERGENCY_PLANS.items():
-		if not frappe.db.exists("Mit Trips", trip_name):
+		if not _trip(trip_name):
 			continue
-		trip = frappe.get_doc("Mit Trips", trip_name)
+		trip = frappe.get_doc("Mit Trips", _trip(trip_name))
 		if trip.hospital_name:
 			continue
 		trip.update(values)
@@ -1636,14 +2358,14 @@ def _ensure_trip_emergency_plans() -> None:
 
 def _ensure_trip_flights() -> None:
 	for trip_name, direction, status, airline, ref, ticket_by, fare, legs, people in _TRIP_FLIGHTS:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
+		if not _trip(trip_name) or frappe.db.exists(
 			"Mit Trips Flight", {"booking_reference": ref}
 		):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Flight",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"direction": direction,
 				"status": status,
 				"airline": airline,
@@ -1667,15 +2389,15 @@ def _ensure_trip_flights() -> None:
 
 def _ensure_trip_activities() -> None:
 	for trip_name, title, kind, status, day, place, leader, scripture, plan, materials in _TRIP_ACTIVITIES:
-		if not frappe.db.exists("Mit Trips", trip_name) or frappe.db.exists(
-			"Mit Trips Activity", {"trip": trip_name, "title": title}
+		if not _trip(trip_name) or frappe.db.exists(
+			"Mit Trips Activity", {"trip": _trip(trip_name), "title": title}
 		):
 			continue
-		start = frappe.db.get_value("Mit Trips", trip_name, "start_date")
+		start = frappe.db.get_value("Mit Trips", _trip(trip_name), "start_date")
 		frappe.get_doc(
 			{
 				"doctype": "Mit Trips Activity",
-				"trip": trip_name,
+				"trip": _trip(trip_name),
 				"title": title,
 				"activity_type": kind,
 				"status": status,
@@ -1691,7 +2413,7 @@ def _ensure_trip_activities() -> None:
 
 def _ensure_prayer_letters() -> None:
 	for title, missionary, offset, status in _PRAYER_LETTERS:
-		if not frappe.db.exists("Mit Correspondence Prayer Letter", title):
+		if not _letter(title):
 			frappe.get_doc(
 				{
 					"doctype": "Mit Correspondence Prayer Letter",
@@ -1766,7 +2488,7 @@ def _fill_letter(title: str) -> None:
 	"""Write the letter's blocks with the letter editor, unless it has blocks already."""
 	if title not in _LETTER_BODIES:
 		return
-	letter = frappe.get_doc("Mit Correspondence Prayer Letter", title)
+	letter = frappe.get_doc("Mit Correspondence Prayer Letter", _letter(title))
 	if letter.get("blocks"):
 		return
 	cover, publish, intro, blocks = _LETTER_BODIES[title]
@@ -1784,7 +2506,7 @@ def _fill_letter(title: str) -> None:
 
 def _ensure_letter_look() -> None:
 	"""The organization's letter look and the missionaries' own styles, unless a look is set already."""
-	settings = frappe.get_single("Mit Configs Editor")
+	settings = frappe.get_single("Mit Configs Settings")
 	if settings.display_name:
 		return
 	settings.update(_LETTER_LOOK)
@@ -1829,7 +2551,7 @@ _LETTER_GROUPS = [
 
 def _ensure_letter_blocks() -> None:
 	"""A few saved blocks on the Blocks tab, unless some are there already."""
-	settings = frappe.get_single("Mit Configs Editor")
+	settings = frappe.get_single("Mit Configs Settings")
 	if any(not row.is_standard for row in settings.palette):
 		return
 	settings.add_standard_blocks()  # the standard blocks first, then these
@@ -1951,7 +2673,7 @@ def _ensure_email_campaigns() -> None:
 	"""A scheduled campaign for a missionary whose sample supporters gave no email consent, so it shows
 	on the calendar but can never email anyone."""
 	for title, missionary, offset in _EMAIL_CAMPAIGNS:
-		if frappe.db.exists("Mit Correspondence Email Campaign", title):
+		if frappe.db.exists("Mit Correspondence Email Campaign", {"title": title}):
 			continue
 		frappe.get_doc(
 			{
@@ -1967,15 +2689,16 @@ def _ensure_email_campaigns() -> None:
 
 
 def _ensure_furloughs() -> None:
-	for missionary, start, end in _FURLOUGHS:
-		if frappe.db.exists("Mit Furlough", {"missionary": _missionary(missionary), "status": "Planned"}):
+	for missionary, status, start, end, home_base in _FURLOUGHS:
+		if frappe.db.exists("Mit Furlough", {"missionary": _missionary(missionary), "status": status}):
 			continue
 		frappe.get_doc(
 			{
 				"doctype": "Mit Furlough",
 				"missionary": _missionary(missionary),
-				"status": "Planned",
+				"status": status,
 				"furlough_type": "Scheduled",
+				"home_base": home_base,
 				"start_date": add_days(today(), start),
 				"end_date": add_days(today(), end),
 			}
@@ -2026,7 +2749,7 @@ def _ensure_gift_pages() -> None:
 	for missionary, title, slug, goal, recurring in _GIFT_PAGES:
 		if not _missionary(missionary):
 			continue
-		if frappe.db.exists("Mit Stewardship Donation Page", title) or frappe.db.exists(
+		if frappe.db.exists("Mit Stewardship Donation Page", {"title": title}) or frappe.db.exists(
 			"Mit Stewardship Donation Page", {"slug": slug}
 		):
 			continue
@@ -2037,7 +2760,7 @@ def _ensure_gift_pages() -> None:
 				"missionary": _missionary(missionary),
 				"slug": slug,
 				"is_active": 1,
-				"fund": "General Support" if frappe.db.exists("Mit Stewardship Fund", "General Support") else None,
+				"fund": _fund("General Support"),
 				"goal_amount": goal,
 				"currency": "USD" if frappe.db.exists("Currency", "USD") else None,
 				"allow_recurring": recurring,
@@ -2047,8 +2770,8 @@ def _ensure_gift_pages() -> None:
 
 
 def _ensure_campaigns() -> None:
-	for name, missionary, campaign_type, goal, ends in _CAMPAIGNS:
-		if frappe.db.exists("Mit Web App Campaign", name):
+	for name, missionary, campaign_type, goal, ends, description in _CAMPAIGNS:
+		if _web_campaign(name):
 			continue
 		frappe.get_doc(
 			{
@@ -2060,6 +2783,7 @@ def _ensure_campaigns() -> None:
 				"start_date": today(),
 				"end_date": add_days(today(), ends),
 				"goal_amount": goal,
+				"description": description,
 			}
 		).insert(ignore_permissions=True)
 
@@ -2079,13 +2803,13 @@ def _ensure_page_gifts() -> None:
 				"doctype": "Mit Stewardship Donation",
 				"supporter": _supporter(supporter),
 				"missionary": page.missionary,
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"currency": page.currency,
 				"donation_date": add_days(today(), offset),
 				"payment_method": "Online",
 				"donation_page": page.name,
-				"campaign": campaign if campaign and frappe.db.exists("Mit Web App Campaign", campaign) else None,
+				"campaign": _web_campaign(campaign),
 				"reference": ref,
 			}
 		).insert(ignore_permissions=True)
@@ -2444,6 +3168,78 @@ def _ensure_listings() -> None:
 		).insert(ignore_permissions=True)
 
 
+def _ensure_marketplace_records() -> None:
+	"""The sample records in _MARKETPLACE_RECORDS, with each link looked up by name, and each sample
+	listing linked to the provider its Offered By names."""
+	lookups = {
+		"missionary": _missionary,
+		"church": _church_name,
+		"provider": lambda name: frappe.db.get_value("Mit Marketplace Provider", {"provider_name": name}),
+		"listing": lambda name: frappe.db.get_value("Mit Marketplace Listing", {"listing_title": name}),
+		"good": lambda name: frappe.db.get_value("Mit Marketplace Good", {"item_name": name}),
+		"event": lambda name: frappe.db.get_value("Mit Marketplace Event", {"event_name": name}),
+		"need": lambda name: frappe.db.get_value("Mit Marketplace Need", {"need_title": name}),
+	}
+	for doctype, key, rows in _MARKETPLACE_RECORDS:
+		for row in rows:
+			if frappe.db.exists(doctype, {key: row[key]}):
+				continue
+			data = {
+				field: lookups[field](value) if field in lookups else _day(field, value)
+				for field, value in row.items()
+			}
+			if any(row.get(field) and not data.get(field) for field in lookups):
+				continue
+			if "rating" in data:
+				data["rating"] = data["rating"] / 5
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+	for provider, provider_name in frappe.get_all(
+		"Mit Marketplace Provider", fields=["name", "provider_name"], as_list=True
+	):
+		for listing in frappe.get_all(
+			"Mit Marketplace Listing", {"offered_by": provider_name, "provider": ["is", "not set"]}, pluck="name"
+		):
+			frappe.db.set_value("Mit Marketplace Listing", listing, "provider", provider)
+
+
+def _ensure_outreach_records() -> None:
+	"""The sample records in _OUTREACH_RECORDS, with each link looked up by its title."""
+	titles = {
+		"project": ("Mit Outreach Project", "project_name"),
+		"target_area": ("Mit Outreach Target Area", "area_name"),
+		"lesson": ("Mit Outreach Lesson", "lesson_title"),
+		"current_lesson": ("Mit Outreach Lesson", "lesson_title"),
+		"national_leader": ("Mit Outreach National Leader", "leader_name"),
+		"group": ("Mit Outreach Group", "group_name"),
+		"campaign": ("Mit Outreach Campaign", "campaign_name"),
+		"decision": ("Mit Outreach Decision", "person_name"),
+		"activity": ("Mit Outreach Activity", "activity_name"),
+	}
+	lookups = {"missionary": _missionary, "partner_missionary": _missionary, "church": _church_name}
+	for field, (doctype, title) in titles.items():
+		lookups[field] = lambda name, doctype=doctype, title=title: frappe.db.get_value(doctype, {title: name})
+	for doctype, key, rows in _OUTREACH_RECORDS:
+		keys = (key,) if isinstance(key, str) else key
+		for row in rows:
+			if frappe.db.exists(doctype, {field: row[field] for field in keys}):
+				continue
+			data = {
+				field: lookups[field](value) if field in lookups else _day(field, value)
+				for field, value in row.items()
+			}
+			if any(row.get(field) and not data.get(field) for field in lookups):
+				continue
+			for table in ("members", "attendees"):
+				# New rows, so the constant keeps the names for the next load.
+				data[table] = [
+					{field: _day(field, value) for field, value in child.items()} for child in data.get(table, [])
+				]
+				for child in data[table]:
+					if child.get("national_leader"):
+						child["national_leader"] = lookups["national_leader"](child["national_leader"])
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+
+
 # --- Deputation ---------------------------------------------------------------------------------
 
 
@@ -2610,7 +3406,7 @@ def _ensure_church_pledges() -> None:
 				"supporter": _supporter(supporter),
 				"missionary": _missionary(missionary),
 				"church": _church_name(church_name),
-				"fund": "General Support",
+				"fund": _fund("General Support"),
 				"amount": amount,
 				"frequency": frequency,
 				"status": status,
@@ -2769,16 +3565,29 @@ def _ensure_support_goals() -> None:
 
 
 def _ensure_missionary_records() -> None:
+	"""The sample records in _MISSIONARY_RECORDS. A list told apart by a date loads only for a missionary who
+	has none of it yet: the sample dates move with today, so a load on a later day would not find its rows."""
 	for doctype, key, rows in _MISSIONARY_RECORDS:
+		is_dated = _day(key, 0) != 0
+		loaded = set(frappe.get_all(doctype, pluck="missionary")) if is_dated else set()
 		for row in rows:
 			missionary = _missionary(row["missionary"])
-			if not missionary or frappe.db.exists(doctype, {"missionary": missionary, key: _day(key, row[key])}):
+			if not missionary or missionary in loaded:
+				continue
+			if not is_dated and frappe.db.exists(doctype, {"missionary": missionary, key: row[key]}):
 				continue
 			data = {field: _day(field, value) for field, value in row.items()}
 			for field in ("institution", "language_school"):
 				if data.get(field):
 					data[field] = _institution(data[field])
-			frappe.get_doc({"doctype": doctype, **data, "missionary": missionary}).insert(ignore_permissions=True)
+			for field, find in _MISSIONARY_RECORD_LINKS.items():
+				if data.get(field):
+					data[field] = find(missionary, data[field])
+			# Insert sets the owner to the person loading the data, so a record a missionary wrote gets theirs after.
+			owner = data.pop("owner", None)
+			doc = frappe.get_doc({"doctype": doctype, **data, "missionary": missionary}).insert(ignore_permissions=True)
+			if owner:
+				doc.db_set("owner", owner, update_modified=False)
 
 
 def _ensure_list_records() -> None:
@@ -2789,7 +3598,26 @@ def _ensure_list_records() -> None:
 		"church": _church_name,
 		"project": lambda name: frappe.db.get_value("Mit Outreach Project", {"project_name": name}),
 		"prayer_team": lambda name: frappe.db.get_value("Mit Prayer Team", {"team_name": name}),
+		"prayer_request": lambda title: frappe.db.get_value("Mit Prayer Request", {"request_title": title}),
+		"people_group": lambda name: frappe.db.get_value("Mit Prayer People Group", {"people_name": name}),
+		"attendees": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
+		"participants": lambda rows: [{**row, "supporter": _supporter(row.get("supporter"))} for row in rows],
+		"mailing_list": lambda name: frappe.db.get_value("Mit Correspondence Mailing List", {"list_name": name}),
+		"trip": _trip,
+		"shipment": lambda name: frappe.db.get_value("Mit Furlough Shipment", {"shipment_name": name}),
+		"need_by": lambda days: add_days(today(), days),
+		"uses": lambda rows: [{field: _day(field, value) for field, value in row.items()} for row in rows],
 		"schedule": lambda name: frappe.db.get_value("Mit Deputation Schedule", {"schedule_name": name}),
+		"furlough": lambda name: frappe.db.get_value("Mit Furlough", {"missionary": _missionary(name)}),
+		"care_provider": lambda name: frappe.db.get_value(
+			"Mit Directory Member Care Provider", {"provider_name": name}
+		),
+		"giver": lambda name: frappe.db.get_value("Mit Contacts All", {"contact_name": name}),
+		"members": lambda names: [
+			{"member": member}
+			for member in (frappe.db.get_value("Mit Contacts All", {"contact_name": name}) for name in names)
+			if member
+		],
 	}
 	for doctype, key, rows in _LIST_RECORDS:
 		for row in rows:
@@ -2806,8 +3634,133 @@ def _ensure_list_records() -> None:
 			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
 
 
+def _account(account_name: str) -> str | None:
+	"""Resolve a sample account's name to its ACCT-##### record name."""
+	return frappe.db.get_value("Mit Stewardship Account", {"account_name": account_name})
+
+
+def _ensure_stewardship_records() -> None:
+	"""The sample records in _STEWARDSHIP_RECORDS, each with its links looked up by name. A claim takes the
+	missionary's expenses of the categories it names; a statement covers a whole month. Paul's gifts are
+	then deposited in his agency account, which posts them to it."""
+	lookups = {
+		"missionary": _missionary,
+		"supporter": _supporter,
+		"church": _church_name,
+		"fund": _fund,
+		"from_fund": _fund,
+		"to_fund": _fund,
+		"from_account": _account,
+		"to_account": _account,
+		"deposited_to": _account,
+		"account": _account,
+		"paid_from": _account,
+		"donation_page": lambda slug: frappe.db.get_value("Mit Stewardship Donation Page", {"slug": slug}),
+		"pledge": lambda giver: frappe.db.get_value(
+			"Mit Stewardship Pledge", {"supporter": _supporter(giver), "status": "Giving"}
+		),
+		"recurring_donation": lambda giver: frappe.db.get_value(
+			"Mit Stewardship Recurring Donation", {"supporter": _supporter(giver), "status": "Active"}
+		),
+	}
+	for doctype, key, rows in _STEWARDSHIP_RECORDS:
+		for row in rows:
+			data = {
+				field: lookups[field](value) if field in lookups else _day(field, value)
+				for field, value in row.items()
+			}
+			if any(row.get(field) and not data.get(field) for field in lookups):
+				continue
+			if "months_back" in data:
+				start = add_months(getdate(today()).replace(day=1), -data.pop("months_back"))
+				data.update(from_date=start, to_date=add_days(add_months(start, 1), -1))
+			if "off_by" in data:
+				balance = get_balance(get_account(data["account"]), data["statement_date"])[0]
+				data["statement_balance"] = balance + data.pop("off_by")
+			if "expenses" in data:
+				data["expenses"] = [
+					{"expense": name}
+					for category in data["expenses"]
+					for name in frappe.get_all(
+						"Mit Stewardship Expense",
+						{"missionary": data["missionary"], "category": category},
+						pluck="name",
+						limit=1,
+					)
+				]
+			if frappe.db.exists(doctype, {"missionary": data["missionary"], key: data[key]}):
+				continue
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+	paul, agency = _missionary("Paul of Tarsus"), _account("Antioch Sending Society account")
+	for name in frappe.get_all(
+		"Mit Stewardship Donation", {"missionary": paul, "deposited_to": ["is", "not set"]}, pluck="name"
+	):
+		gift = frappe.get_doc("Mit Stewardship Donation", name)
+		gift.deposited_to = agency
+		gift.save(ignore_permissions=True)
+
+
+def _ensure_web_app_records() -> None:
+	"""The sample records in _WEB_APP_RECORDS, each with its links looked up by name. A record that names
+	a missionary is looked up under them, and a record that names none, by its key alone."""
+	lookups = {
+		"missionary": _missionary,
+		"church": _church_name,
+		"project": lambda name: frappe.db.get_value("Mit Outreach Project", {"project_name": name}),
+		"page": lambda route: frappe.db.get_value("Mit Web App Page", {"route": route}),
+		"profile_page": lambda name: frappe.db.get_value(
+			"Mit Web App Missionary Profile Page", {"missionary": _missionary(name)}
+		),
+		"donation_page": lambda slug: frappe.db.get_value("Mit Stewardship Donation Page", {"slug": slug}),
+		"campaign": _web_campaign,
+		"fund": _fund,
+		"fundraiser": lambda name: frappe.db.get_value("Mit Web App Fundraiser", {"fundraiser_name": name}),
+		"supporter": _supporter,
+		"deposited_to": _account,
+		"trip": _trip,
+		"decision": lambda name: frappe.db.get_value("Mit Outreach Decision", {"person_name": name}),
+		"baptism": lambda name: frappe.db.get_value("Mit Outreach Baptism", {"person_name": name}),
+	}
+	for doctype, key, rows in _WEB_APP_RECORDS:
+		for row in rows:
+			data = {
+				field: lookups[field](value) if field in lookups else _day(field, value)
+				for field, value in row.items()
+			}
+			if any(row.get(field) and not data.get(field) for field in lookups):
+				continue
+			for field in ("cover_image", "image", "photo"):
+				if data.get(field):
+					data[field] = _LETTER_IMAGE.format(data[field])
+			if "photos" in data:
+				data["photos"] = [
+					{"image": _LETTER_IMAGE.format(image), "caption": caption} for image, caption in data["photos"]
+				]
+			filters = {key: data[key]}
+			if "missionary" in data:
+				filters["missionary"] = data["missionary"]
+			if doctype == "Mit Web App Short Link":
+				filters = {"name": data["slug"]}
+			if frappe.db.exists(doctype, filters):
+				continue
+			frappe.get_doc({"doctype": doctype, **data}).insert(ignore_permissions=True)
+
+
+def _ensure_funds() -> None:
+	for fund_name, missionary in _FUNDS:
+		if not _fund(fund_name):
+			frappe.get_doc(
+				{
+					"doctype": "Mit Stewardship Fund",
+					"fund_name": fund_name,
+					"missionary": _missionary(missionary),
+				}
+			).insert(ignore_permissions=True)
+
+
 def _ensure_stewardship_plans() -> None:
-	"""This year's financial periods, the sample budgets in them, and a month of ledger entries."""
+	"""This year's financial periods and the closed one before, the sample budgets, and a month of ledger
+	entries."""
 	year = getdate(today()).year
 	periods = {"Annual": f"FY {year}", "Monthly": getdate(today()).strftime("%B %Y")}
 	month_start = getdate(today()).replace(day=1)
@@ -2828,11 +3781,23 @@ def _ensure_stewardship_plans() -> None:
 					"end_date": end,
 				}
 			).insert(ignore_permissions=True)
-	for missionary, fund, category, amount in _BUDGETS:
+	if not frappe.db.exists("Mit Stewardship Financial Period", f"FY {year - 1}"):
+		frappe.get_doc(
+			{
+				"doctype": "Mit Stewardship Financial Period",
+				"period_name": f"FY {year - 1}",
+				"period_type": "Annual",
+				"fiscal_year": str(year - 1),
+				"start_date": f"{year - 1}-01-01",
+				"end_date": f"{year - 1}-12-31",
+				"is_closed": 1,
+			}
+		).insert(ignore_permissions=True)
+	for missionary, fund, category, amount, notes in _BUDGETS:
 		filters = {"missionary": _missionary(missionary), "category": category, "period": periods["Annual"]}
 		if filters["missionary"] and not frappe.db.exists("Mit Stewardship Budget", filters):
 			frappe.get_doc(
-				{"doctype": "Mit Stewardship Budget", **filters, "fund": fund, "amount": amount}
+				{"doctype": "Mit Stewardship Budget", **filters, "fund": _fund(fund), "amount": amount, "notes": notes}
 			).insert(ignore_permissions=True)
 	for days_ago, missionary, entry_type, fund, amount, description in _LEDGER:
 		entry_date = add_days(today(), -days_ago)
@@ -2844,7 +3809,7 @@ def _ensure_stewardship_plans() -> None:
 				"doctype": "Mit Stewardship General Ledger",
 				**values,
 				"entry_date": entry_date,
-				"fund": fund,
+				"fund": _fund(fund),
 				"period": periods["Monthly"] if getdate(entry_date) >= month_start else periods["Annual"],
 				"amount": amount,
 			}
@@ -2977,7 +3942,33 @@ def _ensure_tentmakers(org: str) -> None:
 				"offered_as_service": offered,
 			}
 		).insert(ignore_permissions=True)
+	_ensure_tentmaker_records()
 	_ensure_login(_TENTMAKER_LOGIN, "Tentmaker", "Mit Directory Tentmakers", _tentmaker(_TENTMAKER_LOGIN["tentmaker"]))
+
+
+def _ensure_tentmaker_records() -> None:
+	"""The sample records in _TENTMAKER_RECORDS, with each link looked up among that tentmaker's records."""
+	lookups = {
+		"job": ("Mit Tentmaker Job", "job_title"),
+		"skill": ("Mit Tentmaker Skills Services", "skill_name"),
+		"company": ("Mit Tentmaker Company", "company_name"),
+		"contract": ("Mit Tentmaker Contract", "client_name"),
+		"resume": ("Mit Tentmaker Resume", "resume_name"),
+	}
+	for doctype, key, rows in _TENTMAKER_RECORDS:
+		for row in rows:
+			tentmaker = _tentmaker(row["tentmaker"])
+			if not tentmaker or frappe.db.exists(doctype, {"tentmaker": tentmaker, key: row[key]}):
+				continue
+			data = {field: _day(field, value) for field, value in row.items()}
+			for field, (link_doctype, title) in lookups.items():
+				if row.get(field):
+					data[field] = frappe.db.get_value(link_doctype, {"tentmaker": tentmaker, title: row[field]})
+			if row.get("care_provider"):
+				data["care_provider"] = frappe.db.get_value(
+					"Mit Directory Member Care Provider", {"provider_name": row["care_provider"]}
+				)
+			frappe.get_doc({"doctype": doctype, **data, "tentmaker": tentmaker}).insert(ignore_permissions=True)
 
 
 def _ensure_login(login: dict, role: str, doctype: str, record: str | None) -> None:
@@ -2985,20 +3976,27 @@ def _ensure_login(login: dict, role: str, doctype: str, record: str | None) -> N
 	password."""
 	if not record:
 		return
-	if not frappe.db.exists("User", login["email"]):
-		frappe.get_doc(
-			{
-				"doctype": "User",
-				"email": login["email"],
-				"first_name": login["first_name"],
-				"last_name": login["last_name"],
-				"send_welcome_email": 0,
-				"roles": [{"role": role}],
-			}
-		).insert(ignore_permissions=True)
-		update_password(login["email"], login["email"])
+	_ensure_user(login, role)
 	if not frappe.db.get_value(doctype, record, "user"):
 		frappe.db.set_value(doctype, record, "user", login["email"])
+
+
+def _ensure_user(login: dict, role: str) -> None:
+	"""Create the user in *login* with *role*, with the email as the password. A user that exists keeps
+	their password."""
+	if frappe.db.exists("User", login["email"]):
+		return
+	frappe.get_doc(
+		{
+			"doctype": "User",
+			"email": login["email"],
+			"first_name": login["first_name"],
+			"last_name": login["last_name"],
+			"send_welcome_email": 0,
+			"roles": [{"role": role}],
+		}
+	).insert(ignore_permissions=True)
+	update_password(login["email"], login["email"])
 
 
 def _tentmaker(tentmaker_name: str | None) -> str | None:
@@ -3009,9 +4007,24 @@ def _tentmaker(tentmaker_name: str | None) -> str | None:
 
 
 def _ensure_missionary_logins() -> None:
-	"""Link each sample missionary login. A login that exists keeps its password."""
+	"""Link each sample missionary login, and add the Member Care login. A login that exists keeps its
+	password."""
 	for login in _MISSIONARY_LOGINS:
 		_ensure_missionary_login(login)
+	_ensure_user(_MEMBER_CARE_LOGIN, "Member Care")
+
+
+def _ensure_help_requests() -> None:
+	"""The questions in _HELP_REQUESTS, once the logins that ask them exist."""
+	for row in _HELP_REQUESTS:
+		if not frappe.db.exists("User", row["asked_by"]):
+			continue
+		if frappe.db.exists("Mit Configs Help Request", {"question": row["question"]}):
+			continue
+		data = {field: _day(field, value) for field, value in row.items()}
+		if row.get("faq"):
+			data["faq"] = frappe.db.get_value("Mit Configs Faq", {"question": row["faq"]})
+		frappe.get_doc({"doctype": "Mit Configs Help Request", **data}).insert(ignore_permissions=True)
 
 
 def _ensure_missionary_login(login: dict) -> None:

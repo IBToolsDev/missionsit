@@ -5,13 +5,15 @@
 
 The road ahead (visits by day, each with its follow-up to plan), how far each itinerary has
 come against its target, how far support has come against its goal, the churches still to hear
-back from, how the visits went, and the presentations to take along.
+back from, the church questionnaires still to answer, how the visits went, and the presentations to
+take along.
 """
 
 import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 
 VISIT = "Mit Deputation Church Visit"
 SCHEDULE = "Mit Deputation Schedule"
@@ -22,11 +24,14 @@ GOAL = "Mit Deputation Support Goal"
 OFFERING = "Mit Deputation Love Offering"
 CONFERENCE = "Mit Deputation Missions Conference"
 MATERIAL = "Mit Deputation Material"
+QUESTIONNAIRE = "Mit Deputation Questionnaire"
+QUESTION = "Mit Deputation Questionnaire Question"
+TO_ANSWER = ["Received", "Answering"]
 WAITING = ["Contacted", "Awaiting Reply"]
 CHURCH = "Mit Directory Church"
 PLAN_API = "missionsit.mit_overview.page.overview.overview.plan_action"
 
-AHEAD_DAYS = 60
+SETTINGS = ModuleSettings("Mit Configs Deputation Settings")
 OUTCOME_COLORS = {
 	"Positive": "#3e7a5c",
 	"Follow-up Needed": "#a8741c",
@@ -46,19 +51,21 @@ VISIT_ICONS = {
 def get_home() -> dict:
 	today = mh.today()
 	year_ago = mh.days_ago(365)
-	ahead = {"status": "Planned", "visit_date": ["between", [today, mh.days_ahead(AHEAD_DAYS)]]}
+	ahead = {"status": "Planned", "visit_date": ["between", [today, mh.days_ahead(SETTINGS.ahead_days)]]}
 	planned = mh.count(VISIT, ahead)
 	completed = mh.rows(VISIT, {"status": "Completed", "visit_date": [">=", year_ago]}, ["name", "outcome"])
 	positive = sum(1 for v in completed if v.outcome == "Positive")
 
 	if planned:
 		headline = (
-			_("1 church visit in the next {0} days.").format(AHEAD_DAYS)
+			_("1 church visit in the next {0} days.").format(SETTINGS.ahead_days)
 			if planned == 1
-			else _("{0} church visits in the next {1} days.").format(planned, AHEAD_DAYS)
+			else _("{0} church visits in the next {1} days.").format(planned, SETTINGS.ahead_days)
 		)
 	else:
-		headline = _("No visits booked for the next {0} days. Time to call a pastor.").format(AHEAD_DAYS)
+		headline = _("No visits booked for the next {0} days. Time to call a pastor.").format(
+			SETTINGS.ahead_days
+		)
 
 	return mh.home(
 		module="deputation",
@@ -68,7 +75,9 @@ def get_home() -> dict:
 		lede=_("Plan an itinerary, schedule visits, and reuse the presentations you take with you."),
 		headline=headline,
 		stats=[
-			mh.stat(_("Visits ahead"), planned, VISIT, ahead, hint=_("next {0} days").format(AHEAD_DAYS)),
+			mh.stat(
+				_("Visits ahead"), planned, VISIT, ahead, hint=_("next {0} days").format(SETTINGS.ahead_days)
+			),
 			mh.stat(
 				_("Visited this year"),
 				len(completed),
@@ -99,64 +108,77 @@ def get_home() -> dict:
 			mh.action(_("Ask a church"), REQUEST, "phone-outgoing"),
 			mh.action(_("Add a log"), LOG, "notebook-pen"),
 		],
-		attention_rows=[
-			mh.attention(
-				_("Churches to follow up with today"),
-				REQUEST,
-				{"status": ["in", WAITING], "next_follow_up": ["<=", today]},
-				"phone-forwarded",
-			),
-			mh.attention(
-				_("Churches that said yes, with no visit booked"),
-				REQUEST,
-				{"status": "Accepted", "church_visit": ["is", "not set"]},
-				"calendar-plus",
-			),
-			mh.attention(
-				_("Conference applications due in the next two weeks"),
-				CONFERENCE,
-				{"status": "Considering", "application_deadline": ["between", [today, mh.days_ahead(14)]]},
-				"megaphone",
-			),
-			mh.attention(
-				_("Love offerings with no thank-you sent"),
-				OFFERING,
-				{"thank_you_sent": 0},
-				"mail",
-			),
-			mh.attention(
-				_("Materials run out"),
-				MATERIAL,
-				{"status": "Active", "on_hand": ["<=", 0]},
-				"package-x",
-			),
-			mh.attention(
-				_("Past visits still marked planned"),
-				VISIT,
-				{"status": "Planned", "visit_date": ["<", today]},
-				"calendar-x",
-			),
-			mh.attention(
-				_("Visits needing follow-up with no task"),
-				VISIT,
-				{"status": "Completed", "outcome": "Follow-up Needed", "follow_up_task": ["is", "not set"]},
-				"phone-forwarded",
-			),
-			mh.attention(
-				_("Completed visits with no outcome"),
-				VISIT,
-				{"status": "Completed", "outcome": ["is", "not set"]},
-				"circle-help",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_road_ahead(),
 			_support_goals(),
 			_itineraries(),
+			_questionnaires(),
 			_outcomes(year_ago),
 			_presentations(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Deputation, for this home and the Overview."""
+	today = mh.today()
+	return [
+		mh.attention(
+			_("Churches to follow up with today"),
+			REQUEST,
+			{"status": ["in", WAITING], "next_follow_up": mh.on_or_before(today)},
+			"phone-forwarded",
+		),
+		mh.attention(
+			_("Churches that said yes, with no visit booked"),
+			REQUEST,
+			{"status": "Accepted", "church_visit": ["is", "not set"]},
+			"calendar-plus",
+		),
+		mh.attention(
+			_("Conference applications due in the next two weeks"),
+			CONFERENCE,
+			{"status": "Considering", "application_deadline": ["between", [today, mh.days_ahead(14)]]},
+			"megaphone",
+		),
+		mh.attention(
+			_("Questionnaires due within a week"),
+			QUESTIONNAIRE,
+			{"status": ["in", TO_ANSWER], "due_on": mh.on_or_before(mh.days_ahead(7))},
+			"file-question",
+		),
+		mh.attention(
+			_("Love offerings with no thank-you sent"),
+			OFFERING,
+			{"thank_you_sent": 0},
+			"mail",
+		),
+		mh.attention(
+			_("Materials run out"),
+			MATERIAL,
+			{"status": "Active", "on_hand": ["<=", 0]},
+			"package-x",
+		),
+		mh.attention(
+			_("Past visits still marked planned"),
+			VISIT,
+			{"status": "Planned", "visit_date": mh.before(today)},
+			"calendar-x",
+		),
+		mh.attention(
+			_("Visits needing follow-up with no task"),
+			VISIT,
+			{"status": "Completed", "outcome": "Follow-up Needed", "follow_up_task": ["is", "not set"]},
+			"phone-forwarded",
+		),
+		mh.attention(
+			_("Completed visits with no outcome"),
+			VISIT,
+			{"status": "Completed", "outcome": ["is", "not set"]},
+			"circle-help",
+		),
+	]
 
 
 def _road_ahead() -> dict:
@@ -164,7 +186,7 @@ def _road_ahead() -> dict:
 	today = mh.today()
 	found = mh.rows(
 		VISIT,
-		{"status": "Planned", "visit_date": ["between", [today, mh.days_ahead(AHEAD_DAYS)]]},
+		{"status": "Planned", "visit_date": ["between", [today, mh.days_ahead(SETTINGS.ahead_days)]]},
 		["name", "church", "visit_date", "visit_type", "follow_up_task"],
 		order_by="visit_date asc",
 		limit=20,
@@ -200,7 +222,7 @@ def _road_ahead() -> dict:
 			}
 			for v in found
 		],
-		empty=_("Nothing booked in the next {0} days.").format(AHEAD_DAYS),
+		empty=_("Nothing booked in the next {0} days.").format(SETTINGS.ahead_days),
 		more=mh.more(_("All planned visits"), VISIT, {"status": "Planned"}),
 	)
 
@@ -366,3 +388,68 @@ def _presentations() -> dict:
 		empty=_("No presentations yet. Add the slides, video or display board you take to churches."),
 		more=mh.more(_("All presentations"), PRESENTATION),
 	)
+
+
+def _questionnaires() -> dict:
+	"""Questionnaires still to answer, the soonest due first, with how many questions are answered."""
+	filters = {"status": ["in", TO_ANSWER]}
+	total = mh.count(QUESTIONNAIRE, filters)
+	fields = ["name", "questionnaire_title", "church", "due_on"]
+	# Those with a due date, soonest first, then those with none.
+	found = mh.rows(
+		QUESTIONNAIRE, {**filters, "due_on": ["is", "set"]}, fields, order_by="due_on asc", limit=5
+	)
+	if len(found) < 5:
+		found += mh.rows(
+			QUESTIONNAIRE,
+			{**filters, "due_on": ["is", "not set"]},
+			fields,
+			order_by="creation asc",
+			limit=5 - len(found),
+		)
+	churches = mh.titles(CHURCH, "church_name", [r.church for r in found])
+	answered = _answered_counts([r.name for r in found])
+	today, soon = mh.today(), mh.days_ahead(7)
+	rows = []
+	for r in found:
+		done, asked = answered.get(r.name, (0, 0))
+		due = frappe.utils.getdate(r.due_on) if r.due_on else None
+		late = bool(due and due < today)
+		rows.append(
+			mh.row(
+				churches.get(r.church, r.church),
+				QUESTIONNAIRE,
+				r.name,
+				meta=mh.join(
+					r.questionnaire_title,
+					_("{0} of {1} answered").format(done, asked) if asked else _("No questions entered"),
+				),
+				badge=_("Late") if late else (_("Due soon") if due and due <= soon else None),
+				tone="red" if late else "orange",
+				date=mh.iso(r.due_on),
+			)
+		)
+	return mh.section(
+		"list",
+		"questionnaires",
+		_("Questionnaires to answer"),
+		area="side",
+		count=total,
+		rows=rows,
+		empty=_("No questionnaires waiting. When a church sends one, add it here."),
+		more=mh.more(_("All questionnaires"), QUESTIONNAIRE, filters) if total > len(found) else None,
+	)
+
+
+def _answered_counts(names: list[str]) -> dict[str, tuple[int, int]]:
+	"""For each questionnaire in *names*, how many of its questions have an answer, and how many there are."""
+	counts = {}
+	if names:
+		for row in frappe.get_all(
+			QUESTION,
+			filters={"parent": ["in", names], "parenttype": QUESTIONNAIRE},
+			fields=["parent", "answer"],
+		):
+			done, asked = counts.get(row.parent, (0, 0))
+			counts[row.parent] = (done + bool((row.answer or "").strip()), asked + 1)
+	return counts

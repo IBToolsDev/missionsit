@@ -78,7 +78,7 @@ def sync_agents() -> None:
 
 def _check_ai_on() -> None:
 	if not is_ai_on():
-		frappe.throw(_("Turn on AI in AI Settings first."), title=_("AI Is Off"))
+		frappe.throw(_("Turn on AI first, on the AI tab of Settings in Configs."), title=_("AI Is Off"))
 
 
 @tool(description=getdoc(letters.get_letter_blocks))

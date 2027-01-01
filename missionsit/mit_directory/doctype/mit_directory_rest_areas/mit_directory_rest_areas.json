@@ -1,0 +1,312 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-21 10:54:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_tab",
+  "naming_series",
+  "place_name",
+  "place_type",
+  "highway",
+  "direction",
+  "column_break_1",
+  "status",
+  "section_break_details",
+  "restrooms",
+  "potable_water",
+  "column_break_stop",
+  "overnight_parking",
+  "dump_station",
+  "open_hours",
+  "location_tab",
+  "address",
+  "city",
+  "state_province",
+  "postal_code",
+  "column_break_location",
+  "country",
+  "latitude",
+  "longitude",
+  "contact_tab",
+  "contact_name",
+  "phone",
+  "column_break_contact",
+  "email",
+  "website",
+  "notes_tab",
+  "notes",
+  "section_break_source",
+  "source",
+  "source_url"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "default": "RST-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "RST-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "place_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "in_list_view": 1,
+   "reqd": 1,
+   "length": 255
+  },
+  {
+   "fieldname": "place_type",
+   "fieldtype": "Select",
+   "label": "Kind",
+   "options": "Rest Area\nWelcome Center\nService Plaza\nTruck Stop\nOther",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Rest Area"
+  },
+  {
+   "fieldname": "highway",
+   "fieldtype": "Data",
+   "label": "Highway",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "direction",
+   "fieldtype": "Select",
+   "label": "Direction",
+   "options": "Both\nNorthbound\nSouthbound\nEastbound\nWestbound",
+   "default": "Both"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nClosed",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Active"
+  },
+  {
+   "fieldname": "section_break_details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "restrooms",
+   "fieldtype": "Check",
+   "label": "Restrooms"
+  },
+  {
+   "default": "0",
+   "fieldname": "potable_water",
+   "fieldtype": "Check",
+   "label": "Drinking Water"
+  },
+  {
+   "fieldname": "column_break_stop",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "overnight_parking",
+   "fieldtype": "Check",
+   "label": "Overnight Parking"
+  },
+  {
+   "default": "0",
+   "fieldname": "dump_station",
+   "fieldtype": "Check",
+   "label": "Dump Station"
+  },
+  {
+   "fieldname": "open_hours",
+   "fieldtype": "Data",
+   "label": "Open Hours"
+  },
+  {
+   "fieldname": "location_tab",
+   "fieldtype": "Tab Break",
+   "label": "Location"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "state_province",
+   "fieldtype": "Data",
+   "label": "State or Province",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "postal_code",
+   "fieldtype": "Data",
+   "label": "Postal Code"
+  },
+  {
+   "fieldname": "column_break_location",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude",
+   "precision": "6",
+   "description": "Decimal degrees, such as 35.0844. The map pins only places with both numbers."
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude",
+   "precision": "6",
+   "description": "Decimal degrees, such as -106.6504."
+  },
+  {
+   "fieldname": "contact_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contact"
+  },
+  {
+   "fieldname": "contact_name",
+   "fieldtype": "Data",
+   "label": "Contact Name"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "website",
+   "fieldtype": "Data",
+   "label": "Website",
+   "options": "URL",
+   "length": 500
+  },
+  {
+   "fieldname": "notes_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "section_break_source",
+   "fieldtype": "Section Break",
+   "label": "Source"
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Data",
+   "label": "Source",
+   "description": "The list this place came from."
+  },
+  {
+   "fieldname": "source_url",
+   "fieldtype": "Data",
+   "label": "Source Link",
+   "options": "URL",
+   "length": 500
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-21 10:54:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Directory",
+ "name": "Mit Directory Rest Areas",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0
+  },
+  {
+   "delete": 1,
+   "if_owner": 1,
+   "read": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "place_name,city,state_province",
+ "show_title_field_in_link": 1,
+ "sort_field": "place_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "place_name",
+ "track_changes": 1
+}

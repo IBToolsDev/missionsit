@@ -111,10 +111,10 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		self.assertEqual(
 			(doc.supporter_name, doc.missionary, doc.status), ("Letters Supporter 2", self.a, "To Thank")
 		)
-		self.assertEqual(getdate(doc.due_date), getdate(add_days(today(), thanks.THANK_DAYS - 2)))
+		self.assertEqual(getdate(doc.due_date), getdate(add_days(today(), thanks.SETTINGS.thank_days - 2)))
 		later = give(self.email, is_recurring=1)
 		self.assertFalse(frappe.db.exists(THANKS, {"donation": later}))
-		old = give(self.email, days_ago=thanks.THANK_WINDOW_DAYS + 5)
+		old = give(self.email, days_ago=thanks.SETTINGS.thank_window_days + 5)
 		self.assertFalse(frappe.db.exists(THANKS, {"donation": old}))
 		frappe.delete_doc(DONATION, gift)
 		self.assertFalse(frappe.db.exists(THANKS, {"donation": gift}))
@@ -149,6 +149,55 @@ class TestCorrespondenceRecords(IntegrationTestCase):
 		frappe.set_user(self.user_b)
 		self.assertNotIn(doc.name, frappe.get_list(THANKS, pluck="name"))
 		self.assertRaises(frappe.PermissionError, thanks.email_thanks, doc.name)
+
+	def test_a_waiting_thank_you_follows_a_corrected_gift(self):
+		first, second = make_supporter(self.a, 7), make_supporter(self.a, 8)
+		gift = frappe.get_doc(DONATION, give(first))
+		doc = frappe.get_doc(THANKS, {"donation": gift.name})
+		doc.message = "Dear Letters Supporter 7, thank you."
+		doc.save()
+		gift.amount = 700
+		gift.save()
+		doc.reload()
+		self.assertEqual((doc.amount, doc.message), (700, "Dear Letters Supporter 7, thank you."))
+		gift.supporter = second
+		gift.save()
+		doc.reload()
+		self.assertEqual((doc.supporter, doc.supporter_name), (second, "Letters Supporter 8"))
+		self.assertFalse(doc.message, "a message to the first supporter does not go to the second")
+		tasks = frappe.get_all(
+			TASK, filters={"supporter": ["in", [first, second]]}, fields=["title", "supporter"]
+		)
+		self.assertEqual([task.supporter for task in tasks], [second])
+		self.assertIn("Letters Supporter 8", tasks[0].title)
+
+	def test_a_thanked_gift_keeps_who_was_thanked(self):
+		first, second = make_supporter(self.a, 9), make_supporter(self.a, 10)
+		gift = frappe.get_doc(DONATION, give(first))
+		doc = frappe.get_doc(THANKS, {"donation": gift.name})
+		doc.update({"status": "Thanked", "thank_by": "Card", "message": "Thank you."})
+		doc.save()
+		gift.supporter, gift.amount = second, 700
+		gift.save()
+		doc.reload()
+		self.assertEqual((doc.supporter, doc.amount, doc.message), (first, 50, "Thank you."))
+		doc.update({"supporter": second, "amount": 900, "currency": "EUR"})
+		doc.save()
+		doc.reload()
+		self.assertEqual(
+			(doc.supporter, doc.supporter_name, doc.amount, doc.currency),
+			(first, "Letters Supporter 9", 50, gift.currency),
+		)
+
+	def test_email_thanks_goes_to_the_giver_the_gift_names_now(self):
+		first, second = make_supporter(self.a, 11), make_supporter(self.a, 12)
+		doc = frappe.get_doc(THANKS, {"donation": give(first)})
+		frappe.db.set_value(THANKS, doc.name, "message", "Dear Letters Supporter 11")
+		# As a gift changed outside its form, by an import or a script.
+		frappe.db.set_value(DONATION, doc.donation, "supporter", second)
+		with patch("frappe.sendmail") as sendmail:
+			self.assertRaises(frappe.ValidationError, thanks.email_thanks, doc.name)
+		sendmail.assert_not_called()
 
 	def test_mailing_list_holds_own_supporters_by_preference(self):
 		frappe.set_user(self.user_a)

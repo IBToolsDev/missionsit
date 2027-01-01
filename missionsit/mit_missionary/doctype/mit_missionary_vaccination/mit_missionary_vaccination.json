@@ -1,0 +1,177 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-20 13:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "vaccine",
+  "missionary",
+  "household_member",
+  "member_name",
+  "column_break_1",
+  "given_on",
+  "dose",
+  "booster_due_date",
+  "is_booster_done",
+  "section_break_2",
+  "given_at",
+  "batch_number",
+  "column_break_3",
+  "certificate",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "MVAX-.#####"
+  },
+  {
+   "fieldname": "vaccine",
+   "fieldtype": "Select",
+   "label": "Vaccine",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "options": "Yellow Fever\nTyphoid\nHepatitis A\nHepatitis B\nRabies\nJapanese Encephalitis\nMeningitis\nPolio\nTetanus\nCholera\nMeasles, Mumps and Rubella\nInfluenza\nCOVID-19\nOther"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "household_member",
+   "fieldtype": "Link",
+   "label": "Household Member",
+   "options": "Mit Missionary Household",
+   "description": "Leave empty when the shot was for the missionary.",
+   "link_filters": "[[\"Mit Missionary Household\", \"missionary\", \"=\", \"eval: doc.missionary\"]]"
+  },
+  {
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "label": "Member Name",
+   "fetch_from": "household_member.member_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "given_on",
+   "fieldtype": "Date",
+   "label": "Given On",
+   "reqd": 1,
+   "default": "Today"
+  },
+  {
+   "fieldname": "dose",
+   "fieldtype": "Data",
+   "label": "Dose",
+   "description": "For example 1 of 3, or Booster."
+  },
+  {
+   "fieldname": "booster_due_date",
+   "fieldtype": "Date",
+   "label": "Booster Due Date",
+   "in_list_view": 1,
+   "description": "The Missionary home warns ahead of this date, as far ahead as Expiry warning days in Configs."
+  },
+  {
+   "fieldname": "is_booster_done",
+   "fieldtype": "Check",
+   "label": "No Booster Needed",
+   "description": "Ticked by itself when a later shot of the same vaccine is saved for the same person."
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "given_at",
+   "fieldtype": "Data",
+   "label": "Given At",
+   "description": "The clinic or doctor."
+  },
+  {
+   "fieldname": "batch_number",
+   "fieldtype": "Data",
+   "label": "Batch Number"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "certificate",
+   "fieldtype": "Attach",
+   "label": "Certificate"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-20 13:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Missionary",
+ "name": "Mit Missionary Vaccination",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "role": "Missionary",
+   "share": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "vaccine,member_name,missionary",
+ "sort_field": "given_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "vaccine",
+ "track_changes": 1
+}

@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "creation": "2026-12-20 09:49:00.457822",
+ "description": "what the Furlough home looks ahead to.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "soon_days",
+  "column_break_1",
+  "ending_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "90",
+   "description": "The home counts the planned furloughs that start this far ahead.",
+   "fieldname": "soon_days",
+   "fieldtype": "Int",
+   "label": "Furloughs Coming (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "30",
+   "description": "The home warns about furloughs that end, and travel not yet booked, this far ahead.",
+   "fieldname": "ending_days",
+   "fieldtype": "Int",
+   "label": "Ending and Travel (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-20 09:49:00.457822",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Furlough Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

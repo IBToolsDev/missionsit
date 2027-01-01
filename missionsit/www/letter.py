@@ -8,8 +8,8 @@ from urllib.parse import quote, unquote
 
 import frappe
 
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
-from missionsit.mit_configs.doctype.mit_configs_editor.mit_configs_editor import (
+from missionsit.mit_configs.editor import renderer
+from missionsit.mit_configs.editor.api import (
 	get_published_letter,
 )
 
@@ -27,13 +27,16 @@ def get_context(context):
 	context.title = letter.title
 	context.letter_html = renderer.render(letter, "web")
 	context.pdf_url = (
-		"/api/method/missionsit.mit_configs.doctype.mit_configs_editor."
-		f"mit_configs_editor.download_pdf?doctype={quote(letter.doctype)}"
+		"/api/method/missionsit.mit_configs.editor."
+		f"api.download_pdf?doctype={quote(letter.doctype)}"
 		f"&web_id={quote(letter.web_id)}"
 	)
+	fields = renderer.get_config(letter.doctype).get("merge_fields") or []
 	context.metatags = {
 		"title": letter.title,
-		"description": letter.get("intro") or "",
+		"description": renderer.apply_text_merge(
+			letter.get("intro") or "", renderer.get_reader_names(), fields
+		),
 		"image": letter.get("cover_image") or "",
 	}
 	return context

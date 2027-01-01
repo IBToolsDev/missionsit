@@ -15,7 +15,7 @@
 
 import { createApp, h, reactive, ref, nextTick, onMounted, onUpdated, onBeforeUnmount, watch } from "vue";
 
-const API = "missionsit.mit_configs.doctype.mit_configs_editor.mit_configs_editor";
+const API = "missionsit.mit_configs.editor.api";
 const FIELDS = [
 	"block_type", "heading", "content", "html", "image", "image_2", "image_3", "align", "caption", "items", "percent",
 	"button_label", "button_url",
@@ -419,13 +419,34 @@ const Items = {
 	},
 };
 
+// Ask for a photo and pass its address to *done*. A photo is public only on a record that goes out by email or
+// on the web, whose readers do not sign in. On a paper one (a report, a resume, a card) it stays private, and
+// whoever may read the record sees it (missionsit.reader_photos).
+const uploadPhoto = (frm, done) => {
+	const isPublic = (frappe.boot.mit_reader_photos || []).includes(frm.doctype);
+	return new frappe.ui.FileUploader({
+		allow_multiple: false,
+		make_attachments_public: isPublic,
+		upload_notes: isPublic
+			? __("Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.")
+			: null,
+		restrictions: { allowed_file_types: ["image/*"] },
+		...(frm.is_new() ? {} : { doctype: frm.doctype, docname: frm.doc.name }),
+		on_success: (file) => done(file.file_url),
+	});
+};
+
+// For each text box on the page, the function that passes on words still waiting in it.
+const waitingTexts = new Set();
+
 // The desk's own Text Editor control (Quill), so formatting and sanitizing match every other field. Its
 // toolbar shows only while the block is being edited.
 const RichText = {
-	props: ["modelValue", "readonly"],
+	props: ["modelValue", "readonly", "frm"],
 	emits: ["update:modelValue"],
 	setup(props, { emit }) {
 		const el = ref(null);
+		let passOn = () => false;
 		onMounted(() => {
 			const control = frappe.ui.form.make_control({
 				parent: el.value,
@@ -433,8 +454,28 @@ const RichText = {
 				render_input: true,
 			});
 			control.set_value(props.modelValue || "");
-			const changed = frappe.utils.debounce(() => emit("update:modelValue", control.get_value() || ""), 300);
-			control.quill?.on("text-change", changed);
+			// The words reach the block a moment after the last key. Until then they wait here, and passOn()
+			// hands them over at once: before a save or a preview, and when the writer leaves the box.
+			let waiting = false;
+			passOn = () => {
+				if (!waiting) return false;
+				waiting = false;
+				emit("update:modelValue", control.get_value() || "");
+				return true;
+			};
+			waitingTexts.add(passOn);
+			const later = frappe.utils.debounce(passOn, 300);
+			control.quill?.on("text-change", (delta, before, source) => {
+				waiting = true;
+				// Mark the form changed at the first key, so leaving it at once warns.
+				if (source === "user" && !props.frm.is_dirty()) props.frm.dirty();
+				later();
+			});
+			el.value.addEventListener("focusout", () => passOn() && props.frm.__mit_letter_editor?.flush());
+		});
+		onBeforeUnmount(() => {
+			passOn();
+			waitingTexts.delete(passOn);
 		});
 		return () => h("div", { ref: el, class: "mle-rich" });
 	},
@@ -565,14 +606,7 @@ const Photo = {
 	props: ["modelValue", "readonly", "frm", "empty"],
 	emits: ["update:modelValue"],
 	setup(props, { emit }) {
-		const pick = () =>
-			new frappe.ui.FileUploader({
-				allow_multiple: false,
-				make_attachments_public: true,
-				restrictions: { allowed_file_types: ["image/*"] },
-				...(props.frm.is_new() ? {} : { doctype: props.frm.doctype, docname: props.frm.doc.name }),
-				on_success: (file) => emit("update:modelValue", file.file_url),
-			});
+		const pick = () => uploadPhoto(props.frm, (url) => emit("update:modelValue", url));
 		return () => {
 			if (!props.modelValue) {
 				return props.readonly
@@ -620,14 +654,7 @@ const ImagePick = {
 	props: ["modelValue", "readonly", "frm"],
 	emits: ["update:modelValue"],
 	setup(props, { emit }) {
-		const pick = () =>
-			new frappe.ui.FileUploader({
-				allow_multiple: false,
-				make_attachments_public: true,
-				restrictions: { allowed_file_types: ["image/*"] },
-				...(props.frm.is_new() ? {} : { doctype: props.frm.doctype, docname: props.frm.doc.name }),
-				on_success: (file) => emit("update:modelValue", file.file_url),
-			});
+		const pick = () => uploadPhoto(props.frm, (url) => emit("update:modelValue", url));
 		return () =>
 			h("div", { class: "mle-img" }, [
 				props.modelValue
@@ -652,7 +679,7 @@ function cardBody(block, ctx) {
 	const { readonly, frm } = ctx;
 	const set = (field) => (value) => (block[field] = value);
 	const rich = (placeholder) =>
-		h(RichText, { key: `rich-${block._key}`, modelValue: block.content, readonly, placeholder,
+		h(RichText, { key: `rich-${block._key}`, modelValue: block.content, readonly, frm, placeholder,
 			"onUpdate:modelValue": set("content") });
 	switch (block.block_type) {
 		case "Heading":
@@ -774,7 +801,7 @@ function cardBody(block, ctx) {
 function blockView(block, { readonly, frm, look, selected }) {
 	const set = (field) => (value) => (block[field] = value);
 	const rich = () =>
-		h(RichText, { key: `rich-${block._key}`, modelValue: block.content, readonly, "onUpdate:modelValue": set("content") });
+		h(RichText, { key: `rich-${block._key}`, modelValue: block.content, readonly, frm, "onUpdate:modelValue": set("content") });
 	const photo = (field) => h(Photo, { modelValue: block[field], readonly, frm, "onUpdate:modelValue": set(field) });
 	const caption = (placeholder) =>
 		readonly && !block.caption ? null : h("div", { class: "mle-cap" }, line(block.caption, set("caption"), placeholder, readonly));
@@ -940,7 +967,11 @@ const Editor = {
 		const mode = ref(config.outputs[0] || "email");
 		const html = ref("");
 		const loading = ref(false);
-		let syncing = false;
+		// The blocks as last written to the form, so a late write does not mark a saved letter changed.
+		let written = null;
+		let closed = false;
+		const name = frm.doc.name;
+		onBeforeUnmount(() => (closed = true));
 
 		// The page draws fields of the form too (title, cover, date) and the missionary's look. frm.doc is not
 		// reactive, so letter_editor.js calls touch() when one of them changes.
@@ -962,14 +993,15 @@ const Editor = {
 		};
 
 		const writeBack = () => {
-			if (readonly) return;
-			syncing = true;
+			// The form shows another letter once the writer has moved on.
+			if (readonly || closed || frm.doc.name !== name) return;
+			waitingTexts.forEach((passOn) => passOn());
+			written = JSON.stringify(state.blocks);
 			frm.clear_table(field);
 			state.blocks.forEach((block) =>
 				frm.add_child(field, Object.fromEntries(FIELDS.map((f) => [f, block[f] || ""]))),
 			);
 			frm.dirty();
-			syncing = false;
 		};
 
 		let previewSeq = 0;
@@ -982,8 +1014,8 @@ const Editor = {
 				.always(() => seq === previewSeq && (loading.value = false));
 		};
 
-		const later = frappe.utils.debounce(writeBack, 400);
-		watch(() => JSON.stringify(state.blocks), () => !syncing && later());
+		const later = frappe.utils.debounce(() => JSON.stringify(state.blocks) !== written && writeBack(), 400);
+		watch(() => JSON.stringify(state.blocks), later);
 		watch(mode, refreshPreview);
 		// The preview is drawn by the server, so ask for it only when it is shown.
 		watch(view, (shown) => {
@@ -1505,7 +1537,7 @@ const Editor = {
 						look.display_name || "",
 					]),
 					h("button", { type: "button", class: "btn btn-xs btn-default mle-gap",
-						onClick: () => frappe.set_route("Form", "Mit Configs Editor") }, __("Change the look")),
+						onClick: () => frappe.set_route("Form", "Mit Configs Settings") }, __("Change the look")),
 				])),
 				hint(__("Click a block on the letter to change it here.")),
 			];

@@ -4,7 +4,7 @@
 """Read endpoints for the public web app at /missions.
 
 Everything a guest can call returns only what is meant to be public: published missionary
-profiles, active donation pages and campaigns, trips that are planned or open, prayer requests
+profiles, active donation pages and campaigns, upcoming trips set to Public, prayer requests
 set to show on the Prayer Wall, and active Marketplace listings. Each reads with
 `frappe.get_all` and an explicit field list, so a field added to a DocType later never leaks
 by accident. A listing's contact details are the one thing a guest does not get: they go to
@@ -19,6 +19,12 @@ import frappe
 from frappe import _
 from frappe.rate_limiter import rate_limit
 
+from missionsit.countries import find_country, get_countries
+from missionsit.mit_configs.settings import ModuleSettings
+from missionsit.mit_trips.doctype.mit_trips.mit_trips import is_public, takes_applications
+from missionsit.mit_web_app.doctype.mit_web_app_blocked_sender.mit_web_app_blocked_sender import is_blocked
+from missionsit.module_home import plain_text, titles
+
 UPCOMING_TRIP_STATUSES = ("Planning", "Open", "Full")
 
 PRAYER = "Mit Prayer Request"
@@ -27,8 +33,8 @@ PRAISE = "Mit Prayer Praise Report"
 # "Prayed this week" on the wall counts the prayers logged in this many days.
 PRAYED_WEEK_DAYS = 7
 LISTING = "Mit Marketplace Listing"
-# Answered prayer stays on the wall this long, as a record of what God has done.
-ANSWERED_SHOWN_DAYS = 365
+# Answered prayer stays on the wall as long as these settings say, as a record of what God has done.
+PRAYER_WALL = ModuleSettings("Mit Configs Prayer Wall Settings")
 # Who sees how to reach the person offering a Marketplace listing.
 CONTACT_ROLES = {"Missionary", "Organization Admin", "System Manager"}
 
@@ -39,8 +45,8 @@ DEFAULT_MAP_STYLE = "https://tiles.openfreemap.org/styles/positron"
 
 @frappe.whitelist(allow_guest=True)
 def get_site() -> dict:
-	"""Portal settings, who is signed in, and a short count of the work."""
-	portal = frappe.get_cached_doc("Mit Web App Portal")
+	"""Web App Settings, who is signed in, and a short count of the work."""
+	portal = frappe.get_cached_doc("Mit Configs Web App Settings")
 	profiles = _published_profiles()
 	countries = {p["field_country"] for p in profiles if p.get("field_country")}
 	return {
@@ -52,6 +58,9 @@ def get_site() -> dict:
 		"enable_trip_applications": bool(portal.enable_trip_applications),
 		"enable_prayer_requests": _portal_on("enable_prayer_requests"),
 		"enable_marketplace_posts": _portal_on("enable_marketplace_posts"),
+		"enable_contact_form": _portal_on("enable_contact_form"),
+		"enable_subscriptions": _portal_on("enable_subscriptions"),
+		"success_message": portal.success_message or "",
 		"user": _session_user(),
 		"map_style": frappe.conf.get("missions_map_style") or DEFAULT_MAP_STYLE,
 		"counts": {
@@ -179,10 +188,14 @@ def submit_prayer_request(
 	if email and not frappe.utils.validate_email_address(email):
 		frappe.throw(_("{0} is not an email address.").format(email))
 	name = _clean(submitter_name)
+	if is_blocked(email):
+		return {"received": 1}
 
-	frappe.get_doc(
+	prayer = frappe.get_doc(
 		{
 			"doctype": PRAYER,
+			# Empty, not left out: Frappe would fill in a signed-in missionary's default.
+			"missionary": "",
 			"request_title": title,
 			"request_text": _clean(request_text, 2000),
 			"category": category if category in _options(PRAYER, "category") else None,
@@ -195,7 +208,9 @@ def submit_prayer_request(
 			"submitter_email": email,
 			"show_name": 1 if name and frappe.utils.cint(show_name) else 0,
 		}
-	).insert(ignore_permissions=True)
+	)
+	prayer.flags.from_public_form = True
+	prayer.insert(ignore_permissions=True)
 	return {"received": 1}
 
 
@@ -255,9 +270,7 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 		frappe.throw(_("Describe what you are offering, so a missionary knows whether it fits."))
 
 	notes = []
-	if values["country"] and not frappe.db.exists("Country", values["country"]):
-		notes.append(_("Country given: {0}").format(values["country"]))
-		values["country"] = None
+	_look_up_country(values, notes, get_countries())
 	if values["email"] and not frappe.utils.validate_email_address(values["email"]):
 		notes.append(_("Email given: {0}").format(values["email"]))
 		values["email"] = None
@@ -268,6 +281,9 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 	submitter_email = _clean(submitter_email)
 	if submitter_email and not frappe.utils.validate_email_address(submitter_email):
 		frappe.throw(_("{0} is not an email address.").format(submitter_email))
+
+	if is_blocked(submitter_email) or is_blocked(values["email"]):
+		return {"received": 1}
 
 	types = _options(LISTING, "listing_type")
 	frappe.get_doc(
@@ -280,7 +296,7 @@ def submit_listing(listing, submitter_name=None, submitter_email=None, website_u
 			"from_web": 1,
 			"submitter_name": _clean(submitter_name) or values["contact_name"],
 			"submitter_email": submitter_email or values["email"],
-			"notes": "\n".join(notes) or None,
+			"review_notes": "\n".join(notes) or None,
 		}
 	).insert(ignore_permissions=True)
 	return {"received": 1}
@@ -320,10 +336,16 @@ def get_portal() -> dict:
 		fields=["name", "trip", "status", "application_date"],
 		order_by="application_date desc",
 	)
+	trips = titles("Mit Trips", "trip_name", [a.trip for a in applications])
+	for application in applications:
+		application.trip_name = trips.get(application.trip, application.trip)
 
 	names = _missionary_names([r.missionary for r in donations + recurring + pledges])
 	for row in donations + recurring + pledges:
 		row.missionary_name = names.get(row.missionary, row.missionary)
+	funds = titles("Mit Stewardship Fund", "fund_name", [d.fund for d in donations])
+	for gift in donations:
+		gift.fund = funds.get(gift.fund, gift.fund)
 
 	year_start = frappe.utils.getdate().replace(month=1, day=1)
 	return {
@@ -356,7 +378,7 @@ SUBMISSION_FIELDS = (
 	"service_times",
 	"language",
 )
-MAX_CHURCHES_PER_SUBMISSION = 100
+DIRECTORY = ModuleSettings("Mit Configs Directory Settings")
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -375,10 +397,10 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 		churches = frappe.parse_json(churches)
 	if not isinstance(churches, list) or not churches:
 		frappe.throw(_("Add at least one church."))
-	if len(churches) > MAX_CHURCHES_PER_SUBMISSION:
+	if len(churches) > DIRECTORY.max_churches_per_submission:
 		frappe.throw(
 			_("Send at most {0} churches at a time. Split the list and send the rest after.").format(
-				MAX_CHURCHES_PER_SUBMISSION
+				DIRECTORY.max_churches_per_submission
 			)
 		)
 	if submitter_email and not frappe.utils.validate_email_address(submitter_email):
@@ -386,18 +408,20 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 
 	source = "List Upload" if len(churches) > 1 else "Single Submission"
 	batch = frappe.generate_hash(length=10) if len(churches) > 1 else None
+	countries = get_countries()
 	received = 0
+	refused = is_blocked(submitter_email)
 	for row in churches:
 		if not isinstance(row, dict):
 			continue
 		values = {f: (str(row.get(f) or "").strip()[:140] or None) for f in SUBMISSION_FIELDS}
 		if not values["church_name"]:
 			continue
+		if refused:
+			received += 1
+			continue
 		notes = []
-		# Country is a link; an unknown name would fail the insert, so keep it as a note instead.
-		if values["country"] and not frappe.db.exists("Country", values["country"]):
-			notes.append(_("Country given: {0}").format(values["country"]))
-			values["country"] = None
+		_look_up_country(values, notes, countries)
 		for field in ("email", "website"):
 			if values[field] and not (
 				frappe.utils.validate_email_address(values[field]) if field == "email" else values[field].startswith(("http://", "https://"))
@@ -424,6 +448,16 @@ def submit_churches(churches, submitter_name=None, submitter_email=None, website
 
 
 # --- Helpers ---------------------------------------------------------------------------------
+
+
+def _look_up_country(values: dict, notes: list[str], countries: dict[str, str]) -> None:
+	"""Set the Country record that the visitor's text names. A name that is not known goes to *notes* for
+	the reviewer."""
+	country = find_country(values["country"], countries)
+	if values["country"] and not country:
+		notes.append(_("Country given: {0}").format(values["country"]))
+	# "" and not None: Frappe fills None with the site's own country.
+	values["country"] = country or ""
 
 
 def _session_user() -> dict | None:
@@ -464,7 +498,7 @@ def _public_file(url: str | None) -> str | None:
 def _portal_on(field: str) -> bool:
 	"""Whether one of the portal's switches is on. Read from the cached document, which falls
 	back to the DocType's defaults on a site that has never saved its portal settings."""
-	return bool(frappe.get_cached_doc("Mit Web App Portal").get(field))
+	return bool(frappe.get_cached_doc("Mit Configs Web App Settings").get(field))
 
 
 def _clean(value, limit: int = 140) -> str | None:
@@ -522,7 +556,7 @@ def _wall_requests(missionary: str | None = None) -> list[dict]:
 		],
 		order_by="date_requested desc, creation desc",
 	)
-	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -ANSWERED_SHOWN_DAYS)
+	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -PRAYER_WALL.answered_shown_days)
 	rows = [
 		r
 		for r in rows
@@ -548,7 +582,7 @@ def _wall_requests(missionary: str | None = None) -> list[dict]:
 		{
 			"name": r.name,
 			"title": r.request_title,
-			"text": frappe.utils.strip_html(r.request_text or "").strip(),
+			"text": plain_text(r.request_text),
 			"category": r.category,
 			"answered": r.status == "Answered",
 			"date_requested": str(frappe.utils.getdate(r.date_requested or r.creation)),
@@ -584,7 +618,7 @@ def _prayed_week(requests: list[str]) -> dict[str, int]:
 
 def _shown_praise() -> list[dict]:
 	"""Praise reports set to show on the wall from the last year, newest first."""
-	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -ANSWERED_SHOWN_DAYS)
+	cutoff = frappe.utils.add_days(frappe.utils.getdate(), -PRAYER_WALL.answered_shown_days)
 	rows = frappe.get_all(
 		PRAISE,
 		filters={"show_on_wall": 1, "praise_date": [">=", cutoff]},
@@ -595,7 +629,7 @@ def _shown_praise() -> list[dict]:
 		{
 			"name": r.name,
 			"title": r.praise_title,
-			"story": frappe.utils.strip_html(r.story or "").strip(),
+			"story": plain_text(r.story),
 			"date": str(r.praise_date),
 			"category": r.category,
 			"missionary": r.missionary,
@@ -726,26 +760,28 @@ def _published_profiles(limit: int | None = None, with_bio: bool = False) -> lis
 
 
 def _upcoming_trips(limit: int | None = None, with_description: bool = False) -> list[dict]:
-	fields = ["name", "status", "destination", "start_date", "end_date", "missionary"]
+	"""The trips that somebody made Public, soonest first."""
+	fields = ["name", "trip_name", "status", "visibility", "destination_country", "destination"]
+	fields += ["start_date", "end_date", "missionary"]
 	if with_description:
 		fields.append("description")
 	rows = frappe.get_all(
 		"Mit Trips",
 		filters={
+			"visibility": "Public",
 			"status": ["in", list(UPCOMING_TRIP_STATUSES)],
 			"start_date": [">=", frappe.utils.today()],
 		},
 		fields=fields,
 		order_by="start_date asc",
-		limit_page_length=limit or 0,
 	)
-	portal_open = bool(frappe.db.get_single_value("Mit Web App Portal", "enable_trip_applications"))
+	rows = [row for row in rows if is_public(row)][:limit]
 	names = _missionary_names([r.missionary for r in rows])
 	return [
 		{
 			**row,
 			"missionary_name": names.get(row.missionary),
-			"can_apply": portal_open and row.status == "Open",
+			"can_apply": takes_applications(row),
 		}
 		for row in rows
 	]

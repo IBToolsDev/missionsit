@@ -13,6 +13,7 @@ import AppMobileNav from '@/layouts/AppMobileNav.vue'
 import MobileHeader from '@/layouts/MobileHeader.vue'
 import MoreSheet from '@/layouts/MoreSheet.vue'
 import { useNavigation } from '@/layouts/navigation'
+import PullToRefresh from '@/layouts/PullToRefresh.vue'
 import { useIsMobile } from '@/layouts/useIsMobile'
 
 const isMobile = useIsMobile()
@@ -28,6 +29,7 @@ watch(() => route.fullPath, () => (moreOpen.value = false))
 <template>
   <template v-if="isMobile">
     <MobileShell>
+      <PullToRefresh />
       <MobileHeader @account="moreOpen = true" />
       <main id="main">
         <RouterView />

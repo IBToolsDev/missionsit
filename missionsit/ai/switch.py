@@ -1,7 +1,7 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""The master AI switch on Mit Configs AI Settings, and who may connect an AI app over MCP.
+"""The master AI switch on Mit Configs Settings, and who may connect an AI app over MCP.
 
 AI is off until an admin turns it on. While it is off, Frappe's MCP server stays closed: AI apps such as
 Claude or ChatGPT cannot connect. The switch never turns MCP on; System Settings stays the only owner of
@@ -17,8 +17,8 @@ from frappe import _
 from frappe.core.doctype.role.role import get_info_based_on_role
 from frappe.utils import escape_html, get_link_to_form, get_url_to_list
 
-SETTINGS = "Mit Configs AI Settings"
-# The roles that manage Mit Configs AI Settings.
+SETTINGS = "Mit Configs Settings"
+# The roles that manage Mit Configs Settings.
 MANAGER_ROLES = ("System Manager", "Organization Admin")
 # The role that an admin gives to the people who may connect an AI app.
 AI_USER_ROLE = "Missions AI User"
@@ -37,7 +37,7 @@ def get_setting(fieldname: str, doctype: str = SETTINGS) -> bool:
 
 
 def is_ai_on() -> bool:
-	"""True while Mit Configs AI Settings has AI turned on."""
+	"""True while Mit Configs Settings has AI turned on."""
 	return get_setting("enabled")
 
 
@@ -64,7 +64,7 @@ def refuse_mcp_while_ai_off(doc, method=None) -> None:
 	if is_updating():
 		return
 	if doc.get("enable_mcp") and doc.has_value_changed("enable_mcp") and not is_ai_on():
-		frappe.throw(_("Turn on AI in AI Settings first."), title=_("AI Is Off"))
+		frappe.throw(_("Turn on AI first, on the AI tab of Settings in Configs."), title=_("AI Is Off"))
 
 
 def close_mcp() -> bool:
@@ -154,7 +154,7 @@ def get_mcp_closed_message() -> str:
 			_(
 				"A Frappe update turned on AI access (MCP) for every site, so any desk user, missionaries "
 				"included, could connect an AI app such as Claude or ChatGPT. MissionsIT turned it off and "
-				"keeps it off until you turn on AI in AI Settings."
+				"keeps it off until you turn on AI on the AI tab of Settings in Configs."
 			)
 		)
 	]
@@ -245,7 +245,7 @@ def get_ai_app_message(user: str, client: str, app_name: str | None) -> str:
 
 def get_connected_apps() -> list[dict]:
 	"""Each app with an active token: who connected it, its name, and when it was first and last used.
-	For the AI Apps section of Mit Configs AI Settings."""
+	For the AI Apps section of Mit Configs Settings."""
 	if not frappe.db.exists("DocType", "OAuth Bearer Token"):
 		return []
 	apps = {}

@@ -11,7 +11,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import renderer
 from missionsit.mit_trips.doctype.mit_trips_map.mit_trips_map import get_trip_map
 from missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant import (
 	get_open_requirements,
@@ -220,6 +220,29 @@ class TestTrips(IntegrationTestCase):
 		self.assertIn(waiting.name, row["filters"]["name"][1])
 		self.assertNotIn(ready.name, row["filters"]["name"][1])
 
+	def test_home_leaves_undated_records_and_trips_under_way_out(self):
+		user, missionary = make_missionary("figures")
+		away = trip(
+			"Away Now", missionary, start_date=add_days(today(), -2), end_date=add_days(today(), 5)
+		).name
+		trip("Leaving", missionary, start_date=add_days(today(), 10), end_date=add_days(today(), 20))
+		trip("No Dates", missionary, start_date=None, end_date=None)
+		trip("Over", missionary, start_date=add_days(today(), -9), end_date=add_days(today(), -1))
+		flight = {"doctype": "Mit Trips Flight", "trip": away, "status": "Held"}
+		make({**flight, "booking_reference": "UNDATED"})
+		make({**flight, "booking_reference": "DUE", "ticketing_deadline": add_days(today(), -1)})
+		make({"doctype": PARTICIPANT, "trip": away, "full_name": "Goer", "status": "Confirmed"})
+		frappe.set_user(user)
+		self.addCleanup(frappe.set_user, "Administrator")
+		home = get_home()
+		self.assertTrue(home["stats"][0]["hint"].startswith("1 leaving"), home["stats"][0]["hint"])
+		waiting = {row["label"]: row["count"] for row in home["attention"]}
+		self.assertEqual(waiting["Trips past their end date still open"], 1)
+		self.assertEqual(waiting["Held flights to ticket this week"], 1)
+		self.assertEqual(waiting["Leaving within 30 days or under way with no local contact"], 2)
+		alone = next(count for label, count in waiting.items() if label.endswith("no prayer partner"))
+		self.assertEqual(alone, 0)
+
 	def test_budget_gives_the_cost_per_person_and_a_new_participants_goal(self):
 		_user, missionary = make_missionary("budget")
 		planned = trip(
@@ -243,6 +266,30 @@ class TestTrips(IntegrationTestCase):
 			}
 		)
 		self.assertEqual(own_goal.fundraising_goal, 900)
+
+	def test_goals_follow_the_trips_cost_unless_somebody_typed_one(self):
+		_user, missionary = make_missionary("follow")
+		t = trip("Test Cost Later Trip", missionary)
+		waiting = make({"doctype": PARTICIPANT, "trip": t.name, "full_name": "Waiting"})
+		typed = make({"doctype": PARTICIPANT, "trip": t.name, "full_name": "Typed", "fundraising_goal": 900})
+		self.assertEqual(waiting.fundraising_goal, 0)
+
+		def goals() -> tuple:
+			return tuple(
+				frappe.db.get_value(PARTICIPANT, person.name, "fundraising_goal")
+				for person in (waiting, typed)
+			)
+
+		t.append("budget", {"category": "Flights", "planned": 500, "per_person": 1})
+		t.save()
+		self.assertEqual(goals(), (500, 900))
+		t.budget[0].planned = 650
+		t.save()
+		self.assertEqual(goals(), (650, 900))
+		t.status = "Completed"
+		t.budget[0].planned = 700
+		t.save()
+		self.assertEqual(goals(), (650, 900))
 
 	def test_payment_progress_counts_gifts_against_payments_in_date_order(self):
 		schedule = [
@@ -297,7 +344,9 @@ class TestTrips(IntegrationTestCase):
 
 	def test_trip_leader_reaches_trip_expenses_but_not_a_missionarys_own(self):
 		_user, missionary = make_missionary("leader")
+		_user, other = make_missionary("leader-other")
 		costly = trip("Test Leader Trip", missionary)
+		nobodys = trip("Test Leader Nobody", None)
 		leader = make(
 			{
 				"doctype": "User",
@@ -320,5 +369,13 @@ class TestTrips(IntegrationTestCase):
 				frappe.get_doc({**expense, "amount": 50}).insert()
 			recorded = frappe.get_doc({**expense, "trip": costly.name, "amount": 50}).insert()
 			self.assertEqual(recorded.trip, costly.name)
+			# They cannot open the missionaries: the trip names its own.
+			for given in (None, other):
+				filled = frappe.get_doc(
+					{**expense, "missionary": given, "trip": costly.name, "amount": 5}
+				).insert()
+				self.assertEqual(filled.missionary, missionary)
+			with self.assertRaisesRegex(frappe.ValidationError, "names no missionary"):
+				frappe.get_doc({**expense, "trip": nobodys.name, "amount": 5}).insert()
 		finally:
 			frappe.set_user("Administrator")

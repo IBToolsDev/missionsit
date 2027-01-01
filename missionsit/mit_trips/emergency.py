@@ -5,9 +5,9 @@
 
 The plan is a part of the trip (Mit Trips): the nearest hospital, the embassy, local emergency numbers, the
 travel insurer, a meeting point, a way out and a phone tree. Its print format, Emergency Card, puts it on one
-page with each team member's phone and emergency contact, and their medical notes for those who may read
-them (the Leaders Only fields of Mit Trips Participant). A trip leaving soon with a plan not marked Ready
-shows on the Trips home.
+page with each team member's phone and emergency contact, their medical notes for those who may read them
+(the Leaders Only fields of Mit Trips Participant), and the local contacts marked On the Emergency Card
+(Mit Trips Local Contact). A trip leaving soon with a plan not marked Ready shows on the Trips home.
 """
 
 import frappe
@@ -16,6 +16,7 @@ from frappe import _
 from missionsit.mit_trips.doctype.mit_trips_update.mit_trips_update import check_on_trip
 
 PARTICIPANT = "Mit Trips Participant"
+LOCAL_CONTACT = "Mit Trips Local Contact"
 ON_TEAM = ("Accepted", "Confirmed", "Completed")
 READY_NEEDS = ("hospital_name", "hospital_phone", "ambulance_number", "meeting_point")
 CONTACT_FIELDS = ["name", "full_name", "phone", "room"]
@@ -51,4 +52,14 @@ def get_team_contacts(trip: str) -> list[dict]:
 		filters={"trip": trip, "status": ["in", ON_TEAM]},
 		fields=fields,
 		order_by="full_name asc",
+	)
+
+
+def get_local_contacts(trip: str) -> list[dict]:
+	"""*trip*'s local contacts marked On the Emergency Card, that the reader may see."""
+	return frappe.get_list(
+		LOCAL_CONTACT,
+		filters={"trip": trip, "on_emergency_card": 1},
+		fields=["full_name", "contact_role", "phone", "has_whatsapp", "languages"],
+		order_by="contact_role asc, full_name asc",
 	)

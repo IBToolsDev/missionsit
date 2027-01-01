@@ -4,8 +4,9 @@
 """Server side of the Web App home, read by the shared module home island.
 
 It answers three questions for whoever runs the public site at /missions: what visitors can do
-there (the portal's switches), what is published on it, and what is missing before it looks
-complete. Then the giving, applications and gifts that come in through it.
+there (the switches in Web App Settings), what is published on it, and what is missing before it looks
+complete. Then what comes in through it: gifts, applications, messages and subscribers, who raises and
+matches money for the campaigns, and which short links people follow.
 """
 
 import frappe
@@ -14,7 +15,7 @@ from frappe import _
 from missionsit import module_home as mh
 from missionsit.api.web import _active_campaigns, _donation_pages
 
-PORTAL = "Mit Web App Portal"
+SETTINGS = "Mit Configs Web App Settings"
 PROFILE = "Mit Web App Missionary Profile Page"
 CAMPAIGN = "Mit Web App Campaign"
 MISSIONARY = "Mit Directory Missionaries"
@@ -24,14 +25,27 @@ TRIP = "Mit Trips"
 APPLICATION = "Mit Trips Application"
 PRAYER = "Mit Prayer Request"
 LISTING = "Mit Marketplace Listing"
+MESSAGE = "Mit Web App Contact Message"
+ENDORSEMENT = "Mit Web App Endorsement"
+MATCH = "Mit Web App Campaign Match"
+FUNDRAISER = "Mit Web App Fundraiser"
+SUBSCRIPTION = "Mit Web App Subscription"
+STORY = "Mit Web App Story"
+GALLERY = "Mit Web App Gallery"
+PAGE = "Mit Web App Page"
+SHORT_LINK = "Mit Web App Short Link"
+MESSAGE_TONE = {"New": "accent", "Replied": "green", "Closed": "gray"}
 SWITCH_API = "missionsit.mit_web_app.page.web_app.web_app.set_switch"
 
 URL = "/missions"
 
-# Portal field: (label, what switching it on lets visitors do)
+# Web App Settings field: (label, what switching it on lets visitors do)
 SWITCHES = {
-	"enable_signups": ("Member signups", "Visitors can make an account and use the member portal."),
-	"enable_donations": ("Online giving", "Gift pages and campaigns take gifts by card."),
+	"enable_signups": (
+		"Member signups",
+		"Visitors can make an account on the sign-in page and use the member portal.",
+	),
+	"enable_donations": ("Online giving", "The web app links to the gift pages, which say how to give."),
 	"enable_trip_applications": ("Trip applications", "Open trips take applications from the web app."),
 	"enable_prayer_requests": (
 		"Prayer requests",
@@ -40,6 +54,11 @@ SWITCHES = {
 	"enable_marketplace_posts": (
 		"Marketplace posts",
 		"Visitors can post a free resource for missionaries. Each post waits for review.",
+	),
+	"enable_contact_form": ("Contact form", "Visitors can send a message to the mission or to a missionary."),
+	"enable_subscriptions": (
+		"Update signups",
+		"Visitors can ask for a missionary's updates. Each signup is confirmed by email.",
 	),
 }
 
@@ -54,11 +73,15 @@ APPLICATION_TONE = {
 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
-	portal = frappe.get_cached_doc(PORTAL)
+	portal = frappe.get_cached_doc(SETTINGS)
 	on = [label for field, (label, _hint) in SWITCHES.items() if portal.get(field)]
 	address = frappe.utils.get_url(URL)
 	today = frappe.utils.today()
-	upcoming = {"status": ["in", ["Planning", "Open", "Full"]], "start_date": [">=", today]}
+	upcoming = {
+		"visibility": "Public",
+		"status": ["in", ["Planning", "Open", "Full"]],
+		"start_date": [">=", today],
+	}
 	profiles = mh.count(PROFILE, {"is_published": 1})
 	missionaries = mh.count(MISSIONARY)
 
@@ -72,7 +95,9 @@ def get_home() -> dict:
 		title=_("Web App"),
 		icon="globe",
 		sidebar="Web App",
-		lede=_("{0} is where people meet the missions: missionaries, trips and giving, at {1}.").format(
+		lede=_(
+			"{0} is where people meet the missions: missionaries, stories, trips and giving, at {1}."
+		).format(
 			frappe.utils.escape_html(portal.portal_title or _("The web app")),
 			f'<a href="{URL}" target="_blank" rel="noopener">{frappe.utils.escape_html(address)}</a>',
 		),
@@ -86,13 +111,6 @@ def get_home() -> dict:
 				hint=_("of {0} missionaries").format(missionaries) if missionaries else None,
 			),
 			mh.stat(
-				_("Live gift pages"),
-				mh.count(GIFT_PAGE, {"is_active": 1, "slug": ["is", "set"]}),
-				GIFT_PAGE,
-				{"is_active": 1, "slug": ["is", "set"]},
-				hint=_("taking gifts online"),
-			),
-			mh.stat(
 				_("Active campaigns"),
 				mh.count(CAMPAIGN, {"status": "Active"}),
 				CAMPAIGN,
@@ -103,11 +121,18 @@ def get_home() -> dict:
 				_("Upcoming trips"), mh.count(TRIP, upcoming), TRIP, upcoming, hint=_("shown in the web app")
 			),
 			mh.stat(
-				_("Trip applications"),
-				mh.count(APPLICATION, {"status": "Submitted"}),
-				APPLICATION,
-				{"status": "Submitted"},
-				hint=_("waiting for an answer"),
+				_("Subscribers"),
+				mh.count(SUBSCRIPTION, {"status": "Confirmed"}),
+				SUBSCRIPTION,
+				{"status": "Confirmed"},
+				hint=_("confirmed, getting updates"),
+			),
+			mh.stat(
+				_("Published stories"),
+				mh.count(STORY, {"is_published": 1}),
+				STORY,
+				{"is_published": 1},
+				hint=_("from the field"),
 			),
 		],
 		actions=[
@@ -115,61 +140,81 @@ def get_home() -> dict:
 			mh.copy_action(_("Copy link"), address),
 			mh.action(_("New campaign"), CAMPAIGN, "megaphone"),
 		],
-		attention_rows=[
-			_without_profile(),
-			mh.attention(
-				_("Published profiles without a photo"),
-				PROFILE,
-				{"is_published": 1, "profile_image": ["is", "not set"]},
-				"image-off",
-			),
-			mh.attention(
-				_("Active gift pages without a link"),
-				GIFT_PAGE,
-				{"is_active": 1, "slug": ["is", "not set"]},
-				"link-2-off",
-			),
-			mh.attention(
-				_("Open trips without a description"),
-				TRIP,
-				{"status": "Open", "description": ["is", "not set"]},
-				"file-pen",
-			),
-			mh.attention(
-				_("Trip applications to review"),
-				APPLICATION,
-				{"status": ["in", ["Submitted", "Under Review"]]},
-				"file-check",
-			),
-			mh.attention(
-				_("Prayer requests to review for the wall"),
-				PRAYER,
-				{"wall_status": "Waiting for review"},
-				"hand-heart",
-			),
-			mh.attention(
-				_("Marketplace posts to review"),
-				LISTING,
-				{"status": "Pending Review"},
-				"store",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_switches(portal),
 			_giving(),
+			_matches(),
 			_applications(),
+			_fundraisers(),
+			_messages(),
+			_published(),
 			_gifts(),
+			_short_links(),
 			_trend(),
 		],
 	)
 
 
+def get_attention() -> list:
+	"""The work waiting on the reader in Web App, for this home and the Overview."""
+	return [
+		_without_profile(),
+		mh.attention(
+			_("Published profiles without a photo"),
+			PROFILE,
+			{"is_published": 1, "profile_image": ["is", "not set"]},
+			"image-off",
+		),
+		mh.attention(
+			_("Active gift pages without a link"),
+			GIFT_PAGE,
+			{"is_active": 1, "slug": ["is", "not set"]},
+			"link-2-off",
+		),
+		mh.attention(
+			_("Open trips without a description"),
+			TRIP,
+			{"visibility": "Public", "status": "Open", "description": ["is", "not set"]},
+			"file-pen",
+		),
+		mh.attention(
+			_("Trip applications to review"),
+			APPLICATION,
+			{"status": ["in", ["Submitted", "Under Review"]]},
+			"file-check",
+		),
+		mh.attention(
+			_("Prayer requests to review for the wall"),
+			PRAYER,
+			{"wall_status": "Waiting for review"},
+			"hand-heart",
+		),
+		mh.attention(
+			_("Marketplace posts to review"),
+			LISTING,
+			{"status": "Pending Review"},
+			"store",
+		),
+		mh.attention(_("Contact messages to answer"), MESSAGE, {"status": "New", "is_spam": 0}, "mail"),
+		mh.attention(_("Fundraisers to approve"), FUNDRAISER, {"status": "Waiting"}, "hand-coins"),
+		mh.attention(_("Endorsements to approve"), ENDORSEMENT, {"status": "Received"}, "quote"),
+		mh.attention(
+			_("Stories waiting for the people in them to agree"),
+			STORY,
+			{"is_published": 0, "has_consent": 0},
+			"book-open",
+		),
+		mh.attention(_("Campaign matches met and not yet paid"), MATCH, {"status": "Met"}, "badge-check"),
+	]
+
+
 @frappe.whitelist(methods=["POST"])
 def set_switch(field: str, on: int | str | bool) -> dict:
-	"""Turn one of the portal's switches on or off, as the reader."""
+	"""Turn one of the Web App Settings switches on or off, as the reader."""
 	if field not in SWITCHES:
 		frappe.throw(_("{0} is not a web app switch.").format(field))
-	portal = frappe.get_doc(PORTAL)
+	portal = frappe.get_doc(SETTINGS)
 	portal.check_permission("write")
 	portal.set(field, 1 if frappe.utils.cint(on) else 0)
 	portal.save()
@@ -199,7 +244,7 @@ def _without_profile() -> dict | None:
 
 
 def _switches(portal) -> dict:
-	can_edit = bool(frappe.has_permission(PORTAL, "write"))
+	can_edit = bool(frappe.has_permission(SETTINGS, "write"))
 	return mh.section(
 		"switches",
 		"switches",
@@ -210,7 +255,7 @@ def _switches(portal) -> dict:
 		],
 		method=SWITCH_API,
 		can_edit=can_edit,
-		note=None if can_edit else _("Only people who can edit the portal settings can change these."),
+		note=None if can_edit else _("Only people who can edit Web App Settings can change these."),
 		card=True,
 	)
 
@@ -267,6 +312,71 @@ def _giving() -> dict:
 	)
 
 
+def _fundraisers() -> dict:
+	"""The active fundraisers that raised most."""
+	found = mh.rows(
+		FUNDRAISER,
+		{"status": "Active"},
+		["name", "fundraiser_name", "campaign", "amount_raised", "goal_amount", "currency"],
+		order_by="amount_raised desc, started_on desc",
+		limit=5,
+	)
+	mh.with_names(found, "campaign")
+	return mh.section(
+		"progress",
+		"fundraisers",
+		_("Fundraisers"),
+		area="side",
+		money=True,
+		rows=[
+			{
+				"title": f.fundraiser_name,
+				"doctype": FUNDRAISER,
+				"name": f.name,
+				"meta": f.campaign,
+				"value": f.amount_raised or 0,
+				"target": f.goal_amount or 0,
+				"currency": f.currency,
+			}
+			for f in found
+		],
+		empty=_("No active fundraisers. Add who is raising money for a Peer-to-Peer campaign."),
+		more=mh.more(_("All fundraisers"), FUNDRAISER),
+	)
+
+
+def _matches() -> dict:
+	"""The matches not paid yet, each against its limit."""
+	found = mh.rows(
+		MATCH,
+		{"status": ["!=", "Paid"]},
+		["name", "matcher_name", "campaign", "matched_so_far", "cap", "currency"],
+		order_by="starts_on desc, creation desc",
+		limit=4,
+	)
+	mh.with_names(found, "campaign")
+	return mh.section(
+		"progress",
+		"matches",
+		_("Campaign matches"),
+		money=True,
+		rows=[
+			{
+				"title": m.matcher_name,
+				"doctype": MATCH,
+				"name": m.name,
+				"meta": m.campaign,
+				"value": m.matched_so_far or 0,
+				"target": m.cap or 0,
+				"currency": m.currency,
+			}
+			for m in found
+		],
+		empty=_("No matches waiting. Add someone who will match the gifts to a Matching campaign."),
+		more=mh.more(_("All matches"), MATCH),
+	)
+
+
 def _applications() -> dict:
 	found = mh.rows(
 		APPLICATION,
@@ -275,6 +385,7 @@ def _applications() -> dict:
 		order_by="application_date desc, creation desc",
 		limit=5,
 	)
+	mh.with_names(found, "trip")
 	return mh.section(
 		"list",
 		"applications",
@@ -297,6 +408,96 @@ def _applications() -> dict:
 	)
 
 
+def _published() -> dict:
+	"""The stories, galleries and pages published lately, newest first."""
+	found = [
+		mh.row(r.story_title, STORY, r.name, meta=_("Story"), date=mh.iso(r.story_date))
+		for r in mh.rows(STORY, {"is_published": 1}, ["name", "story_title", "story_date"], limit=5)
+	]
+	found += [
+		mh.row(
+			r.gallery_title,
+			GALLERY,
+			r.name,
+			meta=mh.plural(r.photo_count or 0, _("1 photo"), _("{0} photos")),
+			date=mh.iso(r.gallery_date),
+		)
+		for r in mh.rows(
+			GALLERY, {"is_published": 1}, ["name", "gallery_title", "gallery_date", "photo_count"], limit=5
+		)
+	]
+	found += [
+		mh.row(r.page_title, PAGE, r.name, meta=f"/missions/{r.route}", date=mh.iso(r.published_on))
+		for r in mh.rows(PAGE, {"is_published": 1}, ["name", "page_title", "route", "published_on"], limit=5)
+	]
+	found.sort(key=lambda r: r.get("date") or "", reverse=True)
+	return mh.section(
+		"list",
+		"published",
+		_("Published lately"),
+		area="side",
+		rows=found[:6],
+		empty=_("Nothing published yet. Add a story, a gallery or a page."),
+		more=mh.more(_("All stories"), STORY, {"is_published": 1}),
+	)
+
+
+def _messages() -> dict:
+	found = mh.rows(
+		MESSAGE,
+		{"is_spam": 0},
+		["name", "sender_name", "subject", "status", "received_on", "missionary"],
+		order_by="received_on desc",
+		limit=5,
+	)
+	names = mh.titles(*mh.NAME_LINKS["missionary"], [m.missionary for m in found])
+	return mh.section(
+		"list",
+		"messages",
+		_("Contact messages"),
+		area="side",
+		rows=[
+			mh.row(
+				m.sender_name,
+				MESSAGE,
+				m.name,
+				meta=mh.join(m.subject, names.get(m.missionary, "") if m.missionary else _("To the mission")),
+				badge=m.status,
+				tone=MESSAGE_TONE.get(m.status),
+				date=mh.iso(m.received_on),
+			)
+			for m in found
+		],
+		empty=_("No messages yet."),
+		more=mh.more(_("All messages"), MESSAGE, {"is_spam": 0}),
+	)
+
+
+def _short_links() -> dict:
+	"""The short links followed most, for prayer cards and slides."""
+	found = mh.rows(
+		SHORT_LINK, {"is_active": 1}, ["name", "clicks", "target"], order_by="clicks desc", limit=6
+	)
+	return mh.section(
+		"bars",
+		"short-links",
+		_("Short links followed"),
+		area="side",
+		rows=[
+			{
+				"label": f"/go/{r.name}",
+				"value": r.clicks or 0,
+				"doctype": SHORT_LINK,
+				"filters": {"name": r.name},
+			}
+			for r in found
+		],
+		total_label=_("clicks on active short links"),
+		empty=_("No short links yet. Make one for a prayer card or a slide."),
+		card=True,
+	)
+
+
 def _gifts() -> dict:
 	found = mh.rows(
 		DONATION,
@@ -305,7 +506,7 @@ def _gifts() -> dict:
 		order_by="donation_date desc, creation desc",
 		limit=5,
 	)
-	mh.with_names(found, "supporter")
+	mh.with_names(found, "supporter", "donation_page")
 	return mh.section(
 		"list",
 		"gifts",
@@ -330,10 +531,12 @@ def _gifts() -> dict:
 
 def _trend() -> dict:
 	months = mh.month_keys()
-	gifts = mh.rows(
-		DONATION,
-		{"donation_page": ["is", "set"], "donation_date": [">=", months[0]]},
-		["name", "donation_date", "amount", "currency"],
+	gifts, currency, left_out = mh.in_currency(
+		mh.rows(
+			DONATION,
+			{"donation_page": ["is", "set"], "donation_date": [">=", months[0]]},
+			["name", "donation_date", "amount", "currency"],
+		)
 	)
 	return mh.section(
 		"chart",
@@ -344,7 +547,8 @@ def _trend() -> dict:
 		values=mh.by_month(gifts, "donation_date", months, lambda g: g.amount or 0),
 		type="bar",
 		money=True,
-		currency=mh.one_currency(gifts),
+		currency=currency,
+		note=mh.left_out_text(left_out),
 		total_label=_("given through the web app in the last 12 months"),
 		empty=_("No gifts through the web app in the last 12 months."),
 	)

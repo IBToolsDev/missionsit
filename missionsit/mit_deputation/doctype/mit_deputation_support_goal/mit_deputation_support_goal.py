@@ -5,7 +5,9 @@
 
 Progress is never typed in. It is the missionary's pledges that are Promised or Giving, each
 as a monthly amount (quarterly ÷ 3, annual ÷ 12; a one-time gift is not monthly support), worked
-out again whenever a pledge is saved or deleted. The Deputation home shows the active goal.
+out again whenever a pledge is saved or deleted. Pledges in another currency than the goal are left out. A goal
+is Reached while its pledges cover it, and Active again when they no longer do, until it is Archived. The
+Deputation home shows the active goal.
 """
 
 import frappe
@@ -13,6 +15,7 @@ from frappe.model.document import Document
 from frappe.utils import flt, now_datetime
 
 from missionsit.mit_deputation import permissions
+from missionsit.module_home import in_currency, left_out_text
 
 GOAL = "Mit Deputation Support Goal"
 PLEDGE = "Mit Stewardship Pledge"
@@ -23,12 +26,17 @@ PER_MONTH = {"Monthly": 1, "Quarterly": 1 / 3, "Annual": 1 / 12, "One-time": 0}
 class MitDeputationSupportGoal(Document):
 	"""A monthly support target and how far the pledges have come."""
 
+	def onload(self):
+		self.set_onload(
+			"left_out", left_out_text(pledge_progress(self.missionary, self.currency)["left_out"])
+		)
+
 	def validate(self):
 		permissions.set_own_missionary(self)
 		self.work_out_progress()
 
 	def work_out_progress(self):
-		progress = pledge_progress(self.missionary)
+		progress = pledge_progress(self.missionary, self.currency)
 		self.pledged_monthly = progress["monthly"]
 		self.pledge_count = progress["pledges"]
 		self.church_pledge_count = progress["church_pledges"]
@@ -38,41 +46,42 @@ class MitDeputationSupportGoal(Document):
 			else 0
 		)
 		self.last_updated = now_datetime()
-		if (
-			self.status == "Active"
-			and flt(self.monthly_goal)
-			and progress["monthly"] >= flt(self.monthly_goal)
-		):
-			self.status = "Reached"
+		if self.status != "Archived" and flt(self.monthly_goal):
+			self.status = "Reached" if progress["monthly"] >= flt(self.monthly_goal) else "Active"
 
 
-def pledge_progress(missionary: str | None) -> dict:
-	"""The missionary's live pledges, as monthly support."""
+def pledge_progress(missionary: str | None, currency: str | None = None) -> dict:
+	"""The missionary's live pledges in *currency*, or the site's own, as monthly support, and how many in
+	another one are left out."""
 	if not missionary:
-		return {"monthly": 0, "pledges": 0, "church_pledges": 0}
+		return {"monthly": 0, "pledges": 0, "church_pledges": 0, "left_out": 0}
 	pledges = frappe.get_all(
 		PLEDGE,
 		filters={"missionary": missionary, "status": ["in", LIVE_PLEDGES]},
-		fields=["amount", "frequency", "church"],
+		fields=["amount", "frequency", "church", "currency"],
 	)
 	# A one-time gift is welcome, but it is not monthly support.
-	recurring = [p for p in pledges if PER_MONTH.get(p.frequency, 1)]
+	recurring, _currency, left_out = in_currency(
+		[p for p in pledges if PER_MONTH.get(p.frequency, 1)],
+		currency or frappe.db.get_default("currency"),
+	)
 	return {
 		"monthly": round(sum(flt(p.amount) * PER_MONTH.get(p.frequency, 1) for p in recurring), 2),
 		"pledges": len(recurring),
 		"church_pledges": sum(1 for p in recurring if p.church),
+		"left_out": left_out,
 	}
 
 
 def refresh_for_pledge(doc, method=None) -> None:
-	"""A pledge changed: work out its missionary's active goals again (Pledge doc_events)."""
+	"""A pledge changed: work out its missionary's goals again (Pledge doc_events)."""
 	missionaries = {doc.missionary}
 	before = doc.get_doc_before_save() if hasattr(doc, "get_doc_before_save") else None
 	if before and before.missionary:
 		missionaries.add(before.missionary)
 	for missionary in filter(None, missionaries):
 		for name in frappe.get_all(
-			GOAL, filters={"missionary": missionary, "status": "Active"}, pluck="name"
+			GOAL, filters={"missionary": missionary, "status": ["!=", "Archived"]}, pluck="name"
 		):
 			goal = frappe.get_doc(GOAL, name)
 			goal.work_out_progress()

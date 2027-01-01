@@ -1,9 +1,9 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 //
-// Module home — one Vue 3 "island" shared by every module's desk home page (Contacts, Trips,
+// Module home: one Vue 3 "island" shared by every module's desk home page (Contacts, Trips,
 // Stewardship, Web App and the rest). Each page's server method returns the same payload shape
-// (see missionsit/module_home.py) and this file draws it. Vue is pulled from esm.sh so no
+// (see missionsit/module_home.py) and this file draws it. Vue is a copy in public/vendor, so no
 // build step is needed, the same as the Overview and Web App islands.
 //
 // The Overview is the airmail envelope; each module home is a stamp on it. The header
@@ -20,7 +20,7 @@ import {
 	onBeforeUnmount,
 	nextTick,
 	watch,
-} from "https://esm.sh/vue@3.5.13";
+} from "/assets/missionsit/vendor/vue-3.5.46/vue.js";
 
 // --- Helpers ------------------------------------------------------------------------------
 
@@ -44,9 +44,19 @@ function figure(value, opts = {}) {
 	return opts.money ? money(value, opts.currency) : number(value);
 }
 
+// The list's filter bar knows a date range only as "Between"; spelled "between", the pair lands in a
+// single date box and is refused.
+function listFilter(value) {
+	return Array.isArray(value) && value[0] === "between" ? ["Between", value[1]] : value;
+}
+
 function openList(doctype, filters) {
 	if (!doctype) return;
-	if (filters && Object.keys(filters).length) frappe.route_options = { ...filters };
+	if (filters && Object.keys(filters).length) {
+		frappe.route_options = Object.fromEntries(
+			Object.entries(filters).map(([field, value]) => [field, listFilter(value)]),
+		);
+	}
 	frappe.set_route("List", doctype);
 }
 

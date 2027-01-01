@@ -1,0 +1,188 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-19 11:36:58.170996",
+ "description": "a local pastor or worker a missionary trains to lead without them.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "missionary",
+  "leader_name",
+  "role",
+  "church",
+  "target_area",
+  "column_break_12",
+  "status",
+  "phone",
+  "email",
+  "training_started_on",
+  "section_break_13",
+  "notes",
+  "tab_connections"
+ ],
+ "fields": [
+  {
+   "default": "NLDR-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "NLDR-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1
+  },
+  {
+   "fieldname": "leader_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Leader",
+   "reqd": 1
+  },
+  {
+   "default": "Group Leader",
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Role",
+   "options": "Pastor\nEvangelist\nChurch Planter\nGroup Leader\nTeacher\nDeacon"
+  },
+  {
+   "fieldname": "church",
+   "fieldtype": "Link",
+   "label": "Church",
+   "options": "Mit Directory Church"
+  },
+  {
+   "fieldname": "target_area",
+   "fieldtype": "Link",
+   "label": "Target Area",
+   "options": "Mit Outreach Target Area"
+  },
+  {
+   "fieldname": "column_break_12",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Learning",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Stage",
+   "options": "Learning\nServing\nLeading\nTraining Others\nStepped Back"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "training_started_on",
+   "fieldtype": "Date",
+   "label": "In Training Since"
+  },
+  {
+   "fieldname": "section_break_13",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
+  }
+ ],
+ "links": [
+  {
+   "group": "Leads",
+   "link_doctype": "Mit Outreach Group",
+   "link_fieldname": "national_leader"
+  },
+  {
+   "group": "Leads",
+   "link_doctype": "Mit Outreach Discipleship",
+   "link_fieldname": "national_leader"
+  },
+  {
+   "group": "Training",
+   "is_child_table": 1,
+   "link_doctype": "Mit Outreach Training Attendee",
+   "link_fieldname": "national_leader",
+   "parent_doctype": "Mit Outreach Training Session",
+   "table_fieldname": "attendees"
+  }
+ ],
+ "modified": "2026-12-19 11:36:58.170996",
+ "modified_by": "Administrator",
+ "module": "Mit Outreach",
+ "name": "Mit Outreach National Leader",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "search_fields": "leader_name,role,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "leader_name",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "leader_name",
+ "track_changes": 1
+}

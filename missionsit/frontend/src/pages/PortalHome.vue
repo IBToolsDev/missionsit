@@ -3,6 +3,7 @@
 <script setup>
 import { createResource } from 'frappe-ui'
 import PageState from '@/components/PageState.vue'
+import { readOnPull } from '@/data'
 import { day, money } from '@/utils'
 import { __ } from '@/translation'
 
@@ -11,6 +12,7 @@ const given = __('You have given {0} this year. Thank you.').split('{0}')
 
 // The portal layout only renders this once someone is signed in.
 const portal = createResource({ url: '/api/method/missionsit.api.web.get_portal', auto: true })
+readOnPull(portal)
 
 const STATUS_TONE = {
   Accepted: 'bg-sage-tint text-sage',
@@ -80,14 +82,14 @@ const STATUS_TONE = {
             <ul v-if="data.applications.length" class="mt-3 grid gap-3">
               <li v-for="a in data.applications" :key="a.name" class="flex items-center justify-between gap-3 rounded-4 border border-ink/10 p-4">
                 <span>
-                  <span class="block font-semibold">{{ a.trip }}</span>
+                  <span class="block font-semibold">{{ a.trip_name }}</span>
                   <span class="text-sm text-ink-soft">{{ __('Applied {0}', [day(a.application_date)]) }}</span>
                 </span>
                 <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="STATUS_TONE[a.status]">{{ __(a.status) }}</span>
               </li>
             </ul>
             <p v-else class="mt-3 text-sm text-ink-soft">
-              {{ __('No applications.') }} <RouterLink to="/portal/trips" class="font-semibold text-airmail hover:underline">{{ __('See upcoming trips') }}</RouterLink>
+              {{ __('No applications.') }} <RouterLink to="/trips" class="font-semibold text-airmail hover:underline">{{ __('See upcoming trips') }}</RouterLink>
             </p>
           </section>
         </div>

@@ -112,7 +112,7 @@ class TestFlowSwitch(IntegrationTestCase):
 			{"doctype": "Flow Trigger", "target_doctype": "Mit Prayer Request", "run_as": "Administrator"}
 		)
 		self.assertEqual(len(flow_switch.get_trigger_warnings(trigger)), 2)
-		trigger.update({"target_doctype": "Mit Helps Faq", "run_as": FLOW_USER})
+		trigger.update({"target_doctype": "Mit Configs Faq", "run_as": FLOW_USER})
 		self.assertEqual(flow_switch.get_trigger_warnings(trigger), [])
 
 	def test_knowledge_source_on_blocked_doctype_refused(self):
@@ -128,7 +128,7 @@ class TestFlowSwitch(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			flow_switch.check_knowledge_source(source)
 
-		source.reference_doctype = "Mit Helps Faq"
+		source.reference_doctype = "Mit Configs Faq"
 		flow_switch.check_knowledge_source(source)
 
 	def test_knowledge_source_refused_while_ai_is_off(self):
@@ -144,16 +144,16 @@ class TestFlowSwitch(IntegrationTestCase):
 			self.assertIn(doctype, recommended)
 		for doctype in ("Flow Session", "Contact", "Contact Email", "User"):
 			self.assertIn(doctype, recommended)
-		for doctype in (*flow_switch.PUBLIC_AND_SETUP_DOCTYPES, "Mit Configs AI Settings"):
+		for doctype in (*flow_switch.PUBLIC_AND_SETUP_DOCTYPES, "Mit Configs Settings"):
 			self.assertNotIn(doctype, recommended)
 
 	def test_recommended_list_keeps_rows(self):
 		settings = frappe.get_single(SETTINGS)
-		settings.set("blocked_knowledge_doctypes", [{"document_type": "Mit Helps Faq"}])
+		settings.set("blocked_knowledge_doctypes", [{"document_type": "Mit Configs Faq"}])
 		settings.save()
 		added = flow_switch.add_recommended_knowledge_doctypes(frappe.get_single(SETTINGS))
 		blocked = frappe.get_single(SETTINGS).blocked_doctypes
-		self.assertIn("Mit Helps Faq", blocked)
+		self.assertIn("Mit Configs Faq", blocked)
 		self.assertEqual(len(blocked), added + 1)
 
 	def test_switch_is_stamped(self):
@@ -237,14 +237,14 @@ class TestFlowRunsAndKnowledge(IntegrationTestCase):
 		settings.save()
 		blocked = flow_switch.get_blocked_knowledge_doctypes()
 		self.assertIn("Mit Contacts Supporter", blocked)
-		self.assertNotIn("Mit Helps Faq", blocked)
+		self.assertNotIn("Mit Configs Faq", blocked)
 
 	def test_sync_pauses_on_blocked_sources_and_when_ai_is_off(self):
 		set_settings(enabled=1)
 		base = frappe.get_doc({"doctype": "Flow Knowledge Base", "title": "Flow Gov Test"})
 		base.db_insert()
 		sources = {}
-		for doctype in ("Mit Helps Faq", "Mit Trips"):
+		for doctype in ("Mit Configs Faq", "Mit Trips"):
 			source = frappe.get_doc(
 				{
 					"doctype": "Flow Knowledge Source",
@@ -263,8 +263,8 @@ class TestFlowRunsAndKnowledge(IntegrationTestCase):
 			return frappe.db.get_value("Flow Knowledge Source", sources[doctype], "auto_sync")
 
 		self.assertEqual(flow_switch.pause_knowledge_sync(), 1)
-		self.assertEqual((auto_sync("Mit Helps Faq"), auto_sync("Mit Trips")), (1, 0))
+		self.assertEqual((auto_sync("Mit Configs Faq"), auto_sync("Mit Trips")), (1, 0))
 
 		set_settings(enabled=0)
 		self.assertEqual(flow_switch.pause_knowledge_sync(), 1)
-		self.assertEqual(auto_sync("Mit Helps Faq"), 0)
+		self.assertEqual(auto_sync("Mit Configs Faq"), 0)

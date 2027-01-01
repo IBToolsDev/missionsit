@@ -3,13 +3,14 @@
 
 import { __, lang } from '@/translation'
 
+// An amount in *currency*. Whole amounts show no cents.
 export function money(value, currency) {
   const amount = Number(value || 0)
   try {
     return new Intl.NumberFormat(lang, {
       style: 'currency',
       currency: currency || 'USD',
-      maximumFractionDigits: 0,
+      ...(Number.isInteger(amount) ? { maximumFractionDigits: 0 } : {}),
     }).format(amount)
   } catch {
     return amount.toLocaleString(lang)

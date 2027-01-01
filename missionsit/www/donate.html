@@ -15,83 +15,90 @@
 		<div class="mb-4">{{ page.description }}</div>
 	{% endif %}
 
-	<form id="missionsit-donate-form" class="card p-4">
-		<div class="mb-3">
-			<label for="donor-email" class="form-label">{{ _("Your email") }}</label>
-			<input type="email" id="donor-email" class="form-control" required>
-		</div>
-		<div class="mb-3">
-			<label for="donation-amount" class="form-label">{{ _("Amount") }}</label>
-			<input type="number" id="donation-amount" class="form-control" min="{{ page.minimum_amount or 1 }}" step="1" required>
-			{% if page.minimum_amount %}
-				<small class="form-text text-muted">{{ _("Minimum: {0}").format(frappe.utils.fmt_money(page.minimum_amount, currency=page.currency)) }}</small>
-			{% endif %}
-		</div>
-		{% if page.allow_recurring %}
-			<div class="form-check mb-3">
-				<input class="form-check-input" type="checkbox" id="is-recurring">
-				<label class="form-check-label" for="is-recurring">{{ _("Make this a recurring gift") }}</label>
-			</div>
-			<div class="mb-3" id="frequency-wrap" style="display:none">
-				<label for="frequency" class="form-label">{{ _("Frequency") }}</label>
-				<select id="frequency" class="form-select">
-					<option value="Monthly">{{ _("Monthly") }}</option>
-					<option value="Quarterly">{{ _("Quarterly") }}</option>
-					<option value="Annual">{{ _("Annual") }}</option>
-				</select>
-			</div>
+	{% if thanks %}
+	<div class="alert alert-success" role="status">
+		{% if thanks == "paid" %}
+			<p class="mb-0">{{ _("Thank you for your gift. Your receipt comes by email.") }}</p>
+		{% else %}
+			<p class="mb-0">{{ _("Thank you. We are checking your payment and will write to you.") }}</p>
 		{% endif %}
-		<button type="submit" class="btn btn-primary w-100">{{ _("Give securely") }}</button>
-		<p id="form-error" class="text-danger mt-3" style="display:none"></p>
+	</div>
+	{% elif takes_gifts %}
+	<form id="missionsit-give-form" class="card p-4 mb-4">
+		<div class="form-group">
+			<label for="giver-name">{{ _("Your name") }}</label>
+			<input type="text" id="giver-name" class="form-control" autocomplete="name" maxlength="140" required>
+		</div>
+		<div class="form-group">
+			<label for="giver-email">{{ _("Your email") }}</label>
+			<input type="email" id="giver-email" class="form-control" autocomplete="email" required>
+		</div>
+		<div class="form-group">
+			<label for="gift-amount">{{ _("Amount ({0})").format(currency) }}</label>
+			<input type="number" id="gift-amount" class="form-control" inputmode="numeric" min="{{ [page.minimum_amount or 1, 1] | max | round(0, "ceil") | int }}" step="1" required>
+		</div>
+		<button type="submit" class="btn btn-primary w-100">{{ _("Continue to payment") }}</button>
+		<p id="give-error" class="text-danger mt-3 mb-0" role="alert" style="display:none"></p>
 	</form>
+	{% endif %}
 
-	{% if page.thank_you_message %}
+	{% if ways_to_give or not (takes_gifts or thanks) %}
+	<section class="card p-4" aria-labelledby="how-to-give">
+		<h2 id="how-to-give" class="h5">{{ _("Other ways to give") if takes_gifts else _("How to give") }}</h2>
+		{% if ways_to_give %}
+			<div>{{ ways_to_give }}</div>
+			<p class="mb-0">{{ _("Please say that your gift is for {0}.").format(page.title) }}</p>
+		{% else %}
+			<p class="mb-0">{{ _("Online giving is not open yet. To give, contact the mission and say that your gift is for {0}.").format(page.title) }}</p>
+		{% endif %}
+	</section>
+	{% endif %}
+
+	{% if page.thank_you_message and (thanks or not takes_gifts) %}
 		<div class="mt-4 small text-muted">{{ page.thank_you_message }}</div>
 	{% endif %}
 </div>
 
+{% if takes_gifts and not thanks %}
 <script>
 (function () {
-	var form = document.getElementById("missionsit-donate-form");
-	var recurring = document.getElementById("is-recurring");
-	var freqWrap = document.getElementById("frequency-wrap");
-	if (recurring) {
-		recurring.addEventListener("change", function () {
-			freqWrap.style.display = recurring.checked ? "block" : "none";
-		});
+	var form = document.getElementById("missionsit-give-form");
+	var button = form.querySelector("button");
+	var err = document.getElementById("give-error");
+	function fail(text) {
+		err.textContent = text;
+		err.style.display = "block";
+		button.disabled = false;
 	}
 	form.addEventListener("submit", async function (e) {
 		e.preventDefault();
-		var err = document.getElementById("form-error");
 		err.style.display = "none";
-		var payload = {
-			donation_page: {{ page.name|tojson }},
-			supporter_email: document.getElementById("donor-email").value,
-			amount: document.getElementById("donation-amount").value,
-			recurring: recurring && recurring.checked ? 1 : 0,
-			frequency: freqWrap ? document.getElementById("frequency").value : "Monthly",
-		};
+		button.disabled = true;
 		try {
-			var response = await fetch("/api/method/missionsit.missions_payments.stripe.start_checkout", {
+			var response = await fetch("/api/method/missionsit.mit_stewardship.online_giving.start_gift", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/x-www-form-urlencoded",
-					"X-Frappe-CSRF-Token": window.csrf_token || "",
+					"X-Frappe-CSRF-Token": frappe.csrf_token || "",
 				},
-				body: new URLSearchParams(payload).toString(),
+				body: new URLSearchParams({
+					page: {{ page.name|tojson }},
+					giver_name: document.getElementById("giver-name").value,
+					email: document.getElementById("giver-email").value,
+					amount: document.getElementById("gift-amount").value,
+				}).toString(),
 			});
 			var data = await response.json();
 			if (data.message && data.message.payment_url) {
 				window.location = data.message.payment_url;
-			} else {
-				err.textContent = (data._server_messages ? JSON.parse(data._server_messages).map(function (m) { return JSON.parse(m).message; }).join(" ") : "{{ _('Could not start checkout.') }}");
-				err.style.display = "block";
+				return;
 			}
+			fail(data._server_messages ? JSON.parse(data._server_messages).map(function (m) { return JSON.parse(m).message; }).join(" ") : {{ _("Could not start the payment. Nothing was charged.")|tojson }});
 		} catch (ex) {
-			err.textContent = ex.message;
-			err.style.display = "block";
+			fail({{ _("Could not start the payment. Nothing was charged.")|tojson }});
 		}
 	});
 })();
 </script>
+{% endif %}
 {% endblock %}

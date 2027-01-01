@@ -1,0 +1,225 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-28 08:06:11.020684",
+ "description": "a question to the office about using MissionsIT, and its answer.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "question",
+  "about",
+  "column_break_1",
+  "status",
+  "asked_by",
+  "missionary",
+  "asked_on",
+  "details_section",
+  "details",
+  "column_break_2",
+  "screenshot",
+  "answer_section",
+  "answer",
+  "answered_by",
+  "column_break_3",
+  "answered_on",
+  "faq"
+ ],
+ "fields": [
+  {
+   "default": "HLP-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "HLP-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "question",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Question",
+   "reqd": 1
+  },
+  {
+   "default": "Other",
+   "description": "The part of MissionsIT the question is about.",
+   "fieldname": "about",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "About",
+   "options": "Missionary\nContacts\nDirectory\nPrayer Wall\nCorrespondence\nTrips\nDeputation\nFurlough\nTentmaker\nMarketplace\nOutreach\nStewardship\nWeb App\nOther"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "New",
+   "description": "Set it back to New if the answer did not help.",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "New\nAnswered\nClosed"
+  },
+  {
+   "default": "__user",
+   "fieldname": "asked_by",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Asked By",
+   "options": "User",
+   "read_only": 1,
+   "reqd": 1,
+   "search_index": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "label": "Missionary",
+   "options": "Mit Directory Missionaries",
+   "read_only": 1
+  },
+  {
+   "default": "now",
+   "fieldname": "asked_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Asked On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "description": "What you were doing, and what you saw.",
+   "fieldname": "details",
+   "fieldtype": "Small Text",
+   "label": "Details"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "screenshot",
+   "fieldtype": "Attach Image",
+   "label": "Screenshot"
+  },
+  {
+   "fieldname": "answer_section",
+   "fieldtype": "Section Break",
+   "label": "Answer"
+  },
+  {
+   "fieldname": "answer",
+   "fieldtype": "Text Editor",
+   "label": "Answer",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "answered_by",
+   "fieldtype": "Link",
+   "label": "Answered By",
+   "options": "User",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "answered_on",
+   "fieldtype": "Date",
+   "label": "Answered On",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "description": "The question in the FAQ that was made from this answer.",
+   "fieldname": "faq",
+   "fieldtype": "Link",
+   "label": "FAQ Question",
+   "options": "Mit Configs Faq",
+   "permlevel": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-28 08:06:11.020684",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Help Request",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Missionary",
+   "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Organization Admin",
+   "share": 0,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Organization Admin",
+   "write": 1
+  }
+ ],
+ "search_fields": "question,about",
+ "show_title_field_in_link": 1,
+ "sort_field": "asked_on",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "question",
+ "track_changes": 1
+}

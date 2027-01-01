@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "creation": "2026-12-19 11:36:58.170996",
+ "description": "A leader invited to a training session.",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "national_leader",
+  "leader_name",
+  "attended"
+ ],
+ "fields": [
+  {
+   "fieldname": "national_leader",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Leader",
+   "options": "Mit Outreach National Leader",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "national_leader.leader_name",
+   "fieldname": "leader_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "attended",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Came"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-19 11:36:58.170996",
+ "modified_by": "Administrator",
+ "module": "Mit Outreach",
+ "name": "Mit Outreach Training Attendee",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

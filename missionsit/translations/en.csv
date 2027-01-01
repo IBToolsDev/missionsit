@@ -1,8 +1,30 @@
+Mit Configs Contacts Settings,Contacts
+Mit Configs Correspondence Settings,Correspondence
+Mit Configs Deputation Settings,Deputation
+Mit Configs Directory Settings,Directory
+Mit Configs Furlough Settings,Furlough
+Mit Configs Marketplace Settings,Marketplace
+Mit Configs Missionary Settings,Missionary
+Mit Configs Outreach Settings,Outreach
+Mit Configs Prayer Wall Settings,Prayer Wall
+Mit Configs Settings,Settings
+Mit Configs Stewardship Settings,Stewardship
+Mit Configs Tentmaker Settings,Tentmaker
+Mit Configs Trips Settings,Trips
+Mit Configs Web App Settings,Web App
+Mit Contacts Gift in Kind,Gift in Kind
+Mit Contacts Guest,Guest
+Mit Contacts Home Team,Home Team
+Mit Contacts Household,Household
+Mit Contacts Household Member,Household Member
+Mit Contacts Household Staff,Household Staff
+Mit Contacts Reference,Reference
 Mit Correspondence,Correspondence
 Mit Correspondence Bulletin Insert,Bulletin Insert
 Mit Correspondence Email,Email
 Mit Correspondence Email Campaign,Email Campaign
 Mit Correspondence Gift Thank You,Gift Thank You
+Mit Correspondence Greeting Card,Greeting Card
 Mit Correspondence Interaction,Interaction
 Mit Correspondence Log,Correspondence Log
 Mit Correspondence Mailing List,Mailing List
@@ -13,6 +35,10 @@ Mit Correspondence Postal Mailing,Postal Mailing
 Mit Correspondence Postal Mailing Recipient,Postal Mailing Recipient
 Mit Correspondence Prayer Card,Prayer Card
 Mit Correspondence Prayer Letter,Prayer Letter Mailing
+Mit Correspondence Sending Plan,Sending Plan
+Mit Correspondence Testimonies,Testimonies
+Mit Correspondence Testimony Use,Testimony Use
+Mit Correspondence Text Message,Text Message
 Mit Deputation,Deputation
 Mit Deputation Church Map,Church Map
 Mit Deputation Church Visit,Church Visit
@@ -23,6 +49,8 @@ Mit Deputation Meeting Request,Meeting Request
 Mit Deputation Missions Conference,Missions Conference
 Mit Deputation Partnership Stage,Deputation Partnership Stage
 Mit Deputation Presentation,Presentation
+Mit Deputation Questionnaire,Questionnaire
+Mit Deputation Questionnaire Question,Questionnaire Question
 Mit Deputation Route Plan,Route Plan
 Mit Deputation Route Stop,Route Stop
 Mit Deputation Schedule,Schedule
@@ -44,26 +72,71 @@ Mit Directory Organizations,Organization
 Mit Directory Tentmakers,Tentmakers
 Mit Directory Training Institution,Training Institution
 Mit Furlough,Furlough
-Mit Helps,Helps
-Mit Helps Faq,FAQ
+Mit Furlough Checklist,Checklist
+Mit Furlough Checklist Item,Checklist Item
+Mit Furlough Debrief,Debrief
+Mit Furlough Field Supply,Field Supply
+Mit Furlough Housing,Housing
+Mit Furlough Insurance,Insurance
+Mit Furlough Medical Visit,Medical Visit
+Mit Furlough Next Term Plan,Next Term Plan
+Mit Furlough Rest,Rest
+Mit Furlough Review,Review
+Mit Furlough Schooling,Schooling
+Mit Furlough Shipment,Shipment
+Mit Furlough Supporter Visit,Supporter Visit
+Mit Furlough Travel,Travel
+Mit Furlough Vehicle Loan,Vehicle Loan
 Mit Marketplace,Marketplace
 Mit Marketplace Listing,Listing
+Mit Marketplace Alert,Alert
+Mit Marketplace Classified,Classified
+Mit Marketplace Event,Event
+Mit Marketplace Flag,Flag
+Mit Marketplace Good,Good
+Mit Marketplace Need,Need
+Mit Marketplace Provider,Provider
+Mit Marketplace Request,Marketplace Request
+Mit Marketplace Response,Response
+Mit Marketplace Review,Review
+Mit Marketplace Volunteer,Volunteer
+Mit Marketplace Voucher,Voucher
+Mit Marketplace Wish List,Wish List
+Mit Marketplace Wish List Item,Wish List Item
 Mit Missionary,Missionary
 Mit Missionary Deployment,Deployment
 Mit Missionary Document,Document
 Mit Missionary Emergency Plan,Emergency Plan
 Mit Missionary Equipment,Equipment
 Mit Missionary Field Report,Field Report
+Mit Missionary Health Profile,Health Profile
 Mit Missionary Household,Household
+Mit Missionary Household Bill,Household Bill
 Mit Missionary Language,Language
+Mit Missionary Member Care Check-in,Member Care Check-in
 Mit Missionary Ministry Goal,Ministry Goal
 Mit Missionary Residence,Residence
 Mit Missionary Training,Training
+Mit Missionary Vaccination,Vaccination
 Mit Missionary Vehicle,Vehicle
 Mit Outreach,Outreach
 Mit Outreach Activity,Activity
+Mit Outreach Baptism,Baptism
+Mit Outreach Campaign,Campaign
+Mit Outreach Decision,Decision
+Mit Outreach Discipleship,Discipleship
+Mit Outreach Distribution,Distribution
+Mit Outreach Follow Up,Follow-up
+Mit Outreach Group,Group
+Mit Outreach Group Member,Group Member
+Mit Outreach Lesson,Lesson
+Mit Outreach Milestone,Milestone
+Mit Outreach National Leader,National Leader
 Mit Outreach Partner,Outreach Partner
 Mit Outreach Project,Project
+Mit Outreach Target Area,Target Area
+Mit Outreach Training Attendee,Training Attendee
+Mit Outreach Training Session,Training Session
 Mit Contacts,Contacts
 Mit Contacts All,All Contacts
 Mit Contacts Associates,Associates
@@ -87,27 +160,55 @@ Mit Prayer Request,Prayer Request
 Mit Prayer Team,Prayer Team
 Mit Prayer Team Member,Prayer Team Member
 Mit Prayer Update,Prayer Update
+Mit Prayer Point,Prayer Point
+Mit Prayer Meeting,Prayer Meeting
+Mit Prayer Meeting Attendee,Prayer Meeting Attendee
+Mit Prayer Fasting Day,Fasting Day
+Mit Prayer Fasting Participant,Fasting Participant
+Mit Prayer Persecuted Church,Persecuted Church
+Mit Prayer People Group,People Group
+Mit Prayer Country,Country Prayer Profile
+Mit Prayer Day,Prayer Day
 Mit Configs,Configs
 Mit Configs AI Blocked DocType,Blocked DocType
-Mit Configs AI Settings,AI Settings
-Mit Configs Editor,Editor
 Mit Configs Editor Block,Editor Block
 Mit Configs Editor Doctype,Editor Doctype
 Mit Configs Editor Palette Block,Editor Palette Block
 Mit Configs Editor Style,Editor Style
+Mit Configs Faq,FAQ
+Mit Configs Help Request,Help Request
 Mit Overview,Overview
 Mit Stewardship,Stewardship
+Mit Stewardship Account,Account
+Mit Stewardship Agency Statement,Agency Statement
 Mit Stewardship Budget,Budget
 Mit Stewardship Donation,Donation
 Mit Stewardship Donation Page,Donation Page
 Mit Stewardship Expense,Expense
 Mit Stewardship Financial Period,Financial Period
 Mit Stewardship Fund,Fund
+Mit Stewardship Fund Transfer,Fund Transfer
 Mit Stewardship General Ledger,General Ledger
+Mit Stewardship Giving Statement,Giving Statement
+Mit Stewardship Giving Statement Gift,Giving Statement Gift
 Mit Stewardship Pledge,Pledge
+Mit Stewardship Reconciliation,Reconciliation
 Mit Stewardship Recurring Donation,Recurring Donation
+Mit Stewardship Reimbursement,Reimbursement
+Mit Stewardship Reimbursement Expense,Reimbursement Expense
 Mit Tentmaker,Tentmaker
 Mit Tentmaker Job,Job
+Mit Tentmaker Company,Company
+Mit Tentmaker Contract,Contract
+Mit Tentmaker Credential,Credential
+Mit Tentmaker Income,Income
+Mit Tentmaker Job Application,Job Application
+Mit Tentmaker Report,Tentmaker Report
+Mit Tentmaker Resume,Resume
+Mit Tentmaker Security Plan,Security Plan
+Mit Tentmaker Tax Filing,Tax Filing
+Mit Tentmaker Time Log,Time Log
+Mit Tentmaker Work Permit,Work Permit
 Mit Tentmaker Skills Services,Skills & Services
 Mit Trips,Trip
 Mit Trips Activity,Trip Activity
@@ -122,6 +223,7 @@ Mit Trips Flight Passenger,Flight Passenger
 Mit Trips Gear,Team Gear
 Mit Trips Incident,Trip Incident
 Mit Trips Itinerary Stop,Itinerary Stop
+Mit Trips Local Contact,Local Contact
 Mit Trips Map,Trips Map
 Mit Trips Meeting,Team Meeting
 Mit Trips Meeting Attendance,Meeting Attendance
@@ -138,7 +240,27 @@ Mit Trips Requirement,Requirement
 Mit Trips Requirement Link,Requirement Link
 Mit Trips Update,Trip Update
 Mit Web App,Web App
+Mit Web App Announcement,Announcement
+Mit Web App Blocked Sender,Blocked Sender
 Mit Web App Campaign,Campaign
+Mit Web App Campaign Match,Campaign Match
+Mit Web App Campaign Update,Campaign Update
+Mit Web App Contact Message,Contact Message
+Mit Web App Endorsement,Endorsement
+Mit Web App Fundraiser,Fundraiser
+Mit Web App Gallery,Gallery
+Mit Web App Gallery Photo,Gallery Photo
+Mit Web App Menu Link,Menu Link
 Mit Web App Missionary Profile Page,Missionary Profile Page
-Mit Web App Portal,Portal
-Mit Web App Web Form Settings,Web Form Settings
+Mit Web App Page,Page
+Mit Web App Short Link,Short Link
+Mit Web App Story,Story
+Mit Web App Subscription,Subscription
+Mit Directory Camping RV,Camping RV
+Mit Directory Spring Water,Spring Water
+Mit Directory Food Pantries,Food Pantries
+Mit Directory Embassies,Embassies
+Mit Directory Christian Camps,Christian Camps
+Mit Directory Hospitals,Hospitals
+Mit Directory Laundromats,Laundromats
+Mit Directory Rest Areas,Rest Areas

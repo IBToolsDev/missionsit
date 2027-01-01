@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "creation": "2026-12-22 06:55:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-22 06:55:00.000000",
+ "modified_by": "Administrator",
+ "module": "Mit Prayer Wall",
+ "owner": "Administrator",
+ "states": [],
+ "autoname": "naming_series:",
+ "field_order": [
+  "naming_series",
+  "fast_title",
+  "missionary",
+  "prayer_request",
+  "column_break_1",
+  "fast_date",
+  "end_date",
+  "kind",
+  "status",
+  "section_break_1",
+  "need",
+  "scripture",
+  "participants"
+ ],
+ "fields": [
+  {
+   "default": "FAST-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "no_copy": 1,
+   "options": "FAST-.YYYY.-.#####",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "fast_title",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "label": "Fast"
+  },
+  {
+   "fieldname": "missionary",
+   "fieldtype": "Link",
+   "options": "Mit Directory Missionaries",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Missionary"
+  },
+  {
+   "fieldname": "prayer_request",
+   "fieldtype": "Link",
+   "options": "Mit Prayer Request",
+   "label": "For Request"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fast_date",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "label": "From"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "description": "Leave empty for a fast of one day.",
+   "label": "Until"
+  },
+  {
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "label": "Kind of Fast",
+   "options": "One Meal\nFull Fast\nWater Only\nDaniel Fast\nOther",
+   "in_standard_filter": 1,
+   "default": "One Meal"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planned\nHeld\nCancelled",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "default": "Planned"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "need",
+   "fieldtype": "Small Text",
+   "reqd": 1,
+   "label": "What We Fast For"
+  },
+  {
+   "fieldname": "scripture",
+   "fieldtype": "Data",
+   "description": "Such as Ezra 8:23.",
+   "label": "Scripture"
+  },
+  {
+   "fieldname": "participants",
+   "fieldtype": "Table",
+   "options": "Mit Prayer Fasting Participant",
+   "label": "Who Joins"
+  }
+ ],
+ "name": "Mit Prayer Fasting Day",
+ "naming_rule": "By \"Naming Series\" field",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 1,
+   "write": 1,
+   "role": "System Manager"
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "share": 0,
+   "write": 0,
+   "role": "Organization Admin"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Missionary",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "search_fields": "fast_title,missionary",
+ "show_title_field_in_link": 1,
+ "sort_field": "fast_date",
+ "sort_order": "DESC",
+ "title_field": "fast_title",
+ "track_changes": 1
+}

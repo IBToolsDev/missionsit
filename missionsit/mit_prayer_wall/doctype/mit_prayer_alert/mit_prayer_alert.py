@@ -8,7 +8,8 @@ Send goes to each member of the team: by email, and by SMS too when the alert as
 has a gateway. Each message carries a link of its own. The link opens a page with an "I am praying" button,
 so a mail scanner that opens links does not answer for the person; pressing it marks the person as praying
 and logs a prayer on the alert's request. The alert belongs to its missionary
-(missionsit.missionary_scope), and only someone who may change it sends or resolves it.
+(missionsit.missionary_scope), and only someone who may change it sends or resolves it. A supporter is emailed
+only with Email Consent, and each email to one carries the link that takes it back.
 """
 
 import frappe
@@ -16,6 +17,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.rate_limiter import rate_limit
 from frappe.utils import escape_html, get_url, now_datetime
+
+from missionsit.mit_correspondence.unsubscribe import csrf_input, get_unsubscribe_options
 
 ALERT = "Mit Prayer Alert"
 RECIPIENT = "Mit Prayer Alert Recipient"
@@ -41,6 +44,16 @@ class MitPrayerAlert(Document):
 		before = self.get_doc_before_save()
 		if before and before.status != self.status and not self.flags.status_change:
 			frappe.throw(_("Use Send alert or Mark resolved to change the status."))
+		self.keep_answers()
+
+	def keep_answers(self) -> None:
+		"""Count who is praying. People answer while the form is open, so it may lack the latest answers."""
+		before = self.get_doc_before_save()
+		answered = {row.name: row.praying_on for row in before.recipients if row.is_praying} if before else {}
+		for row in self.recipients:
+			if row.name in answered:
+				row.is_praying, row.praying_on = 1, answered[row.name]
+		self.praying_count = sum(1 for row in self.recipients if row.is_praying)
 
 	def send(self) -> int:
 		"""Send the alert to each member of the team, and return how many it reached."""
@@ -48,7 +61,7 @@ class MitPrayerAlert(Document):
 			frappe.throw(_("This alert has already been sent."))
 		people = get_team_people(self.prayer_team)
 		if not people:
-			frappe.throw(_("No one on the prayer team has an email or a mobile number."))
+			self._refuse_unreached()
 		use_sms = self.send_by == "Email and SMS" and bool(
 			frappe.db.get_single_value("SMS Settings", "sms_gateway_url")
 		)
@@ -58,11 +71,20 @@ class MitPrayerAlert(Document):
 			self.append("recipients", person)
 		self.status, self.sent_on = "Sent", now_datetime()
 		self.sent_count = sum(1 for row in self.recipients if row.reached_by)
+		if not self.sent_count:
+			self._refuse_unreached()
 		self.flags.status_change = True
 		self.save()
 		if self.send_by == "Email and SMS" and not use_sms:
 			frappe.msgprint(_("SMS Settings has no gateway, so the alert went by email only."))
 		return self.sent_count
+
+	def _refuse_unreached(self) -> None:
+		frappe.throw(
+			_(
+				"This alert reaches no one on the prayer team. A supporter needs an email address and Email Consent, or a mobile number and an SMS gateway."
+			)
+		)
 
 	def _reach(self, person: dict, use_sms: bool) -> str:
 		"""Send to one *person*, and return how they were reached: Email, SMS, both, or blank."""
@@ -75,6 +97,7 @@ class MitPrayerAlert(Document):
 				message=self._email(person, link),
 				reference_doctype=self.doctype,
 				reference_name=self.name,
+				**get_team_email_options(person),
 			)
 			reached.append("Email")
 		if use_sms and person.get("mobile_no"):
@@ -87,7 +110,9 @@ class MitPrayerAlert(Document):
 				)
 				reached.append("SMS")
 			except Exception:
-				frappe.log_error(title=_("Prayer alert SMS failed"), reference_doctype=self.doctype)
+				frappe.log_error(
+					title=_("Prayer alert SMS failed"), reference_doctype=self.doctype, defer_insert=True
+				)
 		return ", ".join(reached)
 
 	def _email(self, person: dict, link: str) -> str:
@@ -112,7 +137,8 @@ class MitPrayerAlert(Document):
 
 def get_team_people(team: str) -> list[dict]:
 	"""The members of *team* to reach, each once, with their email and mobile. A supporter marked Do Not
-	Contact or of another missionary, and a disabled user, are left out."""
+	Contact or of another missionary, and a disabled user, are left out. A supporter without Email Consent has
+	no email here."""
 	missionary = frappe.db.get_value(TEAM, team, "missionary")
 	people, seen = [], set()
 	for member in frappe.get_all(
@@ -128,16 +154,39 @@ def get_team_people(team: str) -> list[dict]:
 	return people
 
 
+def get_team_to_email(team: str) -> list[dict]:
+	"""The people of *team* who can be emailed. Refuses a team without any."""
+	people = [person for person in get_team_people(team) if person["email"]]
+	if not people:
+		frappe.throw(
+			_(
+				"No one on the prayer team can get this email. A supporter needs an email address and Email Consent."
+			)
+		)
+	return people
+
+
+def get_team_email_options(person: dict) -> dict:
+	"""The unsubscribe link in an email to *person* of a prayer team. Only a supporter has a consent to take
+	back."""
+	if not person.get("supporter"):
+		return {}
+	return get_unsubscribe_options(SUPPORTER, person["supporter"], person["email"])
+
+
 def _supporter(name: str, missionary: str | None) -> dict | None:
 	row = frappe.db.get_value(
-		SUPPORTER, name, ["full_name", "email", "mobile_no", "status", "missionary"], as_dict=True
+		SUPPORTER,
+		name,
+		["full_name", "email", "consent_email", "mobile_no", "status", "missionary"],
+		as_dict=True,
 	)
 	if not row or row.status == "Do Not Contact" or row.missionary != missionary:
 		return None
 	return {
 		"recipient_name": row.full_name,
 		"supporter": name,
-		"email": row.email,
+		"email": row.email if row.consent_email else None,
 		"mobile_no": row.mobile_no,
 	}
 
@@ -191,7 +240,7 @@ def praying(key: str | None = None) -> None:
 	button = (
 		f'<form method="post" action="/api/method/{METHOD}.confirm_praying">'
 		f'<input type="hidden" name="key" value="{escape_html(key)}">'
-		f"{_csrf_input()}"
+		f"{csrf_input()}"
 		f'<p>{escape_html(alert.message)}</p>'
 		f'<button type="submit" class="btn btn-primary">{escape_html(_("I am praying"))}</button></form>'
 	)
@@ -223,16 +272,6 @@ def confirm_praying(key: str | None = None) -> None:
 				}
 			).insert(ignore_permissions=True)
 	return _page(_("Thank you for praying"), _("The missionary will see that you are praying."), "green")
-
-
-def _csrf_input() -> str:
-	"""The CSRF token for a signed-in person, whose POST Frappe refuses without it; blank for a guest."""
-	if frappe.session.user == "Guest":
-		return ""
-	token = frappe.sessions.get_csrf_token()
-	# The token has to be stored now: this is a GET, and the form posts with it (as missionsit/www/missions.py).
-	frappe.db.commit()
-	return f'<input type="hidden" name="csrf_token" value="{escape_html(token)}">'
 
 
 def _page(title: str, html: str, color: str) -> None:

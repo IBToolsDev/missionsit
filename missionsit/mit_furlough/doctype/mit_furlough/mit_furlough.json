@@ -20,7 +20,8 @@
   "currency",
   "section_break_3",
   "goals",
-  "notes"
+  "notes",
+  "tab_connections"
  ],
  "fields": [
   {
@@ -117,16 +118,87 @@
    "fieldname": "notes",
    "fieldtype": "Text Editor",
    "label": "Notes"
+  },
+  {
+   "fieldname": "tab_connections",
+   "fieldtype": "Tab Break",
+   "label": "Connections",
+   "show_dashboard": 1
   }
  ],
  "links": [
   {
-   "group": "Reporting",
+   "group": "Plan",
+   "link_doctype": "Mit Furlough Checklist",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Plan",
+   "link_doctype": "Mit Furlough Travel",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Plan",
+   "link_doctype": "Mit Furlough Next Term Plan",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Living",
+   "link_doctype": "Mit Furlough Housing",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Living",
+   "link_doctype": "Mit Furlough Vehicle Loan",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Living",
+   "link_doctype": "Mit Furlough Insurance",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Living",
+   "link_doctype": "Mit Furlough Schooling",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Care",
+   "link_doctype": "Mit Furlough Medical Visit",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Care",
+   "link_doctype": "Mit Furlough Debrief",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Care",
+   "link_doctype": "Mit Furlough Rest",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Visits",
    "link_doctype": "Mit Deputation Church Visit",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Visits",
+   "link_doctype": "Mit Furlough Supporter Visit",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Visits",
+   "link_doctype": "Mit Furlough Review",
+   "link_fieldname": "furlough"
+  },
+  {
+   "group": "Going Back",
+   "link_doctype": "Mit Furlough Shipment",
    "link_fieldname": "furlough"
   }
  ],
- "modified": "2026-12-18 16:49:55.655445",
+ "modified": "2026-12-18 19:47:46.669093",
  "modified_by": "Administrator",
  "module": "Mit Furlough",
  "name": "Mit Furlough",
@@ -150,7 +222,6 @@
    "delete": 1,
    "email": 1,
    "export": 1,
-   "if_owner": 1,
    "print": 1,
    "read": 1,
    "report": 1,

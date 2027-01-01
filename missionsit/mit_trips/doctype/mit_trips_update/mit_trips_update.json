@@ -72,9 +72,11 @@
    "label": "Cover & Intro"
   },
   {
+   "description": "Anyone with the link can open this photo, even before it is published. Take care with people in restricted countries.",
    "fieldname": "cover_image",
    "fieldtype": "Attach Image",
-   "label": "Cover Photo"
+   "label": "Cover Photo",
+   "make_attachment_public": 1
   },
   {
    "fieldname": "column_break_cover",
@@ -105,6 +107,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
+   "no_copy": 1,
    "options": "Draft\nSent"
   },
   {
@@ -132,7 +135,8 @@
    "description": "Anyone can read it at its own link, /trip-update/ and its Web ID, if the missionary's profile is published.",
    "fieldname": "publish_on_web",
    "fieldtype": "Check",
-   "label": "Publish on Web"
+   "label": "Publish on Web",
+   "no_copy": 1
   },
   {
    "depends_on": "eval:doc.web_id",
@@ -163,7 +167,7 @@
    "label": "Notes"
   },
   {
-   "depends_on": "eval:frappe.model.can_read(\"Mit Configs Editor\")",
+   "depends_on": "eval:frappe.model.can_read(\"Mit Configs Settings\")",
    "fieldname": "section_editor",
    "fieldtype": "Section Break",
    "label": "Configs"
@@ -172,11 +176,11 @@
    "fieldname": "editor_link",
    "fieldtype": "HTML",
    "label": "Editor",
-   "options": "<a class=\"btn btn-default btn-sm\" href=\"/desk/mit-configs-editor\">Editor</a>"
+   "options": "<a class=\"btn btn-default btn-sm\" href=\"/desk/mit-configs-settings#tab_editor\">Editor</a>"
   }
  ],
  "links": [],
- "modified": "2026-12-18 09:40:26.536508",
+ "modified": "2026-12-31 10:32:00.164061",
  "modified_by": "Administrator",
  "module": "Mit Trips",
  "name": "Mit Trips Update",

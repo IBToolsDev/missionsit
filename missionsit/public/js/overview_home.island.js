@@ -1,12 +1,12 @@
 // This source code is freely given for the sake of the gospel (Matthew 10:8)
 // and is licensed under MIT No Attribution (MIT-0).
 //
-// Overview — a Vue 3 "island" mounted into the Overview desk page.
-// Vue is pulled from esm.sh so no build step is needed.
+// Overview: a Vue 3 "island" mounted into the Overview desk page.
+// Vue is a copy in public/vendor, so no build step is needed.
 //
 // The page reads like airmail from the field: a dispatch at the top (greeting, what is
-// waiting, the verse), then the work waiting on you beside a support ledger, then trends,
-// then a quiet row of links to every module.
+// waiting, the verse), then the work waiting on you, one line for each module, beside a support ledger and
+// the prayer wall, then what is coming up, trends, and a quiet row of links to every module.
 
 import {
 	createApp,
@@ -18,7 +18,7 @@ import {
 	ref,
 	watch,
 	nextTick,
-} from "https://esm.sh/vue@3.5.13";
+} from "/assets/missionsit/vendor/vue-3.5.46/vue.js";
 
 const API = "missionsit.mit_overview.page.overview.overview.get_dashboard";
 const TREND_API = "missionsit.mit_overview.page.overview.overview.get_trend";
@@ -43,9 +43,13 @@ function icon(name, size = "sm") {
 function openList(doctype, filters) {
 	if (!doctype) return;
 	if (filters && Object.keys(filters).length) {
-		// A list filter takes `value` for equality and `[operator, value]` otherwise.
+		// A list filter takes `value` for equality and `[operator, value]` otherwise. The filter bar
+		// knows a date range only as "Between"; spelled "between", the pair lands in one date box.
 		frappe.route_options = Object.fromEntries(
-			Object.entries(filters).map(([field, value]) => [field, value]),
+			Object.entries(filters).map(([field, value]) => [
+				field,
+				Array.isArray(value) && value[0] === "between" ? ["Between", value[1]] : value,
+			]),
 		);
 	}
 	frappe.set_route("List", doctype);
@@ -114,6 +118,7 @@ const SupportLevel = {
 							__("Another {0} a month is promised but not yet giving.", [money(s.promised, s.currency)]),
 					  )
 					: null,
+				s.note ? h("p", { class: "ov-support__note" }, s.note) : null,
 			]);
 		};
 	},
@@ -132,7 +137,10 @@ const GROUPS = [
 	{ key: "all", label: __("All") },
 	{ key: "visits", label: __("Visits") },
 	{ key: "occasions", label: __("Birthdays") },
+	{ key: "conferences", label: __("Conferences") },
 	{ key: "trips", label: __("Trips") },
+	{ key: "meetings", label: __("Meetings") },
+	{ key: "follow_ups", label: __("Follow-ups") },
 	{ key: "furlough", label: __("Furlough") },
 	{ key: "emails", label: __("Emails") },
 ];
@@ -535,6 +543,9 @@ const Dispatch = {
 	},
 };
 
+// The most all-clear checks the page names one by one; past this it counts them.
+const CLEAR_NAMED = 5;
+
 const WaitingRow = {
 	props: { item: Object },
 	setup(props) {
@@ -552,7 +563,10 @@ const WaitingRow = {
 					},
 					[
 						h("span", { class: "ov-wait__count" }, formatNumber(item.count)),
-						h("span", { class: "ov-wait__label" }, item.label),
+						h("span", { class: "ov-wait__label" }, [
+							item.label,
+							item.module ? h("span", { class: "ov-wait__module" }, item.module) : null,
+						]),
 						h("span", { class: "ov-wait__icon", innerHTML: icon(item.icon, "sm") }),
 					],
 				),
@@ -561,8 +575,67 @@ const WaitingRow = {
 	},
 };
 
+// Rows marked with this icon cannot wait, so they stand alone above the modules, as in the Overview menu.
+const URGENT_ICON = "siren";
+const OWN_PAGE = "overview";
+// A list this short opens its first module, so there is something to act on without a click.
+const SHORT_LIST = 12;
+
+// One module's waiting work: a line with the number of checks, which opens to the checks themselves.
+const WaitingModule = {
+	props: { group: Object, open: Boolean },
+	setup(props) {
+		return () => {
+			const { group } = props;
+			return h("li", { class: "ov-wait" }, [
+				h("details", { class: "ov-group", open: props.open }, [
+					h("summary", { class: "ov-group__line" }, [
+						h("span", { class: "ov-group__icon", innerHTML: icon(group.icon, "sm") }),
+						h("span", { class: "ov-group__name" }, group.module),
+						h(
+							"span",
+							{ class: "ov-group__checks" },
+							group.rows.length === 1 ? __("1 check") : __("{0} checks", [group.rows.length]),
+						),
+						h("span", { class: "ov-group__arrow", innerHTML: icon("chevron-down", "sm") }),
+					]),
+					h("ul", { class: "ov-group__rows" }, [
+						...group.rows.map((item) =>
+							h(
+								"li",
+								{ key: `${item.doctype}:${item.label}` },
+								h(
+									"button",
+									{
+										type: "button",
+										class: "ov-group__row",
+										onClick: () => openList(item.doctype, item.filters),
+									},
+									[
+										h("span", { class: "ov-group__count" }, formatNumber(item.count)),
+										h("span", {}, item.label),
+									],
+								),
+							),
+						),
+						h(
+							"li",
+							{ key: "home", class: "ov-group__home" },
+							h(
+								"button",
+								{ type: "button", class: "ov-link", onClick: () => frappe.set_route(group.page) },
+								__("Open {0}", [group.module]),
+							),
+						),
+					]),
+				]),
+			]);
+		};
+	},
+};
+
 const LedgerLine = {
-	props: { label: String, value: [Number, String], onOpen: Function },
+	props: { label: String, value: [Number, String], currency: String, note: String, onOpen: Function },
 	setup(props) {
 		return () =>
 			h(
@@ -571,8 +644,13 @@ const LedgerLine = {
 				h("button", { type: "button", class: "ov-ledger__button", onClick: props.onOpen }, [
 					h("span", { class: "ov-ledger__label" }, props.label),
 					h("span", { class: "ov-ledger__leader", "aria-hidden": "true" }),
-					h("span", { class: "ov-ledger__value" }, formatNumber(props.value)),
+					h(
+						"span",
+						{ class: "ov-ledger__value" },
+						props.currency ? money(props.value, props.currency) : formatNumber(props.value),
+					),
 				]),
+				props.note ? h("p", { class: "ov-support__note" }, props.note) : null,
 			);
 	},
 };
@@ -691,6 +769,7 @@ const TrendPanel = {
 								h("span", {}, current ? __(current.total) : ""),
 						  ])
 						: null,
+					trend.value?.note && !empty.value ? h("p", { class: "ov-support__note" }, trend.value.note) : null,
 					failed.value
 						? h("p", { class: "ov-trends__empty" }, __("This trend could not load: {0}", [failed.value]))
 						: empty.value
@@ -749,8 +828,29 @@ const App = {
 		const waiting = computed(() =>
 			state.attention.reduce((sum, item) => sum + (Number(item.count) || 0), 0),
 		);
-		// Rows with work keep the order the server gave; the all-clear ones fold into one line.
+		// Rows with work keep the order the server gave; the all-clear ones fold into one line, named when
+		// there are few and counted when there are many.
 		const attention = computed(() => state.attention.filter((i) => i.count));
+		const isAlone = (item) => item.icon === URGENT_ICON || item.page === OWN_PAGE;
+		const alone = computed(() => attention.value.filter(isAlone));
+		const groups = computed(() => {
+			const modules = new Map();
+			for (const item of attention.value) {
+				if (isAlone(item)) continue;
+				if (!modules.has(item.page)) {
+					const tile = state.shortcuts.find((s) => s.sidebar === item.sidebar);
+					modules.set(item.page, {
+						page: item.page,
+						module: item.module,
+						icon: tile?.icon || "circle-alert",
+						rows: [],
+					});
+				}
+				modules.get(item.page).rows.push(item);
+			}
+			return [...modules.values()];
+		});
+		const isShort = computed(() => alone.value.length + groups.value.length <= SHORT_LIST);
 		const clear = computed(() => state.attention.filter((i) => !i.count).map((i) => i.label));
 		const web = computed(() => [
 			{ label: __("Donation pages"), value: state.web_app.donation_pages, doctype: "Mit Stewardship Donation Page" },
@@ -782,9 +882,18 @@ const App = {
 										? h(
 												"ul",
 												{ class: "ov-wait-list" },
-												attention.value.map((item) =>
-													h(WaitingRow, { item, key: `${item.doctype}:${item.label}` }),
-												),
+												[
+													...alone.value.map((item) =>
+														h(WaitingRow, { item, key: `${item.doctype}:${item.label}` }),
+													),
+													...groups.value.map((group, i) =>
+														h(WaitingModule, {
+															group,
+															open: isShort.value && i === 0,
+															key: group.page,
+														}),
+													),
+												],
 										  )
 										: null,
 									clear.value.length
@@ -793,47 +902,52 @@ const App = {
 												h(
 													"span",
 													{},
-													__("All clear: {0}.", [
-														clear.value
-															.map((label, i) => (i ? label.toLowerCase() : label))
-															.join(", "),
-													]),
+													clear.value.length > CLEAR_NAMED
+														? __("All clear on {0} other checks.", [clear.value.length])
+														: __("All clear: {0}.", [
+																clear.value
+																	.map((label, i) => (i ? label.toLowerCase() : label))
+																	.join(", "),
+														  ]),
 												),
 										  ])
 										: null,
 							  ])
 							: null,
-
-						state.prayers ? h(PrayerWall, { prayers: state.prayers }) : null,
 					]),
 
-					h("section", { class: "ov-block ov-block--ledger", "aria-labelledby": "ov-ledger" }, [
-						h("h2", { class: "ov-heading", id: "ov-ledger" }, __("Support ledger")),
-						h(
-							"ul",
-							{ class: "ov-ledger" },
-							state.cards.map((card) =>
-								h(LedgerLine, {
-									key: card.name,
-									label: card.label,
-									value: card.value,
-									onOpen: () => openList(card.document_type),
-								}),
+					h("div", { class: "ov-side" }, [
+						h("section", { class: "ov-block ov-block--ledger", "aria-labelledby": "ov-ledger" }, [
+							h("h2", { class: "ov-heading", id: "ov-ledger" }, __("Support ledger")),
+							h(
+								"ul",
+								{ class: "ov-ledger" },
+								state.cards.map((card) =>
+									h(LedgerLine, {
+										key: card.name,
+										label: card.label,
+										value: card.value,
+										currency: card.currency,
+										note: card.note,
+										onOpen: () => openList(card.document_type, card.filters),
+									}),
+								),
 							),
-						),
-						h("h3", { class: "ov-subheading" }, __("On the web")),
-						h(
-							"ul",
-							{ class: "ov-ledger" },
-							web.value.map((w) =>
-								h(LedgerLine, {
-									key: w.doctype,
-									label: w.label,
-									value: w.value,
-									onOpen: () => openList(w.doctype),
-								}),
+							h("h3", { class: "ov-subheading" }, __("On the web")),
+							h(
+								"ul",
+								{ class: "ov-ledger" },
+								web.value.map((w) =>
+									h(LedgerLine, {
+										key: w.doctype,
+										label: w.label,
+										value: w.value,
+										onOpen: () => openList(w.doctype),
+									}),
+								),
 							),
-						),
+						]),
+						state.prayers ? h(PrayerWall, { prayers: state.prayers }) : null,
 					]),
 				]),
 

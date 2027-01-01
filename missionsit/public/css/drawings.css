@@ -1,0 +1,85 @@
+/* This source code is freely given for the sake of the gospel (Matthew 10:8)
+ * and is licensed under MIT No Attribution (MIT-0).
+ *
+ * The small line drawings in public/drawings: gray lines, and one part in --accent, which is airmail
+ * blue unless the page sets another color. The web app imports this file, and the trip pages in www/
+ * link it.
+ */
+.drawing {
+	display: block;
+	width: 6rem;
+	max-width: 100%;
+	margin-inline: auto;
+	color: #7f889b;
+}
+
+/* Gold where someone gives, green for an answered prayer. */
+.in-harvest {
+	--accent: #c9962b;
+}
+.in-sage {
+	--accent: #3e7a5c;
+}
+
+/* globe.svg: a plane circles the globe while something loads. */
+.drawing .orbit {
+	transform: rotate(var(--turn, 40deg));
+	transform-origin: 32px 32px;
+}
+.is-loading .orbit {
+	animation: orbit 2.4s linear infinite;
+}
+/* It waits a moment, so that a fast answer shows none of it. */
+.is-late {
+	animation: appear 0.3s 0.3s ease-out backwards;
+}
+/* Not `transform`: Safari stands still when a whole turn has no `from`. */
+@keyframes orbit {
+	to {
+		rotate: 1turn;
+	}
+}
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+
+/* done.svg in front of a line of text, in its color: something was sent. The ring and then the check draw
+   themselves once. */
+.done-line {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+}
+/* The check keeps its size beside a long line. */
+.done-line > * {
+	flex: none;
+}
+.drawing.is-done {
+	width: 1.75rem;
+	margin: 0;
+	color: inherit;
+	stroke-width: 3.5;
+}
+.drawing.is-done path {
+	stroke-dasharray: 1;
+	animation: draw 0.5s ease-out backwards;
+}
+.drawing.is-done path + path {
+	animation-duration: 0.3s;
+	animation-delay: 0.45s;
+}
+@keyframes draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.is-loading .orbit,
+	.is-late,
+	.drawing.is-done path {
+		animation: none;
+	}
+}

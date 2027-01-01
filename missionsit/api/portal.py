@@ -16,9 +16,15 @@ import os
 
 import frappe
 from frappe import _
+from frappe.permissions import is_system_user
+
+from missionsit.module_home import link_titles
 
 # Modules the portal leaves out: Overview is the desk's own home, and Web App is the portal.
 SKIPPED_SIDEBARS = {"Overview", "Web App"}
+WORK = "missions/portal/work"
+# A church or agency account is one of these roles, and User Permissions name its churches.
+ACCOUNT_LINKS = ("Mit Directory Church", "Mit Directory Organizations")
 LIST_PAGE = 20
 LIST_COLUMNS = 4
 TEXT_TYPES = {"Text Editor", "HTML Editor", "Markdown Editor", "Text", "Long Text", "Code", "JSON"}
@@ -34,6 +40,18 @@ SKIPPED_TYPES = {
 	"Image",
 	"Signature",
 }
+
+
+def get_account_home_page(user: str) -> str | None:
+	"""get_website_user_home_page hook: Your work in the portal for a church or agency account, or None for
+	Frappe's own choice. ChurchIt gives its members the Church User role too, so beside it such an account is
+	one whose User Permissions name a church or an organization."""
+	roles = set(frappe.get_roles(user))
+	if is_system_user(user) or not roles & {"Church User", "Agency User"}:
+		return None
+	if "Agency User" in roles or "churchit" not in frappe.get_installed_apps():
+		return WORK
+	return WORK if frappe.db.exists("User Permission", {"user": user, "allow": ["in", ACCOUNT_LINKS]}) else None
 
 
 @frappe.whitelist()
@@ -59,17 +77,18 @@ def get_records(doctype: str, search: str | None = None, start: int = 0) -> dict
 	if title:
 		fields.append(title)
 
-	filters = {}
-	if search:
-		filters[meta.title_field or "name"] = ["like", f"%{search.strip()}%"]
 	rows = frappe.get_list(
 		doctype,
-		filters=filters,
+		or_filters=_search_filters(meta, columns, search.strip()) if search else None,
 		fields=fields,
 		order_by="modified desc",
 		start=int(start),
 		page_length=LIST_PAGE + 1,
 	)
+	for field in {*(c["fieldname"] for c in columns if c["fieldtype"] == "Link"), title} - {None}:
+		names = _link_names(doctype, field, [row.get(field) for row in rows])
+		for row in rows:
+			row[field] = names.get(row.get(field), row.get(field))
 	return {
 		"doctype": doctype,
 		"title_field": meta.title_field or "name",
@@ -77,6 +96,25 @@ def get_records(doctype: str, search: str | None = None, start: int = 0) -> dict
 		"rows": rows[:LIST_PAGE],
 		"more": len(rows) > LIST_PAGE,
 	}
+
+
+def _search_filters(meta, columns: list[dict], search: str) -> list[list]:
+	"""What finds *search* in a list: the title of a record, or the name that a link in one of *columns* shows,
+	such as the giver of a gift. Only the linked records that the member may read are searched."""
+	like = ["like", f"%{search}%"]
+	found = [[meta.title_field or "name", *like]]
+	for column in columns:
+		linked = frappe.get_meta(column["options"]) if column["fieldtype"] == "Link" else None
+		if not linked or not (linked.show_title_field_in_link and linked.title_field):
+			continue
+		if not frappe.has_permission(linked.name, "read"):
+			continue
+		names = frappe.get_list(
+			linked.name, filters={linked.title_field: like}, pluck="name", limit_page_length=0
+		)
+		if names:
+			found.append([column["fieldname"], "in", names])
+	return found
 
 
 @frappe.whitelist()
@@ -119,7 +157,7 @@ def get_record(doctype: str, name: str) -> dict:
 			if not entry["value"]:
 				continue
 		else:
-			entry["value"] = value if df.fieldtype in TEXT_TYPES else frappe.format_value(value, df, doc)
+			entry["value"] = value if df.fieldtype in TEXT_TYPES else _shown(value, df, doc)
 		current["fields"].append(entry)
 	if current["fields"]:
 		sections.append(current)
@@ -133,6 +171,23 @@ def get_record(doctype: str, name: str) -> dict:
 		"sections": sections,
 		"desk_url": frappe.utils.get_url_to_form(doctype, doc.name) if user_type == "System User" else None,
 	}
+
+
+def _link_names(doctype: str, field: str, names) -> dict[str, str]:
+	"""The names that the link *field* shows for *names*. A member without the desk gets only those of records
+	they may read, and sees the ID of any other."""
+	found = link_titles(doctype, field, names)
+	if not found or is_system_user():
+		return found
+	linked = frappe.get_meta(doctype).get_field(field).options
+	return {name: title for name, title in found.items() if frappe.has_permission(linked, "read", doc=name)}
+
+
+def _shown(value, df, doc) -> str:
+	"""*value* for a reader: a link by the name of its record, and anything else formatted."""
+	if df.fieldtype == "Link" and value:
+		return _link_names(df.parent, df.fieldname, [value]).get(value) or frappe.format_value(value, df, doc)
+	return frappe.format_value(value, df, doc)
 
 
 # --- Helpers ---------------------------------------------------------------------------------
@@ -240,5 +295,5 @@ def _table(df, rows) -> dict:
 	][:LIST_COLUMNS]
 	return {
 		"columns": [{"fieldname": c.fieldname, "label": _(c.label)} for c in cols],
-		"rows": [{c.fieldname: frappe.format_value(row.get(c.fieldname), c, row) for c in cols} for row in rows],
+		"rows": [{c.fieldname: _shown(row.get(c.fieldname), c, row) for c in cols} for row in rows],
 	}

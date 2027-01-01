@@ -4,9 +4,9 @@
 """Server side of the Trips home, read by the shared module home island.
 
 Each upcoming trip with how close its team is to fully funded, and who on the team still needs support.
-Work waiting: applications, incidents not closed, trips leaving soon with an emergency plan not ready,
-flights to ticket, activities not ready, and team members who are under funded, behind on payments, short
-of requirements or with no one praying for them. Coming up: a day by day list of the next 60 days (trips
+Work waiting: applications, incidents not closed, trips leaving soon with an emergency plan not ready or no
+local contact, flights to ticket, activities not ready, and team members who are under funded, behind on
+payments, short of requirements or with no one praying for them. Coming up: a day by day list of the next 60 days (trips
 leaving and coming home, team meetings, activities and flights). Then the applications waiting for an
 answer, the latest news from the trips, and where the money went. The trips map sits under the page
 (trips.js).
@@ -16,6 +16,7 @@ import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_trips.doctype.mit_trips_participant.mit_trips_participant import (
 	get_open_requirements,
 	get_payment_progress,
@@ -34,11 +35,12 @@ FLIGHT = "Mit Trips Flight"
 FLIGHT_LEG = "Mit Trips Flight Leg"
 PARTNER_ROW = "Mit Trips Prayer Partner"
 ACTIVITY = "Mit Trips Activity"
+LOCAL_CONTACT = "Mit Trips Local Contact"
 REQUIREMENT_ROW = "Mit Trips Participant Requirement"
 
 UPCOMING = ["Planning", "Open", "Full"]
 ON_TEAM = ["Accepted", "Confirmed"]
-SOON_DAYS = 60
+SETTINGS = ModuleSettings("Mit Configs Trips Settings")
 
 APPLICATION_TONE = {
 	"Submitted": "accent",
@@ -53,31 +55,7 @@ APPLICATION_TONE = {
 def get_home() -> dict:
 	today = mh.today()
 	upcoming_filters = {"status": ["in", UPCOMING]}
-	trips = _upcoming(
-		mh.rows(
-			TRIP,
-			upcoming_filters,
-			[
-				"name",
-				"trip_name",
-				"status",
-				"destination",
-				"start_date",
-				"end_date",
-				"total_goal",
-				"currency",
-			],
-		)
-	)
-	team = (
-		mh.rows(
-			PARTICIPANT,
-			{"trip": ["in", [t.name for t in trips]], "status": ["in", ON_TEAM]},
-			["name", "trip", "full_name", "supporter", "status", "fundraising_goal", "amount_raised"],
-		)
-		if trips
-		else []
-	)
+	trips, team = _trips_and_team()
 	to_review = {"status": ["in", ["Submitted", "Under Review"]]}
 
 	away = [t for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= today]
@@ -111,7 +89,7 @@ def get_home() -> dict:
 				len(trips),
 				TRIP,
 				upcoming_filters,
-				hint=_("{0} leaving in the next {1} days").format(_count_soon(trips), SOON_DAYS),
+				hint=_("{0} leaving in the next {1} days").format(_count_soon(trips), SETTINGS.soon_days),
 			),
 			mh.stat(
 				_("On the teams"),
@@ -135,47 +113,7 @@ def get_home() -> dict:
 			mh.action(_("Add a participant"), PARTICIPANT, "user-plus"),
 			mh.action(_("Record an expense"), EXPENSE, "receipt"),
 		],
-		attention_rows=[
-			mh.attention(_("Applications to review"), APPLICATION, to_review, "file-check"),
-			mh.attention(
-				_("Serious incidents not closed"),
-				INCIDENT,
-				{"status": ["!=", "Closed"], "severity": ["in", ["High", "Critical"]]},
-				"siren",
-			),
-			mh.attention(
-				_("Incidents to follow up"), INCIDENT, {"status": ["!=", "Closed"]}, "triangle-alert"
-			),
-			_no_emergency_plan(trips),
-			mh.attention(
-				_("Held flights to ticket this week"),
-				FLIGHT,
-				{"status": "Held", "ticketing_deadline": ["<=", mh.days_ahead(7)]},
-				"plane-takeoff",
-			),
-			mh.attention(
-				_("Activities in the next two weeks not ready"),
-				ACTIVITY,
-				{"status": "Planned", "activity_date": ["between", [mh.today(), mh.days_ahead(14)]]},
-				"list-todo",
-			),
-			_underfunded(trips, team),
-			_not_ready(trips, team),
-			_behind_on_payments(trips, team),
-			_no_prayer_partner(trips, team),
-			mh.attention(
-				_("Open trips with no description"),
-				TRIP,
-				{"status": "Open", "description": ["is", "not set"]},
-				"file-pen",
-			),
-			mh.attention(
-				_("Trips past their end date still open"),
-				TRIP,
-				{"status": ["in", UPCOMING], "end_date": ["<", today]},
-				"calendar-x",
-			),
-		],
+		attention_rows=get_attention(trips, team),
 		sections=[
 			_trips(trips, team),
 			_team(team, trips),
@@ -187,16 +125,101 @@ def get_home() -> dict:
 	)
 
 
+def get_attention(trips: list | None = None, team: list | None = None) -> list:
+	"""The work waiting on the reader in Trips, for this home and the Overview. *trips* and *team* are the
+	upcoming trips and their team, when the caller has them already."""
+	if trips is None:
+		trips, team = _trips_and_team()
+	today = mh.today()
+	to_review = {"status": ["in", ["Submitted", "Under Review"]]}
+	return [
+		mh.attention(_("Applications to review"), APPLICATION, to_review, "file-check"),
+		mh.attention(
+			_("Serious incidents not closed"),
+			INCIDENT,
+			{"status": ["!=", "Closed"], "severity": ["in", ["High", "Critical"]]},
+			"siren",
+		),
+		mh.attention(_("Incidents to follow up"), INCIDENT, {"status": ["!=", "Closed"]}, "triangle-alert"),
+		_no_emergency_plan(trips),
+		_no_local_contact(trips),
+		mh.attention(
+			_("Held flights to ticket this week"),
+			FLIGHT,
+			{"status": "Held", "ticketing_deadline": mh.on_or_before(mh.days_ahead(7))},
+			"plane-takeoff",
+		),
+		mh.attention(
+			_("Activities in the next two weeks not ready"),
+			ACTIVITY,
+			{"status": "Planned", "activity_date": ["between", [mh.today(), mh.days_ahead(14)]]},
+			"list-todo",
+		),
+		_underfunded(trips, team),
+		_not_ready(trips, team),
+		_behind_on_payments(trips, team),
+		_no_prayer_partner(trips, team),
+		mh.attention(
+			_("Open trips with no description"),
+			TRIP,
+			{"status": "Open", "description": ["is", "not set"]},
+			"file-pen",
+		),
+		mh.attention(
+			_("Trips past their end date still open"),
+			TRIP,
+			{"status": ["in", UPCOMING], "end_date": mh.before(today)},
+			"calendar-x",
+		),
+	]
+
+
+def _trips_and_team() -> tuple[list, list]:
+	"""The trips not yet over, soonest first, and the people on their teams."""
+	trips = _upcoming(
+		mh.rows(
+			TRIP,
+			{"status": ["in", UPCOMING]},
+			[
+				"name",
+				"trip_name",
+				"status",
+				"destination",
+				"start_date",
+				"end_date",
+				"total_goal",
+				"currency",
+			],
+		)
+	)
+	team = (
+		mh.rows(
+			PARTICIPANT,
+			{"trip": ["in", [t.name for t in trips]], "status": ["in", ON_TEAM]},
+			["name", "trip", "full_name", "supporter", "status", "fundraising_goal", "amount_raised"],
+		)
+		if trips
+		else []
+	)
+	return trips, team
+
+
 def _count_soon(trips) -> int:
 	"""How many of *trips* leave in the next sixty days."""
-	return sum(
-		1 for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SOON_DAYS)
-	)
+	return sum(1 for t in trips if _leaves_soon(t))
+
+
+def _leaves_soon(trip) -> bool:
+	"""Whether *trip* is still to leave, and does so in the next sixty days."""
+	if not trip.start_date:
+		return False
+	return mh.today() <= frappe.utils.getdate(trip.start_date) <= mh.days_ahead(SETTINGS.soon_days)
 
 
 def _support_raised(trips, team) -> dict:
 	"""What the teams have raised, as a share of the goals of the upcoming trips that have one."""
-	goals = {t.name: t.total_goal for t in trips if t.total_goal}
+	with_goal, _currency, left_out = mh.in_currency([t for t in trips if t.total_goal])
+	goals = {t.name: t.total_goal for t in with_goal}
 	raised = sum(p.amount_raised or 0 for p in team if p.trip in goals)
 	total = sum(goals.values())
 	return mh.stat(
@@ -204,7 +227,7 @@ def _support_raised(trips, team) -> dict:
 		f"{min(100, round(raised / total * 100))}%" if total else None,
 		TRIP,
 		{"name": ["in", list(goals)]} if goals else {},
-		hint=_("of the trip goals") if total else _("set a goal on a trip"),
+		hint=(mh.left_out_text(left_out) or _("of the trip goals")) if total else _("set a goal on a trip"),
 	)
 
 
@@ -244,18 +267,14 @@ def _underfunded(trips, team) -> dict | None:
 	"""Team members under half funded on a trip that leaves in the next sixty days."""
 	if not mh.can_read(PARTICIPANT):
 		return None
-	soon = {
-		t.name
-		for t in trips
-		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SOON_DAYS)
-	}
+	soon = {t.name for t in trips if _leaves_soon(t)}
 	short = [
 		p.name
 		for p in team
 		if p.trip in soon and p.fundraising_goal and (p.amount_raised or 0) < p.fundraising_goal / 2
 	]
 	return {
-		"label": _("Leaving within {0} days and under half funded").format(SOON_DAYS),
+		"label": _("Leaving within {0} days and under half funded").format(SETTINGS.soon_days),
 		"doctype": PARTICIPANT,
 		"filters": {"name": ["in", short]} if short else {},
 		"icon": "trending-down",
@@ -291,7 +310,7 @@ def _not_ready(trips, team) -> dict | None:
 
 
 def _no_emergency_plan(trips) -> dict | None:
-	"""Trips leaving within 30 days whose emergency plan is not marked Ready."""
+	"""Trips leaving within 30 days or under way whose emergency plan is not marked Ready."""
 	soon = [t.name for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(30)]
 	ready = (
 		{r.name for r in mh.rows(TRIP, {"name": ["in", soon], "emergency_status": "Ready"}, ["name"])}
@@ -300,10 +319,28 @@ def _no_emergency_plan(trips) -> dict | None:
 	)
 	missing = [name for name in soon if name not in ready]
 	return {
-		"label": _("Leaving within 30 days with no emergency plan ready"),
+		"label": _("Leaving within 30 days or under way with no emergency plan ready"),
 		"doctype": TRIP,
 		"filters": {"name": ["in", missing]} if missing else {},
 		"icon": "shield-alert",
+		"count": len(missing),
+	}
+
+
+def _no_local_contact(trips) -> dict | None:
+	"""Trips leaving within 30 days or under way with no local contact."""
+	if not mh.can_read(LOCAL_CONTACT):
+		return None
+	soon = [t.name for t in trips if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(30)]
+	have = (
+		{r.trip for r in mh.rows(LOCAL_CONTACT, {"trip": ["in", soon]}, ["name", "trip"])} if soon else set()
+	)
+	missing = [name for name in soon if name not in have]
+	return {
+		"label": _("Leaving within 30 days or under way with no local contact"),
+		"doctype": TRIP,
+		"filters": {"name": ["in", missing]} if missing else {},
+		"icon": "contact",
 		"count": len(missing),
 	}
 
@@ -366,7 +403,7 @@ def _team(team, trips) -> dict:
 		key=lambda p: (p.amount_raised or 0) / p.fundraising_goal,
 	)
 	currency = {t.name: t.currency for t in trips}
-	supporters = mh.titles(*mh.PERSON_LINKS["supporter"], [p.supporter for p in short])
+	supporters = mh.titles(*mh.NAME_LINKS["supporter"], [p.supporter for p in short])
 	return mh.section(
 		"progress",
 		"team",
@@ -394,11 +431,7 @@ def _no_prayer_partner(trips, team) -> dict | None:
 	"""Team members on a trip leaving in the next sixty days with no one praying for them yet."""
 	if not mh.can_read(PARTICIPANT) or not team:
 		return None
-	soon = {
-		t.name
-		for t in trips
-		if t.start_date and frappe.utils.getdate(t.start_date) <= mh.days_ahead(SOON_DAYS)
-	}
+	soon = {t.name for t in trips if _leaves_soon(t)}
 	members = [p.name for p in team if p.trip in soon]
 	# The team was read with the reader's permissions, so its rows may be read directly.
 	covered = set(
@@ -410,7 +443,7 @@ def _no_prayer_partner(trips, team) -> dict | None:
 	)
 	alone = [name for name in members if name not in covered]
 	return {
-		"label": _("Leaving within {0} days with no prayer partner").format(SOON_DAYS),
+		"label": _("Leaving within {0} days with no prayer partner").format(SETTINGS.soon_days),
 		"doctype": PARTICIPANT,
 		"filters": {"name": ["in", alone]} if alone else {},
 		"icon": "hand-heart",
@@ -421,7 +454,7 @@ def _no_prayer_partner(trips, team) -> dict | None:
 def _coming_up(trips) -> dict:
 	"""What happens on each of the next sixty days: trips leaving and coming home, meetings, activities
 	and flights."""
-	start, until = mh.today(), mh.days_ahead(SOON_DAYS)
+	start, until = mh.today(), mh.days_ahead(SETTINGS.soon_days)
 	window = ["between", [start, until]]
 	found = []
 
@@ -485,9 +518,9 @@ def _coming_up(trips) -> dict:
 		"coming",
 		_("Coming up"),
 		area="side",
-		note=_("The next {0} days.").format(SOON_DAYS),
+		note=_("The next {0} days.").format(SETTINGS.soon_days),
 		rows=found[:12],
-		empty=_("Nothing on the trips calendar in the next {0} days.").format(SOON_DAYS),
+		empty=_("Nothing on the trips calendar in the next {0} days.").format(SETTINGS.soon_days),
 	)
 
 
@@ -499,6 +532,7 @@ def _applications() -> dict:
 		order_by="application_date desc, creation desc",
 		limit=6,
 	)
+	mh.with_names(found, "trip")
 	return mh.section(
 		"list",
 		"applications",
@@ -530,6 +564,7 @@ def _updates() -> dict:
 		order_by="update_date desc, creation desc",
 		limit=5,
 	)
+	mh.with_names(found, "trip")
 	return mh.section(
 		"list",
 		"updates",
@@ -554,7 +589,7 @@ def _updates() -> dict:
 
 def _expenses() -> dict:
 	since = mh.today().replace(month=1, day=1)
-	bars, currency = mh.sum_rows(
+	bars, currency, left_out = mh.sum_rows(
 		EXPENSE, "category", "amount", {"trip": ["is", "set"], "expense_date": [">=", since]}
 	)
 	return mh.section(
@@ -564,6 +599,7 @@ def _expenses() -> dict:
 		rows=bars,
 		money=True,
 		currency=currency,
+		note=mh.left_out_text(left_out),
 		total_label=_("spent since 1 January"),
 		empty=_("No trip expenses recorded this year."),
 		card=True,

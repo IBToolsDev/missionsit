@@ -3,6 +3,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Avatar } from 'frappe-ui'
+import Drawing from '@/components/Drawing.vue'
 import GoalBar from '@/components/GoalBar.vue'
 import PageState from '@/components/PageState.vue'
 import { pageResource, site } from '@/data'
@@ -34,7 +35,7 @@ function daysLeft(end) {
 
 const WAYS = [
   { to: '/prayer-wall', icon: 'lucide-hand-heart', title: __('Pray'), text: __('Pray for what our missionaries are asking God for, and tell us what to pray for you.') },
-  { to: '/portal/trips', icon: 'lucide-plane', title: __('Go'), text: __('Join a short-term trip and see the work for yourself.') },
+  { to: '/trips', icon: 'lucide-plane', title: __('Go'), text: __('Join a short-term trip and see the work for yourself.') },
   { to: '/marketplace', icon: 'lucide-gift', title: __('Offer what you have'), text: __('A room, a car, your professional care or supplies, free to a missionary family.') },
 ]
 // Where a desk user makes a gift page active.
@@ -45,7 +46,7 @@ const GIFT_PAGES_IN_DESK = `${links.desk}/mit-stewardship-donation-page`
   <div class="page pt-12">
     <h1 class="heading t-h1">{{ __('Give to the work') }}</h1>
     <p class="mt-3 max-w-2xl t-lead text-ink-soft">
-      {{ __('Choose a missionary or a project. Gifts are processed securely, you get a receipt by email, and you can give once or every month.') }}
+      {{ __('Choose a missionary or a project to see how to give to the work.') }}
     </p>
     <p v-if="site.data && !giving" class="mt-4 rounded-4 bg-mist px-4 py-3 text-sm text-ink-soft">
       {{ __('Online giving is paused for now. To give, contact the office.') }}
@@ -119,16 +120,19 @@ const GIFT_PAGES_IN_DESK = `${links.desk}/mit-stewardship-donation-page`
         </ul>
       </section>
 
-      <div v-if="!data.pages.length && !data.campaigns.length" class="mt-10 rounded-7 bg-mist p-6 sm:p-8">
-        <h2 class="heading t-h3">{{ __('There is nowhere to give online yet') }}</h2>
-        <p class="mt-2 max-w-xl text-ink-soft">{{ __('Gift pages appear here once one is made active. Until then, contact the office to give.') }}</p>
-        <a
-          v-if="site.data?.user?.is_desk_user"
-          :href="GIFT_PAGES_IN_DESK"
-          class="mt-5 inline-flex items-center gap-2 rounded-full bg-airmail px-4 py-2 text-sm font-semibold text-white hover:bg-airmail-dark"
-        >
-          <span class="lucide-plus size-4" aria-hidden="true" />{{ __('Make a gift page in the desk') }}
-        </a>
+      <div v-if="!data.pages.length && !data.campaigns.length" class="mt-10 grid gap-6 rounded-7 bg-mist p-6 sm:grid-cols-[auto_1fr] sm:p-8">
+        <Drawing name="wheat" class="in-harvest -ml-6 w-24 sm:ml-0" />
+        <div>
+          <h2 class="heading t-h3">{{ __('There is nowhere to give online yet') }}</h2>
+          <p class="mt-2 max-w-xl text-ink-soft">{{ __('Gift pages appear here once one is made active. Until then, contact the office to give.') }}</p>
+          <a
+            v-if="site.data?.user?.is_desk_user"
+            :href="GIFT_PAGES_IN_DESK"
+            class="mt-5 inline-flex items-center gap-2 rounded-full bg-airmail px-4 py-2 text-sm font-semibold text-white hover:bg-airmail-dark"
+          >
+            <span class="lucide-plus size-4" aria-hidden="true" />{{ __('Make a gift page in the desk') }}
+          </a>
+        </div>
       </div>
     </PageState>
 

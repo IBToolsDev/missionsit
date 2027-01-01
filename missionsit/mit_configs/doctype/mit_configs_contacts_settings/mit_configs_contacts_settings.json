@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "creation": "2026-12-20 09:49:00.457822",
+ "description": "what the Contacts home counts as new and looks ahead to.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "new_days",
+  "column_break_1",
+  "occasion_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "30",
+   "description": "A supporter added in this many days counts as new.",
+   "fieldname": "new_days",
+   "fieldtype": "Int",
+   "label": "New Contact For (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "30",
+   "description": "The home lists the birthdays and anniversaries this far ahead.",
+   "fieldname": "occasion_days",
+   "fieldtype": "Int",
+   "label": "Occasions Ahead (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-20 09:49:00.457822",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Contacts Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

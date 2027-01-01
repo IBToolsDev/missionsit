@@ -1,0 +1,92 @@
+{
+ "actions": [],
+ "creation": "2026-12-20 09:49:00.457822",
+ "description": "when a listing, request, need or voucher shows on the Marketplace home.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "stale_days",
+  "waiting_days",
+  "column_break_1",
+  "soon_days",
+  "expiry_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "365",
+   "description": "An active listing unchanged in this many days shows as stale.",
+   "fieldname": "stale_days",
+   "fieldtype": "Int",
+   "label": "Stale After (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "default": "7",
+   "description": "A request with no answer after this many days shows as waiting.",
+   "fieldname": "waiting_days",
+   "fieldtype": "Int",
+   "label": "Request Waiting After (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "14",
+   "description": "The home warns about open needs that start this far ahead.",
+   "fieldname": "soon_days",
+   "fieldtype": "Int",
+   "label": "Needs Starting (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "default": "30",
+   "description": "The home warns about vouchers that expire this far ahead.",
+   "fieldname": "expiry_days",
+   "fieldtype": "Int",
+   "label": "Vouchers Expiring (Days)",
+   "non_negative": 1,
+   "reqd": 1
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-20 09:49:00.457822",
+ "modified_by": "Administrator",
+ "module": "Mit Configs",
+ "name": "Mit Configs Marketplace Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Organization Admin",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

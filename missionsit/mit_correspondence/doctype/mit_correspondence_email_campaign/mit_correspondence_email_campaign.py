@@ -7,10 +7,12 @@ members of one of their mailing lists who gave it."""
 import frappe
 from frappe.model.document import Document
 
-from missionsit.mit_configs.doctype.mit_configs_editor import renderer
+from missionsit.mit_configs.editor import renderer
 from missionsit.mit_correspondence.doctype.mit_correspondence_mailing_list.mit_correspondence_mailing_list import (
 	get_member_supporters,
 )
+from missionsit.mit_correspondence.unsubscribe import SUPPORTER, get_unsubscribe_options
+from missionsit.shared_names import check_name_once
 
 LIST = "Mit Correspondence Mailing List"
 LETTER = "Mit Correspondence Prayer Letter"
@@ -21,6 +23,7 @@ class MitCorrespondenceEmailCampaign(Document):
 	"""A bulk email from a missionary to their supporters who gave email consent."""
 
 	def validate(self):
+		check_name_once(self)
 		if self.status == "Scheduled" and not self.scheduled_date:
 			frappe.throw(frappe._("Set a Scheduled Date before marking the campaign Scheduled."))
 		if (
@@ -53,20 +56,26 @@ class MitCorrespondenceEmailCampaign(Document):
 		recipients = self._collect_recipient_rows()
 		if not recipients:
 			frappe.throw(frappe._("No supporters of {0} have email consent.").format(self.missionary))
-		message = self.get_message()
+		message, fields = self.get_message(), self._merge_fields()
 		for row in recipients:
+			names = renderer.get_reader_names(row.first_name, row.full_name)
 			frappe.sendmail(
 				recipients=[row.email],
-				subject=self.subject or self.title,
-				message=renderer.apply_merge(
-					message, {"first_name": row.first_name, "full_name": row.full_name}, self._merge_fields()
-				),
+				subject=renderer.apply_text_merge(self.subject or self.title, names, fields),
+				message=renderer.apply_merge(message, names, fields),
 				reference_doctype=self.doctype,
 				reference_name=self.name,
+				**get_unsubscribe_options(SUPPORTER, row.name, row.email),
 			)
-		self.db_set("status", "Sent", update_modified=False)
-		self.db_set("sent_date", frappe.utils.now(), update_modified=False)
-		self.db_set("recipients_count", len(recipients), update_modified=False)
+		# This counts as a change, so a form opened before it cannot set the campaign back to unsent.
+		self.db_set(
+			{
+				"status": "Sent",
+				"sent_date": frappe.utils.now(),
+				"recipients_count": len(recipients),
+				"send_error": None,
+			}
+		)
 		return {"count": len(recipients)}
 
 	def get_message(self) -> str:
@@ -103,7 +112,5 @@ class MitCorrespondenceEmailCampaign(Document):
 		filters = {"missionary": self.missionary, "consent_email": 1, "status": ["!=", "Do Not Contact"]}
 		if self.mailing_list:
 			filters["name"] = ["in", get_member_supporters(self.mailing_list) or [""]]
-		rows = frappe.get_all(
-			"Mit Contacts Supporter", filters=filters, fields=["email", "first_name", "full_name"]
-		)
+		rows = frappe.get_all(SUPPORTER, filters=filters, fields=["name", "email", "first_name", "full_name"])
 		return [row for row in rows if row.email]

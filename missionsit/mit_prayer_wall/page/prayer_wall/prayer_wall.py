@@ -5,14 +5,18 @@
 
 What is being prayed for, how long each has been prayed for, who prays today and who prayed this week,
 what God has answered, the urgent alerts still open, and the teams, calendars and updates that carry it to
-the people praying.
+the people praying. Then the prayer meetings, fasts and prayer days coming up, and how many entries each
+list of The Nations holds.
 """
 
 import frappe
 from frappe import _
 
 from missionsit import module_home as mh
+from missionsit.mit_configs.settings import ModuleSettings
 from missionsit.mit_prayer_wall.doctype.mit_prayer_commitment.mit_prayer_commitment import get_praying_on
+from missionsit.mit_prayer_wall.doctype.mit_prayer_meeting.mit_prayer_meeting import get_next_meeting
+from missionsit.mit_prayer_wall.nations import get_next_day
 
 REQUEST = "Mit Prayer Request"
 TEAM = "Mit Prayer Team"
@@ -23,11 +27,24 @@ PRAISE = "Mit Prayer Praise Report"
 ALERT = "Mit Prayer Alert"
 COMMITMENT = "Mit Prayer Commitment"
 CALENDAR = "Mit Prayer Calendar"
+MEETING = "Mit Prayer Meeting"
+FAST = "Mit Prayer Fasting Day"
+PRAYER_DAY = "Mit Prayer Day"
+# The Nations, in the menu's order, by menu label.
+NATIONS = {
+	"People Groups": "Mit Prayer People Group",
+	"Countries": "Mit Prayer Country",
+	"Persecuted Church": "Mit Prayer Persecuted Church",
+	"Prayer Days": PRAYER_DAY,
+	"Fasting Days": FAST,
+}
+NATIONS_COLOR = "#2d4e9c"
+COMING_DAYS = 30
+COMING_ROWS = 8
 WEEK_DAYS = 7
 ANSWER_API = "missionsit.mit_overview.page.overview.overview.mark_prayer_answered"
 
-ANSWERED_DAYS = 90
-LONG_DAYS = 90
+SETTINGS = ModuleSettings("Mit Configs Prayer Wall Settings")
 
 VERSE = '<i>"The effectual fervent prayer of a righteous man availeth much"</i> (James 5:16)'
 
@@ -35,7 +52,9 @@ VERSE = '<i>"The effectual fervent prayer of a righteous man availeth much"</i> 
 @frappe.whitelist(methods=["GET"])
 def get_home() -> dict:
 	praying = mh.count(REQUEST, {"status": "Active"})
-	answered = mh.count(REQUEST, {"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]})
+	answered = mh.count(
+		REQUEST, {"status": "Answered", "date_answered": [">=", mh.days_ago(SETTINGS.answered_days)]}
+	)
 	teams = mh.rows(TEAM, {"is_active": 1}, ["name"])
 	this_week = {"prayed_on": [">=", mh.days_ago(WEEK_DAYS)]}
 
@@ -59,8 +78,8 @@ def get_home() -> dict:
 				_("Answered"),
 				answered,
 				REQUEST,
-				{"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]},
-				hint=_("in the last {0} days").format(ANSWERED_DAYS),
+				{"status": "Answered", "date_answered": [">=", mh.days_ago(SETTINGS.answered_days)]},
+				hint=_("in the last {0} days").format(SETTINGS.answered_days),
 			),
 			mh.stat(
 				_("Prayed this week"),
@@ -72,10 +91,10 @@ def get_home() -> dict:
 			mh.stat(_("Intercessors"), _intercessors([t.name for t in teams]), hint=_("on the prayer teams")),
 			mh.stat(
 				_("Praise reports"),
-				mh.count(PRAISE, {"praise_date": [">=", mh.days_ago(ANSWERED_DAYS)]}),
+				mh.count(PRAISE, {"praise_date": [">=", mh.days_ago(SETTINGS.answered_days)]}),
 				PRAISE,
-				{"praise_date": [">=", mh.days_ago(ANSWERED_DAYS)]},
-				hint=_("in the last {0} days").format(ANSWERED_DAYS),
+				{"praise_date": [">=", mh.days_ago(SETTINGS.answered_days)]},
+				hint=_("in the last {0} days").format(SETTINGS.answered_days),
 			),
 		],
 		actions=[
@@ -83,37 +102,44 @@ def get_home() -> dict:
 			mh.action(_("Post an update"), UPDATE, "bell"),
 			mh.action(_("Send an urgent alert"), ALERT, "siren"),
 		],
-		attention_rows=[
-			mh.attention(_("Urgent alerts not resolved yet"), ALERT, {"status": "Sent"}, "siren"),
-			mh.attention(
-				_("Requests from the web app to review"),
-				REQUEST,
-				{"wall_status": "Waiting for review"},
-				"inbox",
-			),
-			mh.attention(_("Prayer updates in draft"), UPDATE, {"status": "Draft"}, "file-pen"),
-			mh.attention(
-				_("Requests in prayer over {0} days").format(LONG_DAYS),
-				REQUEST,
-				{"status": "Active", "date_requested": ["<", mh.days_ago(LONG_DAYS)]},
-				"hourglass",
-			),
-			mh.attention(
-				_("Requests not shared with a team"),
-				REQUEST,
-				{"status": "Active", "share_with_prayer_team": 0, "from_web": 0},
-				"users",
-			),
-		],
+		attention_rows=get_attention(),
 		sections=[
 			_praying(praying),
 			_praying_today(),
+			_coming_up(),
 			_answered(answered),
 			_praise(),
 			_teams(),
 			_updates(),
+			_nations(),
 		],
 	)
+
+
+def get_attention() -> list:
+	"""The work waiting on the reader in Prayer Wall, for this home and the Overview."""
+	return [
+		mh.attention(_("Urgent alerts not resolved yet"), ALERT, {"status": "Sent"}, "siren"),
+		mh.attention(
+			_("Requests from the web app to review"),
+			REQUEST,
+			{"wall_status": "Waiting for review"},
+			"inbox",
+		),
+		mh.attention(_("Prayer updates in draft"), UPDATE, {"status": "Draft"}, "file-pen"),
+		mh.attention(
+			_("Requests in prayer over {0} days").format(SETTINGS.long_days),
+			REQUEST,
+			{"status": "Active", "date_requested": mh.before(mh.days_ago(SETTINGS.long_days))},
+			"hourglass",
+		),
+		mh.attention(
+			_("Requests not shared with a team"),
+			REQUEST,
+			{"status": "Active", "share_with_prayer_team": 0, "from_web": 0},
+			"users",
+		),
+	]
 
 
 def _intercessors(teams: list[str]) -> int:
@@ -222,7 +248,7 @@ def _praying_today() -> dict | None:
 def _answered(total: int) -> dict:
 	found = mh.rows(
 		REQUEST,
-		{"status": "Answered", "date_answered": [">=", mh.days_ago(ANSWERED_DAYS)]},
+		{"status": "Answered", "date_answered": [">=", mh.days_ago(SETTINGS.answered_days)]},
 		["name", "request_title", "missionary", "date_requested", "date_answered", "creation"],
 		order_by="date_answered desc, creation desc",
 		limit=6,
@@ -240,7 +266,7 @@ def _answered(total: int) -> dict:
 		"answered",
 		_("Answered"),
 		area="side",
-		note=_("The last {0} days.").format(ANSWERED_DAYS),
+		note=_("The last {0} days.").format(SETTINGS.answered_days),
 		rows=[
 			mh.row(
 				r.request_title,
@@ -252,7 +278,7 @@ def _answered(total: int) -> dict:
 			)
 			for r in found
 		],
-		empty=_("No answered prayers in the last {0} days yet.").format(ANSWERED_DAYS),
+		empty=_("No answered prayers in the last {0} days yet.").format(SETTINGS.answered_days),
 		more=mh.more(_("All answered"), REQUEST, {"status": "Answered"}) if total > len(found) else None,
 	)
 
@@ -331,7 +357,7 @@ def _updates() -> dict:
 		order_by="update_date desc, creation desc",
 		limit=6,
 	)
-	mh.with_names(found, "missionary")
+	mh.with_names(found, "missionary", "prayer_team")
 	return mh.section(
 		"list",
 		"updates",
@@ -350,4 +376,110 @@ def _updates() -> dict:
 		],
 		empty=_("No prayer updates yet. Post one when there is news or an answer to share."),
 		more=mh.more(_("All updates"), UPDATE),
+	)
+
+
+def _coming_up() -> dict:
+	"""The prayer meetings, fasts and prayer days in the next COMING_DAYS days, soonest first."""
+	start, until = mh.today(), mh.days_ahead(COMING_DAYS)
+	found = [*_meetings_coming(until), *_fasts_coming(start, until), *_prayer_days_coming(start, until)]
+	found.sort(key=lambda pair: pair[0])
+	return mh.section(
+		"list",
+		"coming-up",
+		_("Coming up"),
+		area="side",
+		note=_("The next {0} days.").format(COMING_DAYS),
+		rows=[row for _day, row in found[:COMING_ROWS]],
+		empty=_("Nothing planned in the next {0} days. Plan a prayer meeting or a fast.").format(COMING_DAYS),
+	)
+
+
+def _meetings_coming(until) -> list:
+	"""(day, row) for each planned meeting that meets before *until*, a repeating one on its next day."""
+	found = mh.rows(
+		MEETING,
+		{"status": "Planned"},
+		["name", "meeting_title", "missionary", "starts_on", "repeats", "place"],
+		or_filters={"starts_on": [">=", mh.today()], "repeats": ["!=", "Once"]},
+		limit=50,
+	)
+	mh.with_names(found, "missionary")
+	pairs = []
+	for r in found:
+		meets = get_next_meeting(r.starts_on, r.repeats)
+		if meets and meets.date() <= until:
+			meta = mh.join(r.missionary, _("Prayer meeting"), r.place)
+			pairs.append(
+				(
+					meets.date(),
+					mh.row(r.meeting_title, MEETING, r.name, meta=meta, tone="accent", date=mh.iso(meets)),
+				)
+			)
+	return pairs
+
+
+def _fasts_coming(start, until) -> list:
+	"""(day, row) for each planned fast that is on or starts before *until*."""
+	found = mh.rows(
+		FAST,
+		{"status": "Planned", "fast_date": ["<=", until]},
+		["name", "fast_title", "missionary", "fast_date", "end_date"],
+		or_filters={"fast_date": [">=", start], "end_date": [">=", start]},
+		limit=50,
+	)
+	mh.with_names(found, "missionary")
+	return [
+		(
+			max(frappe.utils.getdate(r.fast_date), start),
+			mh.row(
+				r.fast_title,
+				FAST,
+				r.name,
+				meta=mh.join(r.missionary, _("Fast")),
+				tone="orange",
+				date=mh.iso(r.fast_date),
+			),
+		)
+		for r in found
+	]
+
+
+def _prayer_days_coming(start, until) -> list:
+	"""(day, row) for each prayer day that falls before *until*, a yearly one on this year's date."""
+	pairs = []
+	for r in mh.rows(
+		PRAYER_DAY, {}, ["name", "day_title", "prayer_date", "repeats_yearly", "focus"], limit=0
+	):
+		day = get_next_day(r.prayer_date, r.repeats_yearly, start)
+		if day and day <= until:
+			pairs.append(
+				(
+					day,
+					mh.row(r.day_title, PRAYER_DAY, r.name, meta=_(r.focus), tone="green", date=mh.iso(day)),
+				)
+			)
+	return pairs
+
+
+def _nations() -> dict:
+	"""How many entries each list of The Nations holds, each bar opening its list."""
+	rows = [
+		{
+			"label": _(label),
+			"value": mh.count(doctype),
+			"color": NATIONS_COLOR,
+			"doctype": doctype,
+			"filters": {},
+		}
+		for label, doctype in NATIONS.items()
+		if mh.can_read(doctype)
+	]
+	return mh.section(
+		"bars",
+		"nations",
+		_("The Nations"),
+		rows=rows,
+		total_label=_("entries"),
+		empty=_("Nothing here yet."),
 	)
