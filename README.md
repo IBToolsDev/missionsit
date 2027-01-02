@@ -17,30 +17,6 @@
 
 ## ✨ Features
 
-### Roles and who sees what
-Only a System Manager sees every organization. Everyone else sees their own records, the trips they lead, or the records of the organizations they serve.
-
-| Role | Works with | Whose records |
-| --- | --- | --- |
-| System Manager | Everything | Everyone's |
-| Organization Admin | Missionaries, tentmakers, deputation, trips, teams, prayer requests, directory, Marketplace and module settings. Reads contacts, correspondence, furlough, outreach and expenses. Does not see supporters, donations, pledges, letters, emergency plans, health records or a team's passports | Their organizations |
-| Finance Manager | All of Stewardship and its settings. Reads supporters, trips and campaigns | Their organizations |
-| Directory Manager | Churches, submissions, verifications, access requests, teams and every directory list | Every church and list; the teams and requests of their organizations |
-| Marketplace Manager | All of the Marketplace and its settings | Every post; the requests, loans and vouchers of their organizations |
-| Web Manager | Web App, Prayer Wall, FAQ and Help Requests, with their settings | Site pages, menus and visitors' messages; the stories and prayer requests of their organizations |
-| Member Care | Health profiles and check-ins. Reads missionaries and care providers | Their organizations |
-| Trip Leader | Trips and everything in them, and trip expenses | Trips that name them under Leaders |
-| Missionary | Every module | Their own |
-| Tentmaker | Tentmaker, Marketplace and prayer requests. Reads the directory lists | Their own |
-| Church User, Agency User | Marketplace, and their own church profiles | Their own |
-
-- To give someone an organization, open the Organization and add them under **Staff**, or make them its **Admin User**. Staff of no organization see nobody's records
-- To give someone a trip, add them under **Leaders** on the trip. A Trip Leader leads the trips they add
-- A role counts only for what it gives: a Missionary who is also an Organization Admin reads their own supporters and no others. The one exception is a field level: whoever may see passports on their own trips, as a Missionary or a Trip Leader, sees them on every trip they can open
-- A role that a site adds itself works like staff: its people see the records of the organizations that name them
-- Everyone who works in the app can ask a Help Request
-- The sample data has a login for each role, with the email as the password: org-admin, finance, directory, marketplace, web, onesiphorus (Member Care), trip-leader, paul and silas (Missionary), aquila (Tentmaker), church and agency, all at example.com. other-admin and apollos belong to a second organization. Load it only on a test site
-
 ### Supporters & giving
 - One missionary manages supporters from first contact through active partnership, moving them through a partnership funnel (Contact, Appointment, Presentation, Partner, Lapsed) that each sending organization can customize
 - Pledges track each supporter's commitment and frequency, and the pledge progress chart compares pledged amounts against gifts received
