@@ -1,7 +1,7 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Tests for loading the springs, free RV camping and food pantry lists into the Directory's resources."""
+"""Tests for loading the resource lists (springs, camping, food, laundromats, rest areas) into the Directory."""
 
 import csv
 import os
@@ -26,6 +26,16 @@ FOOD = (
 	"data_source,last_verified_date,verification_status,hours_json,requirements_text,"
 	"services_offered_json,languages_offered,accepts_walkins,requires_appointment,requires_id,"
 	"requires_residency,source_url"
+).split(",")
+
+LAUNDROMATS = (
+	"name,address,city,state,zip,country,latitude,longitude,phone,website,hours,self_service,"
+	"laundry_service,payment,operator,data_source,source_url,last_verified_date,verification_status"
+).split(",")
+REST_AREAS = (
+	"name,highway,milepost,direction,city,state,zip,country,latitude,longitude,operator,facilities,"
+	"restrooms,truck_parking,rv_dump,resource_type,data_source,source_url,last_verified_date,"
+	"verification_status"
 ).split(",")
 
 
@@ -174,6 +184,106 @@ class TestResourceLists(IntegrationTestCase):
 		self.assertEqual(island.country, "Guam")
 
 		self.assertEqual(resource_lists.import_food_pantries(path)["already"], 3)
+
+	def test_laundromats_of_one_name_load_apart_and_mexican_towns_are_in_mexico(self):
+		laundry = {
+			"name": "Test Coin Laundry",
+			"country": "United States",
+			"source_url": "https://l.example/1",
+		}
+		path = self.write(
+			"laundromats.csv",
+			LAUNDROMATS,
+			{
+				**laundry,
+				"address": "1 First St",
+				"city": "Washville",
+				"state": "Tx",
+				"latitude": "30.1",
+				"longitude": "-95.4",
+				"hours": "24/7",
+				"payment": "coins; visa",
+				"operator": "Suds & Sons",
+			},
+			{
+				**laundry,
+				"address": "1 First St",
+				"city": "Washville",
+				"latitude": "30.2",
+				"longitude": "-95.4",
+			},
+			{**laundry, "latitude": "31.1234567", "longitude": "-95.7654321", "payment": "coins"},
+			{**laundry, "latitude": "32.1234567", "longitude": "-95.7654321"},
+			{
+				**laundry,
+				"address": "2 Calle Dos",
+				"city": "Reynosa",
+				"latitude": "26.05",
+				"longitude": "-98.3",
+			},
+			{**laundry, "address": "3 Calle Tres", "city": "San Juan", "state": "PR"},
+		)
+		counts = resource_lists.import_laundromats(path)
+		self.assertEqual((counts["added"], counts["already"], counts["errors"]), (5, 1, 0))
+
+		first = frappe.get_doc(resource_lists.LAUNDROMAT, {"address": "1 First St", "city": "Washville"})
+		self.assertEqual(
+			(first.state_province, first.country, first.open_hours, first.accepts_cards),
+			("TX", "United States", "24/7", 1),
+		)
+		self.assertIn("Operator: Suds &amp; Sons", first.notes)
+		for address, country in (("2 Calle Dos", "Mexico"), ("3 Calle Tres", "Puerto Rico")):
+			self.assertEqual(
+				frappe.db.get_value(resource_lists.LAUNDROMAT, {"address": address}, "country"), country
+			)
+
+		self.assertEqual(resource_lists.import_laundromats(path)["already"], 6)
+
+	def test_rest_areas_of_one_name_load_apart_with_their_facilities(self):
+		stop = {"name": "Test Rest Area", "state": "GA", "country": "United States", "highway": "I-20"}
+		path = self.write(
+			"rest-areas.csv",
+			REST_AREAS,
+			{
+				**stop,
+				"direction": "EB",
+				"milepost": "103",
+				"city": "NA",
+				"facilities": "restrooms; drinking water; rv dump station",
+				"truck_parking": "yes",
+				"resource_type": "welcome_center",
+				"source_url": "https://r.example/1",
+			},
+			{**stop, "direction": "WB", "restrooms": "no", "source_url": "https://r.example/2"},
+			{**stop, "name": "NA", "resource_type": "rest_area", "source_url": "https://r.example/3"},
+		)
+		counts = resource_lists.import_rest_areas(path)
+		self.assertEqual((counts["added"], counts["errors"]), (3, 0))
+
+		east = frappe.get_doc(resource_lists.REST_AREA, {"source_url": "https://r.example/1"})
+		self.assertEqual(
+			(
+				east.place_type,
+				east.direction,
+				east.city,
+				east.restrooms,
+				east.potable_water,
+				east.dump_station,
+			),
+			("Welcome Center", "Eastbound", None, 1, 1, 1),
+		)
+		self.assertIn("Milepost: 103", east.notes)
+		self.assertIn("Truck parking: yes", east.notes)
+		west = frappe.get_doc(resource_lists.REST_AREA, {"source_url": "https://r.example/2"})
+		self.assertEqual((west.place_type, west.direction, west.restrooms), ("Other", "Westbound", 0))
+		self.assertEqual(
+			frappe.db.get_value(
+				resource_lists.REST_AREA, {"source_url": "https://r.example/3"}, "place_name"
+			),
+			"Rest Area I-20",
+		)
+
+		self.assertEqual(resource_lists.import_rest_areas(path)["already"], 3)
 
 	def test_a_place_in_an_unknown_country_is_held(self):
 		path = self.write(

@@ -1,7 +1,8 @@
 # This source code is freely given for the sake of the gospel (Matthew 10:8)
 # and is licensed under MIT No Attribution (MIT-0).
 
-"""Load the Directory's resource lists from their own CSV files: springs, free RV camping and food pantries.
+"""Load the Directory's resource lists from their own CSV files: springs, free RV camping,
+food pantries, laundromats and rest areas.
 
 Put each file in missionsit/setup/data/ and run:
 
@@ -14,16 +15,24 @@ Put each file in missionsit/setup/data/ and run:
 	pilot -b church-dev frappe --site missionsit.localhost \\
 		execute missionsit.setup.resource_lists.import_food_pantries
 
+	pilot -b church-dev frappe --site missionsit.localhost \\
+		execute missionsit.setup.resource_lists.import_laundromats
+
+	pilot -b church-dev frappe --site missionsit.localhost \\
+		execute missionsit.setup.resource_lists.import_rest_areas
+
 Pass --kwargs '{"path": "..."}' to read another file. Columns may be separated by commas, tabs or
 semicolons, and every column the list has is kept in a field of its own (see the COLUMNS of each
-list below). Each place is added Active, with its pin from lat and lng (or latitude and longitude).
+list below), or in the notes if the doctype has no field for it (see the NOTES of a list). Each
+place is added Active, with its pin from lat and lng (or latitude and longitude).
 
 A place already there with the same name, city and state is skipped, so the import is safe to
 re-run. Food pantries match on name, address and city instead, as one ministry often runs pantries
-at several addresses in a city. A row without a name is skipped, and a row whose lat and lng are
-missing or off the globe is added without a pin: the church map shows only places with a pin. A row
-whose country is not known is held for a person to check: it is printed, and written to <list>-held.csv
-beside the list.
+at several addresses in a city. Laundromats match the same way, or on name and pin when there is no
+address, and rest areas on their source link, as many share a name such as "Coin Laundry". A row
+without a name is skipped, and a row whose lat and lng are missing or off the globe is added without
+a pin: the church map shows only places with a pin. A row whose country is not known is held for a
+person to check: it is printed, and written to <list>-held.csv beside the list.
 """
 
 import csv
@@ -32,7 +41,15 @@ import os
 
 import frappe
 from frappe import _
-from frappe.utils import getdate, split_emails, validate_email_address, validate_phone_number, validate_url
+from frappe.utils import (
+	escape_html,
+	flt,
+	getdate,
+	split_emails,
+	validate_email_address,
+	validate_phone_number,
+	validate_url,
+)
 
 from missionsit.countries import find_country, get_countries
 from missionsit.setup.church_directory import COMMIT_EVERY, _report_held, _unknown_country
@@ -42,6 +59,8 @@ DATA = os.path.join(os.path.dirname(__file__), "data")
 SPRING = "Mit Directory Spring Water"
 CAMPING = "Mit Directory Camping RV"
 FOOD = "Mit Directory Food Pantries"
+LAUNDROMAT = "Mit Directory Laundromats"
+REST_AREA = "Mit Directory Rest Areas"
 SAME_PLACE = ("place_name", "city", "state_province")
 
 # Each list's columns, as fields of its doctype. lat and lng are read apart (see _coordinates).
@@ -99,6 +118,62 @@ FOOD_COLUMNS = {
 	"requires_residency": "requires_residency",
 	"source_url": "source_url",
 }
+LAUNDROMAT_COLUMNS = {
+	"name": "place_name",
+	"address": "address",
+	"city": "city",
+	"state": "state_province",
+	"zip": "postal_code",
+	"country": "country",
+	"phone": "phone",
+	"website": "website",
+	"hours": "open_hours",
+	"self_service": "self_service",
+	"laundry_service": "laundry_service",
+	"payment": "payment",
+	"operator": "operator",
+	"data_source": "source",
+	"source_url": "source_url",
+	"last_verified_date": "last_verified",
+	"verification_status": "verification_status",
+}
+REST_AREA_COLUMNS = {
+	"name": "place_name",
+	"highway": "highway",
+	"milepost": "milepost",
+	"direction": "direction",
+	"city": "city",
+	"state": "state_province",
+	"zip": "postal_code",
+	"country": "country",
+	"operator": "operator",
+	"facilities": "facilities",
+	"restrooms": "restrooms",
+	"truck_parking": "truck_parking",
+	"rv_dump": "dump_station",
+	"resource_type": "place_type",
+	"data_source": "source",
+	"source_url": "source_url",
+	"last_verified_date": "last_verified",
+	"verification_status": "verification_status",
+}
+# Columns that the doctype has no field for, by their label in the notes.
+LAUNDROMAT_NOTES = {
+	"operator": "Operator",
+	"self_service": "Self-service",
+	"laundry_service": "Laundry service",
+	"payment": "Payment",
+	"last_verified": "Last verified",
+	"verification_status": "Verification",
+}
+REST_AREA_NOTES = {
+	"milepost": "Milepost",
+	"operator": "Operator",
+	"facilities": "Facilities",
+	"truck_parking": "Truck parking",
+	"last_verified": "Last verified",
+	"verification_status": "Verification",
+}
 # The list's spring types are the Kind choices. A blank or other type is Other.
 SPRING_KINDS = {
 	"public drinking spring": "Public Drinking Spring",
@@ -121,6 +196,24 @@ FOOD_KINDS = {
 	"food_bank": "Food Bank",
 	"soup_kitchen": "Soup Kitchen",
 	"community_fridge": "Community Fridge",
+}
+REST_AREA_KINDS = {
+	"rest_area": "Rest Area",
+	"welcome_center": "Welcome Center",
+	"service_plaza": "Service Plaza",
+}
+DIRECTIONS = {"NB": "Northbound", "SB": "Southbound", "EB": "Eastbound", "WB": "Westbound"}
+CARDS = ("card", "visa", "mastercard", "american express")
+# The laundromat list says United States for these towns across the Rio Grande, with no state.
+MEXICAN_CITIES = {
+	"ciudad camargo",
+	"ciudad río bravo",
+	"gustavo díaz ordaz",
+	"heroica matamoros",
+	"matamoros",
+	"nuevo laredo",
+	"reynosa",
+	"río bravo",
 }
 # The list is of the United States: a state column that is a territory or freely associated
 # state names its own country, if the site has it.
@@ -158,18 +251,45 @@ def import_food_pantries(path: str | None = None) -> dict:
 	)
 
 
-def _import(doctype: str, columns: dict, path: str, adjust, same_place: tuple = SAME_PLACE) -> dict:
+def import_laundromats(path: str | None = None) -> dict:
+	"""Add the laundromats in laundromats.csv to Laundromats."""
+	return _import(
+		LAUNDROMAT,
+		LAUNDROMAT_COLUMNS,
+		path or os.path.join(DATA, "laundromats.csv"),
+		_laundromat,
+		same_place=("place_name", "address", "city", "latitude", "longitude"),
+		get_key=_laundromat_key,
+	)
+
+
+def import_rest_areas(path: str | None = None) -> dict:
+	"""Add the rest areas, welcome centers and service plazas in rest-areas.csv to Rest Areas."""
+	return _import(
+		REST_AREA,
+		REST_AREA_COLUMNS,
+		path or os.path.join(DATA, "rest-areas.csv"),
+		_rest_area,
+		same_place=("source_url",),
+	)
+
+
+def _import(
+	doctype: str, columns: dict, path: str, adjust, same_place: tuple = SAME_PLACE, get_key=None
+) -> dict:
 	"""Add each named row of the CSV at *path* to *doctype*, and print what was done.
 
 	A row whose *same_place* fields match a place already there, case ignored, is not added.
+	*get_key* makes the key to match on from those fields, if they are not simply compared.
 	"""
+	get_key = get_key or _key
 	if not os.path.exists(path):
 		frappe.throw(_("No list at {0}. Put the CSV there, or pass path=...").format(path))
 	counts = {"added": 0, "already": 0, "no_location": 0, "skipped": 0, "errors": 0}
 	countries = get_countries()
 	held = []
 	source = os.path.basename(path)
-	known = {_key(row, same_place) for row in frappe.get_all(doctype, fields=list(same_place))}
+	known = {get_key(row, same_place) for row in frappe.get_all(doctype, fields=list(same_place))}
 
 	for line, row in _rows(path):
 		values = {field: row.get(column) or None for column, field in columns.items()}
@@ -187,7 +307,7 @@ def _import(doctype: str, columns: dict, path: str, adjust, same_place: tuple = 
 		values["source"] = values.get("source") or source
 		adjust(values)
 		_keep_bad_contacts_in_notes(values)
-		key = _key(values, same_place)
+		key = get_key(values, same_place)
 		if key in known:
 			counts["already"] += 1
 			continue
@@ -308,8 +428,69 @@ def _food_pantry(values: dict) -> None:
 	values["open_hours"] = _hours(values.get("open_hours"))
 	for field in ("accepts_walk_ins", "requires_appointment", "requires_id", "requires_residency"):
 		values[field] = int((values.get(field) or "").lower() in YES)
+	values["country"] = _country_of_state(values)
+
+
+def _country_of_state(values: dict) -> str:
+	"""The territory that the state column names, or the United States."""
 	territory = TERRITORIES.get((values.get("state_province") or "").upper())
-	values["country"] = (territory and frappe.db.exists("Country", territory)) or "United States"
+	return (territory and frappe.db.exists("Country", territory)) or "United States"
+
+
+def _laundromat_key(values: dict, fields: tuple) -> tuple:
+	"""A laundromat's name, address and city, or its name and pin when it has no address."""
+	if values.get("address"):
+		return _key(values, ("place_name", "address", "city"))
+	pin = (round(flt(values.get("latitude")), 6), round(flt(values.get("longitude")), 6))
+	return _key(values, ("place_name",)) + pin
+
+
+def _laundromat(values: dict) -> None:
+	"""Say whether it takes cards, name its country, and keep the other columns in the notes."""
+	payment = (values.get("payment") or "").lower()
+	values["accepts_cards"] = int(any(card in payment for card in CARDS))
+	is_mexican = not values.get("state_province") and (
+		(values.get("city") or "").lower() in MEXICAN_CITIES or (values.get("phone") or "").startswith("+52")
+	)
+	values["country"] = "Mexico" if is_mexican else _country_of_state(values)
+	_tidy_state(values)
+	_add_notes(values, LAUNDROMAT_NOTES)
+
+
+def _rest_area(values: dict) -> None:
+	"""Put the list's type, direction and facilities in the doctype's choices and checks, and keep the
+	other columns in the notes."""
+	for field, value in values.items():
+		if value == "NA":
+			values[field] = None
+	values["place_type"] = REST_AREA_KINDS.get((values.get("place_type") or "").lower(), "Other")
+	values["place_name"] = values["place_name"] or " ".join(
+		filter(None, (values["place_type"], values.get("highway")))
+	)
+	values["direction"] = DIRECTIONS.get((values.get("direction") or "").upper())
+	facilities = (values.get("facilities") or "").lower()
+	restrooms = (values.get("restrooms") or "").lower()
+	values["restrooms"] = int(restrooms in YES or (not restrooms and "restrooms" in facilities))
+	values["potable_water"] = int("drinking water" in facilities)
+	values["dump_station"] = int(
+		(values.get("dump_station") or "").lower() in YES or "dump station" in facilities
+	)
+	values["country"] = _country_of_state(values)
+	_tidy_state(values)
+	_add_notes(values, REST_AREA_NOTES)
+
+
+def _tidy_state(values: dict) -> None:
+	"""Write a two-letter state code in capitals."""
+	state = values.get("state_province")
+	if state and len(state) == 2:
+		values["state_province"] = state.upper()
+
+
+def _add_notes(values: dict, labels: dict) -> None:
+	"""Put the columns in *labels* that have a value in the notes, one to a line."""
+	lines = [f"{label}: {escape_html(values[field])}" for field, label in labels.items() if values.get(field)]
+	values["notes"] = "<br>".join(lines) or None
 
 
 def _hours(raw: str | None) -> str | None:
