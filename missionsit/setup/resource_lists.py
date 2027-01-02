@@ -30,9 +30,9 @@ A place already there with the same name, city and state is skipped, so the impo
 re-run. Food pantries match on name, address and city instead, as one ministry often runs pantries
 at several addresses in a city. Laundromats match the same way, or on name and pin when there is no
 address, and rest areas on their source link, as many share a name such as "Coin Laundry". A row
-without a name is skipped, and a row whose lat and lng are missing or off the globe is added without a pin: the church map shows only places with a pin. A row
-whose country is not known is held for a person to check: it is printed, and written to <list>-held.csv
-beside the list.
+without a name is skipped, and a row whose lat and lng are missing or off the globe is added without
+a pin: the church map shows only places with a pin. A row whose country is not known is held for a
+person to check: it is printed, and written to <list>-held.csv beside the list.
 """
 
 import csv
